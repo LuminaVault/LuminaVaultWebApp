@@ -1,0 +1,17 @@
+import { decodeHvJson } from '$lib/api/json-keys';
+import { isAPIError } from '$lib/api/errors';
+
+export function readHttpErrorMessage(error: unknown): string | null {
+	if (!isAPIError(error) || error.kind !== 'httpError') return null;
+	if (error.data.length === 0) return null;
+	try {
+		const body = decodeHvJson<{ message?: string }>(new TextDecoder().decode(error.data));
+		return body.message ?? null;
+	} catch {
+		return null;
+	}
+}
+
+export function formatSettingsError(error: unknown, fallback = 'Something went wrong.'): string {
+	return readHttpErrorMessage(error) ?? (error instanceof Error ? error.message : fallback);
+}

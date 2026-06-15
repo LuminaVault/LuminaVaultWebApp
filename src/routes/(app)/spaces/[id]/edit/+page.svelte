@@ -1,0 +1,73 @@
+<script lang="ts">
+	import { page } from '$app/stores';
+	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import SpaceEditorForm from '$lib/components/spaces/SpaceEditorForm.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { spacesVm, type SpaceDTO } from '$lib/spaces/spaces-view-model.svelte';
+
+	let space = $state<SpaceDTO | null>(null);
+	let loading = $state(true);
+	let submitting = $state(false);
+	let error = $state<string | null>(null);
+
+	const id = $derived($page.params.id);
+
+	onMount(async () => {
+		if (!id) {
+			error = 'Missing space id.';
+			loading = false;
+			return;
+		}
+		try {
+			space = await spacesVm.fetchOne(id);
+		} catch (err) {
+			error = err instanceof Error ? err.message : 'Could not load space.';
+		} finally {
+			loading = false;
+		}
+	});
+
+	async function handleSubmit(payload: Parameters<typeof spacesVm.update>[1]) {
+		if (!space) return;
+		submitting = true;
+		error = null;
+		try {
+			await spacesVm.update(space.id, payload);
+			await goto('/spaces');
+		} catch (err) {
+			error = spacesVm.error ?? (err instanceof Error ? err.message : 'Could not save space.');
+		} finally {
+			submitting = false;
+		}
+	}
+</script>
+
+<div class="mx-auto flex max-w-lg flex-col gap-6">
+	{#if loading}
+		<p class="text-muted-foreground text-sm">Loading…</p>
+	{:else if error && !space}
+		<p class="text-destructive text-sm" role="alert">{error}</p>
+		<Button variant="outline" href="/spaces">Back to spaces</Button>
+	{:else if space}
+		<header>
+			<h1 class="text-2xl font-semibold tracking-tight">Edit space</h1>
+			<p class="text-muted-foreground mt-1 text-sm">{space.name}</p>
+		</header>
+
+		{#if error}
+			<p class="text-destructive text-sm" role="alert">{error}</p>
+		{/if}
+
+		{#key space.id}
+			<SpaceEditorForm
+				mode="edit"
+				{space}
+				knownCategories={spacesVm.categories}
+				{submitting}
+				onSubmit={handleSubmit}
+				onCancel={() => goto('/spaces')}
+			/>
+		{/key}
+	{/if}
+</div>

@@ -1,0 +1,49 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { onMount } from 'svelte';
+	import ChatComposer from '$lib/components/chat/ChatComposer.svelte';
+	import ChatThread from '$lib/components/chat/ChatThread.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { createChatViewModel } from '$lib/chat/chat-view-model.svelte';
+	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
+	import { session } from '$lib/stores/session.svelte';
+	import { Trash2 } from '@lucide/svelte';
+
+	const vm = createChatViewModel({
+		onConversationCreated: async (id) => {
+			await conversationsListVm.load();
+			await goto(`/chat/${id}`, { replaceState: true });
+		}
+	});
+
+	let suggestions = $state<string[]>([]);
+
+	onMount(async () => {
+		vm.checkLlmConfigBump();
+		try {
+			const response = await session.api.request<{ suggestions: string[] }>('/v1/me/suggestions');
+			suggestions = response.suggestions ?? [];
+		} catch {
+			suggestions = [];
+		}
+	});
+
+	function newChat() {
+		vm.reset();
+		void goto('/chat');
+	}
+</script>
+
+<div class="flex min-h-0 flex-1 flex-col">
+	<div class="flex items-center justify-end gap-2 px-4 pt-2 md:px-6">
+		{#if vm.messages.length > 0}
+			<Button variant="ghost" size="sm" class="gap-1" onclick={newChat}>
+				<Trash2 class="size-3.5" />
+				New chat
+			</Button>
+		{/if}
+	</div>
+
+	<ChatThread {vm} {suggestions} />
+	<ChatComposer {vm} />
+</div>

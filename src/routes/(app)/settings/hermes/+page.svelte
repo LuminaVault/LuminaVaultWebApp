@@ -1,0 +1,118 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { formatRelativeTime } from '$lib/dashboard/format';
+	import { createHermesConfigViewModel } from '$lib/settings/hermes-config.svelte';
+	import { toast } from 'svelte-sonner';
+	import { ArrowLeft } from '@lucide/svelte';
+
+	const vm = createHermesConfigViewModel();
+
+	onMount(() => {
+		void vm.load();
+	});
+
+	async function test() {
+		await vm.test();
+		if (vm.testMessage) toast.success(vm.testMessage);
+		if (vm.error) toast.error(vm.error);
+	}
+</script>
+
+<div class="flex flex-col gap-6 pb-8">
+	<header class="flex flex-col gap-3">
+		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings">
+			<ArrowLeft class="size-4" />
+			Settings
+		</Button>
+		<div>
+			<h1 class="text-2xl font-semibold tracking-tight">Hermes Server</h1>
+			<p class="text-muted-foreground mt-1 text-sm">
+				Point LuminaVault at your self-hosted Hermes or use the managed default.
+			</p>
+		</div>
+	</header>
+
+	{#if vm.viewState.kind === 'loading'}
+		<p class="text-muted-foreground text-sm">Loading…</p>
+	{:else if vm.viewState.kind === 'empty'}
+		<SettingsSection
+			title="Managed Hermes"
+			description="You're on LuminaVault managed Hermes — nothing to configure."
+		>
+			<Button onclick={() => vm.startEditing(null)}>Connect my own Hermes</Button>
+		</SettingsSection>
+	{:else if vm.viewState.kind === 'configured'}
+		{@const config = vm.viewState.config}
+		<SettingsSection title="Connected Hermes">
+			<dl class="grid gap-2 text-sm">
+				<div class="flex justify-between gap-4">
+					<dt class="text-muted-foreground">Base URL</dt>
+					<dd class="font-mono text-right">{config.baseUrl}</dd>
+				</div>
+				<div class="flex justify-between gap-4">
+					<dt class="text-muted-foreground">Authentication</dt>
+					<dd>{config.hasAuthHeader ? 'Set' : 'None'}</dd>
+				</div>
+				<div class="flex justify-between gap-4">
+					<dt class="text-muted-foreground">Verified</dt>
+					<dd>{config.verifiedAt ? formatRelativeTime(config.verifiedAt) : 'Not verified'}</dd>
+				</div>
+			</dl>
+			<div class="mt-4 flex flex-wrap gap-2">
+				<Button variant="outline" disabled={vm.isWorking} onclick={() => void test()}>Test again</Button>
+				<Button variant="outline" disabled={vm.isWorking} onclick={() => vm.startEditing(config)}>
+					Update credentials
+				</Button>
+				<Button variant="destructive" disabled={vm.isWorking} onclick={() => void vm.disconnect()}>
+					Disconnect
+				</Button>
+			</div>
+		</SettingsSection>
+	{:else if vm.viewState.kind === 'editing'}
+		<SettingsSection title="Hermes connection">
+			<div class="flex flex-col gap-3">
+				<label class="text-sm font-medium" for="hermes-url">Base URL</label>
+				<Input id="hermes-url" bind:value={vm.baseUrlInput} placeholder="https://hermes.example.com" />
+
+				<label class="text-sm font-medium" for="auth-mode">Authentication</label>
+				<select
+					id="auth-mode"
+					class="border-input bg-background rounded-lg border px-3 py-2 text-sm"
+					bind:value={vm.authMode}
+				>
+					<option value="none">None</option>
+					<option value="bearer">Bearer token</option>
+					<option value="basic">Username & password</option>
+				</select>
+
+				{#if vm.authMode === 'bearer'}
+					<Input bind:value={vm.bearerToken} placeholder="Bearer token" type="password" />
+				{:else if vm.authMode === 'basic'}
+					<Input bind:value={vm.basicUsername} placeholder="Username" autocomplete="username" />
+					<Input bind:value={vm.basicPassword} placeholder="Password" type="password" autocomplete="current-password" />
+				{/if}
+			</div>
+			<div class="mt-4 flex flex-wrap gap-2">
+				<Button disabled={vm.isWorking} onclick={() => void vm.save()}>Save</Button>
+				<Button
+					variant="outline"
+					disabled={vm.isWorking}
+					onclick={() =>
+						vm.cancelEditing(vm.viewState.kind === 'editing' ? vm.viewState.config : null)}
+				>
+					Cancel
+				</Button>
+			</div>
+		</SettingsSection>
+	{/if}
+
+	{#if vm.error}
+		<p class="text-destructive text-sm" role="alert">{vm.error}</p>
+	{/if}
+	{#if vm.testMessage && vm.viewState.kind !== 'configured'}
+		<p class="text-sm">{vm.testMessage}</p>
+	{/if}
+</div>

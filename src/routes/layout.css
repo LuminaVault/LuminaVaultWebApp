@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/forms';
+@plugin '@tailwindcss/typography';
+@import '../lib/theme/palette.css';
+
+html,
+body {
+	min-height: 100%;
+	background: var(--lv-background-base);
+	color: var(--lv-text-primary);
+}

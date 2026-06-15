@@ -1,0 +1,75 @@
+/* LuminaVault cyanGold dark — ported from LVPalette.swift */
+:root {
+	--lv-primary: #00d4ff;
+	--lv-secondary: #0096ff;
+	--lv-accent: #f59e0b;
+	--lv-glow-primary: #00d4ff;
+	--lv-glow-secondary: #f59e0b;
+	--lv-surface: rgb(255 255 255 / 0.04);
+	--lv-surface-stroke: rgb(0 212 255 / 0.22);
+	--lv-background-base: #070d1e;
+	--lv-aurora-top: rgb(245 158 11 / 0.18);
+	--lv-aurora-bottom: rgb(0 212 255 / 0.14);
+	--lv-aurora-center: rgb(0 150 255 / 0.08);
+	--lv-text-primary: #ffffff;
+	--lv-text-secondary: rgb(255 255 255 / 0.72);
+
+	/* shadcn semantic tokens mapped to Lumina palette */
+	--background: var(--lv-background-base);
+	--foreground: var(--lv-text-primary);
+	--card: var(--lv-surface);
+	--card-foreground: var(--lv-text-primary);
+	--popover: #0c1428;
+	--popover-foreground: var(--lv-text-primary);
+	--primary: var(--lv-primary);
+	--primary-foreground: #001018;
+	--secondary: var(--lv-secondary);
+	--secondary-foreground: var(--lv-text-primary);
+	--muted: rgb(255 255 255 / 0.06);
+	--muted-foreground: var(--lv-text-secondary);
+	--accent: var(--lv-accent);
+	--accent-foreground: #1a1200;
+	--destructive: #ef4444;
+	--border: var(--lv-surface-stroke);
+	--input: var(--lv-surface-stroke);
+	--ring: var(--lv-primary);
+	--radius: 0.625rem;
+}
+
+@theme inline {
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: calc(var(--radius) + 4px);
+
+	--color-lv-primary: var(--lv-primary);
+	--color-lv-accent: var(--lv-accent);
+	--color-lv-background: var(--lv-background-base);
+	--color-lv-surface: var(--lv-surface);
+}
+
+.lv-aurora-bg {
+	background-color: var(--lv-background-base);
+	background-image:
+		radial-gradient(ellipse 80% 50% at 50% -10%, var(--lv-aurora-top), transparent),
+		radial-gradient(ellipse 60% 40% at 80% 100%, var(--lv-aurora-bottom), transparent),
+		radial-gradient(ellipse 50% 30% at 20% 60%, var(--lv-aurora-center), transparent);
+}

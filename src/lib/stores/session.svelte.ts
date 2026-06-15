@@ -1,0 +1,275 @@
+import { browser } from '$app/environment';
+import { createApiClient, type ApiClient } from '$lib/api/client';
+import { APIError, apiErrorMessage, isAPIError } from '$lib/api/errors';
+import { TokenRefreshCoordinator } from '$lib/api/refresh-coordinator';
+import { getEffectiveApiBaseUrl } from '$lib/settings/api-base-url';
+import {
+	MFA_CHALLENGE_STORAGE_KEY,
+	ME_REFRESH_INTERVAL_MS,
+	type LoginAuthResponse,
+	type MeResponse,
+	type SignInResult,
+	type VaultStatusResponse
+} from '$lib/types/auth';
+import type { AuthResponse } from '$lib/types/auth';
+import type { PairingPollResponse, PairingStartResponse } from '$lib/types/pairing';
+
+const REFRESH_STORAGE_KEY = 'lv_refresh_token';
+const sharedRefreshCoordinator = new TokenRefreshCoordinator();
+
+class SessionStore {
+	accessToken = $state<string | null>(null);
+	refreshToken = $state<string | null>(null);
+	userId = $state<string | null>(null);
+	email = $state<string | null>(null);
+	username = $state<string | null>(null);
+	vaultInitialized = $state(false);
+	mfaChallengeId = $state<string | null>(null);
+	isHydrated = $state(false);
+	bootstrapComplete = $state(false);
+
+	private lastMeFetchAt: number | null = null;
+	private client: ApiClient | null = null;
+
+	constructor() {
+		if (browser) {
+			this.refreshToken = sessionStorage.getItem(REFRESH_STORAGE_KEY);
+			this.mfaChallengeId = sessionStorage.getItem(MFA_CHALLENGE_STORAGE_KEY);
+		}
+	}
+
+	get isAuthenticated(): boolean {
+		return Boolean(this.accessToken);
+	}
+
+	get api(): ApiClient {
+		if (!this.client) {
+			this.client = createApiClient({
+				baseUrl: getEffectiveApiBaseUrl(),
+				tokenProvider: () => this.accessToken,
+				refreshHandler: () => this.refreshIfNeeded(),
+				onAuthFailure: () => {
+					void this.signOut();
+				},
+				onPaymentRequired: () => {
+					// Phase 1A stub — paywall UI arrives in a later phase.
+				},
+				refreshCoordinator: sharedRefreshCoordinator
+			});
+		}
+		return this.client;
+	}
+
+	resetApiClient(): void {
+		this.client = null;
+	}
+
+	private unauthenticatedApi(): ApiClient {
+		return createApiClient({ tokenProvider: () => null });
+	}
+
+	hydrateFromStorage(): void {
+		if (!browser || this.isHydrated) return;
+		this.refreshToken = sessionStorage.getItem(REFRESH_STORAGE_KEY);
+		this.mfaChallengeId = sessionStorage.getItem(MFA_CHALLENGE_STORAGE_KEY);
+		this.isHydrated = true;
+	}
+
+	async bootstrap(): Promise<void> {
+		if (!browser) {
+			this.bootstrapComplete = true;
+			return;
+		}
+		if (this.bootstrapComplete) return;
+
+		this.hydrateFromStorage();
+
+		if (this.refreshToken && !this.accessToken) {
+			try {
+				await this.refreshIfNeeded();
+				await this.refreshCurrentUserIfNeeded(true);
+			} catch {
+				this.clearLocalSession();
+			}
+		}
+
+		this.bootstrapComplete = true;
+	}
+
+	handleAuthSuccess(response: AuthResponse): void {
+		this.accessToken = response.accessToken || null;
+		this.refreshToken = response.refreshToken ?? null;
+		this.userId = response.userId;
+		this.email = response.email ?? null;
+		this.username = response.username ?? null;
+		this.vaultInitialized = response.vaultInitialized;
+		this.clearMfaChallenge();
+
+		if (browser && this.refreshToken) {
+			sessionStorage.setItem(REFRESH_STORAGE_KEY, this.refreshToken);
+		}
+	}
+
+	handlePairingSuccess(poll: PairingPollResponse): void {
+		if (!poll.approved || !poll.accessToken || !poll.userId) return;
+		this.handleAuthSuccess({
+			accessToken: poll.accessToken,
+			refreshToken: poll.refreshToken ?? '',
+			userId: poll.userId,
+			email: poll.email,
+			expiresIn: poll.expiresIn,
+			vaultInitialized: poll.vaultInitialized ?? false
+		});
+	}
+
+	async signIn(email: string, password: string): Promise<SignInResult> {
+		const response = await this.unauthenticatedApi().request<LoginAuthResponse>('/v1/auth/login', {
+			method: 'POST',
+			body: { email, password },
+			requiresAuth: false,
+			skipsAuthRefresh: true
+		});
+
+		if (response.mfaRequired) {
+			const challengeId = response.mfaChallengeId;
+			if (!challengeId) {
+				throw APIError.decodingFailed(new Error('MFA required but challenge id missing'));
+			}
+			this.mfaChallengeId = challengeId;
+			if (browser) {
+				sessionStorage.setItem(MFA_CHALLENGE_STORAGE_KEY, challengeId);
+			}
+			return { kind: 'mfaRequired', challengeId };
+		}
+
+		this.handleAuthSuccess(response);
+		return { kind: 'success' };
+	}
+
+	async verifyMfa(code: string): Promise<void> {
+		const challengeId = this.mfaChallengeId;
+		if (!challengeId) {
+			throw new Error('Missing MFA challenge. Please sign in again.');
+		}
+
+		const response = await this.unauthenticatedApi().request<AuthResponse>('/v1/auth/mfa/verify', {
+			method: 'POST',
+			body: { challengeId, code },
+			requiresAuth: false,
+			skipsAuthRefresh: true
+		});
+
+		this.handleAuthSuccess(response);
+	}
+
+	async startPairing(): Promise<PairingStartResponse> {
+		return this.unauthenticatedApi().request<PairingStartResponse>('/v1/auth/pairing/start', {
+			method: 'POST',
+			requiresAuth: false,
+			skipsAuthRefresh: true
+		});
+	}
+
+	async pollPairing(pairingId: string): Promise<PairingPollResponse> {
+		return this.unauthenticatedApi().request<PairingPollResponse>(`/v1/auth/pairing/${pairingId}`, {
+			requiresAuth: false,
+			skipsAuthRefresh: true
+		});
+	}
+
+	async refreshIfNeeded(): Promise<string> {
+		const token =
+			this.refreshToken ?? (browser ? sessionStorage.getItem(REFRESH_STORAGE_KEY) : null);
+		if (!token) throw APIError.unauthorized();
+
+		const response = await this.unauthenticatedApi().request<AuthResponse>('/v1/auth/refresh', {
+			method: 'POST',
+			body: { refreshToken: token },
+			requiresAuth: false,
+			skipsAuthRefresh: true
+		});
+
+		this.handleAuthSuccess(response);
+		if (!response.accessToken) throw APIError.unauthorized();
+		return response.accessToken;
+	}
+
+	async refreshCurrentUserIfNeeded(force = false): Promise<void> {
+		if (!this.isAuthenticated) return;
+
+		const now = Date.now();
+		if (
+			!force &&
+			this.lastMeFetchAt != null &&
+			now - this.lastMeFetchAt < ME_REFRESH_INTERVAL_MS
+		) {
+			return;
+		}
+
+		try {
+			const me = await this.api.request<MeResponse>('/v1/auth/me');
+			this.lastMeFetchAt = now;
+			if (this.userId !== me.userId) this.userId = me.userId;
+			if (this.email !== me.email) this.email = me.email;
+			if (this.username !== me.username) this.username = me.username;
+		} catch (error) {
+			if (isAPIError(error) && error.kind === 'unauthorized') return;
+			// Network / 5xx — keep stale profile (iOS parity).
+		}
+	}
+
+	async createVault(): Promise<VaultStatusResponse> {
+		const status = await this.api.request<VaultStatusResponse>('/v1/vault/create', {
+			method: 'POST',
+			body: {}
+		});
+		this.vaultInitialized = status.initialized;
+		return status;
+	}
+
+	async signOut(): Promise<void> {
+		const refresh = this.refreshToken;
+		if (refresh && this.accessToken) {
+			try {
+				await this.api.request<void>('/v1/auth/logout', {
+					method: 'POST',
+					body: { refreshToken: refresh }
+				});
+			} catch {
+				// Best-effort logout; always clear local session.
+			}
+		}
+
+		this.clearLocalSession();
+	}
+
+	clearLocalSession(): void {
+		this.accessToken = null;
+		this.refreshToken = null;
+		this.userId = null;
+		this.email = null;
+		this.username = null;
+		this.vaultInitialized = false;
+		this.lastMeFetchAt = null;
+		this.clearMfaChallenge();
+
+		if (browser) {
+			sessionStorage.removeItem(REFRESH_STORAGE_KEY);
+		}
+	}
+
+	private clearMfaChallenge(): void {
+		this.mfaChallengeId = null;
+		if (browser) {
+			sessionStorage.removeItem(MFA_CHALLENGE_STORAGE_KEY);
+		}
+	}
+
+	formatError(error: unknown): string {
+		if (isAPIError(error)) return apiErrorMessage(error);
+		if (error instanceof Error) return error.message;
+		return 'Something went wrong.';
+	}
+}
+
+export const session = new SessionStore();

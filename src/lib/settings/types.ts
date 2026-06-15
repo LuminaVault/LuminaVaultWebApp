@@ -1,0 +1,57 @@
+import type { components } from '$lib/types/generated/api';
+
+export type ProviderID = components['schemas']['ProviderID'];
+export type LLMBrainMode = components['schemas']['LLMBrainMode'];
+export type LLMPreferencesGetResponse = components['schemas']['LLMPreferencesGetResponse'];
+export type LLMPreferencesPutRequest = components['schemas']['LLMPreferencesPutRequest'];
+export type ModelRouteDTO = components['schemas']['ModelRouteDTO'];
+export type ProviderCredentialDTO = components['schemas']['ProviderCredentialDTO'];
+export type HermesConfigGetResponse = components['schemas']['HermesConfigGetResponse'];
+export type HermesGatewayCatalogEntry = components['schemas']['HermesGatewayCatalogEntry'];
+export type HermesGatewayStatus = components['schemas']['HermesGatewayStatus'];
+export type HermesGatewayApplyJobStatus = components['schemas']['HermesGatewayApplyJobStatus'];
+export type HermesGatewayApplyStep = components['schemas']['HermesGatewayApplyStep'];
+
+export const MANAGED_DEFAULT_PROVIDER: ProviderID = 'openRouter';
+export const MANAGED_DEFAULT_MODEL = 'qwen/qwen-2.5-72b-instruct';
+
+export const PROVIDER_OPTIONS: { id: ProviderID; label: string }[] = [
+	{ id: 'anthropic', label: 'Anthropic' },
+	{ id: 'openai', label: 'OpenAI' },
+	{ id: 'openRouter', label: 'OpenRouter' },
+	{ id: 'gemini', label: 'Gemini' },
+	{ id: 'xai', label: 'xAI' },
+	{ id: 'nvidia', label: 'NVIDIA' },
+	{ id: 'nous', label: 'Nous' },
+	{ id: 'ollama', label: 'Ollama' }
+];
+
+export function providerLabel(id: ProviderID): string {
+	return PROVIDER_OPTIONS.find((p) => p.id === id)?.label ?? id;
+}
+
+export function gatewayStatusLabel(status: HermesGatewayStatus): string {
+	switch (status) {
+		case 'not_configured':
+			return 'Off';
+		case 'configured':
+			return 'Configured';
+		case 'verified':
+			return 'Verified';
+		case 'error':
+			return 'Error';
+	}
+}
+
+export function gatewayStatusClass(status: HermesGatewayStatus): string {
+	switch (status) {
+		case 'verified':
+			return 'border-green-500/40 bg-green-500/10 text-green-300';
+		case 'configured':
+			return 'border-blue-500/40 bg-blue-500/10 text-blue-300';
+		case 'error':
+			return 'border-red-500/40 bg-red-500/10 text-red-300';
+		default:
+			return 'border-border text-muted-foreground';
+	}
+}

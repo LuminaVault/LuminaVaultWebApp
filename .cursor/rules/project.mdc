@@ -1,0 +1,57 @@
+---
+description: LuminaVaultWebApp — SvelteKit web client conventions
+alwaysApply: true
+---
+
+# LuminaVaultWebApp
+
+Svelte 5 + SvelteKit companion web app. Deploy target: Cloudflare (`@sveltejs/adapter-cloudflare`, Wrangler).
+
+**Implementation plan:** `docs/PHASED-PLAN.md` — execute one phase per session; do not skip Phase 0 doc reads.
+
+## Sibling repos
+
+| Repo | Role |
+| --- | --- |
+| `LuminaVaultServer` | REST API (`/v1/*` from `Sources/AppAPI/openapi.yaml`) |
+| `LuminaVaultClient` | iOS UX parity + assets (`Assets.xcassets/Lumina/`) |
+| `LuminaVaultShared` | Swift DTOs (reference when OpenAPI is incomplete) |
+
+Do not invent parallel API shapes — extend the server OpenAPI spec if the web app needs new endpoints.
+
+## Architecture (Phase 1)
+
+- Browser calls API **directly** with Bearer JWT (`PUBLIC_API_BASE_URL`). Do not proxy SSE through Workers.
+- Chat/gateway SSE: `fetch` + byte-level parser in `lib/api/sse.ts` (port iOS `SSEFrameParser`). **No `EventSource` for POST streams.**
+- Auth: client-side session store; access token in memory, refresh in `sessionStorage`.
+- Hermes config PUT body uses **camelCase** (server contract).
+- Reuse iOS brand assets from `LuminaVaultClient/.../Assets.xcassets/Lumina/` → `static/`.
+- Design: desktop-first, dark cyan/gold (`LVPalette.swift` → `lib/theme/palette.css`).
+
+## Stack
+
+- **Svelte 5** runes (`$state`, `$derived`, `$effect`) — not legacy `$:` reactivity.
+- **Tailwind CSS 4** via `@tailwindcss/vite`.
+- **Components:** shadcn-svelte (add as needed).
+- **Types:** `openapi-typescript` from server `openapi.yaml` + hand types for pairing/SSE gaps.
+- **i18n:** Paraglide (`@inlang/paraglide-js`).
+
+## Commands
+
+```bash
+npm run dev          # local dev
+npm run check        # svelte-check + wrangler types
+npm run lint         # prettier + eslint
+npm run test         # vitest + playwright
+npm run generate:api # (add) openapi-typescript → src/lib/types/generated/
+```
+
+## Svelte authoring
+
+When writing or reviewing `.svelte` files, use the Svelte MCP server: `list-sections` → `get-documentation` for relevant topics, then `svelte-autofixer` until clean.
+
+## Scope
+
+- Keep secrets in Cloudflare env bindings / Wrangler secrets — never commit them.
+- Storybook: `src/stories/`. Production routes: `src/routes/`.
+- CORS: web origin must be in server `CORS_ALLOWEDORIGINS` (see `LUMINAVAULT_DEPLOYMENT_CONFIG_GUIDE.md`).

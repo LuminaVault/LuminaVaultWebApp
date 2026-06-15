@@ -1,0 +1,54 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import ConversationList from '$lib/components/chat/ConversationList.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import {
+		Sheet,
+		SheetContent,
+		SheetHeader,
+		SheetTitle
+	} from '$lib/components/ui/sheet';
+	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
+	import { Menu } from '@lucide/svelte';
+
+	let { children } = $props();
+	let sheetOpen = $state(false);
+
+	onMount(() => {
+		void conversationsListVm.load();
+	});
+</script>
+
+<div class="-mx-4 -mb-6 flex min-h-[calc(100dvh-5.5rem)] flex-col md:-mx-6">
+	<div class="flex min-h-0 flex-1 overflow-hidden">
+		<aside class="border-border hidden w-72 shrink-0 border-r bg-black/10 md:block">
+			<ConversationList />
+		</aside>
+
+		<div class="flex min-w-0 flex-1 flex-col">
+			<div class="border-border flex items-center gap-2 border-b px-4 py-2 md:px-6">
+				<Button
+					variant="outline"
+					size="icon-sm"
+					class="md:hidden"
+					aria-label="Open conversations"
+					onclick={() => (sheetOpen = true)}
+				>
+					<Menu class="size-4" />
+				</Button>
+				<p class="text-sm font-medium">Think</p>
+			</div>
+
+			{@render children()}
+		</div>
+	</div>
+</div>
+
+<Sheet bind:open={sheetOpen}>
+	<SheetContent side="left" class="w-80 p-0">
+		<SheetHeader class="sr-only">
+			<SheetTitle>Conversations</SheetTitle>
+		</SheetHeader>
+		<ConversationList onSelect={() => (sheetOpen = false)} />
+	</SheetContent>
+</Sheet>
