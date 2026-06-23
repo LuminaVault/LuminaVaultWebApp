@@ -98,6 +98,7 @@ export class HermesConfigViewModel {
 			};
 			const config = await this.api.request<HermesConfigGetResponse>('/v1/settings/hermes', {
 				method: 'PUT',
+				bodyEncoding: 'json',
 				body
 			});
 			this.viewState = { kind: 'configured', config };
