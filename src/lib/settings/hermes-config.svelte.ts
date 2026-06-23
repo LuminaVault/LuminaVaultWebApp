@@ -117,7 +117,10 @@ export class HermesConfigViewModel {
 			const result = await this.api.request<{ verifiedAt: string }>('/v1/settings/hermes/test', {
 				method: 'POST'
 			});
-			this.testMessage = `Verified ${new Date(result.verifiedAt).toLocaleString()}.`;
+			this.testMessage = `Verified ${new Intl.DateTimeFormat(undefined, {
+				dateStyle: 'short',
+				timeStyle: 'short'
+			}).format(Date.parse(result.verifiedAt))}.`;
 			await this.load();
 		} catch (err) {
 			this.error = formatSettingsError(err, 'Hermes test failed.');
