@@ -15,6 +15,7 @@ export type PaymentRequiredHandler = (
 export interface RequestOptions {
 	method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	body?: unknown;
+	bodyEncoding?: 'hvJson' | 'json';
 	requiresAuth?: boolean;
 	skipsAuthRefresh?: boolean;
 	idempotencyKey?: string;
@@ -217,7 +218,10 @@ export class ApiClient {
 		let body: string | undefined;
 		if (options.body !== undefined) {
 			try {
-				body = encodeHvJson(options.body);
+				body =
+					options.bodyEncoding === 'json'
+						? JSON.stringify(options.body)
+						: encodeHvJson(options.body);
 			} catch (cause) {
 				throw APIError.encodingFailed(cause);
 			}
