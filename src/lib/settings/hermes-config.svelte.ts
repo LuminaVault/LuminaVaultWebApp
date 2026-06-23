@@ -3,6 +3,7 @@ import { isAPIError } from '$lib/api/errors';
 import { formatSettingsError } from '$lib/settings/errors';
 import type { HermesConfigGetResponse } from '$lib/settings/types';
 import { session } from '$lib/stores/session.svelte';
+import type { RequestOptions } from '$lib/api/client';
 
 export type HermesAuthMode = 'none' | 'bearer' | 'basic';
 
@@ -11,6 +12,10 @@ export type HermesViewState =
 	| { kind: 'empty' }
 	| { kind: 'configured'; config: HermesConfigGetResponse }
 	| { kind: 'editing'; config: HermesConfigGetResponse | null };
+
+export interface HermesConfigApi {
+	request<T>(path: string, options?: RequestOptions): Promise<T>;
+}
 
 export class HermesConfigViewModel {
 	viewState = $state<HermesViewState>({ kind: 'loading' });
@@ -24,11 +29,13 @@ export class HermesConfigViewModel {
 	basicUsername = $state('');
 	basicPassword = $state('');
 
+	constructor(private readonly api: HermesConfigApi = session.api) {}
+
 	async load(): Promise<void> {
 		this.viewState = { kind: 'loading' };
 		this.error = null;
 		try {
-			const config = await session.api.request<HermesConfigGetResponse>('/v1/settings/hermes');
+			const config = await this.api.request<HermesConfigGetResponse>('/v1/settings/hermes');
 			this.viewState = { kind: 'configured', config };
 		} catch (err) {
 			if (isAPIError(err) && err.kind === 'httpError' && err.statusCode === 404) {
@@ -79,11 +86,17 @@ export class HermesConfigViewModel {
 		this.isWorking = true;
 		this.error = null;
 		try {
+			const authHeader = this.buildAuthHeader();
+			if (this.wouldDropExistingAuthHeader(authHeader)) {
+				this.error =
+					'Enter the Hermes authentication credentials again, or choose None to remove authentication.';
+				return;
+			}
 			const body = {
 				baseUrl: this.baseUrlInput.trim(),
-				authHeader: this.buildAuthHeader()
+				authHeader: this.authMode === 'none' ? '' : authHeader
 			};
-			const config = await session.api.request<HermesConfigGetResponse>('/v1/settings/hermes', {
+			const config = await this.api.request<HermesConfigGetResponse>('/v1/settings/hermes', {
 				method: 'PUT',
 				body
 			});
@@ -101,7 +114,7 @@ export class HermesConfigViewModel {
 		this.error = null;
 		this.testMessage = null;
 		try {
-			const result = await session.api.request<{ verifiedAt: string }>('/v1/settings/hermes/test', {
+			const result = await this.api.request<{ verifiedAt: string }>('/v1/settings/hermes/test', {
 				method: 'POST'
 			});
 			this.testMessage = `Verified ${new Date(result.verifiedAt).toLocaleString()}.`;
@@ -117,7 +130,7 @@ export class HermesConfigViewModel {
 		this.isWorking = true;
 		this.error = null;
 		try {
-			await session.api.request<Record<string, never>>('/v1/settings/hermes', { method: 'DELETE' });
+			await this.api.request<Record<string, never>>('/v1/settings/hermes', { method: 'DELETE' });
 			this.viewState = { kind: 'empty' };
 			this.testMessage = 'Disconnected — using managed Hermes.';
 		} catch (err) {
@@ -126,8 +139,13 @@ export class HermesConfigViewModel {
 			this.isWorking = false;
 		}
 	}
+
+	private wouldDropExistingAuthHeader(authHeader: string | undefined): boolean {
+		const existing = this.viewState.kind === 'editing' ? this.viewState.config : null;
+		return existing?.hasAuthHeader === true && this.authMode !== 'none' && authHeader === undefined;
+	}
 }
 
-export function createHermesConfigViewModel(): HermesConfigViewModel {
-	return new HermesConfigViewModel();
+export function createHermesConfigViewModel(api?: HermesConfigApi): HermesConfigViewModel {
+	return new HermesConfigViewModel(api);
 }
