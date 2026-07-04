@@ -58,7 +58,7 @@
 					Hey {vm.displayName}
 				</h1>
 				<p class="text-muted-foreground mt-2 max-w-prose text-sm leading-relaxed">
-					Your second brain is online. Dashboard cards load independently — one failure won't blank
+					Your infra brain is online. Dashboard cards load independently — one failure won't blank
 					the page.
 				</p>
 				<div class="mt-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">

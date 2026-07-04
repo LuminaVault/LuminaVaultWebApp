@@ -9,7 +9,7 @@
 		<img src="/brand/winged-scroll-vault.webp" alt="" class="size-16 drop-shadow-lg" />
 		<div>
 			<h1 class="text-2xl font-semibold tracking-[-0.02em] text-primary lv-display">LuminaVault</h1>
-			<p class="text-muted-foreground text-sm">Your brain, everywhere.</p>
+			<p class="text-muted-foreground text-sm">Infra brain for AI agents.</p>
 		</div>
 	</div>
 
