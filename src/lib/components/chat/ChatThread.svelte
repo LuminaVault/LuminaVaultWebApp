@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fly } from 'svelte/transition';
 	import ChatMessageBubble from '$lib/components/chat/ChatMessageBubble.svelte';
 	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
@@ -33,14 +34,14 @@
 			{#if vm.isLoading}
 				<p class="text-muted-foreground text-sm">Loading conversation…</p>
 			{:else if showEmpty}
-				<div class="flex flex-col items-center gap-6 py-8 text-center">
+				<div class="flex flex-col items-center gap-6 py-8 text-center" transition:fly={{ y: 12, duration: 280 }}>
 					<img
-						src="/brand/hermie-hero.png"
+						src="/brand/hermie-hero.webp"
 						alt=""
 						class="size-24 drop-shadow-[0_0_24px_rgb(0_212_255/0.35)]"
 					/>
 					<div>
-						<h2 class="text-xl font-semibold">{emptyHeadline}</h2>
+						<h2 class="text-xl font-semibold lv-display">{emptyHeadline}</h2>
 						<p class="text-muted-foreground mt-2 max-w-md text-sm">{emptySupporting}</p>
 					</div>
 					{#if suggestions.length > 0}

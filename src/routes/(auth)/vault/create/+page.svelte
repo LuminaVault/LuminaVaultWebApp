@@ -21,7 +21,7 @@
 </script>
 
 <div class="flex flex-col gap-6 text-center">
-	<img src="/brand/hermie-hero.png" alt="" class="mx-auto size-24" />
+	<img src="/brand/hermie-hero.webp" alt="" class="mx-auto size-24" />
 
 	<div>
 		<h2 class="text-lg font-semibold">Create your vault</h2>

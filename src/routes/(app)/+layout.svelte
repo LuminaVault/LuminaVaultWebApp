@@ -13,10 +13,10 @@
 	let ready = $state(false);
 
 	const navItems = [
-		{ href: '/home', label: 'Home', icon: '/icons/tab/home.png' },
-		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.png' },
-		{ href: '/chat', label: 'Think', icon: '/icons/tab/think.png' },
-		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.png' }
+		{ href: '/home', label: 'Home', icon: '/icons/tab/home.webp' },
+		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp' },
+		{ href: '/chat', label: 'Think', icon: '/icons/tab/think.webp' },
+		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp' }
 	] as const;
 
 	onMount(() => {
@@ -57,9 +57,9 @@
 			class="border-border hidden w-64 shrink-0 flex-col border-r bg-black/20 backdrop-blur-md md:flex"
 		>
 			<div class="border-border flex items-center gap-3 border-b px-4 py-5">
-				<img src="/brand/winged-scroll-vault.png" alt="" class="size-10" />
+				<img src="/brand/winged-scroll-vault.webp" alt="" class="size-10" />
 				<div>
-					<p class="text-sm font-semibold tracking-wide text-primary">LuminaVault</p>
+					<p class="text-sm font-semibold tracking-wide text-primary lv-display">LuminaVault</p>
 					<p class="text-muted-foreground truncate text-xs">{session.email ?? 'Signed in'}</p>
 				</div>
 			</div>
@@ -87,12 +87,12 @@
 				class="border-border flex items-center justify-between border-b bg-black/10 px-4 py-3 backdrop-blur-sm md:px-6"
 			>
 				<div class="flex items-center gap-2 md:hidden">
-					<img src="/brand/winged-scroll-vault.png" alt="" class="size-8" />
+					<img src="/brand/winged-scroll-vault.webp" alt="" class="size-8" />
 					<span class="font-medium text-primary">LuminaVault</span>
 				</div>
-			<Badge variant="outline" class="border-primary/40 text-primary hidden md:inline-flex">
-				Home
-			</Badge>
+				<Badge variant="outline" class="border-primary/40 text-primary hidden md:inline-flex">
+					Home
+				</Badge>
 				<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
 			</header>
 
