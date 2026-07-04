@@ -1,5 +1,3 @@
-import type { User, Session } from 'better-auth';
-
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 declare global {
@@ -11,10 +9,8 @@ declare global {
 			cf?: IncomingRequestCfProperties;
 		}
 
-		interface Locals {
-			user?: User;
-			session?: Session;
-		}
+		// Locals intentionally empty — auth is bearer-token against the LuminaVault API,
+		// not server-side sessions (better-auth removed, audit W5).
 
 		// interface Error {}
 		// interface PageData {}

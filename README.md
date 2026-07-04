@@ -140,4 +140,3 @@ JWT: access token in memory; refresh token in `sessionStorage`. Guards in `src/r
 - Deployment index: `../LUMINAVAULT_DEPLOYMENT_CONFIG_GUIDE.md`
 - Server config & CORS detail: `../LuminaVaultServer/docs/CONFIG.md`, `../LuminaVaultServer/docs/integration.md`
 - Asset copy (tab icons, brand): `docs/ASSETS.md`
-# LuminaVaultWebApp

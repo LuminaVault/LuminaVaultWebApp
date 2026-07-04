@@ -8,4 +8,27 @@ body {
 	min-height: 100%;
 	background: var(--lv-background-base);
 	color: var(--lv-text-primary);
+	font-family: var(--lv-font-body);
+}
+
+/* Distinctive vault typography defaults — avoid generic dashboard look */
+h1,
+h2,
+h3,
+.lv-display {
+	font-family: var(--lv-font-display);
+	font-weight: 600;
+	letter-spacing: -0.015em;
+}
+
+h1 {
+	font-size: 1.85rem;
+	line-height: 1.05;
+}
+h2 {
+	font-size: 1.35rem;
+}
+h3 {
+	font-size: 1.1rem;
+	letter-spacing: -0.01em;
 }

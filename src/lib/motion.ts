@@ -1,0 +1,101 @@
+/**
+ * LuminaVault motion primitives
+ * Svelte 5 native + CSS. No external "motion" library.
+ * Focus: high-impact staggered entrances, springy interactions, respectful reduced-motion.
+ *
+ * Usage examples:
+ *   import { createStagger, flyUp, springHover } from '$lib/motion';
+ *   <div transition:flyUp={{ delay: createStagger(i) }} >
+ */
+import { prefersReducedMotion } from 'svelte/motion';
+import { cubicOut, quintOut } from 'svelte/easing';
+import type { TransitionConfig } from 'svelte/transition';
+
+export const MOTION = {
+	fast: 120,
+	base: 220,
+	slow: 380,
+	staggerStep: 55
+} as const;
+
+/** Respect OS setting centrally. Use in transition params. */
+export function shouldReduceMotion(): boolean {
+	return prefersReducedMotion.current;
+}
+
+/** Calculate staggered delay for lists/grids. High-impact page load pattern. */
+export function createStagger(index: number, step = MOTION.staggerStep, base = 0): number {
+	return base + index * step;
+}
+
+/** Gentle fly-up entrance (preferred for cards, messages). */
+export function flyUp(
+	node: HTMLElement,
+	params: { delay?: number; duration?: number; y?: number } = {}
+): TransitionConfig {
+	if (shouldReduceMotion()) {
+		return { duration: 0 };
+	}
+	const { delay = 0, duration = MOTION.base, y = 18 } = params;
+	return {
+		delay,
+		duration,
+		easing: cubicOut,
+		css: (t) => {
+			const p = 1 - t;
+			return `transform: translateY(${p * y}px); opacity: ${t};`;
+		}
+	};
+}
+
+/** Subtle scale + fade (good for modals, emphasis). */
+export function scaleFade(
+	node: HTMLElement,
+	params: { delay?: number; duration?: number; startScale?: number } = {}
+): TransitionConfig {
+	if (shouldReduceMotion()) return { duration: 0 };
+	const { delay = 0, duration = MOTION.base, startScale = 0.96 } = params;
+	return {
+		delay,
+		duration,
+		easing: quintOut,
+		css: (t) => {
+			const s = startScale + (1 - startScale) * t;
+			return `transform: scale(${s}); opacity: ${t};`;
+		}
+	};
+}
+
+/** Directional slide for chat: positive x = from right (user). */
+export function slideInX(
+	node: HTMLElement,
+	params: { delay?: number; duration?: number; x?: number } = {}
+): TransitionConfig {
+	if (shouldReduceMotion()) return { duration: 0 };
+	const { delay = 0, duration = MOTION.base, x = 24 } = params;
+	return {
+		delay,
+		duration,
+		easing: cubicOut,
+		css: (t) => {
+			const p = 1 - t;
+			return `transform: translateX(${p * x}px); opacity: ${t};`;
+		}
+	};
+}
+
+/** Tiny spring-like hover lift helper (attach to style or use with Spring in component). */
+export const hoverLift = {
+	transition:
+		'transform var(--lv-motion-fast) cubic-bezier(0.2, 0, 0, 1), box-shadow var(--lv-motion-base) ease',
+	'&:hover': {
+		transform: 'translateY(-1px)'
+	}
+};
+
+/** Spring-friendly defaults for svelte/motion Spring usage in components. */
+export const springPresets = {
+	soft: { stiffness: 0.1, damping: 0.8, precision: 0.001 },
+	snappy: { stiffness: 0.22, damping: 0.7, precision: 0.001 },
+	progress: { stiffness: 0.08, damping: 0.65, precision: 0.001 }
+} as const;

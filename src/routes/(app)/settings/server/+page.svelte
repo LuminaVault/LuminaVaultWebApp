@@ -7,6 +7,7 @@
 	import {
 		getApiBaseUrlOverride,
 		getEffectiveApiBaseUrl,
+		isValidApiBaseUrl,
 		probeHealth,
 		setApiBaseUrlOverride
 	} from '$lib/settings/api-base-url';
@@ -24,6 +25,10 @@
 		const trimmed = urlInput.trim();
 		if (!trimmed) {
 			error = 'Enter a valid http:// or https:// URL.';
+			return;
+		}
+		if (!isValidApiBaseUrl(trimmed)) {
+			error = 'Use an absolute https:// URL (http:// is allowed only for localhost/private hosts).';
 			return;
 		}
 

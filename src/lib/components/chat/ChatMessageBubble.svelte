@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { fly } from 'svelte/transition';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
 	import type { ChatMessage } from '$lib/chat/types';
+	import { slideInX } from '$lib/motion';
 
 	let {
 		message,
@@ -18,6 +20,7 @@
 <div class="flex w-full flex-col gap-2">
 	<article class="flex w-full {isUser ? 'justify-end' : 'justify-start'}">
 		<div
+			transition:slideInX={{ x: isUser ? 22 : -22, delay: 20 }}
 			class="max-w-[min(100%,42rem)] rounded-2xl px-4 py-3 text-sm leading-relaxed {isUser
 				? 'bg-primary/15 border-primary/30 border text-foreground'
 				: 'bg-card/80 border-border/70 border'}"
@@ -49,9 +52,10 @@
 
 	{#if message.followUps && message.followUps.length > 0 && onFollowUp}
 		<div class="flex flex-wrap gap-2 {isUser ? 'justify-end' : 'justify-start'}">
-			{#each message.followUps as suggestion (suggestion)}
+			{#each message.followUps as suggestion, i (suggestion)}
 				<button
 					type="button"
+					transition:fly={{ delay: 80 + i * 35, y: 6, duration: 160 }}
 					class="border-border hover:border-primary/40 hover:bg-primary/10 rounded-full border px-3 py-1 text-xs transition-colors"
 					onclick={() => onFollowUp(suggestion)}
 				>

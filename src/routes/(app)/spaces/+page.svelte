@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
+	import { fly } from 'svelte/transition';
 	import SpaceCard from '$lib/components/spaces/SpaceCard.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
@@ -14,6 +15,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { ALL_CATEGORIES_SLUG, DELETE_SPACE_MESSAGE } from '$lib/spaces/constants';
 	import { spacesVm, type SpaceDTO } from '$lib/spaces/spaces-view-model.svelte';
+	import { createStagger, flyUp } from '$lib/motion';
 	import { Plus, Search } from '@lucide/svelte';
 
 	let deleteTarget = $state<SpaceDTO | null>(null);
@@ -108,13 +110,15 @@
 		</div>
 	{:else}
 		<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-			{#each spacesVm.visibleSpaces as space (space.id)}
-				<SpaceCard
-					{space}
-					href="/spaces/{space.id}"
-					onEdit={() => goto(`/spaces/${space.id}/edit`)}
-					onDelete={() => openDelete(space)}
-				/>
+			{#each spacesVm.visibleSpaces as space, i (space.id)}
+				<div transition:flyUp={{ delay: createStagger(i, 42, 80) }}>
+					<SpaceCard
+						{space}
+						href="/spaces/{space.id}"
+						onEdit={() => goto(`/spaces/${space.id}/edit`)}
+						onDelete={() => openDelete(space)}
+					/>
+				</div>
 			{/each}
 		</div>
 	{/if}

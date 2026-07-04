@@ -17,7 +17,7 @@
 	} = $props();
 </script>
 
-<Card.Root class="border-border/80 bg-card/80 h-full backdrop-blur-sm">
+<Card.Root class="border-border/80 bg-card/80 lv-vault-surface h-full backdrop-blur-sm transition-all hover:border-primary/30 hover:lv-glow-cyan">
 	<Card.Header class="pb-2">
 		<Card.Title class="text-base">{title}</Card.Title>
 		{#if description}

@@ -23,7 +23,7 @@
 <svelte:element
 	this={href ? 'a' : 'div'}
 	{href}
-	class="border-border/80 bg-card/70 group hover:border-primary/40 relative flex h-full flex-col gap-3 rounded-2xl border p-5 backdrop-blur-sm transition-colors"
+	class="border-border/80 bg-card/70 group hover:border-primary/40 hover:lv-glow-cyan relative flex h-full flex-col gap-3 rounded-2xl border p-5 backdrop-blur-sm transition-all hover:-translate-y-[1px]"
 	style={`border-left: 3px solid ${accent}`}
 >
 	<div class="flex items-start justify-between gap-2">

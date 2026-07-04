@@ -3,6 +3,8 @@
 	import { page } from '$app/state';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
+	import * as Tabs from '$lib/components/ui/tabs';
+	import PairingPanel from '$lib/components/auth/PairingPanel.svelte';
 	import { redirectAfterAuth } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
 
@@ -10,6 +12,7 @@
 	let password = $state('');
 	let error = $state<string | null>(null);
 	let loading = $state(false);
+	let activeTab = $state('email');
 
 	async function submit(event: SubmitEvent) {
 		event.preventDefault();
@@ -28,41 +31,53 @@
 			loading = false;
 		}
 	}
+
+	async function onPairingApproved() {
+		await redirectAfterAuth(page.url.searchParams.get('redirect'));
+	}
 </script>
 
 <div class="flex flex-col gap-6">
 	<div>
-		<h2 class="text-lg font-semibold">Sign in</h2>
-		<p class="text-muted-foreground mt-1 text-sm">Use your LuminaVault email and password.</p>
+		<h2 class="text-lg font-semibold lv-display">Sign in</h2>
+		<p class="text-muted-foreground mt-1 text-sm">Access your LuminaVault brain from the web.</p>
 	</div>
 
-	<form class="flex flex-col gap-4" onsubmit={submit}>
-		<div class="flex flex-col gap-2">
-			<label class="text-sm font-medium" for="email">Email</label>
-			<Input id="email" type="email" autocomplete="email" bind:value={email} required />
-		</div>
-		<div class="flex flex-col gap-2">
-			<label class="text-sm font-medium" for="password">Password</label>
-			<Input
-				id="password"
-				type="password"
-				autocomplete="current-password"
-				bind:value={password}
-				required
-			/>
-		</div>
+	<Tabs.Root bind:value={activeTab}>
+		<Tabs.List class="grid w-full grid-cols-2">
+			<Tabs.Trigger value="email">Email</Tabs.Trigger>
+			<Tabs.Trigger value="app">LuminaVault app</Tabs.Trigger>
+		</Tabs.List>
 
-		{#if error}
-			<p class="text-destructive text-sm" role="alert">{error}</p>
-		{/if}
+		<Tabs.Content value="email" class="mt-4 flex flex-col gap-4">
+			<form class="flex flex-col gap-4" onsubmit={submit}>
+				<div class="flex flex-col gap-2">
+					<label class="text-sm font-medium" for="email">Email</label>
+					<Input id="email" type="email" autocomplete="email" bind:value={email} required />
+				</div>
+				<div class="flex flex-col gap-2">
+					<label class="text-sm font-medium" for="password">Password</label>
+					<Input
+						id="password"
+						type="password"
+						autocomplete="current-password"
+						bind:value={password}
+						required
+					/>
+				</div>
 
-		<Button type="submit" class="w-full" disabled={loading}>
-			{loading ? 'Signing in…' : 'Sign in'}
-		</Button>
-	</form>
+				{#if error}
+					<p class="text-destructive text-sm" role="alert">{error}</p>
+				{/if}
 
-	<div class="border-border flex flex-col gap-2 border-t pt-4 text-center text-sm">
-		<p class="text-muted-foreground">Prefer your phone?</p>
-		<a href="/login/pair" class="text-primary hover:underline">Sign in with the LuminaVault app</a>
-	</div>
+				<Button type="submit" class="w-full" disabled={loading}>
+					{loading ? 'Signing in…' : 'Sign in'}
+				</Button>
+			</form>
+		</Tabs.Content>
+
+		<Tabs.Content value="app" class="mt-4">
+			<PairingPanel onApproved={onPairingApproved} />
+		</Tabs.Content>
+	</Tabs.Root>
 </div>

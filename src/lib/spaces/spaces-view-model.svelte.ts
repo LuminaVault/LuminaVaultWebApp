@@ -16,7 +16,7 @@ export interface SpaceEditorPayload {
 	description?: string | null;
 }
 
-class SpacesViewModel {
+export class SpacesViewModel {
 	spaces = $state<SpaceDTO[]>([]);
 	selectedCategory = $state(ALL_CATEGORIES_SLUG);
 	searchQuery = $state('');
