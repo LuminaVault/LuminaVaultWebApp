@@ -1304,6 +1304,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/chat-preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get cross-device chat behavior preferences. */
+        get: operations["chatPreferencesGet"];
+        /** Upsert cross-device chat behavior preferences. */
+        put: operations["chatPreferencesPut"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Unified Settings connections summary. */
+        get: operations["connectionsSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/connections/test-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run the unified connection status check and record diagnostic events. */
+        post: operations["connectionsTestAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/connections/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recent unified connection diagnostic events. */
+        get: operations["connectionDiagnosticEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/onboarding": {
         parameters: {
             query?: never;
@@ -1650,6 +1719,23 @@ export interface paths {
          *     `done`. Clients should abort the read loop on either terminator.
          */
         post: operations["queryStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chat/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Primary Chats inbox summary list. */
+        get: operations["chatInbox"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -4261,6 +4347,65 @@ export interface components {
             primaryModel: string;
             fallbackChain: components["schemas"]["ModelRouteDTO"][];
         };
+        /** @enum {string} */
+        ConnectionKind: "llm_provider" | "hermes_server" | "hermes_gateway" | "linked_account" | "calendar" | "nous" | "plugin" | "server";
+        /** @enum {string} */
+        ConnectionHealth: "connected" | "needs_setup" | "degraded" | "error" | "unknown" | "testing";
+        /** @enum {string} */
+        ConnectionActionHint: "configure_provider" | "configure_hermes" | "configure_gateway" | "connect_account" | "open_plugin" | "open_server_settings" | "view_diagnostics";
+        ConnectionSummaryDTO: {
+            id: string;
+            kind: components["schemas"]["ConnectionKind"];
+            title: string;
+            subtitle?: string;
+            health: components["schemas"]["ConnectionHealth"];
+            providerID?: components["schemas"]["ProviderID"];
+            gatewayID?: components["schemas"]["HermesGatewayID"];
+            /** Format: date-time */
+            lastCheckedAt?: string;
+            statusDetail?: string;
+            actionHint?: components["schemas"]["ConnectionActionHint"];
+        };
+        ConnectionsSummaryResponse: {
+            connections: components["schemas"]["ConnectionSummaryDTO"][];
+            /** Format: date-time */
+            checkedAt?: string;
+        };
+        ConnectionTestResultDTO: {
+            id: string;
+            kind: components["schemas"]["ConnectionKind"];
+            title: string;
+            health: components["schemas"]["ConnectionHealth"];
+            ok: boolean;
+            /** Format: date-time */
+            checkedAt: string;
+            statusDetail?: string;
+            errorCode?: string;
+            errorMessage?: string;
+        };
+        ConnectionsTestAllResponse: {
+            results: components["schemas"]["ConnectionTestResultDTO"][];
+            /** Format: date-time */
+            checkedAt: string;
+        };
+        /** @enum {string} */
+        ConnectionDiagnosticSeverity: "info" | "warning" | "error";
+        ConnectionDiagnosticEventDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            occurredAt: string;
+            kind: components["schemas"]["ConnectionKind"];
+            connectionID?: string;
+            connectionTitle?: string;
+            severity: components["schemas"]["ConnectionDiagnosticSeverity"];
+            message: string;
+            code?: string;
+        };
+        ConnectionDiagnosticEventsResponse: {
+            events: components["schemas"]["ConnectionDiagnosticEventDTO"][];
+            nextCursor?: string;
+        };
         /**
          * @description Payload of the `fallback` SSE event emitted by streaming chat /
          *     query endpoints when RoutedLLMTransport advances candidates on a
@@ -4664,6 +4809,39 @@ export interface components {
         };
         MessageStreamRequest: {
             content: string;
+        };
+        /** @description Summary row for the primary Chats inbox. */
+        ChatInboxItemDTO: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            preview: string;
+            messageCount: number;
+            /** Format: date-time */
+            lastMessageAt: string;
+            /** Format: uuid */
+            workspaceID?: string;
+            sourceLabel?: string;
+            providerID?: components["schemas"]["ProviderID"];
+            model?: string;
+            pinned: boolean;
+            archived: boolean;
+        };
+        ChatInboxResponse: {
+            items: components["schemas"]["ChatInboxItemDTO"][];
+            nextCursor?: string;
+        };
+        ChatPreferencesDTO: {
+            /** @default true */
+            autoExpandThinking: boolean;
+            /** @default false */
+            sendOnReturn: boolean;
+        };
+        ChatPreferencesGetResponse: {
+            preferences: components["schemas"]["ChatPreferencesDTO"];
+        };
+        ChatPreferencesPutRequest: {
+            preferences: components["schemas"]["ChatPreferencesDTO"];
         };
         MemoGenerateRequest: {
             topic: string;
@@ -7215,6 +7393,117 @@ export interface operations {
             };
         };
     };
+    chatPreferencesGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Chat preference snapshot, defaulted when no row exists. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatPreferencesGetResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    chatPreferencesPut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatPreferencesPutRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated chat preference snapshot. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatPreferencesGetResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    connectionsSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Provider, gateway, linked-account, calendar, plugin, and server connection statuses. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsSummaryResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    connectionsTestAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Per-connection test/status results. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionsTestAllResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
+    connectionDiagnosticEvents: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recent diagnostic events, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionDiagnosticEventsResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
     onboardingGet: {
         parameters: {
             query?: never;
@@ -7796,6 +8085,30 @@ export interface operations {
                     "text/event-stream": components["schemas"]["QueryStreamEvent"];
                 };
             };
+        };
+    };
+    chatInbox: {
+        parameters: {
+            query?: {
+                limit?: number;
+                workspace?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Chat inbox items with preview, count, source, and recency metadata. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatInboxResponse"];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
         };
     };
     conversationList: {

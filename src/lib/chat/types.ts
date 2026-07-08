@@ -5,6 +5,7 @@ export type QueryHitDTO = components['schemas']['QueryHitDTO'];
 export type ProviderFallbackNoticeDTO = components['schemas']['ProviderFallbackNoticeDTO'];
 export type ConversationDTO = components['schemas']['ConversationDTO'];
 export type ConversationMessageDTO = components['schemas']['ConversationMessageDTO'];
+export type ChatInboxItemDTO = components['schemas']['ChatInboxItemDTO'];
 
 export type ChatMessageRole = 'user' | 'assistant' | 'system';
 

@@ -4,12 +4,18 @@
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
 	import { formatRelativeTime } from '$lib/dashboard/format';
-	import { MessageSquarePlus } from '@lucide/svelte';
+	import { MessageSquarePlus, Trash2 } from '@lucide/svelte';
 
 	let { onSelect }: { onSelect?: () => void } = $props();
 
-	function titleFor(conversation: { title?: string; updatedAt?: string }): string {
+	function titleFor(conversation: { title?: string }): string {
 		return conversation.title?.trim() || 'Untitled chat';
+	}
+
+	function deleteConversation(event: MouseEvent, id: string): void {
+		event.preventDefault();
+		event.stopPropagation();
+		void conversationsListVm.delete(id);
 	}
 </script>
 
@@ -25,25 +31,42 @@
 		<div class="flex flex-col gap-1 p-2">
 			{#if conversationsListVm.isLoading && conversationsListVm.conversations.length === 0}
 				<p class="text-muted-foreground px-2 py-4 text-xs">Loading…</p>
+			{:else if conversationsListVm.error}
+				<p class="text-destructive px-2 py-4 text-xs">{conversationsListVm.error}</p>
 			{:else if conversationsListVm.conversations.length === 0}
 				<p class="text-muted-foreground px-2 py-4 text-xs">No conversations yet.</p>
 			{:else}
 				{#each conversationsListVm.conversations as conversation (conversation.id)}
-					<a
-						href="/chat/{conversation.id}"
-						class="hover:bg-muted/60 block rounded-lg px-3 py-2 text-sm transition-colors {page.url.pathname ===
-						`/chat/${conversation.id}`
+					<div
+						class="group hover:bg-muted/60 flex items-start gap-2 rounded-lg px-3 py-2 text-sm transition-colors {page
+							.url.pathname === `/chat/${conversation.id}`
 							? 'bg-muted text-primary'
 							: 'text-muted-foreground'}"
-						onclick={() => onSelect?.()}
 					>
-						<p class="truncate font-medium">{titleFor(conversation)}</p>
-						{#if conversation.updatedAt}
-							<p class="text-muted-foreground mt-0.5 text-xs">
-								{formatRelativeTime(conversation.updatedAt)}
+						<a href="/chat/{conversation.id}" class="min-w-0 flex-1" onclick={() => onSelect?.()}>
+							<div class="flex items-center justify-between gap-2">
+								<p class="truncate font-medium">{titleFor(conversation)}</p>
+								<p class="text-muted-foreground shrink-0 text-[0.68rem]">
+									{formatRelativeTime(conversation.lastMessageAt)}
+								</p>
+							</div>
+							{#if conversation.preview}
+								<p class="mt-1 line-clamp-2 text-xs">{conversation.preview}</p>
+							{/if}
+							<p class="text-muted-foreground mt-1 flex items-center gap-2 text-[0.68rem]">
+								<span>{conversation.sourceLabel ?? 'Lumina'}</span>
+								<span>{conversation.messageCount} messages</span>
 							</p>
-						{/if}
-					</a>
+						</a>
+						<button
+							type="button"
+							class="text-muted-foreground hover:text-destructive rounded-md p-1 opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+							aria-label="Delete conversation"
+							onclick={(event) => deleteConversation(event, conversation.id)}
+						>
+							<Trash2 class="size-3.5" />
+						</button>
+					</div>
 				{/each}
 			{/if}
 		</div>

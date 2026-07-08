@@ -11,6 +11,16 @@ export type HermesGatewayCatalogEntry = components['schemas']['HermesGatewayCata
 export type HermesGatewayStatus = components['schemas']['HermesGatewayStatus'];
 export type HermesGatewayApplyJobStatus = components['schemas']['HermesGatewayApplyJobStatus'];
 export type HermesGatewayApplyStep = components['schemas']['HermesGatewayApplyStep'];
+export type ChatPreferencesDTO = components['schemas']['ChatPreferencesDTO'];
+export type ChatPreferencesGetResponse = components['schemas']['ChatPreferencesGetResponse'];
+export type ConnectionSummaryDTO = components['schemas']['ConnectionSummaryDTO'];
+export type ConnectionsSummaryResponse = components['schemas']['ConnectionsSummaryResponse'];
+export type ConnectionHealth = components['schemas']['ConnectionHealth'];
+export type ConnectionTestResultDTO = components['schemas']['ConnectionTestResultDTO'];
+export type ConnectionsTestAllResponse = components['schemas']['ConnectionsTestAllResponse'];
+export type ConnectionDiagnosticEventDTO = components['schemas']['ConnectionDiagnosticEventDTO'];
+export type ConnectionDiagnosticEventsResponse =
+	components['schemas']['ConnectionDiagnosticEventsResponse'];
 
 export const MANAGED_DEFAULT_PROVIDER: ProviderID = 'openRouter';
 export const MANAGED_DEFAULT_MODEL = 'qwen/qwen-2.5-72b-instruct';
@@ -53,5 +63,39 @@ export function gatewayStatusClass(status: HermesGatewayStatus): string {
 			return 'border-red-500/40 bg-red-500/10 text-red-300';
 		default:
 			return 'border-border text-muted-foreground';
+	}
+}
+
+export function connectionHealthLabel(health: ConnectionHealth): string {
+	switch (health) {
+		case 'connected':
+			return 'Connected';
+		case 'needs_setup':
+			return 'Needs setup';
+		case 'degraded':
+			return 'Check';
+		case 'error':
+			return 'Error';
+		case 'testing':
+			return 'Testing';
+		case 'unknown':
+			return 'Unknown';
+	}
+}
+
+export function connectionHealthClass(health: ConnectionHealth): string {
+	switch (health) {
+		case 'connected':
+			return 'border-green-500/40 bg-green-500/10 text-green-300';
+		case 'needs_setup':
+			return 'border-border bg-muted/30 text-muted-foreground';
+		case 'degraded':
+			return 'border-amber-500/40 bg-amber-500/10 text-amber-300';
+		case 'error':
+			return 'border-red-500/40 bg-red-500/10 text-red-300';
+		case 'testing':
+			return 'border-blue-500/40 bg-blue-500/10 text-blue-300';
+		case 'unknown':
+			return 'border-border bg-muted/30 text-muted-foreground';
 	}
 }

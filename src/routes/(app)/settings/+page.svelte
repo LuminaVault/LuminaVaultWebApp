@@ -3,6 +3,26 @@
 
 	const links = [
 		{
+			href: '/settings/connections',
+			title: 'Connections',
+			description: 'Live status for providers, Hermes, gateways, accounts, plugins, and server.'
+		},
+		{
+			href: '/settings/appearance',
+			title: 'Appearance',
+			description: 'Theme mode for this browser.'
+		},
+		{
+			href: '/settings/chat',
+			title: 'Chat',
+			description: 'Conversation behavior and composer preferences.'
+		},
+		{
+			href: '/settings/diagnostics',
+			title: 'Diagnostics',
+			description: 'Test every connection and review recent connection events.'
+		},
+		{
 			href: '/settings/intelligence',
 			title: 'Intelligence',
 			description: 'Managed brain vs bring-your-own LLM keys and models.'
@@ -28,7 +48,7 @@
 <div class="mx-auto flex max-w-2xl flex-col gap-6">
 	<header>
 		<h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
-		<p class="text-muted-foreground mt-1 text-sm">Configure intelligence, Hermes, and server connection.</p>
+		<p class="text-muted-foreground mt-1 text-sm">Daily controls first, advanced setup underneath.</p>
 	</header>
 
 	<div class="flex flex-col gap-2">
