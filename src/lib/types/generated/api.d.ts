@@ -942,6 +942,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/hermes/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the tenant's connected Hermes exposes, per settings domain (P3).
+         * @description Managed tenants report every domain as `managed`. BYO-Hermes tenants
+         *     get a cached probe of their remote `api_server` (`/v1/capabilities`
+         *     + `/api/jobs`), mapping each domain to `live` / `read_only` /
+         *     `unsupported` so clients can gate panes. Pass `?refresh=true` to
+         *     force a re-probe past the cache TTL.
+         */
+        get: operations["hermesCapabilitiesGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/providers": {
         parameters: {
             query?: never;
@@ -2264,7 +2288,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Compose a SOUL.md from structured agent traits. */
+        /**
+         * Compose a SOUL.md from structured agent traits.
+         * @description Renders the onboarding quiz answers into the canonical template (locked core covenant + editable sections) and persists it, unless `dry_run: true` is set, in which case the composition is returned without being written.
+         */
         post: operations["composeSoul"];
         delete?: never;
         options?: never;
@@ -3951,6 +3978,31 @@ export interface components {
             /** Format: uuid */
             projectID?: string;
         };
+        /**
+         * @description Availability of a settings domain against the connected Hermes.
+         *     `live` = read/write the remote box; `read_only` = display only;
+         *     `unsupported` = remote doesn't expose it; `managed` = owned by the
+         *     LuminaVault-managed container (tenant not on BYO Hermes).
+         * @enum {string}
+         */
+        HermesDomainAvailability: "live" | "read_only" | "unsupported" | "managed";
+        HermesCapabilities: {
+            isUserOverride: boolean;
+            remoteVersion?: string;
+            chat: components["schemas"]["HermesDomainAvailability"];
+            sessions: components["schemas"]["HermesDomainAvailability"];
+            jobs: components["schemas"]["HermesDomainAvailability"];
+            skills: components["schemas"]["HermesDomainAvailability"];
+            soul: components["schemas"]["HermesDomainAvailability"];
+            gateways: components["schemas"]["HermesDomainAvailability"];
+            memory: components["schemas"]["HermesDomainAvailability"];
+            providers: components["schemas"]["HermesDomainAvailability"];
+        };
+        HermesCapabilitiesResponse: {
+            capabilities: components["schemas"]["HermesCapabilities"];
+            /** Format: date-time */
+            checkedAt?: string;
+        };
         HermesConfigGetResponse: {
             /** Format: uri */
             baseUrl: string;
@@ -3976,7 +4028,7 @@ export interface components {
          *     free models), distinct from the container-scoped Nous OAuth flow.
          * @enum {string}
          */
-        ProviderID: "xai" | "anthropic" | "openai" | "ollama" | "openRouter" | "nvidia" | "gemini" | "nous";
+        ProviderID: "xai" | "anthropic" | "openai" | "ollama" | "openRouter" | "nvidia" | "gemini" | "nous" | "custom";
         /** @enum {string} */
         ProviderCredentialKind: "apiKey" | "oauth" | "hostURL";
         ProviderCredentialDTO: {
@@ -4421,6 +4473,15 @@ export interface components {
          * @enum {string}
          */
         GraphNodeKindDTO: "memory" | "wikiPage" | "space";
+        /** @description Precomputed stable 3D layout coordinate (HER-235 3D viz), from note embeddings (PCA top-3), normalized to a bounded cube. */
+        GraphPosition3D: {
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            /** Format: double */
+            z: number;
+        };
         MemoryGraphNodeDTO: {
             /** Format: uuid */
             id: string;
@@ -4441,6 +4502,13 @@ export interface components {
              * @description Optional Space the node is filed under; powers space edges.
              */
             spaceID?: string;
+            /**
+             * Format: double
+             * @description HER-235 3D viz — activity/heat in [0,1] (last-access recency blended with score). Drives the cyan→amber color ramp. Omitted by pre-enrich servers.
+             */
+            activity?: number;
+            /** @description HER-235 3D viz — precomputed stable 3D coordinate. Omitted until the layout worker has run for this node → client force-directed fallback. */
+            position?: components["schemas"]["GraphPosition3D"];
         };
         /** @enum {string} */
         MemoryEdgeKindDTO: "wikilink" | "tag" | "space" | "semantic" | "temporal";
@@ -4890,14 +4958,25 @@ export interface components {
         SoulPutRequest: {
             markdown: string;
         };
+        /** @description Template v2: every field is optional — absent fields get deterministic server defaults, so legacy 4-field clients keep working. The composed document always embeds the locked core covenant block (`<!-- lv:core:vN:start -->` … `<!-- lv:core:vN:end -->`), which the server strips and re-injects on every write. */
         SoulComposeRequest: {
-            agent_name: string;
+            agent_name?: string;
             /** @enum {string} */
-            tone: "warm" | "concise_technical" | "playful" | "coach";
+            tone?: "warm" | "concise_technical" | "playful" | "coach" | "formal" | "casual" | "dry";
             /** @enum {string} */
-            role: "assistant" | "coworker" | "coach" | "second_brain";
+            role?: "assistant" | "coworker" | "coach" | "second_brain";
             /** @enum {string} */
-            autonomy: "ask_first" | "suggest" | "act";
+            autonomy?: "ask_first" | "suggest" | "act";
+            priorities?: ("focus" | "health" | "learning" | "family" | "money" | "creative" | "other")[];
+            other_priority?: string;
+            /** @enum {string} */
+            format?: "bullets" | "prose";
+            /** @enum {string} */
+            length?: "short" | "long";
+            emojis?: boolean;
+            voice_samples?: string[];
+            /** @description When true, returns the composed markdown without persisting it (no SOUL.md write, no achievement) — used by onboarding to preview the draft before the user edits and saves via PUT. */
+            dry_run?: boolean;
         };
         AchievementDTO: {
             key: string;
@@ -6567,6 +6646,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErrorEnvelope"];
+                };
+            };
+        };
+    };
+    hermesCapabilitiesGet: {
+        parameters: {
+            query?: {
+                refresh?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Capabilities view. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HermesCapabilitiesResponse"];
                 };
             };
         };

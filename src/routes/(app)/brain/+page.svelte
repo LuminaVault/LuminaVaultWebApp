@@ -1,0 +1,295 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { browser } from '$app/environment';
+	import { goto } from '$app/navigation';
+	import { BrainGraphViewModel, type MemoryGraphNode } from '$lib/brain/brain-view-model.svelte';
+	import { activityColor, activityFromCreatedAt, brainPalette, radiusForScore } from '$lib/brain/brain-palette';
+	import { cardErrorMessage, cardValue, isCardLoading } from '$lib/dashboard/card-state';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
+	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
+
+	const vm = new BrainGraphViewModel();
+
+	let container = $state<HTMLDivElement | null>(null);
+	let nodeCount = $state(0);
+
+	onMount(() => {
+		if (!browser) return;
+		let graph: { _destructor?: () => void } | null = null;
+		let disposed = false;
+		let cleanupInteract: (() => void) | null = null;
+
+		(async () => {
+			await vm.load();
+			if (disposed || vm.graph.status !== 'loaded' || !container) return;
+
+			// Dynamic imports keep three.js out of the SSR/Workers bundle and
+			// code-split it into its own chunk (loaded only when /brain opens).
+			const THREE = await import('three');
+			const ForceGraph3D = (await import('3d-force-graph')).default;
+			const { UnrealBloomPass } = await import('three/examples/jsm/postprocessing/UnrealBloomPass.js');
+
+			const palette = brainPalette();
+			const data = vm.graph.value;
+			nodeCount = data.nodes.length;
+
+			// Fix nodes at the server's precomputed PCA positions (jitter-free,
+			// embedding-meaningful). Nodes without a position force-settle.
+			const nodes = data.nodes.map((n) => ({
+				...n,
+				fx: n.position?.x,
+				fy: n.position?.y,
+				fz: n.position?.z
+			}));
+			const links = data.edges.map((e) => ({ source: e.from, target: e.to, weight: e.weight }));
+
+			const sphere = new THREE.SphereGeometry(1, 12, 12);
+			const asNode = (o: unknown) => o as MemoryGraphNode & { x?: number; y?: number; z?: number };
+
+			const g = new ForceGraph3D(container, { controlType: 'orbit' })
+				.backgroundColor(palette.void)
+				.graphData({ nodes, links })
+				.nodeLabel((n) => asNode(n).title)
+				.nodeThreeObject((n) => {
+					const node = asNode(n);
+					const activity = node.activity ?? activityFromCreatedAt(node.createdAt);
+					const mat = new THREE.MeshBasicMaterial({
+						color: activityColor(activity, palette),
+						transparent: true,
+						opacity: 0.95
+					});
+					const mesh = new THREE.Mesh(sphere, mat);
+					mesh.scale.setScalar(radiusForScore(node.score));
+					return mesh;
+				})
+				.linkColor(() => palette.cold ? `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.28)` : 'rgba(0,212,255,0.28)')
+				.linkWidth((l) => 0.3 + ((l as { weight?: number }).weight ?? 0.5) * 0.8)
+				.linkOpacity(0.4)
+				// Synapse-like signal flow along the stronger edges.
+				.linkDirectionalParticles((l) => ((l as { weight?: number }).weight ?? 0) > 0.6 ? 2 : 0)
+				.linkDirectionalParticleSpeed(0.006)
+				.linkDirectionalParticleWidth(1.2)
+				.onNodeClick((n) => {
+					const node = asNode(n);
+					flyTo(g, node);
+					if (node.kind === 'space') {
+						void goto(`/spaces/${node.spaceID ?? node.id}`);
+						return;
+					}
+					void vm.openNode(node);
+				})
+				.onBackgroundClick(() => vm.closeDetail());
+
+			// ── Universe atmosphere ──────────────────────────────────────────
+			const scene = g.scene();
+			// Depth fog: distant nodes recede into the void.
+			scene.fog = new THREE.FogExp2(palette.void, 0.0016);
+			// Starfield backdrop.
+			scene.add(makeStarfield(THREE));
+
+			// Stronger additive bloom → the "living brain" glow.
+			const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 1.8, 0.7, 0.05);
+			g.postProcessingComposer().addPass(bloom);
+
+			// ── Idle auto-rotate (OrbitControls), paused on interaction ───────
+			const reduce =
+				typeof window !== 'undefined' &&
+				window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+			const controls = g.controls() as { autoRotate: boolean; autoRotateSpeed: number };
+			controls.autoRotateSpeed = 0.45;
+			controls.autoRotate = !reduce;
+			if (!reduce) {
+				const pause = () => (controls.autoRotate = false);
+				const resume = () => {
+					if (!vm.detailOpen) controls.autoRotate = true;
+				};
+				container.addEventListener('pointerdown', pause);
+				window.addEventListener('pointerup', resume);
+				cleanupInteract = () => {
+					container?.removeEventListener('pointerdown', pause);
+					window.removeEventListener('pointerup', resume);
+				};
+			}
+
+			graph = g as unknown as { _destructor?: () => void };
+		})();
+
+		return () => {
+			disposed = true;
+			cleanupInteract?.();
+			graph?._destructor?.();
+		};
+	});
+
+	// Fly the camera to frame a node (typed loosely — lib nodes carry x/y/z).
+	function flyTo(g: { cameraPosition: (p: object, look: object, ms: number) => void }, node: { x?: number; y?: number; z?: number }) {
+		const dist = 120;
+		const ratio = 1 + dist / Math.hypot(node.x || 1, node.y || 1, node.z || 1);
+		g.cameraPosition(
+			{ x: (node.x || 0) * ratio, y: (node.y || 0) * ratio, z: (node.z || 0) * ratio },
+			{ x: node.x || 0, y: node.y || 0, z: node.z || 0 },
+			900
+		);
+	}
+
+	function makeStarfield(THREE: typeof import('three')) {
+		const count = 2600;
+		const positions = new Float32Array(count * 3);
+		for (let i = 0; i < count; i++) {
+			// Uniform-ish points on a large shell around the cluster.
+			const r = 600 + Math.sin(i * 12.9898) * 240;
+			const theta = i * 2.399963; // golden angle
+			const phi = Math.acos(1 - (2 * (i + 0.5)) / count);
+			positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+			positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+			positions[i * 3 + 2] = r * Math.cos(phi);
+		}
+		const geo = new THREE.BufferGeometry();
+		geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+		const mat = new THREE.PointsMaterial({
+			color: 0x9fd4ff, // cyan-white
+			size: 1.4,
+			sizeAttenuation: true,
+			transparent: true,
+			opacity: 0.55,
+			depthWrite: false
+		});
+		return new THREE.Points(geo, mat);
+	}
+
+	function fmtDate(iso?: string): string {
+		return iso ? new Date(iso).toLocaleDateString() : '';
+	}
+</script>
+
+<svelte:head><title>Brain · LuminaVault</title></svelte:head>
+
+<div class="brain-page">
+	{#if isCardLoading(vm.graph)}
+		<div class="brain-overlay"><p>Mapping your brain…</p></div>
+	{:else if cardErrorMessage(vm.graph)}
+		<div class="brain-overlay"><p class="err">{cardErrorMessage(vm.graph)}</p></div>
+	{/if}
+
+	<div class="brain-canvas" bind:this={container}></div>
+
+	<div class="brain-hud">
+		<span class="brain-title">Your Brain</span>
+		{#if nodeCount > 0}<span class="brain-sub">{nodeCount} nodes · drag to orbit · tap to open</span>{/if}
+	</div>
+
+	<Sheet bind:open={vm.detailOpen}>
+		<SheetContent side="right" class="brain-sheet">
+			{#if vm.detailNode}
+				<SheetHeader>
+					<span class="brain-kind">{vm.detailNode.kind === 'wikiPage' ? 'Source' : vm.detailNode.kind}</span>
+					<SheetTitle>{vm.detailNode.title}</SheetTitle>
+					<p class="brain-date">{fmtDate(vm.detailNode.createdAt)}</p>
+				</SheetHeader>
+
+				{#if vm.detailNode.tags?.length}
+					<div class="brain-tags">
+						{#each vm.detailNode.tags as tag (tag)}<span class="brain-tag">{tag}</span>{/each}
+					</div>
+				{/if}
+
+				{#if vm.detailNode.kind === 'memory'}
+					{#if vm.detail && isCardLoading(vm.detail)}
+						<p class="brain-muted">Loading memory…</p>
+					{:else if vm.detail && cardErrorMessage(vm.detail)}
+						<p class="brain-err">{cardErrorMessage(vm.detail)}</p>
+					{:else if vm.detail && cardValue(vm.detail)}
+						<div class="brain-content">
+							<MarkdownContent source={cardValue(vm.detail)?.content ?? ''} />
+						</div>
+					{/if}
+				{:else}
+					<p class="brain-muted">Source pages open in the vault.</p>
+				{/if}
+			{/if}
+		</SheetContent>
+	</Sheet>
+</div>
+
+<style>
+	.brain-page {
+		position: relative;
+		width: 100%;
+		height: calc(100dvh - 4rem);
+		overflow: hidden;
+		background: var(--lv-background-base, #070d1e);
+	}
+	.brain-canvas {
+		position: absolute;
+		inset: 0;
+	}
+	.brain-overlay {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		z-index: 3;
+		color: var(--lv-text-secondary, rgb(255 255 255 / 0.72));
+		pointer-events: none;
+	}
+	.brain-overlay .err {
+		color: var(--lv-danger, #ff6b6b);
+	}
+	.brain-hud {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+		pointer-events: none;
+	}
+	.brain-title {
+		font-size: 1.1rem;
+		font-weight: 600;
+		color: var(--lv-text-primary, #fff);
+	}
+	.brain-sub {
+		font-size: 0.8rem;
+		color: var(--lv-text-secondary, rgb(255 255 255 / 0.6));
+	}
+	.brain-kind {
+		font-size: 0.7rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--lv-primary, #00d4ff);
+	}
+	.brain-date {
+		font-size: 0.8rem;
+		color: var(--lv-text-secondary, rgb(255 255 255 / 0.6));
+	}
+	.brain-tags {
+		margin: 0.75rem 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+	.brain-tag {
+		font-size: 0.72rem;
+		padding: 0.1rem 0.5rem;
+		border-radius: 999px;
+		background: rgb(255 255 255 / 0.08);
+		color: var(--lv-text-secondary, rgb(255 255 255 / 0.75));
+	}
+	.brain-content {
+		margin-top: 0.5rem;
+		max-height: calc(100dvh - 12rem);
+		overflow-y: auto;
+	}
+	.brain-muted {
+		margin-top: 1rem;
+		font-size: 0.85rem;
+		color: var(--lv-text-secondary, rgb(255 255 255 / 0.6));
+	}
+	.brain-err {
+		margin-top: 1rem;
+		font-size: 0.85rem;
+		color: var(--lv-danger, #ff6b6b);
+	}
+</style>
