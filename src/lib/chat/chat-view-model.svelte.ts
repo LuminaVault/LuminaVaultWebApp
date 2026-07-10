@@ -5,8 +5,13 @@ import type {
 	ChatMessage,
 	ChatPhase,
 	ConversationDTO,
+	LiveParallelOutput,
+	ParallelExecutionStatusDTO,
+	ParallelStrategyDTO,
 	ProviderFallbackNoticeDTO,
-	QueryHitDTO
+	QueryHitDTO,
+	RouterRoutingEventDTO,
+	RouterUsageDTO
 } from '$lib/chat/types';
 import { isStreamingPhase } from '$lib/chat/types';
 import { session } from '$lib/stores/session.svelte';
@@ -28,6 +33,13 @@ export class ChatViewModel {
 	pendingSources = $state<QueryHitDTO[]>([]);
 	pendingFollowUps = $state<string[]>([]);
 	fallbackNotice = $state<ProviderFallbackNoticeDTO | null>(null);
+	routing = $state<RouterRoutingEventDTO | null>(null);
+	routeUsage = $state<RouterUsageDTO | null>(null);
+	multiModelEnabled = $state(false);
+	multiModelStrategy = $state<ParallelStrategyDTO>('auto');
+	parallelExecutionId = $state<string | null>(null);
+	parallelStatus = $state<ParallelExecutionStatusDTO | null>(null);
+	parallelOutputs = $state<LiveParallelOutput[]>([]);
 	error = $state<string | null>(null);
 	conversationId = $state<string | null>(null);
 	isLoading = $state(false);
@@ -86,6 +98,11 @@ export class ChatViewModel {
 		this.pendingSources = [];
 		this.pendingFollowUps = [];
 		this.fallbackNotice = null;
+		this.routing = null;
+		this.routeUsage = null;
+		this.parallelExecutionId = null;
+		this.parallelStatus = null;
+		this.parallelOutputs = [];
 		this.error = null;
 		this.phase = 'idle';
 		this.conversationId = null;
@@ -113,13 +130,15 @@ export class ChatViewModel {
 
 		this.checkLlmConfigBump();
 		this.fallbackNotice = null;
+		this.routing = null;
+		this.routeUsage = null;
+		this.parallelExecutionId = null;
+		this.parallelStatus = null;
+		this.parallelOutputs = [];
 		this.pendingFollowUps = [];
 		this.error = null;
 
-		this.messages = [
-			...this.messages,
-			{ id: newMessageId(), role: 'user', content }
-		];
+		this.messages = [...this.messages, { id: newMessageId(), role: 'user', content }];
 		this.composer = '';
 		this.phase = 'starting';
 		this.pendingAssistant = '';
@@ -132,7 +151,12 @@ export class ChatViewModel {
 
 			await session.api.requestStream(`/v1/conversations/${id}/messages/stream`, {
 				method: 'POST',
-				body: { content },
+				body: {
+					content,
+					multiModel: this.multiModelEnabled
+						? { enabled: true, strategy: this.multiModelStrategy }
+						: undefined
+				},
 				signal: this.abortController.signal,
 				onEvent: (data) => this.handleStreamEvent(data)
 			});
@@ -195,6 +219,15 @@ export class ChatViewModel {
 			case 'fallback':
 				this.fallbackNotice = event.notice;
 				break;
+			case 'routing':
+				this.routing = event.routing;
+				break;
+			case 'usage':
+				this.routeUsage = event.usage;
+				break;
+			case 'parallel':
+				this.reduceParallelEvent(event.progress);
+				break;
 			case 'done':
 				this.finalizeAssistantTurn();
 				this.phase = 'idle';
@@ -226,13 +259,46 @@ export class ChatViewModel {
 				role: 'assistant',
 				content,
 				sources: this.pendingSources.length > 0 ? [...this.pendingSources] : undefined,
-				followUps:
-					this.pendingFollowUps.length > 0 ? [...this.pendingFollowUps] : undefined
+				followUps: this.pendingFollowUps.length > 0 ? [...this.pendingFollowUps] : undefined,
+				parallelExecutionID: this.parallelExecutionId ?? undefined
 			}
 		];
 		this.pendingAssistant = '';
 		this.pendingSources = [];
 		this.pendingFollowUps = [];
+	}
+
+	private reduceParallelEvent(event: import('$lib/chat/types').ParallelStreamEventDTO): void {
+		this.parallelExecutionId = event.executionID;
+		if (event.status) this.parallelStatus = event.status;
+		if (!event.outputID) return;
+
+		const index = this.parallelOutputs.findIndex((output) => output.id === event.outputID);
+		if (index >= 0) {
+			const current = this.parallelOutputs[index];
+			this.parallelOutputs[index] = {
+				...current,
+				content: current.content + (event.delta ?? ''),
+				status: event.status ?? current.status
+			};
+			this.parallelOutputs = [...this.parallelOutputs];
+			return;
+		}
+
+		this.parallelOutputs = [
+			...this.parallelOutputs,
+			{
+				id: event.outputID,
+				participantID: event.participantID,
+				role: event.role ?? 'Model',
+				provider: event.route?.provider,
+				model: event.route?.model,
+				stage: event.stage ?? 'answer',
+				round: event.round ?? 1,
+				content: event.delta ?? '',
+				status: event.status ?? 'running'
+			}
+		];
 	}
 }
 

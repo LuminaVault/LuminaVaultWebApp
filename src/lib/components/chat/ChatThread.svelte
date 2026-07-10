@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import ChatMessageBubble from '$lib/components/chat/ChatMessageBubble.svelte';
+	import CerberusIndicator from '$lib/components/chat/CerberusIndicator.svelte';
 	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
+	import ParallelComparison from '$lib/components/chat/ParallelComparison.svelte';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
 
 	let {
@@ -24,7 +26,9 @@
 		queueMicrotask(() => scrollAnchor?.scrollIntoView({ behavior: 'smooth', block: 'end' }));
 	});
 
-	const showEmpty = $derived(vm.messages.length === 0 && !vm.isStreaming && !vm.hasPendingAssistant);
+	const showEmpty = $derived(
+		vm.messages.length === 0 && !vm.isStreaming && !vm.hasPendingAssistant
+	);
 	const failedMessage = $derived(typeof vm.phase === 'object' ? vm.phase.failed : null);
 </script>
 
@@ -34,7 +38,10 @@
 			{#if vm.isLoading}
 				<p class="text-muted-foreground text-sm">Loading conversation…</p>
 			{:else if showEmpty}
-				<div class="flex flex-col items-center gap-6 py-8 text-center" transition:fly={{ y: 12, duration: 280 }}>
+				<div
+					class="flex flex-col items-center gap-6 py-8 text-center"
+					transition:fly={{ y: 12, duration: 280 }}
+				>
 					<img
 						src="/brand/hermie-hero.webp"
 						alt=""
@@ -46,7 +53,9 @@
 					</div>
 					{#if suggestions.length > 0}
 						<div class="flex w-full max-w-lg flex-col gap-2">
-							<p class="text-muted-foreground text-left text-xs font-medium uppercase tracking-wide">
+							<p
+								class="text-muted-foreground text-left text-xs font-medium uppercase tracking-wide"
+							>
 								Quick actions
 							</p>
 							<div class="flex flex-wrap justify-center gap-2">
@@ -64,14 +73,26 @@
 					{/if}
 				</div>
 			{:else}
+				{#if vm.routing}
+					<CerberusIndicator routing={vm.routing} usage={vm.routeUsage} />
+				{/if}
 				{#if vm.fallbackNotice}
 					<FallbackBanner notice={vm.fallbackNotice} />
+				{/if}
+				{#if vm.parallelOutputs.length > 0}
+					<ParallelComparison
+						outputs={vm.parallelOutputs}
+						strategy={vm.multiModelStrategy}
+						status={vm.parallelStatus}
+					/>
 				{/if}
 
 				{#each vm.messages as message, index (message.id)}
 					<ChatMessageBubble
 						{message}
-						onFollowUp={index === vm.messages.length - 1 ? (text) => vm.sendSuggestion(text) : undefined}
+						onFollowUp={index === vm.messages.length - 1
+							? (text) => vm.sendSuggestion(text)
+							: undefined}
 					/>
 				{/each}
 

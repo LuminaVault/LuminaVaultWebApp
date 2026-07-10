@@ -41,4 +41,18 @@ describe('parseStreamEvent', () => {
 			message: 'boom'
 		});
 	});
+
+	it('parses multiplexed parallel candidate deltas', () => {
+		const progress = {
+			executionID: '00000000-0000-4000-8000-000000000001',
+			kind: 'outputDelta',
+			outputID: '00000000-0000-4000-8000-000000000002',
+			role: 'Skeptic',
+			stage: 'revision',
+			round: 2,
+			delta: 'Counterpoint'
+		};
+		const event = parseStreamEvent(encode({ type: 'parallel', payload: progress }));
+		expect(event).toEqual({ kind: 'parallel', progress });
+	});
 });

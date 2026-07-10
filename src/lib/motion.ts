@@ -24,7 +24,7 @@ export function shouldReduceMotion(): boolean {
 }
 
 /** Calculate staggered delay for lists/grids. High-impact page load pattern. */
-export function createStagger(index: number, step = MOTION.staggerStep, base = 0): number {
+export function createStagger(index: number, step: number = MOTION.staggerStep, base: number = 0): number {
 	return base + index * step;
 }
 

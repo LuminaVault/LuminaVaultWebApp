@@ -16,6 +16,7 @@
 	--lv-aurora-center: rgb(0 150 255 / 0.08);
 	--lv-text-primary: #ffffff;
 	--lv-text-secondary: rgb(255 255 255 / 0.72);
+	--lv-grid-line: rgb(255 255 255 / 0.015);
 
 	/* Motion timing (used with Svelte transitions + CSS) */
 	--lv-motion-fast: 120ms;
@@ -54,6 +55,44 @@
 	--input: var(--lv-surface-stroke);
 	--ring: var(--lv-primary);
 	--radius: 0.625rem;
+}
+
+/* Light mode. `mode-watcher` stamps `.dark` on <html> for dark and removes it
+   for light, so `:root:not(.dark)` is the light theme. Higher specificity than
+   the bare `:root` above, so these win when the dark class is absent. Dark stays
+   the default (mode-watcher defaultMode="dark"); this makes the Light/System
+   toggle actually produce a light UI. Accent hues (cyan/amber) carry over. */
+:root:not(.dark) {
+	/* Darker brand roles preserve the cyan/amber identity while meeting text
+	   contrast on the near-white application surface. */
+	--lv-primary: #006f86;
+	--lv-secondary: #075fa8;
+	--lv-accent: #8a5200;
+	--lv-glow-primary: #0087a3;
+	--lv-glow-secondary: #a86600;
+	--lv-surface: rgb(10 16 32 / 0.04);
+	--lv-surface-stroke: rgb(0 130 180 / 0.28);
+	--lv-background-base: #f5f7fb;
+	--lv-aurora-top: rgb(245 158 11 / 0.1);
+	--lv-aurora-bottom: rgb(0 212 255 / 0.09);
+	--lv-aurora-center: rgb(0 150 255 / 0.05);
+	--lv-text-primary: #0a1020;
+	--lv-text-secondary: #4e586b;
+	--lv-grid-line: rgb(10 16 32 / 0.025);
+
+	--background: var(--lv-background-base);
+	--foreground: var(--lv-text-primary);
+	--card: #ffffff;
+	--card-foreground: var(--lv-text-primary);
+	--popover: #ffffff;
+	--popover-foreground: var(--lv-text-primary);
+	--primary-foreground: #ffffff;
+	--secondary-foreground: #ffffff;
+	--accent-foreground: #ffffff;
+	--muted: rgb(10 16 32 / 0.05);
+	--muted-foreground: var(--lv-text-secondary);
+	--border: var(--lv-surface-stroke);
+	--input: #6a8790;
 }
 
 @theme inline {
@@ -110,8 +149,8 @@
 /* Subtle knowledge-vault texture layer (very low opacity, adds depth without pattern bloat) */
 .lv-vault-surface {
 	background-image:
-		linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
-		linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+		linear-gradient(var(--lv-grid-line) 1px, transparent 1px),
+		linear-gradient(90deg, var(--lv-grid-line) 1px, transparent 1px);
 	background-size: 28px 28px;
 }
 

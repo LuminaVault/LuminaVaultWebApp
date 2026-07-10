@@ -7,6 +7,7 @@
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
+	import { teamsStore } from '$lib/teams/teams.svelte';
 
 	let { children } = $props();
 
@@ -15,13 +16,19 @@
 	const navItems = [
 		{ href: '/home', label: 'Home', icon: '/icons/tab/home.webp' },
 		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp' },
-		{ href: '/chat', label: 'Think', icon: '/icons/tab/think.webp' },
+		{ href: '/teams', label: 'Teams', icon: '/icons/tab/spaces.webp' },
+		{ href: '/boards', label: 'Boards', icon: '/icons/tab/think.webp' },
+		{ href: '/brain', label: 'Brain', icon: '/icons/tab/brain.svg' },
+		{ href: '/chat', label: 'Chats', icon: '/icons/tab/think.webp' },
+		{ href: '/workflows', label: 'Workflows', icon: '/icons/tab/settings.webp' },
+		{ href: '/router', label: 'Router', icon: '/icons/tab/brain.svg' },
 		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp' }
 	] as const;
 
 	onMount(() => {
 		const onFocus = () => {
 			void session.refreshCurrentUserIfNeeded();
+			void teamsStore.load();
 		};
 
 		void (async () => {
@@ -65,6 +72,24 @@
 			</div>
 
 			<ScrollArea class="flex-1 px-2 py-3">
+				{#if teamsStore.vaults.length > 0}
+					<label class="mb-3 block px-2 text-xs text-muted-foreground" for="active-vault">
+						Active vault
+					</label>
+					<select
+						id="active-vault"
+						class="border-border bg-background mb-4 w-full rounded-lg border px-3 py-2 text-sm"
+						value={teamsStore.activeVault?.id}
+						onchange={(event) => {
+							teamsStore.selectVault(event.currentTarget.value);
+							window.location.reload();
+						}}
+					>
+						{#each teamsStore.vaults as vault (vault.id)}
+							<option value={vault.id}>{vault.isPersonal ? 'Personal · ' : 'Team · '}{vault.name}</option>
+						{/each}
+					</select>
+				{/if}
 				<nav class="flex flex-col gap-1">
 					{#each navItems as item (item.href)}
 						<a

@@ -1,20 +1,22 @@
 import { friendlyLoadError } from '$lib/dashboard/format';
-import type { ConversationDTO } from '$lib/chat/types';
+import type { ChatInboxItemDTO, ConversationDTO } from '$lib/chat/types';
 import { session } from '$lib/stores/session.svelte';
 
 class ConversationsListViewModel {
-	conversations = $state<ConversationDTO[]>([]);
+	items = $state<ChatInboxItemDTO[]>([]);
 	isLoading = $state(false);
 	error = $state<string | null>(null);
+
+	get conversations(): ChatInboxItemDTO[] {
+		return this.items;
+	}
 
 	async load(): Promise<void> {
 		this.isLoading = true;
 		this.error = null;
 		try {
-			const response = await session.api.request<{ conversations: ConversationDTO[] }>(
-				'/v1/conversations'
-			);
-			this.conversations = response.conversations;
+			const response = await session.api.request<{ items: ChatInboxItemDTO[] }>('/v1/chat/inbox');
+			this.items = response.items;
 		} catch (err) {
 			this.error = friendlyLoadError(err);
 		} finally {
@@ -23,13 +25,36 @@ class ConversationsListViewModel {
 	}
 
 	upsert(conversation: ConversationDTO): void {
-		const idx = this.conversations.findIndex((c) => c.id === conversation.id);
+		const idx = this.items.findIndex((c) => c.id === conversation.id);
+		const item: ChatInboxItemDTO = {
+			id: conversation.id,
+			title: conversation.title,
+			preview: '',
+			messageCount: 0,
+			lastMessageAt: conversation.updatedAt,
+			sourceLabel: 'Lumina',
+			pinned: false,
+			archived: false
+		};
 		if (idx >= 0) {
-			const next = [...this.conversations];
-			next[idx] = conversation;
-			this.conversations = next;
+			const next = [...this.items];
+			next[idx] = { ...next[idx], ...item };
+			this.items = next;
 		} else {
-			this.conversations = [conversation, ...this.conversations];
+			this.items = [item, ...this.items];
+		}
+	}
+
+	async delete(id: string): Promise<void> {
+		const previous = this.items;
+		this.items = this.items.filter((item) => item.id !== id);
+		try {
+			await session.api.request<Record<string, never>>(`/v1/conversations/${id}`, {
+				method: 'DELETE'
+			});
+		} catch (err) {
+			this.items = previous;
+			this.error = friendlyLoadError(err);
 		}
 	}
 }
