@@ -3,7 +3,12 @@
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
 	import { BrainGraphViewModel, type MemoryGraphNode } from '$lib/brain/brain-view-model.svelte';
-	import { activityColor, activityFromCreatedAt, brainPalette, radiusForScore } from '$lib/brain/brain-palette';
+	import {
+		activityColor,
+		activityFromCreatedAt,
+		brainPalette,
+		radiusForScore
+	} from '$lib/brain/brain-palette';
 	import { cardErrorMessage, cardValue, isCardLoading } from '$lib/dashboard/card-state';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
@@ -12,6 +17,10 @@
 
 	let container = $state<HTMLDivElement | null>(null);
 	let nodeCount = $state(0);
+	let provider = $state('');
+	let model = $state('');
+	let source = $state('');
+	let dateRange = $state('');
 
 	onMount(() => {
 		if (!browser) return;
@@ -20,14 +29,20 @@
 		let cleanupInteract: (() => void) | null = null;
 
 		(async () => {
-			await vm.load();
+			const query = new URLSearchParams(window.location.search);
+			provider = query.get('provider') ?? '';
+			model = query.get('model') ?? '';
+			source = query.get('source') ?? '';
+			dateRange = query.get('dateRange') ?? '';
+			await Promise.all([vm.load({ filters: filtersFromQuery(query) }), vm.loadFacets()]);
 			if (disposed || vm.graph.status !== 'loaded' || !container) return;
 
 			// Dynamic imports keep three.js out of the SSR/Workers bundle and
 			// code-split it into its own chunk (loaded only when /brain opens).
 			const THREE = await import('three');
 			const ForceGraph3D = (await import('3d-force-graph')).default;
-			const { UnrealBloomPass } = await import('three/examples/jsm/postprocessing/UnrealBloomPass.js');
+			const { UnrealBloomPass } =
+				await import('three/examples/jsm/postprocessing/UnrealBloomPass.js');
 
 			const palette = brainPalette();
 			const data = vm.graph.value;
@@ -49,7 +64,7 @@
 			const g = new ForceGraph3D(container, { controlType: 'orbit' })
 				.backgroundColor(palette.void)
 				.graphData({ nodes, links })
-				.nodeLabel((n) => asNode(n).title)
+				.nodeLabel((n) => nodeLabel(asNode(n)))
 				.nodeThreeObject((n) => {
 					const node = asNode(n);
 					const activity = node.activity ?? activityFromCreatedAt(node.createdAt);
@@ -60,13 +75,32 @@
 					});
 					const mesh = new THREE.Mesh(sphere, mat);
 					mesh.scale.setScalar(radiusForScore(node.score));
-					return mesh;
+					const provenance = node.provenance?.createdBy?.model;
+					if (!provenance) return mesh;
+					const group = new THREE.Group();
+					group.add(mesh);
+					const halo = new THREE.Mesh(
+						sphere,
+						new THREE.MeshBasicMaterial({
+							color: providerColor(provenance.provider),
+							transparent: true,
+							opacity: 0.25,
+							depthWrite: false
+						})
+					);
+					halo.scale.setScalar(radiusForScore(node.score) * 1.55);
+					group.add(halo);
+					return group;
 				})
-				.linkColor(() => palette.cold ? `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.28)` : 'rgba(0,212,255,0.28)')
+				.linkColor(() =>
+					palette.cold
+						? `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.28)`
+						: 'rgba(0,212,255,0.28)'
+				)
 				.linkWidth((l) => 0.3 + ((l as { weight?: number }).weight ?? 0.5) * 0.8)
 				.linkOpacity(0.4)
 				// Synapse-like signal flow along the stronger edges.
-				.linkDirectionalParticles((l) => ((l as { weight?: number }).weight ?? 0) > 0.6 ? 2 : 0)
+				.linkDirectionalParticles((l) => (((l as { weight?: number }).weight ?? 0) > 0.6 ? 2 : 0))
 				.linkDirectionalParticleSpeed(0.006)
 				.linkDirectionalParticleWidth(1.2)
 				.onNodeClick((n) => {
@@ -122,7 +156,10 @@
 	});
 
 	// Fly the camera to frame a node (typed loosely — lib nodes carry x/y/z).
-	function flyTo(g: { cameraPosition: (p: object, look: object, ms: number) => void }, node: { x?: number; y?: number; z?: number }) {
+	function flyTo(
+		g: { cameraPosition: (p: object, look: object, ms: number) => void },
+		node: { x?: number; y?: number; z?: number }
+	) {
 		const dist = 120;
 		const ratio = 1 + dist / Math.hypot(node.x || 1, node.y || 1, node.z || 1);
 		g.cameraPosition(
@@ -160,6 +197,39 @@
 	function fmtDate(iso?: string): string {
 		return iso ? new Date(iso).toLocaleDateString() : '';
 	}
+
+	function filtersFromQuery(query: URLSearchParams) {
+		const range = query.get('dateRange');
+		const after = range
+			? new Date(Date.now() - Number(range) * 86_400_000).toISOString()
+			: undefined;
+		return {
+			provider: query.get('provider') || undefined,
+			model: query.get('model') || undefined,
+			source: query.get('source') || undefined,
+			createdAfter: after
+		};
+	}
+
+	function applyFilters(): void {
+		const query = new URLSearchParams();
+		if (provider) query.set('provider', provider);
+		if (model) query.set('model', model);
+		if (source) query.set('source', source);
+		if (dateRange) query.set('dateRange', dateRange);
+		window.location.search = query.toString();
+	}
+
+	function nodeLabel(node: MemoryGraphNode): string {
+		const model = node.provenance?.createdBy?.model;
+		return model ? `${node.title} · ${model.provider}/${model.model}` : node.title;
+	}
+
+	function providerColor(value: string): number {
+		let hash = 0;
+		for (const character of value) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
+		return [0x00d4ff, 0xa78bfa, 0x34d399, 0xf59e0b, 0xfb7185][hash % 5];
+	}
 </script>
 
 <svelte:head><title>Brain · LuminaVault</title></svelte:head>
@@ -175,14 +245,50 @@
 
 	<div class="brain-hud">
 		<span class="brain-title">Your Brain</span>
-		{#if nodeCount > 0}<span class="brain-sub">{nodeCount} nodes · drag to orbit · tap to open</span>{/if}
+		{#if nodeCount > 0}<span class="brain-sub">{nodeCount} nodes · drag to orbit · tap to open</span
+			>{/if}
+	</div>
+
+	<div class="brain-filters">
+		<select bind:value={provider} aria-label="Filter by provider">
+			<option value="">All providers</option>
+			{#if vm.facets.status === 'loaded'}
+				{#each vm.facets.value.providers as facet (facet.value)}<option value={facet.value}
+						>{facet.value} ({facet.count})</option
+					>{/each}
+			{/if}
+		</select>
+		<select bind:value={model} aria-label="Filter by model">
+			<option value="">All models</option>
+			{#if vm.facets.status === 'loaded'}
+				{#each vm.facets.value.models as facet (facet.value)}<option value={facet.value}
+						>{facet.value} ({facet.count})</option
+					>{/each}
+			{/if}
+		</select>
+		<select bind:value={source} aria-label="Filter by source">
+			<option value="">All sources</option>
+			{#if vm.facets.status === 'loaded'}
+				{#each vm.facets.value.sources as facet (facet.value)}<option value={facet.value}
+						>{facet.value.replaceAll('_', ' ')} ({facet.count})</option
+					>{/each}
+			{/if}
+		</select>
+		<select bind:value={dateRange} aria-label="Filter by date">
+			<option value="">All time</option><option value="7">Last 7 days</option><option value="30"
+				>Last 30 days</option
+			><option value="90">Last 90 days</option>
+		</select>
+		<button type="button" onclick={applyFilters}>Apply</button>
 	</div>
 
 	<Sheet bind:open={vm.detailOpen}>
 		<SheetContent side="right" class="brain-sheet">
 			{#if vm.detailNode}
 				<SheetHeader>
-					<span class="brain-kind">{vm.detailNode.kind === 'wikiPage' ? 'Source' : vm.detailNode.kind}</span>
+					<span class="brain-kind"
+						>{vm.detailNode.kind === 'wikiPage' ? 'Source' : vm.detailNode.kind}</span
+					>
 					<SheetTitle>{vm.detailNode.title}</SheetTitle>
 					<p class="brain-date">{fmtDate(vm.detailNode.createdAt)}</p>
 				</SheetHeader>
@@ -253,6 +359,31 @@
 	.brain-sub {
 		font-size: 0.8rem;
 		color: var(--lv-text-secondary, rgb(255 255 255 / 0.6));
+	}
+	.brain-filters {
+		position: absolute;
+		top: 1rem;
+		right: 1rem;
+		z-index: 2;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: flex-end;
+		gap: 0.4rem;
+		max-width: min(46rem, calc(100% - 2rem));
+	}
+	.brain-filters select,
+	.brain-filters button {
+		border: 1px solid rgb(255 255 255 / 0.15);
+		border-radius: 0.6rem;
+		background: rgb(7 13 30 / 0.82);
+		padding: 0.45rem 0.65rem;
+		font-size: 0.75rem;
+		color: white;
+		backdrop-filter: blur(12px);
+	}
+	.brain-filters button {
+		cursor: pointer;
+		color: var(--lv-primary, #00d4ff);
 	}
 	.brain-kind {
 		font-size: 0.7rem;

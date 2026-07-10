@@ -28,6 +28,11 @@
 			description: 'Managed brain vs bring-your-own LLM keys and models.'
 		},
 		{
+			href: '/router',
+			title: 'Cerberus Router',
+			description: 'Routing profiles, task rules, budgets, and model performance.'
+		},
+		{
 			href: '/settings/hermes',
 			title: 'Hermes Server',
 			description: 'Connect a self-hosted Hermes gateway or use managed default.'

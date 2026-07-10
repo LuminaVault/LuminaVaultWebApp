@@ -1,0 +1,85 @@
+import { session } from '$lib/stores/session.svelte';
+import type { TeamSummary, VaultActivity, VaultMember, VaultSummary } from './types';
+
+class TeamsStore {
+	teams = $state<TeamSummary[]>([]);
+	vaults = $state<VaultSummary[]>([]);
+	members = $state<VaultMember[]>([]);
+	activity = $state<VaultActivity[]>([]);
+	isLoading = $state(false);
+	error = $state<string | null>(null);
+
+	get activeVault(): VaultSummary | undefined {
+		return (
+			this.vaults.find((vault) => vault.id === session.activeVaultId) ??
+			this.vaults.find((vault) => vault.isPersonal)
+		);
+	}
+
+	async load(): Promise<void> {
+		this.isLoading = true;
+		try {
+			const [teams, vaults] = await Promise.all([
+				session.api.request<TeamSummary[]>('/v1/teams'),
+				session.api.request<VaultSummary[]>('/v1/vaults')
+			]);
+			this.teams = teams;
+			this.vaults = vaults;
+			if (!this.activeVault)
+				session.setActiveVault(vaults.find((vault) => vault.isPersonal)?.id ?? null);
+			this.error = null;
+		} catch (error) {
+			this.error = error instanceof Error ? error.message : 'Could not load team vaults.';
+		} finally {
+			this.isLoading = false;
+		}
+	}
+
+	selectVault(id: string): void {
+		session.setActiveVault(id);
+	}
+
+	async createTeam(name: string, vaultName: string): Promise<void> {
+		const team = await session.api.request<TeamSummary>('/v1/teams', {
+			method: 'POST',
+			body: { name }
+		});
+		const vault = await session.api.request<VaultSummary>(`/v1/teams/${team.id}/vaults`, {
+			method: 'POST',
+			body: { name: vaultName }
+		});
+		await this.load();
+		this.selectVault(vault.id);
+	}
+
+	async loadMembers(vaultId: string): Promise<void> {
+		this.members = await session.api.request<VaultMember[]>(`/v1/vaults/${vaultId}/members`);
+	}
+
+	async updateMember(vaultId: string, member: VaultMember): Promise<void> {
+		const updated = await session.api.request<VaultMember>(
+			`/v1/vaults/${vaultId}/members/${member.userID}`,
+			{ method: 'PUT', body: { role: member.role, canUseAI: member.canUseAI } }
+		);
+		this.members = this.members.map((value) => (value.id === updated.id ? updated : value));
+	}
+
+	async invite(
+		teamId: string,
+		vaultId: string,
+		email: string,
+		role: string,
+		canUseAI: boolean
+	): Promise<void> {
+		await session.api.request(`/v1/teams/${teamId}/invitations`, {
+			method: 'POST',
+			body: { email, vaultGrants: { [vaultId]: { role, canUseAI } } }
+		});
+	}
+
+	async loadActivity(vaultId: string): Promise<void> {
+		this.activity = await session.api.request<VaultActivity[]>(`/v1/vaults/${vaultId}/activity`);
+	}
+}
+
+export const teamsStore = new TeamsStore();

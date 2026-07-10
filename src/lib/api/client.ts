@@ -5,6 +5,7 @@ import { TokenRefreshCoordinator } from './refresh-coordinator';
 import { DEFAULT_SSE_TIMEOUT_MS, SSEFrameParser, type SSEOutcome } from './sse';
 
 export type TokenProvider = () => string | null | Promise<string | null>;
+export type VaultProvider = () => string | null | Promise<string | null>;
 export type RefreshHandler = () => Promise<string>;
 export type AuthFailureHandler = () => void | Promise<void>;
 export type PaymentRequiredHandler = (
@@ -25,6 +26,7 @@ export interface RequestOptions {
 export interface ApiClientOptions {
 	baseUrl?: string;
 	tokenProvider?: TokenProvider;
+	vaultProvider?: VaultProvider;
 	refreshHandler?: RefreshHandler;
 	onAuthFailure?: AuthFailureHandler;
 	onPaymentRequired?: PaymentRequiredHandler;
@@ -41,6 +43,7 @@ export interface StreamRequestOptions extends RequestOptions {
 export class ApiClient {
 	private readonly baseUrl: string;
 	private readonly tokenProvider: TokenProvider;
+	private readonly vaultProvider: VaultProvider;
 	private readonly refreshHandler?: RefreshHandler;
 	private readonly onAuthFailure?: AuthFailureHandler;
 	private readonly onPaymentRequired?: PaymentRequiredHandler;
@@ -50,6 +53,7 @@ export class ApiClient {
 	constructor(options: ApiClientOptions = {}) {
 		this.baseUrl = (options.baseUrl ?? PUBLIC_API_BASE_URL).replace(/\/$/, '');
 		this.tokenProvider = options.tokenProvider ?? (() => null);
+		this.vaultProvider = options.vaultProvider ?? (() => null);
 		this.refreshHandler = options.refreshHandler;
 		this.onAuthFailure = options.onAuthFailure;
 		this.onPaymentRequired = options.onPaymentRequired;
@@ -208,6 +212,8 @@ export class ApiClient {
 		if (requiresAuth) {
 			const token = await this.tokenProvider();
 			if (token) headers.set('Authorization', `Bearer ${token}`);
+			const vaultId = await this.vaultProvider();
+			if (vaultId) headers.set('X-Vault-ID', vaultId);
 		}
 
 		if (options.idempotencyKey) {

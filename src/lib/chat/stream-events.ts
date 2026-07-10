@@ -1,8 +1,11 @@
 import { decodeHvJson } from '$lib/api/json-keys';
 import type {
 	ProviderFallbackNoticeDTO,
+	ParallelStreamEventDTO,
 	QueryHitDTO,
-	QueryStreamEvent
+	QueryStreamEvent,
+	RouterRoutingEventDTO,
+	RouterUsageDTO
 } from './types';
 
 export type ParsedStreamEvent =
@@ -11,6 +14,9 @@ export type ParsedStreamEvent =
 	| { kind: 'summary'; text: string }
 	| { kind: 'followUps'; suggestions: string[] }
 	| { kind: 'fallback'; notice: ProviderFallbackNoticeDTO }
+	| { kind: 'routing'; routing: RouterRoutingEventDTO }
+	| { kind: 'usage'; usage: RouterUsageDTO }
+	| { kind: 'parallel'; progress: ParallelStreamEventDTO }
 	| { kind: 'done' }
 	| { kind: 'error'; message: string }
 	| { kind: 'linkSaved' }
@@ -30,6 +36,12 @@ export function parseStreamEvent(data: Uint8Array): ParsedStreamEvent {
 			return { kind: 'followUps', suggestions: (event.payload as string[]) ?? [] };
 		case 'fallback':
 			return { kind: 'fallback', notice: event.payload as ProviderFallbackNoticeDTO };
+		case 'routing':
+			return { kind: 'routing', routing: event.payload as RouterRoutingEventDTO };
+		case 'usage':
+			return { kind: 'usage', usage: event.payload as RouterUsageDTO };
+		case 'parallel':
+			return { kind: 'parallel', progress: event.payload as ParallelStreamEventDTO };
 		case 'done':
 			return { kind: 'done' };
 		case 'error':

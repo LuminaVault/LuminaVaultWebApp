@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
+	import { Switch } from '$lib/components/ui/switch';
 	import { createChatPreferencesViewModel } from '$lib/settings/chat-preferences.svelte';
 	import { ArrowLeft } from '@lucide/svelte';
 
@@ -28,26 +29,30 @@
 		<p class="text-muted-foreground text-sm">Loading…</p>
 	{:else}
 		<SettingsSection title="Preferences">
-			<label class="flex items-center justify-between gap-4 py-2 text-sm">
-				<span>Auto-expand thinking</span>
-				<input
-					type="checkbox"
-					class="rounded"
+			<div class="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
+				<label id="auto-expand-thinking-label" for="auto-expand-thinking">
+					Auto-expand thinking
+				</label>
+				<Switch
+					id="auto-expand-thinking"
+					aria-labelledby="auto-expand-thinking-label"
 					checked={vm.preferences.autoExpandThinking}
-					onchange={(event) => void vm.set('autoExpandThinking', event.currentTarget.checked)}
+					disabled={vm.isSaving}
+					onCheckedChange={(value) => void vm.set('autoExpandThinking', value)}
 				/>
-			</label>
-			<label class="flex items-center justify-between gap-4 py-2 text-sm">
-				<span>Send on Return</span>
-				<input
-					type="checkbox"
-					class="rounded"
+			</div>
+			<div class="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
+				<label id="send-on-return-label" for="send-on-return">Send on Return</label>
+				<Switch
+					id="send-on-return"
+					aria-labelledby="send-on-return-label"
 					checked={vm.preferences.sendOnReturn}
-					onchange={(event) => void vm.set('sendOnReturn', event.currentTarget.checked)}
+					disabled={vm.isSaving}
+					onCheckedChange={(value) => void vm.set('sendOnReturn', value)}
 				/>
-			</label>
+			</div>
 			{#if vm.isSaving}
-				<p class="text-muted-foreground text-xs">Saving…</p>
+				<p class="text-muted-foreground text-xs" aria-live="polite">Saving…</p>
 			{/if}
 		</SettingsSection>
 	{/if}

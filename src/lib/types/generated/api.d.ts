@@ -640,6 +640,136 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workflows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the tenant's visual workflows. */
+        get: operations["workflowsList"];
+        put?: never;
+        /** Create a workflow draft. */
+        post: operations["workflowsCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowsGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["workflowsUpdateDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowsPublish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowRunsList"];
+        put?: never;
+        post: operations["workflowRunCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowRunsAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowApprovalsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/approvals/{approvalID}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowApprovalDecide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/skills/{name}": {
         parameters: {
             query?: never;
@@ -1304,6 +1434,204 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/router": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List routing profiles and the active user default. */
+        get: operations["routerProfilesList"];
+        put?: never;
+        /** Create a custom routing profile (Pro or Ultimate). */
+        post: operations["routerProfilesCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Replace a routing profile using optimistic revision checking. */
+        put: operations["routerProfilesUpdate"];
+        post?: never;
+        /** Delete a non-default custom profile. */
+        delete: operations["routerProfilesDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versioned model/task catalog and caller entitlements. */
+        get: operations["routerCatalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/bindings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List user, Space, and Job profile bindings. */
+        get: operations["routerBindingsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/bindings/{scope}/{scopeID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: components["schemas"]["RouterBindingScope"];
+                scopeID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign a profile to a Space or Job. */
+        put: operations["routerBindingPut"];
+        post?: never;
+        /** Remove a Space or Job profile override. */
+        delete: operations["routerBindingDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Month-to-date prompt-free routing, cost, and performance analytics. */
+        get: operations["routerDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/parallel/executions/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run an Ultimate-tier multi-model execution and stream progress. */
+        post: operations["parallelExecutionStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/parallel/executions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the caller's recent multi-model executions. */
+        get: operations["parallelExecutionsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/parallel/executions/{executionID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                executionID: string;
+            };
+            cookie?: never;
+        };
+        /** Fetch candidates, revisions, and synthesis for one execution. */
+        get: operations["parallelExecutionDetail"];
+        put?: never;
+        post?: never;
+        /** Delete an execution and all persisted outputs. */
+        delete: operations["parallelExecutionDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/synthesis-presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["synthesisPresetsList"];
+        put?: never;
+        post: operations["synthesisPresetCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/router/synthesis-presets/{presetID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["synthesisPresetUpdate"];
+        post?: never;
+        delete: operations["synthesisPresetDelete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/chat-preferences": {
         parameters: {
             query?: never;
@@ -1627,6 +1955,42 @@ export interface paths {
         };
         /** Trace a memory's source vault file + enrichment chain. */
         get: operations["memoryLineage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/memory/{id}/provenance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["MemoryId"];
+            };
+            cookie?: never;
+        };
+        /** Append-only creator and updater history for a memory. */
+        get: operations["memoryProvenance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/memory/facets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Provider, model, source, and date filter options. */
+        get: operations["memoryFacets"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3748,6 +4112,147 @@ export interface components {
             /** Format: uuid */
             spaceId?: string;
         };
+        /** @enum {string} */
+        WorkflowTriggerKind: "manual" | "chat" | "schedule" | "webhook";
+        /** @enum {string} */
+        WorkflowNodeKind: "trigger" | "llm" | "skill" | "memorySearch" | "memoryWrite" | "template" | "condition" | "approval" | "output";
+        /** @enum {string} */
+        WorkflowRunStatus: "queued" | "running" | "waitingForApproval" | "succeeded" | "failed" | "cancelled" | "timedOut";
+        /** @enum {string} */
+        WorkflowNodeRunStatus: "pending" | "running" | "waitingForApproval" | "succeeded" | "failed" | "skipped" | "cancelled";
+        StringMap: {
+            [key: string]: string;
+        };
+        WorkflowNodeDTO: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["WorkflowNodeKind"];
+            name: string;
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            configuration: components["schemas"]["StringMap"];
+        };
+        WorkflowEdgeDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sourceNodeID: string;
+            sourcePort: string;
+            /** Format: uuid */
+            targetNodeID: string;
+            targetPort: string;
+        };
+        WorkflowDefinitionDTO: {
+            trigger: components["schemas"]["WorkflowTriggerKind"];
+            triggerConfiguration: components["schemas"]["StringMap"];
+            nodes: components["schemas"]["WorkflowNodeDTO"][];
+            edges: components["schemas"]["WorkflowEdgeDTO"][];
+        };
+        WorkflowSummaryDTO: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            descriptionText?: string;
+            enabled: boolean;
+            trigger: components["schemas"]["WorkflowTriggerKind"];
+            draftRevision: number;
+            publishedVersion?: number;
+            lastRunStatus?: components["schemas"]["WorkflowRunStatus"];
+            /** Format: date-time */
+            lastRunAt?: string;
+            pendingApprovalCount: number;
+            isLegacyJob: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        WorkflowDetailDTO: {
+            workflow: components["schemas"]["WorkflowSummaryDTO"];
+            definition: components["schemas"]["WorkflowDefinitionDTO"];
+        };
+        WorkflowListResponse: {
+            workflows: components["schemas"]["WorkflowSummaryDTO"][];
+        };
+        WorkflowCreateRequest: {
+            name: string;
+            descriptionText?: string;
+            definition: components["schemas"]["WorkflowDefinitionDTO"];
+        };
+        WorkflowDraftUpdateRequest: {
+            name?: string;
+            descriptionText?: string;
+            enabled?: boolean;
+            expectedRevision: number;
+            definition: components["schemas"]["WorkflowDefinitionDTO"];
+        };
+        WorkflowRunRequest: {
+            input: components["schemas"]["StringMap"];
+            /** Format: uuid */
+            conversationID?: string;
+        };
+        WorkflowNodeRunDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            nodeID: string;
+            nodeName: string;
+            status: components["schemas"]["WorkflowNodeRunStatus"];
+            attempt: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            endedAt?: string;
+            outputPreview?: string;
+            error?: string;
+        };
+        WorkflowRunDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workflowID: string;
+            workflowName: string;
+            version: number;
+            status: components["schemas"]["WorkflowRunStatus"];
+            trigger: components["schemas"]["WorkflowTriggerKind"];
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            error?: string;
+            nodeRuns: components["schemas"]["WorkflowNodeRunDTO"][];
+        };
+        WorkflowRunsResponse: {
+            runs: components["schemas"]["WorkflowRunDTO"][];
+        };
+        WorkflowApprovalDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            runID: string;
+            /** Format: uuid */
+            workflowID: string;
+            workflowName: string;
+            /** Format: uuid */
+            nodeID: string;
+            title: string;
+            message?: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        WorkflowApprovalsResponse: {
+            approvals: components["schemas"]["WorkflowApprovalDTO"][];
+        };
+        WorkflowApprovalDecisionRequest: {
+            approved: boolean;
+            note?: string;
+        };
         SkillSparklinePoint: {
             /** Format: date-time */
             day: string;
@@ -4339,6 +4844,8 @@ export interface components {
             primaryProvider: components["schemas"]["ProviderID"];
             primaryModel: string;
             fallbackChain: components["schemas"]["ModelRouteDTO"][];
+            allowedProviders?: components["schemas"]["ProviderID"][];
+            blockedProviders?: components["schemas"]["ProviderID"][];
         };
         LLMPreferencesPutRequest: {
             /** @description Defaults to `managed` when omitted. */
@@ -4346,6 +4853,272 @@ export interface components {
             primaryProvider: components["schemas"]["ProviderID"];
             primaryModel: string;
             fallbackChain: components["schemas"]["ModelRouteDTO"][];
+            allowedProviders?: components["schemas"]["ProviderID"][];
+            blockedProviders?: components["schemas"]["ProviderID"][];
+        };
+        /** @enum {string} */
+        RouterTaskType: "general" | "reasoning" | "coding" | "search" | "summarization" | "extraction" | "creative" | "automation";
+        /** @enum {string} */
+        RouterSurface: "chat" | "query" | "knowledgeCompile" | "job" | "skill" | "memo" | "system";
+        /** @enum {string} */
+        RouterActionKind: "sequential" | "ensemble";
+        /** @enum {string} */
+        RouterRetryPolicy: "fast" | "resilient";
+        /** @enum {string} */
+        ParallelStrategyDTO: "auto" | "bestOfN" | "debate" | "consensus" | "specialist";
+        /** @enum {string} */
+        ParallelExecutionStatusDTO: "running" | "completed" | "degraded" | "failed" | "cancelled";
+        /** @enum {string} */
+        ParallelOutputStageDTO: "answer" | "revision" | "synthesis";
+        /** @enum {string} */
+        ParallelStreamEventKindDTO: "executionStarted" | "outputStarted" | "outputDelta" | "outputCompleted" | "outputFailed" | "synthesisStarted" | "executionCompleted";
+        RouterObjectiveWeightsDTO: {
+            quality: number;
+            cost: number;
+            latency: number;
+        };
+        RouterBudgetPolicyDTO: {
+            /** Format: int64 */
+            softLimitUsdMicros?: number;
+            /** Format: int64 */
+            hardLimitUsdMicros?: number;
+        };
+        RouterModelRouteDTO: {
+            provider: components["schemas"]["ProviderID"];
+            model: string;
+            /** Format: int64 */
+            inputPerMillionUsdMicros?: number;
+            /** Format: int64 */
+            outputPerMillionUsdMicros?: number;
+        };
+        ParallelParticipantDTO: {
+            /** Format: uuid */
+            id: string;
+            role: string;
+            instructions?: string;
+            route: components["schemas"]["RouterModelRouteDTO"];
+        };
+        ChatMultiModelOptionsDTO: {
+            enabled: boolean;
+            strategy: components["schemas"]["ParallelStrategyDTO"];
+        };
+        RouterActionDTO: {
+            kind: components["schemas"]["RouterActionKind"];
+            routes: components["schemas"]["RouterModelRouteDTO"][];
+            synthesisRoute?: components["schemas"]["RouterModelRouteDTO"];
+            minimumSuccessfulResults?: number;
+            retryPolicy: components["schemas"]["RouterRetryPolicy"];
+            parallelStrategy?: components["schemas"]["ParallelStrategyDTO"];
+            participants?: components["schemas"]["ParallelParticipantDTO"][];
+        };
+        ParallelExecutionRequestDTO: {
+            prompt: string;
+            strategy: components["schemas"]["ParallelStrategyDTO"];
+            participants?: components["schemas"]["ParallelParticipantDTO"][];
+            synthesisRoute?: components["schemas"]["RouterModelRouteDTO"];
+            synthesisPrompt?: string;
+            /** Format: uuid */
+            synthesisPresetID?: string;
+            /** Format: uuid */
+            spaceID?: string;
+        };
+        ParallelStreamEventDTO: {
+            /** Format: uuid */
+            executionID: string;
+            kind: components["schemas"]["ParallelStreamEventKindDTO"];
+            strategy?: components["schemas"]["ParallelStrategyDTO"];
+            /** Format: uuid */
+            outputID?: string;
+            /** Format: uuid */
+            participantID?: string;
+            role?: string;
+            route?: components["schemas"]["RouterModelRouteDTO"];
+            stage?: components["schemas"]["ParallelOutputStageDTO"];
+            round?: number;
+            delta?: string;
+            errorCode?: string;
+            status?: components["schemas"]["ParallelExecutionStatusDTO"];
+        };
+        ParallelOutputDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            participantID?: string;
+            role: string;
+            route: components["schemas"]["RouterModelRouteDTO"];
+            stage: components["schemas"]["ParallelOutputStageDTO"];
+            round: number;
+            content: string;
+            status: string;
+            tokensIn: number;
+            tokensOut: number;
+            /** Format: int64 */
+            estimatedCostUsdMicros: number;
+            latencyMs: number;
+        };
+        ParallelExecutionSummaryDTO: {
+            /** Format: uuid */
+            id: string;
+            strategy: components["schemas"]["ParallelStrategyDTO"];
+            status: components["schemas"]["ParallelExecutionStatusDTO"];
+            promptPreview: string;
+            participantCount: number;
+            /** Format: int64 */
+            estimatedCostUsdMicros: number;
+            latencyMs: number;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ParallelExecutionDetailDTO: {
+            summary: components["schemas"]["ParallelExecutionSummaryDTO"];
+            prompt: string;
+            outputs: components["schemas"]["ParallelOutputDTO"][];
+            synthesizedAnswer?: string;
+        };
+        ParallelExecutionsResponse: {
+            executions: components["schemas"]["ParallelExecutionSummaryDTO"][];
+        };
+        SynthesisPresetDTO: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            prompt: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SynthesisPresetWriteRequest: {
+            name: string;
+            prompt: string;
+        };
+        SynthesisPresetsResponse: {
+            presets: components["schemas"]["SynthesisPresetDTO"][];
+        };
+        RouterRuleDTO: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            enabled: boolean;
+            priority: number;
+            taskTypes: components["schemas"]["RouterTaskType"][];
+            surfaces: components["schemas"]["RouterSurface"][];
+            action: components["schemas"]["RouterActionDTO"];
+        };
+        RouterProfileDTO: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            mode: components["schemas"]["LLMBrainMode"];
+            isPreset: boolean;
+            objective: components["schemas"]["RouterObjectiveWeightsDTO"];
+            budget: components["schemas"]["RouterBudgetPolicyDTO"];
+            allowedProviders: components["schemas"]["ProviderID"][];
+            blockedProviders: components["schemas"]["ProviderID"][];
+            defaultAction: components["schemas"]["RouterActionDTO"];
+            rules: components["schemas"]["RouterRuleDTO"][];
+            revision: number;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        RouterProfileWriteRequest: {
+            name: string;
+            mode: components["schemas"]["LLMBrainMode"];
+            objective: components["schemas"]["RouterObjectiveWeightsDTO"];
+            budget: components["schemas"]["RouterBudgetPolicyDTO"];
+            allowedProviders: components["schemas"]["ProviderID"][];
+            blockedProviders: components["schemas"]["ProviderID"][];
+            defaultAction: components["schemas"]["RouterActionDTO"];
+            rules: components["schemas"]["RouterRuleDTO"][];
+            expectedRevision?: number;
+        };
+        RouterProfilesResponse: {
+            profiles: components["schemas"]["RouterProfileDTO"][];
+            /** Format: uuid */
+            defaultProfileID: string;
+        };
+        /** @enum {string} */
+        RouterBindingScope: "user" | "space" | "job";
+        RouterBindingDTO: {
+            /** Format: uuid */
+            id: string;
+            scope: components["schemas"]["RouterBindingScope"];
+            scopeID: string;
+            /** Format: uuid */
+            profileID: string;
+        };
+        RouterBindingPutRequest: {
+            /** Format: uuid */
+            profileID: string;
+        };
+        RouterBindingsResponse: {
+            bindings: components["schemas"]["RouterBindingDTO"][];
+        };
+        RouterModelCatalogEntryDTO: {
+            provider: components["schemas"]["ProviderID"];
+            model: string;
+            displayName: string;
+            taskQuality: {
+                [key: string]: number;
+            };
+            /** Format: int64 */
+            inputPerMillionUsdMicros?: number;
+            /** Format: int64 */
+            outputPerMillionUsdMicros?: number;
+            defaultLatencyMs: number;
+            capabilities: string[];
+        };
+        RouterCatalogResponse: {
+            models: components["schemas"]["RouterModelCatalogEntryDTO"][];
+            taskTypes: components["schemas"]["RouterTaskType"][];
+            surfaces: components["schemas"]["RouterSurface"][];
+            customProfilesAllowed: boolean;
+            ensemblesAllowed: boolean;
+        };
+        RouterDashboardResponse: {
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            requests: number;
+            successfulRequests: number;
+            fallbackCount: number;
+            tokensIn: number;
+            tokensOut: number;
+            /** Format: int64 */
+            estimatedCostUsdMicros: number;
+            averageLatencyMs: number;
+            /** Format: int64 */
+            monthlySoftLimitUsdMicros?: number;
+            /** Format: int64 */
+            monthlyHardLimitUsdMicros?: number;
+        };
+        /** @enum {string} */
+        RouterEventPhase: "selected" | "attemptStarted" | "synthesisStarted" | "completed";
+        RouterRoutingEventDTO: {
+            /** Format: uuid */
+            executionID: string;
+            phase: components["schemas"]["RouterEventPhase"];
+            /** Format: uuid */
+            profileID: string;
+            profileName: string;
+            taskType: components["schemas"]["RouterTaskType"];
+            strategy: components["schemas"]["RouterActionKind"];
+            activeRoutes: components["schemas"]["RouterModelRouteDTO"][];
+        };
+        RouterUsageDTO: {
+            /** Format: uuid */
+            executionID: string;
+            provider?: components["schemas"]["ProviderID"];
+            model?: string;
+            tokensIn: number;
+            tokensOut: number;
+            /** Format: int64 */
+            estimatedCostUsdMicros: number;
+            latencyMs: number;
+            usageEstimated: boolean;
         };
         /** @enum {string} */
         ConnectionKind: "llm_provider" | "hermes_server" | "hermes_gateway" | "linked_account" | "calendar" | "nous" | "plugin" | "server";
@@ -4569,6 +5342,51 @@ export interface components {
              * @enum {string}
              */
             reviewState: "auto" | "pending" | "approved" | "rejected";
+            provenance?: components["schemas"]["MemoryProvenanceSummaryDTO"];
+        };
+        /** @enum {string} */
+        MemoryActorKindDTO: "user" | "model" | "system";
+        /** @enum {string} */
+        MemoryContributionOperationDTO: "create" | "update";
+        /** @enum {string} */
+        MemorySourceKindDTO: "manual" | "chat" | "query" | "knowledge_compile" | "skill" | "vault" | "import" | "link" | "legacy";
+        ModelProvenanceDTO: {
+            provider: string;
+            model: string;
+        };
+        MemoryContributionDTO: {
+            /** Format: uuid */
+            id: string;
+            operation: components["schemas"]["MemoryContributionOperationDTO"];
+            actor: components["schemas"]["MemoryActorKindDTO"];
+            source: components["schemas"]["MemorySourceKindDTO"];
+            model?: components["schemas"]["ModelProvenanceDTO"];
+            sourceReference?: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        MemoryProvenanceSummaryDTO: {
+            createdBy?: components["schemas"]["MemoryContributionDTO"];
+            lastUpdatedBy?: components["schemas"]["MemoryContributionDTO"];
+            contributors: components["schemas"]["ModelProvenanceDTO"][];
+        };
+        MemoryProvenanceResponse: {
+            /** Format: uuid */
+            memoryID: string;
+            contributions: components["schemas"]["MemoryContributionDTO"][];
+        };
+        MemoryFacetDTO: {
+            value: string;
+            count: number;
+        };
+        MemoryFacetsResponse: {
+            providers: components["schemas"]["MemoryFacetDTO"][];
+            models: components["schemas"]["MemoryFacetDTO"][];
+            sources: components["schemas"]["MemoryFacetDTO"][];
+            /** Format: date-time */
+            oldestAt?: string;
+            /** Format: date-time */
+            newestAt?: string;
         };
         MemoryListResponse: {
             memories: components["schemas"]["MemoryDTO"][];
@@ -4654,6 +5472,7 @@ export interface components {
             activity?: number;
             /** @description HER-235 3D viz — precomputed stable 3D coordinate. Omitted until the layout worker has run for this node → client force-directed fallback. */
             position?: components["schemas"]["GraphPosition3D"];
+            provenance?: components["schemas"]["MemoryProvenanceSummaryDTO"];
         };
         /** @enum {string} */
         MemoryEdgeKindDTO: "wikilink" | "tag" | "space" | "semantic" | "temporal";
@@ -4734,11 +5553,14 @@ export interface components {
          *     - `done` — no payload (stream terminator)
          *     - `error` — `string` (stream-level error; client surfaces and aborts)
          *     - `fallback` — `ProviderFallbackNoticeDTO` (HER-252 routing failover)
+         *     - `routing` — `RouterRoutingEventDTO` (Cerberus route/phase)
+         *     - `usage` — `RouterUsageDTO` (prompt-free terminal usage)
+         *     - `parallel` — `ParallelStreamEventDTO` (multi-model candidate progress)
          *     - `link_saved` — `LinkSavedDTO` (HER-274 auto-saved chat link)
          */
         QueryStreamEvent: {
             /** @enum {string} */
-            type: "source" | "token" | "summary" | "follow_ups" | "done" | "error" | "fallback" | "link_saved";
+            type: "source" | "token" | "summary" | "follow_ups" | "done" | "error" | "fallback" | "routing" | "usage" | "parallel" | "link_saved";
             /** @description Case-specific payload; absent for `done`. */
             payload?: unknown;
         };
@@ -4777,6 +5599,8 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            pinnedMemoryIDs?: string[];
+            routeOverride?: components["schemas"]["RouterModelRouteDTO"];
         };
         /**
          * @description A single persisted turn within a Conversation. Durable record;
@@ -4791,6 +5615,8 @@ export interface components {
             role: components["schemas"]["ConversationMessageRole"];
             content: string;
             sourceMemoryIDs?: string[];
+            /** Format: uuid */
+            parallelExecutionID?: string;
             /** Format: date-time */
             createdAt: string;
         };
@@ -4798,6 +5624,8 @@ export interface components {
             title?: string;
             /** Format: uuid */
             spaceId?: string;
+            pinnedMemoryIDs?: string[];
+            routeOverride?: components["schemas"]["RouterModelRouteDTO"];
         };
         ConversationListResponse: {
             conversations: components["schemas"]["ConversationDTO"][];
@@ -4809,6 +5637,7 @@ export interface components {
         };
         MessageStreamRequest: {
             content: string;
+            multiModel?: components["schemas"]["ChatMultiModelOptionsDTO"];
         };
         /** @description Summary row for the primary Chats inbox. */
         ChatInboxItemDTO: {
@@ -6377,6 +7206,246 @@ export interface operations {
             };
         };
     };
+    workflowsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workflow summaries. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowListResponse"];
+                };
+            };
+        };
+    };
+    workflowsCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Created workflow. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailDTO"];
+                };
+            };
+            /** @description Workflow creation requires Pro or Ultimate. */
+            402: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    workflowsGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workflow draft. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailDTO"];
+                };
+            };
+        };
+    };
+    workflowsUpdateDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowDraftUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated draft. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailDTO"];
+                };
+            };
+            /** @description Draft revision conflict. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    workflowsPublish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published immutable version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailDTO"];
+                };
+            };
+        };
+    };
+    workflowRunsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workflow run history. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRunsResponse"];
+                };
+            };
+        };
+    };
+    workflowRunCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Queued run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRunDTO"];
+                };
+            };
+        };
+    };
+    workflowRunsAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tenant run history. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRunsResponse"];
+                };
+            };
+        };
+    };
+    workflowApprovalsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Pending approvals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowApprovalsResponse"];
+                };
+            };
+        };
+    };
+    workflowApprovalDecide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                approvalID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowApprovalDecisionRequest"];
+            };
+        };
+        responses: {
+            /** @description Decision accepted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     skillPatch: {
         parameters: {
             query?: never;
@@ -7393,6 +8462,387 @@ export interface operations {
             };
         };
     };
+    routerProfilesList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Router profiles. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouterProfilesResponse"];
+                };
+            };
+        };
+    };
+    routerProfilesCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouterProfileWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Created profile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouterProfileDTO"];
+                };
+            };
+        };
+    };
+    routerProfilesUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouterProfileWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated profile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouterProfileDTO"];
+                };
+            };
+            /** @description Revision conflict or attempt to delete the default profile. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    routerProfilesDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    routerCatalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Router catalog. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouterCatalogResponse"];
+                };
+            };
+        };
+    };
+    routerBindingsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Bindings. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouterBindingsResponse"];
+                };
+            };
+        };
+    };
+    routerBindingPut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: components["schemas"]["RouterBindingScope"];
+                scopeID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RouterBindingPutRequest"];
+            };
+        };
+        responses: {
+            /** @description Binding. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouterBindingDTO"];
+                };
+            };
+        };
+    };
+    routerBindingDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                scope: components["schemas"]["RouterBindingScope"];
+                scopeID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Removed. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    routerDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Router analytics. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RouterDashboardResponse"];
+                };
+            };
+        };
+    };
+    parallelExecutionStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ParallelExecutionRequestDTO"];
+            };
+        };
+        responses: {
+            /** @description Server-Sent Events stream of `QueryStreamEvent`. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": components["schemas"]["QueryStreamEvent"];
+                };
+            };
+        };
+    };
+    parallelExecutionsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Execution history. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParallelExecutionsResponse"];
+                };
+            };
+        };
+    };
+    parallelExecutionDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                executionID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Execution detail. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ParallelExecutionDetailDTO"];
+                };
+            };
+        };
+    };
+    parallelExecutionDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                executionID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    synthesisPresetsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Saved synthesis prompts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SynthesisPresetsResponse"];
+                };
+            };
+        };
+    };
+    synthesisPresetCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SynthesisPresetWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Created preset. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SynthesisPresetDTO"];
+                };
+            };
+        };
+    };
+    synthesisPresetUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SynthesisPresetWriteRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated preset. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SynthesisPresetDTO"];
+                };
+            };
+        };
+    };
+    synthesisPresetDelete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                presetID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     chatPreferencesGet: {
         parameters: {
             query?: never;
@@ -7974,6 +9424,48 @@ export interface operations {
             };
         };
     };
+    memoryProvenance: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["MemoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Contribution timeline. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryProvenanceResponse"];
+                };
+            };
+        };
+    };
+    memoryFacets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Available memory facets for the current tenant. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryFacetsResponse"];
+                };
+            };
+        };
+    };
     memoryGraph: {
         parameters: {
             query?: {
@@ -7997,6 +9489,14 @@ export interface operations {
                  * @example wikilink,space,semantic
                  */
                 kinds?: string;
+                /** @description CSV provider identifiers. */
+                providers?: string;
+                /** @description CSV model identifiers. */
+                models?: string;
+                /** @description CSV memory source kinds. */
+                sources?: string;
+                createdAfter?: string;
+                createdBefore?: string;
             };
             header?: never;
             path?: never;

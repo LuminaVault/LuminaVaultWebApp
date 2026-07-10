@@ -27,6 +27,7 @@ class SessionStore {
 	mfaChallengeId = $state<string | null>(null);
 	isHydrated = $state(false);
 	bootstrapComplete = $state(false);
+	activeVaultId = $state<string | null>(null);
 
 	private lastMeFetchAt: number | null = null;
 	private client: ApiClient | null = null;
@@ -47,6 +48,7 @@ class SessionStore {
 			this.client = createApiClient({
 				baseUrl: getEffectiveApiBaseUrl(),
 				tokenProvider: () => this.accessToken,
+				vaultProvider: () => this.activeVaultId,
 				refreshHandler: () => this.refreshIfNeeded(),
 				onAuthFailure: () => {
 					void this.signOut();
@@ -58,6 +60,19 @@ class SessionStore {
 			});
 		}
 		return this.client;
+	}
+
+	setActiveVault(id: string | null): void {
+		this.activeVaultId = id;
+		if (!browser) return;
+		const key = `lv_active_vault_${this.userId ?? 'anonymous'}`;
+		if (id) localStorage.setItem(key, id);
+		else localStorage.removeItem(key);
+	}
+
+	restoreActiveVault(): void {
+		if (!browser) return;
+		this.activeVaultId = localStorage.getItem(`lv_active_vault_${this.userId ?? 'anonymous'}`);
 	}
 
 	resetApiClient(): void {
@@ -103,6 +118,7 @@ class SessionStore {
 		this.email = response.email ?? null;
 		this.username = response.username ?? null;
 		this.vaultInitialized = response.vaultInitialized;
+		this.restoreActiveVault();
 		this.clearMfaChallenge();
 
 		if (browser && this.refreshToken) {
@@ -250,6 +266,7 @@ class SessionStore {
 		this.email = null;
 		this.username = null;
 		this.vaultInitialized = false;
+		this.activeVaultId = null;
 		this.lastMeFetchAt = null;
 		this.clearMfaChallenge();
 

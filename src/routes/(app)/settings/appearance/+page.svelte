@@ -30,7 +30,9 @@
 			{#each options as option (option.value)}
 				<button
 					type="button"
-					class="rounded-lg border px-3 py-2 text-sm transition-colors {mode.current === option.value
+					aria-pressed={mode.current === option.value}
+					class="rounded-lg border px-3 py-2 text-sm transition-colors {mode.current ===
+					option.value
 						? 'border-primary bg-primary/10 text-primary'
 						: 'border-border text-muted-foreground hover:border-primary/40'}"
 					onclick={() => setMode(option.value)}

@@ -7,27 +7,56 @@ export type MemoryGraphResponse = components['schemas']['MemoryGraphResponse'];
 export type MemoryGraphNode = components['schemas']['MemoryGraphNodeDTO'];
 export type MemoryGraphEdge = components['schemas']['MemoryGraphEdgeDTO'];
 export type MemoryDTO = components['schemas']['MemoryDTO'];
+export type MemoryFacetsResponse = components['schemas']['MemoryFacetsResponse'];
+
+export type BrainGraphFilters = {
+	provider?: string;
+	model?: string;
+	source?: string;
+	createdAfter?: string;
+	createdBefore?: string;
+};
 
 /** HER-235 3D viz — fetches the derived second-brain graph for the /brain route. */
 export class BrainGraphViewModel {
 	graph = $state<CardState<MemoryGraphResponse>>(loadingState());
+	facets = $state<CardState<MemoryFacetsResponse>>(loadingState());
 
 	// Open-on-click drawer state.
 	detailOpen = $state(false);
 	detailNode = $state<MemoryGraphNode | null>(null);
 	detail = $state<CardState<MemoryDTO> | null>(null);
 
-	async load(opts: { limit?: number; maxEdgesPerNode?: number } = {}): Promise<void> {
+	async load(
+		opts: { limit?: number; maxEdgesPerNode?: number; filters?: BrainGraphFilters } = {}
+	): Promise<void> {
 		this.graph = loadingState();
 		const params = new URLSearchParams({
 			limit: String(opts.limit ?? 800),
 			maxEdgesPerNode: String(opts.maxEdgesPerNode ?? 8)
 		});
+		const filters = opts.filters ?? {};
+		if (filters.provider) params.set('provider', filters.provider);
+		if (filters.model) params.set('model', filters.model);
+		if (filters.source) params.set('source', filters.source);
+		if (filters.createdAfter) params.set('createdAfter', filters.createdAfter);
+		if (filters.createdBefore) params.set('createdBefore', filters.createdBefore);
 		try {
 			const value = await session.api.request<MemoryGraphResponse>(`/v1/memory/graph?${params}`);
 			this.graph = loadedState(value);
 		} catch (error) {
 			this.graph = failedState(friendlyLoadError(error));
+		}
+	}
+
+	async loadFacets(): Promise<void> {
+		this.facets = loadingState();
+		try {
+			this.facets = loadedState(
+				await session.api.request<MemoryFacetsResponse>('/v1/memory/facets')
+			);
+		} catch (error) {
+			this.facets = failedState(friendlyLoadError(error));
 		}
 	}
 
