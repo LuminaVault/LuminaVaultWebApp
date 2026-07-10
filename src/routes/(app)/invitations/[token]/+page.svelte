@@ -1,0 +1,35 @@
+<script lang="ts">
+	import { page } from '$app/state';
+	import { onMount } from 'svelte';
+	import { session } from '$lib/stores/session.svelte';
+	import { teamsStore } from '$lib/teams/teams.svelte';
+
+	let status = $state<'accepting' | 'accepted' | 'error'>('accepting');
+	let message = $state('Accepting your invitation…');
+
+	onMount(() => {
+		void (async () => {
+			try {
+				const team = await session.api.request<{ name: string }>(
+					`/v1/team-invitations/${encodeURIComponent(page.params.token)}/accept`,
+					{ method: 'POST' }
+				);
+				await teamsStore.load();
+				status = 'accepted';
+				message = `You joined ${team.name}.`;
+			} catch (error) {
+				status = 'error';
+				message = error instanceof Error ? error.message : 'This invitation is invalid or expired.';
+			}
+		})();
+	});
+</script>
+
+<div class="mx-auto flex max-w-lg flex-col items-center rounded-2xl border p-10 text-center">
+	<div class="bg-primary/10 text-primary flex size-14 items-center justify-center rounded-full text-2xl" aria-hidden="true">
+		{status === 'accepted' ? '✓' : status === 'error' ? '!' : '…'}
+	</div>
+	<h1 class="mt-5 text-2xl font-semibold">Team invitation</h1>
+	<p class="text-muted-foreground mt-2" role={status === 'error' ? 'alert' : 'status'}>{message}</p>
+	{#if status === 'accepted'}<a class="text-primary mt-6 hover:underline" href="/teams">Open Team Spaces</a>{/if}
+</div>
