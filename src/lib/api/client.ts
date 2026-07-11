@@ -80,6 +80,22 @@ export class ApiClient {
 		}
 	}
 
+	async requestText(path: string, options: RequestOptions = {}): Promise<string> {
+		try {
+			return await this.requestTextOnce(path, options);
+		} catch (error) {
+			if (
+				isAPIError(error) &&
+				error.kind === 'unauthorized' &&
+				this.shouldRetryAfterRefresh(options)
+			) {
+				await this.performRefreshOrSignOut();
+				return await this.requestTextOnce(path, options);
+			}
+			throw error;
+		}
+	}
+
 	async requestStream(path: string, options: StreamRequestOptions = {}): Promise<void> {
 		let didRefresh = false;
 
@@ -133,15 +149,26 @@ export class ApiClient {
 		}
 	}
 
+	private async requestTextOnce(path: string, options: RequestOptions): Promise<string> {
+		const response = await this.send(path, options);
+		return response.text();
+	}
+
 	private async requestStreamOnce(path: string, options: StreamRequestOptions): Promise<void> {
 		const timeoutMs = options.timeoutMs ?? DEFAULT_SSE_TIMEOUT_MS;
 		const controller = new AbortController();
-		const timeout = setTimeout(() => controller.abort(), timeoutMs);
+		let timeout: ReturnType<typeof setTimeout> | null = null;
+		const resetIdleTimeout = () => {
+			if (timeout !== null) clearTimeout(timeout);
+			timeout = setTimeout(() => controller.abort(), timeoutMs);
+		};
+		resetIdleTimeout();
 
 		const linkedSignal = options.signal;
+		const abortFromLinkedSignal = () => controller.abort();
 		if (linkedSignal) {
 			if (linkedSignal.aborted) controller.abort();
-			else linkedSignal.addEventListener('abort', () => controller.abort(), { once: true });
+			else linkedSignal.addEventListener('abort', abortFromLinkedSignal, { once: true });
 		}
 
 		try {
@@ -164,6 +191,7 @@ export class ApiClient {
 			while (true) {
 				const { done, value } = await reader.read();
 				if (value) {
+					resetIdleTimeout();
 					await this.dispatchOutcomes(parser.feedBytes(value), options);
 				}
 				if (done) {
@@ -177,7 +205,8 @@ export class ApiClient {
 			}
 			throw cause;
 		} finally {
-			clearTimeout(timeout);
+			if (timeout !== null) clearTimeout(timeout);
+			linkedSignal?.removeEventListener('abort', abortFromLinkedSignal);
 		}
 	}
 

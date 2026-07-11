@@ -1,0 +1,149 @@
+import type { components } from '$lib/types/generated/api';
+
+type EdgeKind = components['schemas']['MemoryEdgeKindDTO'];
+
+function withQuery(path: string, entries: Record<string, string | number | boolean | null | undefined>): string {
+	const params = new URLSearchParams();
+	for (const [key, value] of Object.entries(entries)) {
+		if (value === null || value === undefined || value === '') continue;
+		params.set(key, String(value));
+	}
+	const query = params.toString();
+	return query ? `${path}?${query}` : path;
+}
+
+function encodePathSegment(value: string): string {
+	return encodeURIComponent(value);
+}
+
+export const parityEndpoints = {
+	brain: {
+		graph(options: { limit?: number; includeWikiPages?: boolean; kinds?: EdgeKind[] } = {}) {
+			return withQuery('/v1/memory/graph', {
+				limit: options.limit,
+				include_wiki_pages: options.includeWikiPages,
+				kinds: options.kinds?.join(',')
+			});
+		}
+	},
+	vault: {
+		files(options: { space?: string; unfiled?: boolean; q?: string; limit?: number } = {}) {
+			return withQuery('/v1/vault/files', options);
+		},
+		file(path: string) {
+			return `/v1/vault/files/${encodePathSegment(path)}`;
+		},
+		export() {
+			return '/v1/vault/export';
+		}
+	},
+	memories: {
+		list(options: { limit?: number; offset?: number } = {}) {
+			return withQuery('/v1/memory', options);
+		},
+		detail(id: string) {
+			return `/v1/memory/${encodePathSegment(id)}`;
+		},
+		lineage(id: string) {
+			return `/v1/memory/${encodePathSegment(id)}/lineage`;
+		},
+		search() {
+			return '/v1/memory/search';
+		}
+	},
+	today: {
+		snapshot() {
+			return '/v1/me/today';
+		},
+		outputs(options: { since?: string; limit?: number } = {}) {
+			return withQuery('/v1/skills/outputs', options);
+		}
+	},
+	work: {
+		tasks(options: { limit?: number } = {}) {
+			return withQuery('/v1/tasks', options);
+		},
+		projects(options: { limit?: number } = {}) {
+			return withQuery('/v1/projects', options);
+		},
+		reminders(options: { limit?: number } = {}) {
+			return withQuery('/v1/reminders', options);
+		},
+		todos(options: { limit?: number } = {}) {
+			return withQuery('/v1/todos', options);
+		},
+		sessions(options: { limit?: number } = {}) {
+			return withQuery('/v1/sessions', options);
+		}
+	},
+	insights: {
+		list(options: { limit?: number; section?: string } = {}) {
+			return withQuery('/v1/insights', options);
+		},
+		latestSynthesis() {
+			return '/v1/insights/synthesis/latest';
+		},
+		dismiss(id: string) {
+			return `/v1/insights/${encodePathSegment(id)}/dismiss`;
+		}
+	},
+	agent: {
+		skills() {
+			return '/v1/skills';
+		},
+		skillRuns(name: string, options: { limit?: number } = {}) {
+			return withQuery(`/v1/skills/${encodePathSegment(name)}/runs`, options);
+		},
+		skillRun(name: string) {
+			return `/v1/skills/${encodePathSegment(name)}/run`;
+		},
+		memos() {
+			return '/v1/memos';
+		},
+		soul() {
+			return '/v1/soul';
+		}
+	},
+	settings: {
+		appleConsent() {
+			return '/v1/apple/consent';
+		},
+		notifications() {
+			return '/v1/me/apns-categories';
+		}
+	},
+	system: {
+		achievements() {
+			return '/v1/achievements';
+		},
+		health(options: { type?: string; limit?: number } = {}) {
+			return withQuery('/v1/health', options);
+		},
+		healthDaily(options: { type?: string; days?: number } = {}) {
+			return withQuery('/v1/health/daily', options);
+		},
+		pluginsCatalog(options: { category?: string } = {}) {
+			return withQuery('/v1/plugins/catalog', options);
+		},
+		pluginInstalls() {
+			return '/v1/plugins/installs';
+		}
+	},
+	imports: {
+		create() {
+			return '/v1/import';
+		},
+		bookmarks() {
+			return '/v1/import/bookmarks';
+		},
+		status(id: string) {
+			return `/v1/import/${encodePathSegment(id)}`;
+		},
+		categorize(id: string) {
+			return `/v1/import/${encodePathSegment(id)}/categorize`;
+		},
+		approve(id: string) {
+			return `/v1/import/${encodePathSegment(id)}/approve`;
+		}
+	}
+} as const;

@@ -1,0 +1,120 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ApiClient } from './client';
+
+const encoder = new TextEncoder();
+const decoder = new TextDecoder();
+
+function sse(data: string): Uint8Array {
+	return encoder.encode(`data: ${data}\n\n`);
+}
+
+function makeStreamFetch() {
+	let streamController!: ReadableStreamDefaultController<Uint8Array>;
+	let requestSignal: AbortSignal | null = null;
+
+	const stream = new ReadableStream<Uint8Array>({
+		start(controller) {
+			streamController = controller;
+		}
+	});
+
+	const fetchImpl = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+		requestSignal = init?.signal ?? null;
+		requestSignal?.addEventListener('abort', () => {
+			streamController.error(new DOMException('Aborted', 'AbortError'));
+		});
+		return new Response(stream, { status: 200 });
+	}) as unknown as typeof fetch;
+
+	return {
+		fetchImpl,
+		get controller() {
+			return streamController;
+		},
+		get signal() {
+			return requestSignal;
+		}
+	};
+}
+
+async function flushMicrotasks(): Promise<void> {
+	await Promise.resolve();
+	await Promise.resolve();
+}
+
+describe('ApiClient.requestStream', () => {
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('resets the idle timeout when SSE body chunks arrive', async () => {
+		vi.useFakeTimers();
+		const stream = makeStreamFetch();
+		const events: string[] = [];
+		const client = new ApiClient({
+			baseUrl: 'https://api.example.test',
+			fetchImpl: stream.fetchImpl
+		});
+
+		const outcome = client
+			.requestStream('/events', {
+				timeoutMs: 100,
+				onEvent(data) {
+					events.push(decoder.decode(data));
+				}
+			})
+			.then(
+				() => 'resolved' as const,
+				(error: unknown) => ({ error })
+			);
+
+		await flushMicrotasks();
+		await vi.advanceTimersByTimeAsync(90);
+		stream.controller.enqueue(sse('{"type":"token","payload":"a"}'));
+		await flushMicrotasks();
+
+		await vi.advanceTimersByTimeAsync(90);
+		expect(await Promise.race([outcome, Promise.resolve('pending' as const)])).toBe('pending');
+
+		stream.controller.enqueue(sse('{"type":"done"}'));
+		stream.controller.close();
+
+		await expect(outcome).resolves.toBe('resolved');
+		expect(events).toEqual(['{"type":"token","payload":"a"}', '{"type":"done"}']);
+	});
+
+	it('preserves caller abort behavior for linked SSE requests', async () => {
+		const stream = makeStreamFetch();
+		const callerAbort = new AbortController();
+		const client = new ApiClient({
+			baseUrl: 'https://api.example.test',
+			fetchImpl: stream.fetchImpl
+		});
+
+		const promise = client.requestStream('/events', {
+			timeoutMs: 1_000,
+			signal: callerAbort.signal
+		});
+
+		await flushMicrotasks();
+		callerAbort.abort();
+
+		await expect(promise).rejects.toMatchObject({ kind: 'networkFailure' });
+		expect(stream.signal?.aborted).toBe(true);
+	});
+});
+
+describe('ApiClient.requestText', () => {
+	it('returns raw response text without JSON decoding', async () => {
+		const fetchImpl = vi.fn(async () => new Response('# Today\n\nRaw markdown', { status: 200 })) as unknown as typeof fetch;
+		const client = new ApiClient({
+			baseUrl: 'https://api.example.test',
+			fetchImpl
+		});
+
+		await expect(client.requestText('/v1/vault/files/notes%2Ftoday.md')).resolves.toBe(
+			'# Today\n\nRaw markdown'
+		);
+		expect(fetchImpl).toHaveBeenCalledOnce();
+	});
+});
