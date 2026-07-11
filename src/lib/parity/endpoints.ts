@@ -145,5 +145,19 @@ export const parityEndpoints = {
 		approve(id: string) {
 			return `/v1/import/${encodePathSegment(id)}/approve`;
 		}
+	},
+	ingestions: {
+		list() { return '/v1/ingestions'; },
+		create() { return '/v1/ingestions'; },
+		detail(batchID: string) { return `/v1/ingestions/${encodePathSegment(batchID)}`; },
+		chunk(batchID: string, itemID: string, index: number) {
+			return `/v1/ingestions/${encodePathSegment(batchID)}/items/${encodePathSegment(itemID)}/chunks/${index}`;
+		},
+		complete(batchID: string, itemID: string) {
+			return `/v1/ingestions/${encodePathSegment(batchID)}/items/${encodePathSegment(itemID)}/complete`;
+		},
+		retry(batchID: string, itemID: string) {
+			return `/v1/ingestions/${encodePathSegment(batchID)}/items/${encodePathSegment(itemID)}/retry`;
+		}
 	}
 } as const;

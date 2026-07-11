@@ -961,6 +961,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/analytics/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Usage trends, memory health, and recommendations for a vault. */
+        get: operations["analyticsOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Operational effectiveness grouped by provider and model. */
+        get: operations["analyticsModels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Analytics for the selected shared vault. */
+        get: operations["analyticsTeam"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Record an allowlisted, content-free client analytics event. */
+        post: operations["analyticsEventCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Dismiss or snooze a recommendation for the current user and vault. */
+        patch: operations["analyticsRecommendationUpdate"];
+        trace?: never;
+    };
     "/v1/tasks": {
         parameters: {
             query?: never;
@@ -1666,6 +1751,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/preferences/hybrid-execution": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the cross-device local/cloud routing profile. */
+        get: operations["hybridExecutionPreferencesGet"];
+        /** Replace the cross-device local/cloud routing profile. */
+        put: operations["hybridExecutionPreferencesPut"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/connections": {
         parameters: {
             query?: never;
@@ -1998,6 +2101,25 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/memory/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["MemoryId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark a memory as explicitly reviewed now. */
+        post: operations["memoryReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/memory/facets": {
         parameters: {
             query?: never;
@@ -2032,6 +2154,108 @@ export interface paths {
         get: operations["memoryGraph"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Evidence-backed claim, entity, and event graph. */
+        get: operations["knowledgeGraph"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/reason": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run an evidence-backed reasoning query. */
+        post: operations["knowledgeReason"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/reason/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stream an evidence-backed reasoning query over SSE. */
+        post: operations["knowledgeReasonStream"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/connections/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain the strongest bounded paths between two knowledge nodes. */
+        post: operations["explainKnowledgeConnection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/edges/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm a suggested connection. */
+        post: operations["confirmKnowledgeEdge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge/edges/{id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dismiss a suggested connection without deleting its audit record. */
+        post: operations["dismissKnowledgeEdge"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2180,6 +2404,81 @@ export interface paths {
          *     persistence.
          */
         post: operations["conversationStreamReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversations/{id}/messages/prepare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Persist a user turn and prepare grounded context for local inference. */
+        post: operations["conversationPrepareLocalReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversations/{id}/messages/commit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idempotently commit a locally generated assistant turn. */
+        post: operations["conversationCommitLocalReply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/conversations/{id}/local-executions/{executionID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                executionID: string;
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an uncommitted prepared local execution. */
+        delete: operations["conversationCancelLocalReply"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/memory/local-sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Incrementally synchronize memories for an encrypted client cache. */
+        get: operations["localMemorySync"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2493,6 +2792,92 @@ export interface paths {
         put?: never;
         /** Apply the Space mapping — file items, enrich links, scoped compile. */
         post: operations["importApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ingestions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recent multimodal ingestion batches. */
+        get: operations["ingestionList"];
+        put?: never;
+        /** Create a multimodal ingestion batch. */
+        post: operations["ingestionCreate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ingestions/{batchID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get one ingestion batch and item progress. */
+        get: operations["ingestionDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ingestions/{batchID}/items/{itemID}/chunks/{index}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Upload one idempotent chunk (maximum 8 MiB). */
+        put: operations["ingestionUploadChunk"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ingestions/{batchID}/items/{itemID}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assemble, validate, vault, and process a completed upload. */
+        post: operations["ingestionCompleteUpload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/ingestions/{batchID}/items/{itemID}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retry a failed or capability-blocked item. */
+        post: operations["ingestionRetry"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4696,6 +5081,139 @@ export interface components {
             /** Format: date-time */
             periodEnd: string;
         };
+        /**
+         * @default 30d
+         * @enum {string}
+         */
+        AnalyticsRange: "7d" | "30d" | "90d";
+        /**
+         * @default active
+         * @enum {string}
+         */
+        AnalyticsScope: "personal" | "active";
+        AnalyticsSummaryDTO: {
+            sessions: number;
+            aiRequests: number;
+            tokensIn: number;
+            tokensOut: number;
+            captures: number;
+            retrievals: number;
+            /** Format: int64 */
+            estimatedCostUsdMicros: number;
+        };
+        AnalyticsDailyPointDTO: {
+            /** Format: date-time */
+            date: string;
+            sessions: number;
+            aiRequests: number;
+            tokens: number;
+            captures: number;
+            retrievals: number;
+            /** Format: int64 */
+            estimatedCostUsdMicros: number;
+        };
+        MemoryHealthComponentDTO: {
+            key: string;
+            title: string;
+            score: number;
+            weight: number;
+        };
+        MemoryHealthDTO: {
+            score: number;
+            totalMemories: number;
+            staleCount: number;
+            neverRetrievedCount: number;
+            unorganizedCount: number;
+            pendingReviewCount: number;
+            components: components["schemas"]["MemoryHealthComponentDTO"][];
+        };
+        /** @enum {string} */
+        AnalyticsRecommendationSeverity: "info" | "attention" | "important";
+        AnalyticsRecommendationDTO: {
+            id: string;
+            title: string;
+            detail: string;
+            severity: components["schemas"]["AnalyticsRecommendationSeverity"];
+            actionTitle: string;
+            deepLink: string;
+        };
+        AnalyticsOverviewResponse: {
+            scope: components["schemas"]["AnalyticsScope"];
+            /** Format: uuid */
+            vaultId: string;
+            range: components["schemas"]["AnalyticsRange"];
+            /** Format: date-time */
+            periodStart: string;
+            /** Format: date-time */
+            periodEnd: string;
+            summary: components["schemas"]["AnalyticsSummaryDTO"];
+            daily: components["schemas"]["AnalyticsDailyPointDTO"][];
+            memoryHealth: components["schemas"]["MemoryHealthDTO"];
+            recommendations: components["schemas"]["AnalyticsRecommendationDTO"][];
+        };
+        ModelEffectivenessDTO: {
+            provider: string;
+            model: string;
+            requests: number;
+            /** Format: double */
+            successRate: number;
+            /** Format: double */
+            fallbackRate: number;
+            averageLatencyMs: number;
+            p95LatencyMs: number;
+            tokens: number;
+            /** Format: int64 */
+            estimatedCostUsdMicros: number;
+        };
+        ModelEffectivenessResponse: {
+            range: components["schemas"]["AnalyticsRange"];
+            models: components["schemas"]["ModelEffectivenessDTO"][];
+        };
+        TeamMemberAnalyticsDTO: {
+            /** Format: uuid */
+            id: string;
+            displayName: string;
+            captures: number;
+            retrievals: number;
+            aiRequests: number;
+            tokens: number;
+            /** Format: int64 */
+            estimatedCostUsdMicros: number;
+        };
+        TeamAnalyticsResponse: {
+            /** Format: uuid */
+            vaultId: string;
+            range: components["schemas"]["AnalyticsRange"];
+            summary: components["schemas"]["AnalyticsSummaryDTO"];
+            members?: components["schemas"]["TeamMemberAnalyticsDTO"][];
+        };
+        /** @enum {string} */
+        AnalyticsClientEventName: "analytics_dashboard_viewed" | "analytics_range_changed" | "analytics_recommendation_opened" | "analytics_recommendation_dismissed" | "analytics_recommendation_snoozed";
+        /** @enum {string} */
+        AnalyticsEventSource: "ios" | "web";
+        AnalyticsEventRequest: {
+            name: components["schemas"]["AnalyticsClientEventName"];
+            source: components["schemas"]["AnalyticsEventSource"];
+            range?: components["schemas"]["AnalyticsRange"];
+            recommendationId?: string;
+            idempotencyKey?: string;
+        };
+        /** @enum {string} */
+        AnalyticsRecommendationDisposition: "dismiss" | "snooze7" | "snooze30";
+        AnalyticsRecommendationStateRequest: {
+            recommendationId: string;
+            disposition: components["schemas"]["AnalyticsRecommendationDisposition"];
+        };
+        AnalyticsMutationResponse: {
+            accepted: boolean;
+        };
+        MemoryReviewResponse: {
+            /** Format: uuid */
+            memoryId: string;
+            /** Format: date-time */
+            reviewedAt: string;
+            reviewCount: number;
+        };
         /** @enum {string} */
         TaskState: "running" | "queued" | "completed" | "failed";
         /** @description A long-running server-side operation (HER-244 / HER-246). */
@@ -5781,6 +6299,96 @@ export interface components {
             /** Format: date-time */
             generatedAt: string;
         };
+        /** @enum {string} */
+        KnowledgeNodeKindDTO: "claim" | "entity" | "event";
+        /** @enum {string} */
+        KnowledgeEdgePredicateDTO: "mentions" | "about" | "supports" | "contradicts" | "causes" | "precedes" | "related_to" | "derived_from";
+        /** @enum {string} */
+        KnowledgeEdgeStateDTO: "asserted" | "suggested" | "confirmed" | "dismissed" | "stale";
+        KnowledgeEvidenceDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            memoryID: string;
+            /** Format: uuid */
+            sourceVaultFileID?: string;
+            quote: string;
+            startOffset?: number;
+            endOffset?: number;
+        };
+        KnowledgeNodeDTO: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["KnowledgeNodeKindDTO"];
+            label: string;
+            summary?: string;
+            /** Format: date-time */
+            occurredAt?: string;
+            confidence: number;
+            evidence: components["schemas"]["KnowledgeEvidenceDTO"][];
+        };
+        KnowledgeEdgeDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            from: string;
+            /** Format: uuid */
+            to: string;
+            predicate: components["schemas"]["KnowledgeEdgePredicateDTO"];
+            state: components["schemas"]["KnowledgeEdgeStateDTO"];
+            confidence: number;
+            rationale?: string;
+            counterEvidence?: string;
+            evidence: components["schemas"]["KnowledgeEvidenceDTO"][];
+        };
+        KnowledgeGraphResponse: {
+            nodes: components["schemas"]["KnowledgeNodeDTO"][];
+            edges: components["schemas"]["KnowledgeEdgeDTO"][];
+            /** Format: date-time */
+            generatedAt: string;
+        };
+        KnowledgePathDTO: {
+            /** Format: uuid */
+            id: string;
+            nodes: components["schemas"]["KnowledgeNodeDTO"][];
+            edges: components["schemas"]["KnowledgeEdgeDTO"][];
+            confidence: number;
+        };
+        ConnectionExplanationRequest: {
+            /** Format: uuid */
+            fromNodeID: string;
+            /** Format: uuid */
+            toNodeID: string;
+            maxDepth?: number;
+        };
+        ConnectionExplanationResponse: {
+            explanation: string;
+            paths: components["schemas"]["KnowledgePathDTO"][];
+            confidence: number;
+            caveats: string[];
+        };
+        ReasoningQueryRequest: {
+            query: string;
+            maxDepth?: number;
+            limit?: number;
+        };
+        ReasoningQueryResponse: {
+            answer: string;
+            paths: components["schemas"]["KnowledgePathDTO"][];
+            evidence: components["schemas"]["KnowledgeEvidenceDTO"][];
+            confidence: number;
+            caveats: string[];
+            suggestions: components["schemas"]["KnowledgeEdgeDTO"][];
+        };
+        ReasoningStreamEventDTO: {
+            /** @enum {string} */
+            type: "result" | "done" | "error";
+            response?: components["schemas"]["ReasoningQueryResponse"];
+            message?: string;
+        };
+        InferenceReviewRequest: {
+            note?: string;
+        };
         CaptureSafariRequest: {
             /** Format: uri */
             url: string;
@@ -5919,6 +6527,63 @@ export interface components {
             content: string;
             multiModel?: components["schemas"]["ChatMultiModelOptionsDTO"];
         };
+        /** @enum {string} */
+        HybridExecutionProfile: "private" | "balanced" | "quality";
+        /** @enum {string} */
+        ExecutionLocation: "on_device" | "local_endpoint" | "cloud";
+        /** @enum {string} */
+        LocalEndpointKind: "ollama" | "lm_studio" | "mlx_server" | "openai_compatible";
+        HybridRoutingPreferencesDTO: {
+            profile: components["schemas"]["HybridExecutionProfile"];
+            localFallbackEnabled: boolean;
+            cloudFallbackEnabled: boolean;
+            syncLocalConversations: boolean;
+        };
+        ConversationPrepareRequest: {
+            content: string;
+        };
+        ConversationPrepareResponse: {
+            /** Format: uuid */
+            executionID: string;
+            messages: components["schemas"]["ChatMessage"][];
+            sources: components["schemas"]["QueryHitDTO"][];
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        LocalExecutionUsageDTO: {
+            inputTokens: number;
+            outputTokens: number;
+            latencyMs: number;
+        };
+        ConversationCommitRequest: {
+            /** Format: uuid */
+            executionID: string;
+            content: string;
+            location: components["schemas"]["ExecutionLocation"];
+            provider: string;
+            model: string;
+            usage?: components["schemas"]["LocalExecutionUsageDTO"];
+        };
+        ConversationCommitResponse: {
+            message: components["schemas"]["ConversationMessageDTO"];
+            followUps: string[];
+        };
+        LocalMemorySyncItemDTO: {
+            /** Format: uuid */
+            id: string;
+            content: string;
+            source: components["schemas"]["MemorySourceKindDTO"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        LocalMemorySyncResponse: {
+            memories: components["schemas"]["LocalMemorySyncItemDTO"][];
+            deletedIDs: string[];
+            /** Format: date-time */
+            nextCursor?: string;
+        };
         /** @description Summary row for the primary Chats inbox. */
         ChatInboxItemDTO: {
             /** Format: uuid */
@@ -6032,6 +6697,96 @@ export interface components {
         KBCompilePendingResponse: {
             /** @description HER-293 — vault rows with `processed_at` IS NULL for the caller's tenant. */
             pendingFiles: number;
+        };
+        /** @enum {string} */
+        IngestionSourceKindDTO: "file" | "url";
+        /** @enum {string} */
+        IngestionItemStateDTO: "awaiting_upload" | "queued" | "extracting" | "analyzing" | "saving" | "blocked_capability" | "completed" | "failed" | "cancelled";
+        IngestionCreateItemRequest: {
+            kind: components["schemas"]["IngestionSourceKindDTO"];
+            fileName?: string;
+            contentType?: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+            sha256?: string;
+            /** Format: uri */
+            url?: string;
+        };
+        IngestionCreateRequest: {
+            /** Format: uuid */
+            spaceID?: string;
+            items: components["schemas"]["IngestionCreateItemRequest"][];
+        };
+        IngestionCredibilityDTO: {
+            score?: number | null;
+            confidence: number;
+            signals: string[];
+            rationale: string;
+            version: string;
+        };
+        IngestionEntityDTO: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            type: string;
+            confidence: number;
+        };
+        IngestionRelationshipDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            subjectEntityID: string;
+            predicate: string;
+            /** Format: uuid */
+            objectEntityID: string;
+            confidence: number;
+            evidence?: string;
+        };
+        IngestionItemDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            batchID: string;
+            kind: components["schemas"]["IngestionSourceKindDTO"];
+            state: components["schemas"]["IngestionItemStateDTO"];
+            fileName?: string;
+            contentType?: string;
+            /** Format: int64 */
+            sizeBytes?: number;
+            /** Format: int64 */
+            uploadedBytes: number;
+            /** Format: uri */
+            url?: string;
+            /** Format: uuid */
+            vaultFileID?: string;
+            /** Format: uuid */
+            memoryID?: string;
+            summary?: string;
+            error?: string;
+            credibility?: components["schemas"]["IngestionCredibilityDTO"];
+            entities: components["schemas"]["IngestionEntityDTO"][];
+            relationships: components["schemas"]["IngestionRelationshipDTO"][];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        IngestionBatchDTO: {
+            /** Format: uuid */
+            id: string;
+            state: string;
+            total: number;
+            completed: number;
+            failed: number;
+            chunkSizeBytes: number;
+            items: components["schemas"]["IngestionItemDTO"][];
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        IngestionBatchListDTO: {
+            batches: components["schemas"]["IngestionBatchDTO"][];
         };
         ImportCreateRequest: {
             /** @example bookmarks */
@@ -8143,6 +8898,122 @@ export interface operations {
             };
         };
     };
+    analyticsOverview: {
+        parameters: {
+            query?: {
+                range?: components["schemas"]["AnalyticsRange"];
+                scope?: components["schemas"]["AnalyticsScope"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Analytics overview. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsOverviewResponse"];
+                };
+            };
+        };
+    };
+    analyticsModels: {
+        parameters: {
+            query?: {
+                range?: components["schemas"]["AnalyticsRange"];
+                scope?: components["schemas"]["AnalyticsScope"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Model effectiveness analytics. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelEffectivenessResponse"];
+                };
+            };
+        };
+    };
+    analyticsTeam: {
+        parameters: {
+            query?: {
+                range?: components["schemas"]["AnalyticsRange"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Team-vault aggregate with admin-only member detail. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamAnalyticsResponse"];
+                };
+            };
+        };
+    };
+    analyticsEventCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyticsEventRequest"];
+            };
+        };
+        responses: {
+            /** @description Event accepted. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsMutationResponse"];
+                };
+            };
+        };
+    };
+    analyticsRecommendationUpdate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnalyticsRecommendationStateRequest"];
+            };
+        };
+        responses: {
+            /** @description Recommendation state updated. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalyticsMutationResponse"];
+                };
+            };
+        };
+    };
     tasksList: {
         parameters: {
             query?: {
@@ -9351,6 +10222,50 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
         };
     };
+    hybridExecutionPreferencesGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hybrid execution preferences. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HybridRoutingPreferencesDTO"];
+                };
+            };
+        };
+    };
+    hybridExecutionPreferencesPut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HybridRoutingPreferencesDTO"];
+            };
+        };
+        responses: {
+            /** @description Updated hybrid execution preferences. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HybridRoutingPreferencesDTO"];
+                };
+            };
+        };
+    };
     connectionsSummary: {
         parameters: {
             query?: never;
@@ -9908,6 +10823,28 @@ export interface operations {
             };
         };
     };
+    memoryReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["MemoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated review metadata. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MemoryReviewResponse"];
+                };
+            };
+        };
+    };
     memoryFacets: {
         parameters: {
             query?: never;
@@ -9973,6 +10910,159 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MemoryGraphResponse"];
+                };
+            };
+        };
+    };
+    knowledgeGraph: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description CSV node kinds. */
+                kinds?: string;
+                /** @description CSV edge predicates. */
+                predicates?: string;
+                /** @description CSV edge review states. */
+                states?: string;
+                minimumConfidence?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tenant-scoped reasoning graph. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeGraphResponse"];
+                };
+            };
+        };
+    };
+    knowledgeReason: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasoningQueryRequest"];
+            };
+        };
+        responses: {
+            /** @description Grounded reasoning result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReasoningQueryResponse"];
+                };
+            };
+        };
+    };
+    knowledgeReasonStream: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasoningQueryRequest"];
+            };
+        };
+        responses: {
+            /** @description SSE stream of ReasoningStreamEventDTO objects. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+        };
+    };
+    explainKnowledgeConnection: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConnectionExplanationRequest"];
+            };
+        };
+        responses: {
+            /** @description Ranked paths, evidence, confidence, and caveats. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConnectionExplanationResponse"];
+                };
+            };
+        };
+    };
+    confirmKnowledgeEdge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InferenceReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Confirmed edge. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeEdgeDTO"];
+                };
+            };
+        };
+    };
+    dismissKnowledgeEdge: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InferenceReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Dismissed edge. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeEdgeDTO"];
                 };
             };
         };
@@ -10203,6 +11293,109 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    conversationPrepareLocalReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationPrepareRequest"];
+            };
+        };
+        responses: {
+            /** @description Expiring local-execution context. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationPrepareResponse"];
+                };
+            };
+        };
+    };
+    conversationCommitLocalReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationCommitRequest"];
+            };
+        };
+        responses: {
+            /** @description Persisted assistant turn and follow-up suggestions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationCommitResponse"];
+                };
+            };
+        };
+    };
+    conversationCancelLocalReply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                executionID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cancelled. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Execution was already committed. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    localMemorySync: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated memories and the next synchronization cursor. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalMemorySyncResponse"];
+                };
             };
         };
     };
@@ -10653,6 +11846,144 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportApproveResponse"];
+                };
+            };
+        };
+    };
+    ingestionList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recent batches. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionBatchListDTO"];
+                };
+            };
+        };
+    };
+    ingestionCreate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Batch created; URL items may already be processing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionBatchDTO"];
+                };
+            };
+        };
+    };
+    ingestionDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Batch detail. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionBatchDTO"];
+                };
+            };
+        };
+    };
+    ingestionUploadChunk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchID: string;
+                itemID: string;
+                index: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/octet-stream": string;
+            };
+        };
+        responses: {
+            /** @description Chunk accepted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ingestionCompleteUpload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchID: string;
+                itemID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated batch. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionBatchDTO"];
+                };
+            };
+        };
+    };
+    ingestionRetry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchID: string;
+                itemID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated batch. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionBatchDTO"];
                 };
             };
         };

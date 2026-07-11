@@ -15,6 +15,14 @@ import type {
 } from '$lib/chat/types';
 import { isStreamingPhase } from '$lib/chat/types';
 import { session } from '$lib/stores/session.svelte';
+import {
+	chooseExecution,
+	localEndpointAvailable,
+	streamLocalChat,
+	type HybridExecutionProfile,
+	type LocalEndpointConfiguration
+} from '$lib/chat/hybrid-execution';
+import { EncryptedLocalStore } from '$lib/chat/encrypted-local-store';
 
 function newMessageId(): string {
 	return crypto.randomUUID();
@@ -43,10 +51,15 @@ export class ChatViewModel {
 	error = $state<string | null>(null);
 	conversationId = $state<string | null>(null);
 	isLoading = $state(false);
+	hybridProfile = $state<HybridExecutionProfile>('quality');
+	localEndpoint = $state<LocalEndpointConfiguration | null>(null);
+	executionLabel = $state<string | null>(null);
 
 	private abortController: AbortController | null = null;
 	private llmConfigVersion = readLlmConfigVersion();
 	private readonly onConversationCreated?: (id: string) => void;
+	private privateStore: EncryptedLocalStore | null = null;
+	private hybridConfigurationLoaded = false;
 
 	constructor(options: ChatViewModelOptions = {}) {
 		this.conversationId = options.conversationId ?? null;
@@ -144,7 +157,27 @@ export class ChatViewModel {
 		this.pendingAssistant = '';
 		this.pendingSources = [];
 
+		await this.restoreHybridConfiguration();
+		const localAvailable = this.localEndpoint
+			? await localEndpointAvailable(this.localEndpoint)
+			: false;
+		const execution = chooseExecution(
+			this.hybridProfile,
+			localAvailable,
+			navigator.onLine,
+			this.multiModelEnabled
+		);
+		if (execution === 'unavailable') {
+			this.phase = { failed: 'Private mode needs a running local model and cannot use cloud-only tools.' };
+			return;
+		}
+		if (execution === 'local' && this.localEndpoint) {
+			await this.sendLocal(content, this.localEndpoint);
+			return;
+		}
+
 		try {
+			this.executionLabel = 'Cloud';
 			const id = await this.ensureConversation();
 			this.phase = 'streaming';
 			this.abortController = new AbortController();
@@ -176,6 +209,91 @@ export class ChatViewModel {
 			this.phase = { failed: friendlyLoadError(err) };
 			this.pendingAssistant = '';
 			this.pendingSources = [];
+		} finally {
+			this.abortController = null;
+		}
+	}
+
+	async setHybridConfiguration(
+		profile: HybridExecutionProfile,
+		endpoint: LocalEndpointConfiguration | null
+	): Promise<void> {
+		this.hybridProfile = profile;
+		this.localEndpoint = endpoint;
+		this.hybridConfigurationLoaded = true;
+		await this.localStore()?.put('hybrid-configuration', { profile, endpoint });
+	}
+
+	private async restoreHybridConfiguration(): Promise<void> {
+		if (this.hybridConfigurationLoaded) return;
+		this.hybridConfigurationLoaded = true;
+		const saved = await this.localStore()?.get<{
+			profile: HybridExecutionProfile;
+			endpoint: LocalEndpointConfiguration | null;
+		}>('hybrid-configuration');
+		if (!saved) return;
+		this.hybridProfile = saved.profile;
+		this.localEndpoint = saved.endpoint;
+	}
+
+	private localStore(): EncryptedLocalStore | null {
+		if (typeof indexedDB === 'undefined') return null;
+		this.privateStore ??= new EncryptedLocalStore();
+		return this.privateStore;
+	}
+
+	private async sendLocal(content: string, endpoint: LocalEndpointConfiguration): Promise<void> {
+		try {
+			this.phase = 'streaming';
+			this.abortController = new AbortController();
+			let prepared:
+				| { executionID: string; messages: Array<{ role: ChatMessage['role']; content: string }>; sources: QueryHitDTO[] }
+				| undefined;
+			let prompt = this.messages.map(({ role, content: messageContent }) => ({ role, content: messageContent }));
+			if (this.hybridProfile !== 'private') {
+				const id = await this.ensureConversation();
+				const response = await session.api.request<{
+					executionID: string;
+					messages: Array<{ role: ChatMessage['role']; content: string }>;
+					sources: QueryHitDTO[];
+				}>(`/v1/conversations/${id}/messages/prepare`, {
+					method: 'POST',
+					body: { content }
+				});
+				prepared = response;
+				prompt = response.messages;
+				this.pendingSources = response.sources;
+			}
+			this.executionLabel = `${this.hybridProfile === 'private' ? 'Private' : 'Local'} · ${endpoint.model}`;
+			await streamLocalChat(
+				endpoint,
+				prompt,
+				(token) => {
+					this.pendingAssistant += token;
+				},
+				this.abortController.signal
+			);
+			if (prepared && this.conversationId) {
+				await session.api.request(`/v1/conversations/${this.conversationId}/messages/commit`, {
+					method: 'POST',
+					body: {
+						executionID: prepared.executionID,
+						content: this.pendingAssistant,
+						location: 'local_endpoint',
+						provider: endpoint.kind,
+						model: endpoint.model
+					}
+				});
+			}
+			this.finalizeAssistantTurn();
+			this.phase = 'idle';
+		} catch (err) {
+			if (this.abortController?.signal.aborted) {
+				if (this.pendingAssistant) this.finalizeAssistantTurn();
+				this.phase = 'idle';
+			} else {
+				this.phase = { failed: friendlyLoadError(err) };
+			}
 		} finally {
 			this.abortController = null;
 		}

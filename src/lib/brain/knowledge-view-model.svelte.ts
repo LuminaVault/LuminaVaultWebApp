@@ -1,0 +1,82 @@
+import { session } from '$lib/stores/session.svelte';
+import type { components } from '$lib/types/generated/api';
+
+export type KnowledgeEvidence = components['schemas']['KnowledgeEvidenceDTO'];
+export type KnowledgeNode = components['schemas']['KnowledgeNodeDTO'];
+export type KnowledgeEdge = components['schemas']['KnowledgeEdgeDTO'];
+export type KnowledgeGraph = components['schemas']['KnowledgeGraphResponse'];
+export type ReasoningResult = components['schemas']['ReasoningQueryResponse'];
+export type ConnectionExplanation = components['schemas']['ConnectionExplanationResponse'];
+
+export class KnowledgeWorkbenchViewModel {
+	graph = $state<KnowledgeGraph | null>(null);
+	query = $state('');
+	result = $state<ReasoningResult | null>(null);
+	explanation = $state<ConnectionExplanation | null>(null);
+	loading = $state(false);
+	error = $state<string | null>(null);
+
+	async load(): Promise<void> {
+		try {
+			this.graph = await session.api.request<KnowledgeGraph>(
+				'/v1/knowledge/graph?limit=800&minimumConfidence=0.5'
+			);
+		} catch (error) {
+			// Knowledge extraction is feature-gated; the legacy graph stays usable.
+			this.error = error instanceof Error ? error.message : 'Knowledge graph unavailable';
+		}
+	}
+
+	async reason(): Promise<void> {
+		const query = this.query.trim();
+		if (!query || this.loading) return;
+		this.loading = true;
+		this.error = null;
+		this.explanation = null;
+		try {
+			this.result = await session.api.request<ReasoningResult>('/v1/knowledge/reason', {
+				method: 'POST',
+				body: { query, maxDepth: 4, limit: 400 }
+			});
+		} catch (error) {
+			this.error = error instanceof Error ? error.message : 'Reasoning query failed';
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async explain(edge: KnowledgeEdge): Promise<void> {
+		this.loading = true;
+		this.error = null;
+		try {
+			this.explanation = await session.api.request<ConnectionExplanation>(
+				'/v1/knowledge/connections/explain',
+				{
+					method: 'POST',
+					body: { fromNodeID: edge.from, toNodeID: edge.to, maxDepth: 4 }
+				}
+			);
+		} catch (error) {
+			this.error = error instanceof Error ? error.message : 'Connection explanation failed';
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async review(edge: KnowledgeEdge, action: 'confirm' | 'dismiss'): Promise<void> {
+		const updated = await session.api.request<KnowledgeEdge>(
+			`/v1/knowledge/edges/${encodeURIComponent(edge.id)}/${action}`,
+			{ method: 'POST', body: {} }
+		);
+		if (this.graph) {
+			this.graph.edges = this.graph.edges.map((candidate) =>
+				candidate.id === updated.id ? updated : candidate
+			);
+		}
+		if (this.result) {
+			this.result.suggestions = this.result.suggestions.filter(
+				(candidate) => candidate.id !== updated.id
+			);
+		}
+	}
+}

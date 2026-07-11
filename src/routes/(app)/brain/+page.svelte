@@ -12,8 +12,13 @@
 	import { cardErrorMessage, cardValue, isCardLoading } from '$lib/dashboard/card-state';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
+	import {
+		KnowledgeWorkbenchViewModel,
+		type KnowledgeEdge
+	} from '$lib/brain/knowledge-view-model.svelte';
 
 	const vm = new BrainGraphViewModel();
+	const knowledge = new KnowledgeWorkbenchViewModel();
 
 	let container = $state<HTMLDivElement | null>(null);
 	let nodeCount = $state(0);
@@ -34,7 +39,11 @@
 			model = query.get('model') ?? '';
 			source = query.get('source') ?? '';
 			dateRange = query.get('dateRange') ?? '';
-			await Promise.all([vm.load({ filters: filtersFromQuery(query) }), vm.loadFacets()]);
+			await Promise.all([
+				vm.load({ filters: filtersFromQuery(query) }),
+				vm.loadFacets(),
+				knowledge.load()
+			]);
 			if (disposed || vm.graph.status !== 'loaded' || !container) return;
 
 			// Dynamic imports keep three.js out of the SSR/Workers bundle and
@@ -230,6 +239,19 @@
 		for (const character of value) hash = (hash * 31 + character.charCodeAt(0)) >>> 0;
 		return [0x00d4ff, 0xa78bfa, 0x34d399, 0xf59e0b, 0xfb7185][hash % 5];
 	}
+
+	function runReasoning(event: SubmitEvent): void {
+		event.preventDefault();
+		void knowledge.reason();
+	}
+
+	function explain(edge: KnowledgeEdge): void {
+		void knowledge.explain(edge);
+	}
+
+	function review(edge: KnowledgeEdge, action: 'confirm' | 'dismiss'): void {
+		void knowledge.review(edge, action);
+	}
 </script>
 
 <svelte:head><title>Brain · LuminaVault</title></svelte:head>
@@ -281,6 +303,69 @@
 		</select>
 		<button type="button" onclick={applyFilters}>Apply</button>
 	</div>
+
+	<aside class="reasoning-workbench" aria-label="Reasoning workbench">
+		<div class="workbench-heading">
+			<div>
+				<strong>Reason over your brain</strong>
+				<span>{knowledge.graph?.nodes.length ?? 0} knowledge nodes</span>
+			</div>
+		</div>
+		<form onsubmit={runReasoning}>
+			<label class="sr-only" for="reasoning-query">Ask a reasoning question</label>
+			<input
+				id="reasoning-query"
+				bind:value={knowledge.query}
+				placeholder="What changed my view on…?"
+			/>
+			<button type="submit" disabled={knowledge.loading || !knowledge.query.trim()}>
+				{knowledge.loading ? 'Tracing…' : 'Trace'}
+			</button>
+		</form>
+		{#if knowledge.error}
+			<p class="workbench-error">{knowledge.error}</p>
+		{/if}
+		{#if knowledge.result}
+			<div class="reasoning-result" aria-live="polite">
+				<p>{knowledge.result.answer}</p>
+				<span>{Math.round(knowledge.result.confidence * 100)}% confidence</span>
+				{#each knowledge.result.caveats as caveat (caveat)}
+					<small>△ {caveat}</small>
+				{/each}
+				{#if knowledge.result.evidence.length}
+					<details>
+						<summary>{knowledge.result.evidence.length} evidence sources</summary>
+						{#each knowledge.result.evidence as evidence (evidence.id)}
+							<blockquote>{evidence.quote}</blockquote>
+						{/each}
+					</details>
+				{/if}
+			</div>
+		{/if}
+		{#if knowledge.explanation}
+			<div class="connection-explanation" aria-live="polite">
+				<strong>Why this connects</strong>
+				<p>{knowledge.explanation.explanation}</p>
+				<span>{Math.round(knowledge.explanation.confidence * 100)}% path confidence</span>
+			</div>
+		{/if}
+		{#if knowledge.result?.suggestions.length}
+			<div class="suggestions">
+				<strong>Connections to review</strong>
+				{#each knowledge.result.suggestions as edge (edge.id)}
+					<div class="suggestion">
+						<button class="explain" type="button" onclick={() => explain(edge)}>
+							{edge.predicate.replaceAll('_', ' ')} · {Math.round(edge.confidence * 100)}%
+						</button>
+						<div>
+							<button type="button" onclick={() => review(edge, 'confirm')}>Confirm</button>
+							<button type="button" onclick={() => review(edge, 'dismiss')}>Dismiss</button>
+						</div>
+					</div>
+				{/each}
+			</div>
+		{/if}
+	</aside>
 
 	<Sheet bind:open={vm.detailOpen}>
 		<SheetContent side="right" class="brain-sheet">
@@ -340,6 +425,100 @@
 	}
 	.brain-overlay .err {
 		color: var(--lv-danger, #ff6b6b);
+	}
+	.reasoning-workbench {
+		position: absolute;
+		right: 1rem;
+		top: 5rem;
+		z-index: 2;
+		display: grid;
+		width: min(25rem, calc(100vw - 2rem));
+		max-height: calc(100% - 7rem);
+		overflow: auto;
+		gap: 0.85rem;
+		padding: 1rem;
+		border: 1px solid rgb(148 163 184 / 0.22);
+		border-radius: 1rem;
+		background: rgb(7 13 30 / 0.82);
+		box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.35);
+		backdrop-filter: blur(18px);
+		color: white;
+	}
+	.workbench-heading div {
+		display: grid;
+		gap: 0.15rem;
+	}
+	.workbench-heading span,
+	.reasoning-result > span,
+	.connection-explanation > span {
+		color: rgb(203 213 225);
+		font-size: 0.75rem;
+	}
+	.reasoning-workbench form {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 0.5rem;
+	}
+	.reasoning-workbench input,
+	.reasoning-workbench button {
+		border: 1px solid rgb(148 163 184 / 0.25);
+		border-radius: 0.65rem;
+		background: rgb(15 23 42 / 0.82);
+		color: white;
+		padding: 0.65rem 0.75rem;
+	}
+	.reasoning-workbench button:not(:disabled) {
+		cursor: pointer;
+	}
+	.reasoning-workbench button:disabled {
+		opacity: 0.5;
+	}
+	.reasoning-result,
+	.connection-explanation,
+	.suggestions {
+		display: grid;
+		gap: 0.55rem;
+	}
+	.reasoning-result p,
+	.connection-explanation p {
+		margin: 0;
+		line-height: 1.45;
+	}
+	.reasoning-result small {
+		color: rgb(253 186 116);
+	}
+	.reasoning-result blockquote {
+		margin: 0.5rem 0;
+		padding-left: 0.75rem;
+		border-left: 2px solid #22d3ee;
+		color: rgb(226 232 240);
+	}
+	.suggestion {
+		display: grid;
+		gap: 0.4rem;
+		padding: 0.65rem;
+		border: 1px solid rgb(148 163 184 / 0.18);
+		border-radius: 0.75rem;
+	}
+	.suggestion > div {
+		display: flex;
+		gap: 0.4rem;
+	}
+	.suggestion .explain {
+		text-align: left;
+		color: #67e8f9;
+	}
+	.workbench-error {
+		margin: 0;
+		color: #fda4af;
+		font-size: 0.8rem;
+	}
+	@media (max-width: 52rem) {
+		.reasoning-workbench {
+			top: auto;
+			bottom: 1rem;
+			max-height: 46%;
+		}
 	}
 	.brain-hud {
 		position: absolute;

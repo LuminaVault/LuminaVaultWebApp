@@ -16,6 +16,7 @@ export type PaymentRequiredHandler = (
 export interface RequestOptions {
 	method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	body?: unknown;
+	rawBody?: BodyInit;
 	requiresAuth?: boolean;
 	skipsAuthRefresh?: boolean;
 	idempotencyKey?: string;
@@ -233,7 +234,7 @@ export class ApiClient {
 		}
 
 		const headers = new Headers(options.headers);
-		if (!headers.has('Content-Type') && options.body !== undefined) {
+		if (!headers.has('Content-Type') && options.body !== undefined && options.rawBody === undefined) {
 			headers.set('Content-Type', 'application/json');
 		}
 
@@ -249,7 +250,7 @@ export class ApiClient {
 			headers.set('Idempotency-Key', options.idempotencyKey);
 		}
 
-		let body: string | undefined;
+		let body: BodyInit | undefined = options.rawBody;
 		if (options.body !== undefined) {
 			try {
 				body = encodeHvJson(options.body);

@@ -15,6 +15,7 @@
 
 	const navItems = [
 		{ href: '/home', label: 'Home', icon: '/icons/tab/home.webp' },
+		{ href: '/analytics', label: 'Analytics', icon: '/icons/tab/brain.svg' },
 		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp' },
 		{ href: '/teams', label: 'Teams', icon: '/icons/tab/spaces.webp' },
 		{ href: '/boards', label: 'Boards', icon: '/icons/tab/think.webp' },

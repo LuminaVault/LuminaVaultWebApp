@@ -43,3 +43,6 @@ export type APNSCategoryPrefsResponse = components['schemas']['APNSCategoryPrefs
 export type ImportCreateResponse = components['schemas']['ImportCreateResponse'];
 export type ImportStatusResponse = components['schemas']['ImportStatusResponse'];
 export type ImportApproveResponse = components['schemas']['ImportApproveResponse'];
+export type IngestionBatch = components['schemas']['IngestionBatchDTO'];
+export type IngestionBatchList = components['schemas']['IngestionBatchListDTO'];
+export type IngestionItem = components['schemas']['IngestionItemDTO'];
