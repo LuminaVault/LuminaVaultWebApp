@@ -31,6 +31,8 @@
 	let artifactSHA256 = $state('');
 	let wasmFile = $state<File | null>(null);
 	let permissions = $state<PluginPermission[]>([]);
+	let toolName = $state('run');
+	let toolDescription = $state('Run this extension');
 	let notice = $state<string | null>(null);
 
 	const permissionOptions: PluginPermission[] = [
@@ -113,7 +115,14 @@
 						networkHosts: [],
 						configFields: [],
 						artifactKey: runtimeKind === 'wasm' ? artifactKey : null,
-						artifactSHA256: runtimeKind === 'wasm' ? artifactSHA256 : null
+						artifactSHA256: runtimeKind === 'wasm' ? artifactSHA256 : null,
+						manifestJSON:
+							runtimeKind === 'wasm'
+								? JSON.stringify({
+										schemaVersion: 1,
+										tools: [{ name: toolName, description: toolDescription }]
+									})
+								: null
 					}
 				}
 			);
@@ -287,6 +296,23 @@
 					></label
 				>
 				{#if runtimeKind === 'wasm'}
+					<label class="text-sm" for="tool-name"
+						>Tool name<input
+							id="tool-name"
+							class="border-border bg-background mt-1 w-full rounded-lg border"
+							pattern={'[a-z][a-z0-9_-]{1,63}'}
+							required
+							bind:value={toolName}
+						/></label
+					>
+					<label class="text-sm" for="tool-description"
+						>Tool description<input
+							id="tool-description"
+							class="border-border bg-background mt-1 w-full rounded-lg border"
+							required
+							bind:value={toolDescription}
+						/></label
+					>
 					<label class="text-sm md:col-span-2" for="artifact-file"
 						>WebAssembly module<input
 							id="artifact-file"

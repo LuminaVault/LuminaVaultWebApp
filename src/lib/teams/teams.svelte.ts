@@ -1,11 +1,18 @@
 import { session } from '$lib/stores/session.svelte';
-import type { TeamSummary, VaultActivity, VaultMember, VaultSummary } from './types';
+import type {
+	TeamInvitation,
+	TeamSummary,
+	VaultActivity,
+	VaultMember,
+	VaultSummary
+} from './types';
 
 class TeamsStore {
 	teams = $state<TeamSummary[]>([]);
 	vaults = $state<VaultSummary[]>([]);
 	members = $state<VaultMember[]>([]);
 	activity = $state<VaultActivity[]>([]);
+	invitations = $state<TeamInvitation[]>([]);
 	isLoading = $state(false);
 	error = $state<string | null>(null);
 
@@ -75,6 +82,31 @@ class TeamsStore {
 			method: 'POST',
 			body: { email, vaultGrants: { [vaultId]: { role, canUseAI } } }
 		});
+		await this.loadInvitations(teamId);
+	}
+
+	async loadInvitations(teamId: string): Promise<void> {
+		this.invitations = await session.api.request<TeamInvitation[]>(
+			`/v1/teams/${teamId}/invitations`
+		);
+	}
+
+	async resendInvitation(invitation: TeamInvitation): Promise<void> {
+		const updated = await session.api.request<TeamInvitation>(
+			`/v1/teams/${invitation.teamID}/invitations/${invitation.id}/resend`,
+			{ method: 'POST' }
+		);
+		this.invitations = this.invitations.map((value) =>
+			value.id === updated.id ? updated : value
+		);
+	}
+
+	async revokeInvitation(invitation: TeamInvitation): Promise<void> {
+		await session.api.request(
+			`/v1/teams/${invitation.teamID}/invitations/${invitation.id}`,
+			{ method: 'DELETE' }
+		);
+		this.invitations = this.invitations.filter((value) => value.id !== invitation.id);
 	}
 
 	async loadActivity(vaultId: string): Promise<void> {

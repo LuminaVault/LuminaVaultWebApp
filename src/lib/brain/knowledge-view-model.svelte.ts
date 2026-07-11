@@ -7,6 +7,7 @@ export type KnowledgeEdge = components['schemas']['KnowledgeEdgeDTO'];
 export type KnowledgeGraph = components['schemas']['KnowledgeGraphResponse'];
 export type ReasoningResult = components['schemas']['ReasoningQueryResponse'];
 export type ConnectionExplanation = components['schemas']['ConnectionExplanationResponse'];
+type ReasoningStreamEvent = components['schemas']['ReasoningStreamEventDTO'];
 
 export class KnowledgeWorkbenchViewModel {
 	graph = $state<KnowledgeGraph | null>(null);
@@ -33,15 +34,34 @@ export class KnowledgeWorkbenchViewModel {
 		this.loading = true;
 		this.error = null;
 		this.explanation = null;
+		this.result = null;
 		try {
-			this.result = await session.api.request<ReasoningResult>('/v1/knowledge/reason', {
+			await session.api.requestStream('/v1/knowledge/reason/stream', {
 				method: 'POST',
-				body: { query, maxDepth: 4, limit: 400 }
+				body: { query, maxDepth: 4, limit: 400 },
+				onEvent: (data) => this.consumeReasoningEvent(data)
 			});
 		} catch (error) {
 			this.error = error instanceof Error ? error.message : 'Reasoning query failed';
 		} finally {
 			this.loading = false;
+		}
+	}
+
+	private consumeReasoningEvent(data: Uint8Array): void {
+		const event = JSON.parse(new TextDecoder().decode(data)) as ReasoningStreamEvent;
+		switch (event.type) {
+			case 'context':
+				if (event.response) this.result = event.response;
+				break;
+			case 'token':
+				if (this.result) this.result.answer += event.message ?? '';
+				break;
+			case 'suggestions':
+				if (event.response) this.result = event.response;
+				break;
+			case 'error':
+				throw new Error(event.message ?? 'Reasoning stream failed');
 		}
 	}
 

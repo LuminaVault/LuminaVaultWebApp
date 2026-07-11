@@ -82,6 +82,11 @@ class MarketplaceStore {
 			{ method: 'PUT', body: { rating, body: body.trim() || null } }
 		);
 	}
+
+	async uninstall(install: PluginInstall): Promise<void> {
+		await session.api.request(`/v1/plugins/installs/${install.id}`, { method: 'DELETE' });
+		this.installs = this.installs.filter((item) => item.id !== install.id);
+	}
 }
 
 export const marketplaceStore = new MarketplaceStore();

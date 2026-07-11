@@ -340,6 +340,17 @@
 						{/each}
 					</details>
 				{/if}
+				{#if knowledge.result.paths.length}
+					<details>
+						<summary>{knowledge.result.paths.length} reasoning paths</summary>
+						{#each knowledge.result.paths as path (path.id)}
+							<div class="reasoning-path">
+								<strong>{path.nodes.map((node) => node.label).join(' → ')}</strong>
+								<small>{Math.round(path.confidence * 100)}% path confidence</small>
+							</div>
+						{/each}
+					</details>
+				{/if}
 			</div>
 		{/if}
 		{#if knowledge.explanation}

@@ -21,6 +21,12 @@ export interface MarketplacePublisher {
 	bio?: string;
 	websiteURL?: string;
 	verified: boolean;
+	status?: 'pending' | 'approved' | 'rejected';
+}
+
+export interface MarketplaceTool {
+	name: string;
+	description: string;
 }
 
 export interface MarketplaceVersion {
@@ -32,6 +38,7 @@ export interface MarketplaceVersion {
 	networkHosts: string[];
 	changelog?: string;
 	publishedAt?: string;
+	tools?: MarketplaceTool[];
 }
 
 export interface PluginConfigField {

@@ -88,6 +88,22 @@
 			installMessage = 'Install this extension before rating it.';
 		}
 	}
+
+	async function uninstall() {
+		if (!plugin) return;
+		const current = marketplaceStore.installsBySlug.get(plugin.slug);
+		if (!current) return;
+		installing = true;
+		try {
+			await marketplaceStore.uninstall(current);
+			selectedPermissions = [];
+			installMessage = 'Extension uninstalled.';
+		} catch {
+			installMessage = 'The extension could not be uninstalled.';
+		} finally {
+			installing = false;
+		}
+	}
 </script>
 
 <svelte:head><title>{plugin?.name ?? 'Marketplace'} - LuminaVault Marketplace</title></svelte:head>
@@ -253,6 +269,14 @@
 							class="size-4"
 						/>Update{:else}<LockKeyhole class="size-4" />Install{/if}
 				</Button>
+				{#if marketplaceStore.installsBySlug.has(plugin.slug)}
+					<Button
+						class="mt-2 w-full"
+						variant="destructive"
+						disabled={installing}
+						onclick={() => void uninstall()}>Uninstall</Button
+					>
+				{/if}
 				{#if installMessage}<p class="text-muted-foreground mt-3 text-xs" role="status">
 						{installMessage}
 					</p>{/if}

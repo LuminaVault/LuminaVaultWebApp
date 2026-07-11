@@ -35,3 +35,11 @@ export interface VaultActivity {
 	targetTitle: string | null;
 	createdAt: string;
 }
+
+export interface TeamInvitation {
+	id: string;
+	teamID: string;
+	email: string;
+	expiresAt: string;
+	token: null;
+}

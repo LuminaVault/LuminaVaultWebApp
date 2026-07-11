@@ -23,6 +23,7 @@ import {
 	type LocalEndpointConfiguration
 } from '$lib/chat/hybrid-execution';
 import { EncryptedLocalStore } from '$lib/chat/encrypted-local-store';
+import { SvelteMap, SvelteSet, SvelteURLSearchParams } from 'svelte/reactivity';
 
 function newMessageId(): string {
 	return crypto.randomUUID();
@@ -243,28 +244,38 @@ export class ChatViewModel {
 	}
 
 	private async sendLocal(content: string, endpoint: LocalEndpointConfiguration): Promise<void> {
+		let prepared:
+			| { executionID: string; messages: Array<{ role: ChatMessage['role']; content: string }>; sources: QueryHitDTO[] }
+			| undefined;
 		try {
+			if (this.hybridProfile !== 'private') await this.synchronizeLocalMemories();
 			this.phase = 'streaming';
 			this.abortController = new AbortController();
-			let prepared:
-				| { executionID: string; messages: Array<{ role: ChatMessage['role']; content: string }>; sources: QueryHitDTO[] }
-				| undefined;
 			let prompt = this.messages.map(({ role, content: messageContent }) => ({ role, content: messageContent }));
+			let degradedContext = false;
 			if (this.hybridProfile !== 'private') {
-				const id = await this.ensureConversation();
-				const response = await session.api.request<{
-					executionID: string;
-					messages: Array<{ role: ChatMessage['role']; content: string }>;
-					sources: QueryHitDTO[];
-				}>(`/v1/conversations/${id}/messages/prepare`, {
-					method: 'POST',
-					body: { content }
-				});
-				prepared = response;
-				prompt = response.messages;
-				this.pendingSources = response.sources;
+				try {
+					const id = await this.ensureConversation();
+					const response = await session.api.request<{
+						executionID: string;
+						messages: Array<{ role: ChatMessage['role']; content: string }>;
+						sources: QueryHitDTO[];
+					}>(`/v1/conversations/${id}/messages/prepare`, {
+						method: 'POST',
+						body: { content }
+					});
+					prepared = response;
+					prompt = response.messages;
+					this.pendingSources = response.sources;
+				} catch {
+					degradedContext = true;
+					const cached = await this.localMemoryContext(content);
+					if (cached) prompt = [{ role: 'system', content: cached }, ...prompt];
+				}
 			}
-			this.executionLabel = `${this.hybridProfile === 'private' ? 'Private' : 'Local'} · ${endpoint.model}`;
+			this.executionLabel = degradedContext
+				? `Offline local · ${endpoint.model}`
+				: `${this.hybridProfile === 'private' ? 'Private' : 'Local'} · ${endpoint.model}`;
 			await streamLocalChat(
 				endpoint,
 				prompt,
@@ -288,6 +299,9 @@ export class ChatViewModel {
 			this.finalizeAssistantTurn();
 			this.phase = 'idle';
 		} catch (err) {
+			if (prepared && this.conversationId) {
+				await this.cancelPreparedExecution(this.conversationId, prepared.executionID);
+			}
 			if (this.abortController?.signal.aborted) {
 				if (this.pendingAssistant) this.finalizeAssistantTurn();
 				this.phase = 'idle';
@@ -296,6 +310,61 @@ export class ChatViewModel {
 			}
 		} finally {
 			this.abortController = null;
+		}
+	}
+
+	private async synchronizeLocalMemories(): Promise<void> {
+		const store = this.localStore();
+		if (!store) return;
+		try {
+			const cursor = await store.get<string>('hybrid-memory-cursor');
+			const query = new SvelteURLSearchParams({ limit: '500' });
+			if (cursor) query.set('cursor', cursor);
+			const response = await session.api.request<{
+				memories: Array<{ id: string; content: string; updatedAt: string }>;
+				deletedIDs: string[];
+				nextCursor?: string;
+			}>(`/v1/memory/local-sync?${query}`);
+			const existing = (await store.get<Array<{ id: string; content: string; updatedAt: string }>>(
+				'hybrid-memories'
+			)) ?? [];
+			const values = new SvelteMap(existing.map((memory) => [memory.id, memory]));
+			for (const id of response.deletedIDs) values.delete(id);
+			for (const memory of response.memories) values.set(memory.id, memory);
+			await store.put('hybrid-memories', [...values.values()]);
+			if (response.nextCursor) await store.put('hybrid-memory-cursor', response.nextCursor);
+		} catch {
+			// Existing encrypted memories remain available offline.
+		}
+	}
+
+	private async localMemoryContext(query: string): Promise<string | null> {
+		const memories =
+			(await this.localStore()?.get<Array<{ content: string }>>('hybrid-memories')) ?? [];
+		const terms = new SvelteSet(query.toLocaleLowerCase().split(/\W+/).filter(Boolean));
+		const ranked = memories
+			.map((memory) => ({
+				memory,
+				score: memory.content
+					.toLocaleLowerCase()
+					.split(/\W+/)
+					.filter((word) => terms.has(word)).length
+			}))
+			.filter(({ score }) => score > 0)
+			.sort((left, right) => right.score - left.score)
+			.slice(0, 5)
+			.map(({ memory }) => memory.content);
+		return ranked.length ? `Relevant local memories:\n\n${ranked.join('\n\n')}` : null;
+	}
+
+	private async cancelPreparedExecution(conversationId: string, executionId: string): Promise<void> {
+		try {
+			await session.api.request(
+				`/v1/conversations/${conversationId}/local-executions/${executionId}`,
+				{ method: 'DELETE' }
+			);
+		} catch {
+			// The server expires abandoned executions; cancellation is best-effort.
 		}
 	}
 

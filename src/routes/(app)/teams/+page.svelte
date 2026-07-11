@@ -13,6 +13,11 @@
 
 	onMount(() => void teamsStore.load());
 
+	$effect(() => {
+		const teamID = teamsStore.activeVault?.teamID;
+		if (teamID && teamsStore.activeVault?.role === 'admin') void teamsStore.loadInvitations(teamID);
+	});
+
 	async function createTeam() {
 		busy = true;
 		try {
@@ -90,6 +95,28 @@
 					>
 				</div>
 			</div>
+
+			{#if teamsStore.invitations.length > 0}
+				<div class="border-border mt-6 border-t pt-5">
+					<h3 class="text-sm font-medium">Pending invitations</h3>
+					<ul class="mt-3 space-y-2">
+						{#each teamsStore.invitations as invitation (invitation.id)}
+							<li class="border-border flex items-center justify-between gap-3 rounded-lg border p-3">
+								<div class="min-w-0">
+									<p class="truncate text-sm font-medium">{invitation.email}</p>
+									<p class="text-muted-foreground text-xs">
+										Expires {new Date(invitation.expiresAt).toLocaleDateString()}
+									</p>
+								</div>
+								<div class="flex gap-2">
+									<Button variant="outline" size="sm" onclick={() => teamsStore.resendInvitation(invitation)}>Resend</Button>
+									<Button variant="destructive" size="sm" onclick={() => teamsStore.revokeInvitation(invitation)}>Revoke</Button>
+								</div>
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
 		{/if}
 
 		{#if teamsStore.error}<p class="text-destructive mt-4 text-sm" role="alert">
