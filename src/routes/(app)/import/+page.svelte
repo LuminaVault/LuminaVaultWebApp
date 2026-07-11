@@ -82,6 +82,14 @@
 		} finally { working = false; }
 	}
 
+	async function cancel(batchID: string, itemID: string) {
+		working = true;
+		try {
+			await session.api.request(parityEndpoints.ingestions.cancel(batchID, itemID), { method: 'DELETE' });
+			await refresh();
+		} finally { working = false; }
+	}
+
 	function percentage(uploaded: number, size?: number) {
 		return size && size > 0 ? Math.min(100, Math.round(uploaded / size * 100)) : 0;
 	}
@@ -137,7 +145,10 @@
 						<article class="rounded-lg border border-border/60 p-3">
 							<div class="flex flex-wrap items-start justify-between gap-3">
 								<div class="min-w-0"><p class="truncate font-medium">{item.fileName ?? item.url ?? item.id}</p><p class="text-muted-foreground text-xs">{item.state.replaceAll('_', ' ')}</p></div>
-								{#if item.state === 'failed' || item.state === 'blocked_capability'}<Button size="sm" variant="outline" disabled={working} onclick={() => void retry(batch.id, item.id)}>Retry</Button>{/if}
+								<div class="flex gap-2">
+									{#if item.state === 'failed' || item.state === 'blocked_capability'}<Button size="sm" variant="outline" disabled={working} onclick={() => void retry(batch.id, item.id)}>Retry</Button>{/if}
+									{#if !['completed', 'cancelled'].includes(item.state)}<Button size="sm" variant="ghost" disabled={working} onclick={() => void cancel(batch.id, item.id)}>Cancel</Button>{/if}
+								</div>
 							</div>
 							{#if item.state === 'awaiting_upload'}<progress class="mt-3 h-2 w-full" max="100" value={percentage(item.uploadedBytes, item.sizeBytes)} aria-label={`Upload progress for ${item.fileName}`}></progress>{/if}
 							{#if item.summary}<p class="mt-3 text-sm">{item.summary}</p>{/if}

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { AnalyticsOverview, Recommendation } from './analytics-view-model.svelte';
 
 const request = vi.fn();
 
@@ -9,7 +10,7 @@ vi.mock('$lib/teams/teams.svelte', () => ({
 
 const { AnalyticsViewModel } = await import('./analytics-view-model.svelte');
 
-const overview = {
+const overview: AnalyticsOverview = {
 	scope: 'active',
 	vaultId: '00000000-0000-0000-0000-000000000001',
 	range: '30d',
@@ -69,9 +70,9 @@ describe('AnalyticsViewModel', () => {
 	it('removes a recommendation after snoozing it', async () => {
 		request.mockResolvedValue({ accepted: true });
 		const vm = new AnalyticsViewModel();
-		vm.overview = overview as never;
+		vm.overview = overview;
 
-		await vm.setRecommendation(overview.recommendations[0] as never, 'snooze7');
+		await vm.setRecommendation(overview.recommendations[0] as Recommendation, 'snooze7');
 
 		expect(vm.overview?.recommendations).toHaveLength(0);
 		expect(request).toHaveBeenCalledWith(

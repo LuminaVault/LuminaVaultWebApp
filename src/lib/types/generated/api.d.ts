@@ -2884,6 +2884,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ingestions/{batchID}/items/{itemID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Cancel an unfinished ingestion item and discard temporary chunks. */
+        delete: operations["ingestionCancelItem"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/plugins/catalog": {
         parameters: {
             query?: never;
@@ -11966,6 +11983,29 @@ export interface operations {
         };
     };
     ingestionRetry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                batchID: string;
+                itemID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Updated batch. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IngestionBatchDTO"];
+                };
+            };
+        };
+    };
+    ingestionCancelItem: {
         parameters: {
             query?: never;
             header?: never;

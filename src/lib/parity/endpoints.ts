@@ -158,6 +158,9 @@ export const parityEndpoints = {
 		},
 		retry(batchID: string, itemID: string) {
 			return `/v1/ingestions/${encodePathSegment(batchID)}/items/${encodePathSegment(itemID)}/retry`;
+		},
+		cancel(batchID: string, itemID: string) {
+			return `/v1/ingestions/${encodePathSegment(batchID)}/items/${encodePathSegment(itemID)}`;
 		}
 	}
 } as const;
