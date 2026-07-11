@@ -1,0 +1,87 @@
+import { apiErrorMessage, isAPIError } from '$lib/api/errors';
+import { session } from '$lib/stores/session.svelte';
+import type {
+	MarketplacePlugin,
+	MarketplaceReview,
+	PluginCategory,
+	PluginInstall,
+	PluginPermission
+} from './types';
+
+class MarketplaceStore {
+	plugins = $state<MarketplacePlugin[]>([]);
+	installs = $state<PluginInstall[]>([]);
+	loading = $state(false);
+	error = $state<string | null>(null);
+	query = $state('');
+	category = $state<PluginCategory | 'all'>('all');
+
+	get installsBySlug(): Map<string, PluginInstall> {
+		return new Map(this.installs.map((install) => [install.pluginSlug, install]));
+	}
+
+	async load(): Promise<void> {
+		this.loading = true;
+		this.error = null;
+		try {
+			const params = new URLSearchParams();
+			if (this.query.trim()) params.set('query', this.query.trim());
+			if (this.category !== 'all') params.set('category', this.category);
+			const suffix = params.size ? `?${params.toString()}` : '';
+			const [catalog, installs] = await Promise.all([
+				session.api.request<{ items: MarketplacePlugin[] }>(`/v1/marketplace/plugins${suffix}`),
+				session.api.request<{ items: PluginInstall[] }>('/v1/plugins/installs')
+			]);
+			this.plugins = catalog.items;
+			this.installs = installs.items;
+		} catch (error) {
+			this.error = isAPIError(error) ? apiErrorMessage(error) : 'Marketplace could not be loaded.';
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async detail(slug: string): Promise<MarketplacePlugin> {
+		return session.api.request<MarketplacePlugin>(
+			`/v1/marketplace/plugins/${encodeURIComponent(slug)}`
+		);
+	}
+
+	async reviews(slug: string): Promise<MarketplaceReview[]> {
+		const response = await session.api.request<{ items: MarketplaceReview[] }>(
+			`/v1/marketplace/plugins/${encodeURIComponent(slug)}/reviews`
+		);
+		return response.items;
+	}
+
+	async install(
+		plugin: MarketplacePlugin,
+		permissions: PluginPermission[],
+		config: Record<string, string>
+	): Promise<void> {
+		const install = await session.api.request<PluginInstall>(
+			`/v1/marketplace/plugins/${encodeURIComponent(plugin.slug)}/install`,
+			{
+				method: 'POST',
+				body: {
+					versionId: plugin.latestVersion.id,
+					grantedPermissions: permissions,
+					config
+				}
+			}
+		);
+		this.installs = [
+			...this.installs.filter((item) => item.pluginSlug !== install.pluginSlug),
+			install
+		];
+	}
+
+	async rate(slug: string, rating: number, body: string): Promise<MarketplaceReview> {
+		return session.api.request<MarketplaceReview>(
+			`/v1/marketplace/plugins/${encodeURIComponent(slug)}/rating`,
+			{ method: 'PUT', body: { rating, body: body.trim() || null } }
+		);
+	}
+}
+
+export const marketplaceStore = new MarketplaceStore();

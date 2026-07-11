@@ -15,7 +15,10 @@
 			timeoutMs: 24 * 60 * 60 * 1000,
 			onEvent: (bytes) => {
 				const event = decodeHvJson<VaultActivity>(new TextDecoder().decode(bytes));
-				teamsStore.activity = [event, ...teamsStore.activity.filter((item) => item.id !== event.id)];
+				teamsStore.activity = [
+					event,
+					...teamsStore.activity.filter((item) => item.id !== event.id)
+				];
 			}
 		});
 		const fallback = window.setInterval(() => void teamsStore.loadActivity(vault.id), 5000);

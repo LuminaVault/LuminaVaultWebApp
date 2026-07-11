@@ -23,6 +23,7 @@ class SessionStore {
 	userId = $state<string | null>(null);
 	email = $state<string | null>(null);
 	username = $state<string | null>(null);
+	isAdmin = $state(false);
 	vaultInitialized = $state(false);
 	mfaChallengeId = $state<string | null>(null);
 	isHydrated = $state(false);
@@ -214,11 +215,7 @@ class SessionStore {
 		if (!this.isAuthenticated) return;
 
 		const now = Date.now();
-		if (
-			!force &&
-			this.lastMeFetchAt != null &&
-			now - this.lastMeFetchAt < ME_REFRESH_INTERVAL_MS
-		) {
+		if (!force && this.lastMeFetchAt != null && now - this.lastMeFetchAt < ME_REFRESH_INTERVAL_MS) {
 			return;
 		}
 
@@ -228,6 +225,7 @@ class SessionStore {
 			if (this.userId !== me.userId) this.userId = me.userId;
 			if (this.email !== me.email) this.email = me.email;
 			if (this.username !== me.username) this.username = me.username;
+			this.isAdmin = me.isAdmin;
 		} catch (error) {
 			if (isAPIError(error) && error.kind === 'unauthorized') return;
 			// Network / 5xx — keep stale profile (iOS parity).
@@ -265,6 +263,7 @@ class SessionStore {
 		this.userId = null;
 		this.email = null;
 		this.username = null;
+		this.isAdmin = false;
 		this.vaultInitialized = false;
 		this.activeVaultId = null;
 		this.lastMeFetchAt = null;

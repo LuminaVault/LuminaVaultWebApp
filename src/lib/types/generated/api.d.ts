@@ -738,6 +738,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workflows/runs/{runID}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowRunCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workflows/approvals": {
         parameters: {
             query?: never;
@@ -2626,6 +2642,268 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/marketplace/plugins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Browse published marketplace plugins. */
+        get: operations["marketplaceList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/plugins/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a published marketplace listing. */
+        get: operations["marketplaceDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/plugins/{slug}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["marketplaceReviews"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/plugins/{slug}/rating": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Create or replace the caller's verified-install rating. */
+        put: operations["marketplaceRate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/plugins/{slug}/install": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Install an approved immutable version with explicit permission grants. */
+        post: operations["marketplaceInstall"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/plugins/{slug}/tools/{toolName}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Execute an installed approved WASM tool in the isolated runner. */
+        post: operations["marketplaceRunTool"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/publisher/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["marketplacePublisherApply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/publisher": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["marketplacePublisherGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/publisher/plugins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["marketplacePublisherCreatePlugin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/publisher/plugins/{slug}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["marketplacePublisherCreateVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/publisher/plugins/{slug}/artifacts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload a WASM module into the immutable content-addressed artifact store. */
+        post: operations["marketplacePublisherUploadArtifact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/publisher/plugins/{slug}/versions/{versionID}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["marketplacePublisherSubmitVersion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/publisher/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["marketplacePublisherSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/admin/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["marketplaceAdminSubmissions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/admin/submissions/{submissionID}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["marketplaceAdminDecision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/marketplace/admin/publishers/{userID}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["marketplaceAdminPublisherDecision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/kb-compile": {
         parameters: {
             query?: never;
@@ -3908,6 +4186,8 @@ export interface components {
             email: string;
             username: string;
             isVerified: boolean;
+            /** @description Enables authenticated marketplace moderation UI. */
+            isAdmin: boolean;
             privacyNoCNOrigin?: boolean;
             contextRouting?: boolean;
             /**
@@ -5802,6 +6082,8 @@ export interface components {
             filed: number;
             memoriesIngested: number;
         };
+        /** @enum {string} */
+        PluginCategory: "connector" | "skill" | "memory" | "export" | "ui" | "theme" | "capture";
         PluginConfigField: {
             key: string;
             label: string;
@@ -5815,10 +6097,9 @@ export interface components {
             name: string;
             summary: string;
             description: string;
+            category: components["schemas"]["PluginCategory"];
             /** @enum {string} */
-            category: "connector" | "skill" | "memory" | "export" | "ui" | "theme";
-            /** @enum {string} */
-            capabilityKind: "connector" | "skill" | "memory";
+            capabilityKind: "connector" | "skill" | "memory" | "captureHook";
             iconSlug: string;
             version: string;
             publisher: string;
@@ -5839,6 +6120,9 @@ export interface components {
             createdAt?: string | null;
             /** Format: date-time */
             lastSyncAt?: string | null;
+            /** Format: uuid */
+            marketplaceVersionId?: string;
+            grantedPermissions?: components["schemas"]["PluginPermission"][];
         };
         PluginInstallsListResponse: {
             items: components["schemas"]["PluginInstallDTO"][];
@@ -5866,6 +6150,157 @@ export interface components {
             total: number;
             staged: number;
             skipped: number;
+        };
+        /** @enum {string} */
+        MarketplacePluginStatus: "draft" | "in_review" | "published" | "suspended";
+        /** @enum {string} */
+        MarketplaceVersionStatus: "draft" | "validating" | "in_review" | "approved" | "rejected" | "revoked";
+        /** @enum {string} */
+        MarketplaceRuntimeKind: "native" | "declarative" | "wasm";
+        /** @enum {string} */
+        PluginPermission: "memory.read" | "memory.write" | "vault.read" | "vault.write" | "network.fetch" | "output.emit";
+        MarketplacePublisherDTO: {
+            /** Format: uuid */
+            id: string;
+            handle: string;
+            displayName: string;
+            bio?: string;
+            /** Format: uri */
+            websiteURL?: string;
+            verified: boolean;
+        };
+        MarketplaceVersionDTO: {
+            /** Format: uuid */
+            id: string;
+            version: string;
+            status: components["schemas"]["MarketplaceVersionStatus"];
+            runtimeKind: components["schemas"]["MarketplaceRuntimeKind"];
+            permissions: components["schemas"]["PluginPermission"][];
+            networkHosts: string[];
+            changelog?: string;
+            /** Format: date-time */
+            publishedAt?: string;
+        };
+        MarketplacePluginDTO: {
+            slug: string;
+            name: string;
+            summary: string;
+            description: string;
+            category: components["schemas"]["PluginCategory"];
+            /** Format: uri */
+            iconURL?: string;
+            screenshots: string[];
+            publisher: components["schemas"]["MarketplacePublisherDTO"];
+            latestVersion: components["schemas"]["MarketplaceVersionDTO"];
+            featured: boolean;
+            /** Format: double */
+            ratingAverage: number;
+            ratingCount: number;
+            installCount: number;
+            configFields: components["schemas"]["PluginConfigField"][];
+        };
+        MarketplaceListResponse: {
+            items: components["schemas"]["MarketplacePluginDTO"][];
+            nextCursor?: string;
+        };
+        MarketplaceReviewDTO: {
+            /** Format: uuid */
+            id: string;
+            rating: number;
+            body?: string;
+            authorUsername: string;
+            verifiedInstall: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            /** Format: date-time */
+            updatedAt?: string;
+        };
+        MarketplaceReviewsResponse: {
+            items: components["schemas"]["MarketplaceReviewDTO"][];
+        };
+        MarketplaceRatingRequest: {
+            rating: number;
+            body?: string;
+        };
+        MarketplaceInstallRequest: {
+            /** Format: uuid */
+            versionId: string;
+            grantedPermissions: components["schemas"]["PluginPermission"][];
+            config: {
+                [key: string]: string;
+            };
+        };
+        PublisherApplicationRequest: {
+            handle: string;
+            displayName: string;
+            bio?: string;
+            /** Format: uri */
+            websiteURL?: string;
+        };
+        MarketplaceListingCreateRequest: {
+            slug: string;
+            name: string;
+            summary: string;
+            description: string;
+            category: components["schemas"]["PluginCategory"];
+            /** Format: uri */
+            iconURL?: string;
+            screenshots?: string[];
+        };
+        MarketplaceVersionCreateRequest: {
+            version: string;
+            runtimeKind: components["schemas"]["MarketplaceRuntimeKind"];
+            permissions: components["schemas"]["PluginPermission"][];
+            networkHosts?: string[];
+            configFields?: components["schemas"]["PluginConfigField"][];
+            changelog?: string;
+            artifactKey?: string;
+            artifactSHA256?: string;
+            manifestJSON?: string;
+        };
+        MarketplaceSubmissionDTO: {
+            /** Format: uuid */
+            id: string;
+            pluginSlug: string;
+            /** Format: uuid */
+            versionId: string;
+            status: components["schemas"]["MarketplaceVersionStatus"];
+            validationErrors: string[];
+            reviewNote?: string;
+            /** Format: date-time */
+            submittedAt?: string;
+            /** Format: date-time */
+            reviewedAt?: string;
+        };
+        MarketplaceSubmissionsResponse: {
+            items: components["schemas"]["MarketplaceSubmissionDTO"][];
+        };
+        MarketplaceModerationRequest: {
+            approved: boolean;
+            note?: string;
+        };
+        PluginToolRunRequest: {
+            input: {
+                [key: string]: string;
+            };
+        };
+        PluginToolRunResponse: {
+            /** Format: uuid */
+            runId: string;
+            output: {
+                [key: string]: string;
+            };
+            fuelConsumed: number;
+        };
+        MarketplaceArtifactUploadRequest: {
+            fileName: string;
+            /** Format: byte */
+            bytesBase64: string;
+        };
+        MarketplaceArtifactUploadResponse: {
+            artifactKey: string;
+            sha256: string;
+            sizeBytes: number;
         };
         KBCompileStartedDTO: {
             /** Format: uuid */
@@ -7399,6 +7834,33 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WorkflowRunsResponse"];
                 };
+            };
+        };
+    };
+    workflowRunCancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Run cancelled or already terminal. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Workflow run not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -10401,6 +10863,411 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PluginSyncResponse"];
+                };
+            };
+        };
+    };
+    marketplaceList: {
+        parameters: {
+            query?: {
+                query?: string;
+                category?: components["schemas"]["PluginCategory"];
+                featured?: boolean;
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published plugins. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceListResponse"];
+                };
+            };
+        };
+    };
+    marketplaceDetail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Marketplace plugin. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplacePluginDTO"];
+                };
+            };
+            /** @description Listing or approved version not found. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    marketplaceReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Published reviews. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceReviewsResponse"];
+                };
+            };
+        };
+    };
+    marketplaceRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceRatingRequest"];
+            };
+        };
+        responses: {
+            /** @description Saved review. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceReviewDTO"];
+                };
+            };
+            /** @description A verified install is required; publishers cannot rate their own plugin. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    marketplaceInstall: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceInstallRequest"];
+            };
+        };
+        responses: {
+            /** @description Installed. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginInstallDTO"];
+                };
+            };
+        };
+    };
+    marketplaceRunTool: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                toolName: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PluginToolRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Sandboxed tool output. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginToolRunResponse"];
+                };
+            };
+        };
+    };
+    marketplacePublisherApply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublisherApplicationRequest"];
+            };
+        };
+        responses: {
+            /** @description Publisher application. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplacePublisherDTO"];
+                };
+            };
+        };
+    };
+    marketplacePublisherGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Caller publisher profile. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplacePublisherDTO"];
+                };
+            };
+        };
+    };
+    marketplacePublisherCreatePlugin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceListingCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Draft listing. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplacePluginDTO"];
+                };
+            };
+        };
+    };
+    marketplacePublisherCreateVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceVersionCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Draft immutable version. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceVersionDTO"];
+                };
+            };
+        };
+    };
+    marketplacePublisherUploadArtifact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceArtifactUploadRequest"];
+            };
+        };
+        responses: {
+            /** @description Stored artifact reference. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceArtifactUploadResponse"];
+                };
+            };
+        };
+    };
+    marketplacePublisherSubmitVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+                versionID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Validation/submission result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceSubmissionDTO"];
+                };
+            };
+        };
+    };
+    marketplacePublisherSubmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Caller submissions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceSubmissionsResponse"];
+                };
+            };
+        };
+    };
+    marketplaceAdminSubmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Moderation queue. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceSubmissionsResponse"];
+                };
+            };
+            /** @description Admin required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    marketplaceAdminDecision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                submissionID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceModerationRequest"];
+            };
+        };
+        responses: {
+            /** @description Reviewed submission. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplaceSubmissionDTO"];
+                };
+            };
+        };
+    };
+    marketplaceAdminPublisherDecision: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceModerationRequest"];
+            };
+        };
+        responses: {
+            /** @description Reviewed publisher. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MarketplacePublisherDTO"];
                 };
             };
         };
