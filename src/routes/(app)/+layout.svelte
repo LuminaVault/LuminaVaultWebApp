@@ -7,17 +7,79 @@
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
+	import {
+		Activity,
+		Archive,
+		BookOpen,
+		Brain,
+		CalendarDays,
+		Database,
+		Download,
+		Home,
+		Lightbulb,
+		ListChecks,
+		MessageCircle,
+		Settings,
+		Sparkles,
+		Trophy
+	} from '@lucide/svelte';
+	import type { Component } from 'svelte';
 
 	let { children } = $props();
 
 	let ready = $state(false);
 
-	const navItems = [
-		{ href: '/home', label: 'Home', icon: '/icons/tab/home.png' },
-		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.png' },
-		{ href: '/chat', label: 'Think', icon: '/icons/tab/think.png' },
-		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.png' }
-	] as const;
+	type NavItem = {
+		href: string;
+		label: string;
+		icon: Component<{ class?: string }>;
+	};
+
+	type NavSection = {
+		label: string;
+		items: NavItem[];
+	};
+
+	const navSections: NavSection[] = [
+		{
+			label: 'Core',
+			items: [
+				{ href: '/home', label: 'Home', icon: Home },
+				{ href: '/chat', label: 'Think', icon: MessageCircle },
+				{ href: '/brain', label: 'Brain', icon: Brain },
+				{ href: '/spaces', label: 'Spaces', icon: BookOpen },
+				{ href: '/vault', label: 'Vault', icon: Archive },
+				{ href: '/memories', label: 'Memories', icon: Database }
+			]
+		},
+		{
+			label: 'Review',
+			items: [
+				{ href: '/today', label: 'Today', icon: CalendarDays },
+				{ href: '/tasks', label: 'Tasks', icon: ListChecks },
+				{ href: '/insights', label: 'Insights', icon: Lightbulb },
+				{ href: '/skills', label: 'Skills', icon: Sparkles },
+				{ href: '/health', label: 'Health', icon: Activity },
+				{ href: '/achievements', label: 'Achievements', icon: Trophy }
+			]
+		},
+		{
+			label: 'Tools',
+			items: [
+				{ href: '/import', label: 'Import', icon: Download },
+				{ href: '/settings', label: 'Settings', icon: Settings }
+			]
+		}
+	];
+
+	function isActive(href: string): boolean {
+		return page.url.pathname === href || (href !== '/home' && page.url.pathname.startsWith(`${href}/`));
+	}
+
+	const activeLabel = $derived(
+		navSections.flatMap((section) => section.items).find((item) => isActive(item.href))?.label ??
+			'LuminaVault'
+	);
 
 	onMount(() => {
 		const onFocus = () => {
@@ -65,18 +127,24 @@
 			</div>
 
 			<ScrollArea class="flex-1 px-2 py-3">
-				<nav class="flex flex-col gap-1">
-					{#each navItems as item (item.href)}
-						<a
-							href={item.href}
-							class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors {page
-								.url.pathname === item.href
-								? 'bg-muted text-primary'
-								: 'text-muted-foreground'}"
-						>
-							<img src={item.icon} alt="" class="size-5 opacity-90" />
-							{item.label}
-						</a>
+				<nav class="flex flex-col gap-4">
+					{#each navSections as section (section.label)}
+						<div class="flex flex-col gap-1">
+							<p class="px-3 text-[0.7rem] font-medium uppercase tracking-wide text-muted-foreground/80">
+								{section.label}
+							</p>
+							{#each section.items as item (item.href)}
+								<a
+									href={item.href}
+									class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors {isActive(item.href)
+										? 'bg-muted text-primary'
+										: 'text-muted-foreground'}"
+								>
+									<item.icon class="size-4" />
+									{item.label}
+								</a>
+							{/each}
+						</div>
 					{/each}
 				</nav>
 			</ScrollArea>
@@ -91,7 +159,7 @@
 					<span class="font-medium text-primary">LuminaVault</span>
 				</div>
 			<Badge variant="outline" class="border-primary/40 text-primary hidden md:inline-flex">
-				Home
+				{activeLabel}
 			</Badge>
 				<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
 			</header>

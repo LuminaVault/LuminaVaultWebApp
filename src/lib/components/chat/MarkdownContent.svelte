@@ -1,11 +1,13 @@
 <script lang="ts">
-	import { marked } from 'marked';
+	import { renderChatMarkdown } from '$lib/chat/markdown';
 
-	let { source, class: className = '' }: { source: string; class?: string } = $props();
+	let {
+		source,
+		finalized = true,
+		class: className = ''
+	}: { source: string; finalized?: boolean; class?: string } = $props();
 
-	marked.setOptions({ gfm: true, breaks: true });
-
-	const html = $derived(marked.parse(source, { async: false }) as string);
+	const html = $derived(renderChatMarkdown(source, { finalized }));
 </script>
 
 <div class="prose prose-invert prose-sm max-w-none {className}">

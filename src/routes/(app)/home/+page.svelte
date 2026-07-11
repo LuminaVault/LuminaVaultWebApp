@@ -14,6 +14,8 @@
 
 	const quickActions = [
 		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.png' },
+		{ href: '/brain', label: 'Brain', icon: '/icons/tab/visualsearch.png' },
+		{ href: '/vault', label: 'Vault', icon: '/brand/winged-scroll-vault.png' },
 		{ href: '/chat', label: 'Think', icon: '/icons/tab/think.png' },
 		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.png' }
 	] as const;
@@ -60,7 +62,7 @@
 
 	<section class="flex flex-col gap-3">
 		<h2 class="text-lg font-semibold">Quick actions</h2>
-		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+		<div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
 			{#each quickActions as action (action.href)}
 				<a
 					href={action.href}

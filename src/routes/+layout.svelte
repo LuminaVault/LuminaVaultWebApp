@@ -1,6 +1,4 @@
 <script lang="ts">
-	import type { Pathname } from '$app/types';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { locales, localizeHref } from '$lib/paraglide/runtime';
 	import './layout.css';
@@ -8,6 +6,15 @@
 	import { Toaster } from '$lib/components/ui/sonner';
 
 	let { children } = $props();
+
+	const localizeCurrentHref = localizeHref as unknown as (
+		href: string,
+		options: { locale: (typeof locales)[number] }
+	) => string;
+
+	function localizedCurrentPath(locale: (typeof locales)[number]): string {
+		return localizeCurrentHref(page.url.pathname, { locale });
+	}
 </script>
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
@@ -16,6 +23,6 @@
 
 <div style="display:none">
 	{#each locales as locale (locale)}
-		<a href={resolve(localizeHref(page.url.pathname, { locale }) as Pathname)}>{locale}</a>
+		<a href={localizedCurrentPath(locale)}>{locale}</a>
 	{/each}
 </div>

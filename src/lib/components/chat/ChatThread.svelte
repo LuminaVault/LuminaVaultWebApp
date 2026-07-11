@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy } from 'svelte';
 	import ChatMessageBubble from '$lib/components/chat/ChatMessageBubble.svelte';
 	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
@@ -15,20 +16,56 @@
 		suggestions?: string[];
 	} = $props();
 
+	const NEAR_BOTTOM_THRESHOLD_PX = 96;
+
+	let scrollViewport = $state<HTMLDivElement | null>(null);
 	let scrollAnchor = $state<HTMLDivElement | null>(null);
+	let stickToBottom = $state(true);
+	let scheduledScrollFrame: number | null = null;
 
 	$effect(() => {
 		vm.pendingAssistant;
 		vm.messages.length;
-		queueMicrotask(() => scrollAnchor?.scrollIntoView({ behavior: 'smooth', block: 'end' }));
+		vm.pendingSources.length;
+		vm.pendingFollowUps.length;
+		vm.phase;
+		vm.error;
+		scheduleThreadScroll(vm.isStreaming ? 'instant' : 'smooth');
 	});
 
 	const showEmpty = $derived(vm.messages.length === 0 && !vm.isStreaming && !vm.hasPendingAssistant);
 	const failedMessage = $derived(typeof vm.phase === 'object' ? vm.phase.failed : null);
+
+	onDestroy(() => {
+		if (scheduledScrollFrame !== null) cancelAnimationFrame(scheduledScrollFrame);
+	});
+
+	function updateStickiness(): void {
+		stickToBottom = isNearBottom();
+	}
+
+	function isNearBottom(): boolean {
+		if (!scrollViewport) return true;
+		const remaining =
+			scrollViewport.scrollHeight - scrollViewport.scrollTop - scrollViewport.clientHeight;
+		return remaining <= NEAR_BOTTOM_THRESHOLD_PX;
+	}
+
+	function scheduleThreadScroll(behavior: ScrollBehavior): void {
+		if (!scrollAnchor) return;
+		if (!stickToBottom && !isNearBottom()) return;
+		if (scheduledScrollFrame !== null) return;
+
+		scheduledScrollFrame = requestAnimationFrame(() => {
+			scheduledScrollFrame = null;
+			scrollAnchor?.scrollIntoView({ behavior, block: 'end' });
+			stickToBottom = true;
+		});
+	}
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-	<div class="flex-1 overflow-y-auto px-4 py-4 md:px-6">
+	<div bind:this={scrollViewport} onscroll={updateStickiness} class="flex-1 overflow-y-auto px-4 py-4 md:px-6">
 		<div class="mx-auto flex max-w-3xl flex-col gap-4">
 			{#if vm.isLoading}
 				<p class="text-muted-foreground text-sm">Loading conversation…</p>

@@ -25,7 +25,7 @@
 			{#if isUser}
 				<p class="whitespace-pre-wrap">{message.content}</p>
 			{:else}
-				<MarkdownContent source={message.content} />
+				<MarkdownContent source={message.content} finalized={!pending} />
 			{/if}
 
 			{#if message.sources && message.sources.length > 0}

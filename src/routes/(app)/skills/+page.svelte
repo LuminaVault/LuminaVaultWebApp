@@ -1,0 +1,112 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { Badge } from '$lib/components/ui/badge';
+	import MetricTile from '$lib/components/parity/MetricTile.svelte';
+	import PageHeader from '$lib/components/parity/PageHeader.svelte';
+	import SectionPanel from '$lib/components/parity/SectionPanel.svelte';
+	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import { parityEndpoints } from '$lib/parity/endpoints';
+	import { formatDateTime } from '$lib/parity/format';
+	import type { Skill, SkillListResponse } from '$lib/parity/types';
+	import { session } from '$lib/stores/session.svelte';
+	import { RefreshCw } from '@lucide/svelte';
+
+	let skills = $state<Skill[]>([]);
+	let selected = $state<Skill | null>(null);
+	let loading = $state(true);
+	let error = $state<string | null>(null);
+
+	const enabled = $derived(skills.filter((skill) => skill.enabled).length);
+	const builtin = $derived(skills.filter((skill) => skill.source === 'builtin').length);
+	const vaultAuthored = $derived(skills.filter((skill) => skill.source === 'vault').length);
+
+	async function load() {
+		loading = true;
+		error = null;
+		try {
+			const response = await session.api.request<SkillListResponse>(parityEndpoints.agent.skills());
+			skills = response.skills ?? [];
+			selected = skills[0] ?? null;
+		} catch (err) {
+			error = err instanceof Error ? err.message : 'Could not load skills.';
+		} finally {
+			loading = false;
+		}
+	}
+
+	onMount(() => {
+		void load();
+	});
+</script>
+
+<div class="mx-auto flex max-w-7xl flex-col gap-6">
+	<PageHeader
+		title="Skills"
+		description="Agent skills, schedules, run caps, and status from the same server-backed catalog used by iOS automation and Reflect screens."
+		endpoints={['GET /v1/skills', 'PATCH /v1/skills/{name}', 'GET /v1/skills/{name}/runs']}
+	>
+		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+			<RefreshCw class="size-3.5" />
+			Refresh
+		</Button>
+	</PageHeader>
+
+	<StatePanel {loading} {error} empty={skills.length === 0} emptyTitle="No skills available" onRetry={() => void load()}>
+		<div class="grid gap-3 sm:grid-cols-4">
+			<MetricTile label="Skills" value={skills.length} />
+			<MetricTile label="Enabled" value={enabled} />
+			<MetricTile label="Built in" value={builtin} />
+			<MetricTile label="Vault-authored" value={vaultAuthored} />
+		</div>
+
+		<div class="grid gap-4 lg:grid-cols-[minmax(18rem,28rem)_1fr]">
+			<div class="border-border/70 bg-card/30 max-h-[42rem] overflow-auto rounded-lg border">
+				{#each skills as skill (skill.id)}
+					<button
+						type="button"
+						class="hover:bg-muted/40 flex w-full flex-col gap-2 border-b border-border/40 px-3 py-3 text-left {selected?.id === skill.id
+							? 'bg-primary/10 text-primary'
+							: ''}"
+						onclick={() => (selected = skill)}
+					>
+						<div class="flex justify-between gap-2">
+							<p class="font-medium">{skill.title}</p>
+							<Badge variant={skill.enabled ? 'secondary' : 'outline'}>{skill.enabled ? 'Enabled' : 'Off'}</Badge>
+						</div>
+						<p class="text-muted-foreground line-clamp-2 text-sm">{skill.descriptionText}</p>
+					</button>
+				{/each}
+			</div>
+
+			<div class="rounded-lg border border-border/70 bg-card/40 p-4">
+				{#if selected}
+					<div class="flex flex-col gap-5">
+						<div>
+							<div class="flex flex-wrap items-start justify-between gap-3">
+								<div>
+									<h2 class="text-lg font-semibold">{selected.title}</h2>
+									<p class="text-muted-foreground text-xs">{selected.name}</p>
+								</div>
+								<Badge variant="outline" class="capitalize">{selected.capability}</Badge>
+							</div>
+							<p class="text-muted-foreground mt-3 text-sm leading-relaxed">{selected.descriptionText}</p>
+						</div>
+
+						<div class="grid gap-3 sm:grid-cols-3">
+							<MetricTile label="Daily runs" value={`${selected.dailyRunCount}/${selected.dailyRunCap}`} />
+							<MetricTile label="Last status" value={selected.lastStatus ?? 'None'} />
+							<MetricTile label="Last run" value={formatDateTime(selected.lastRunAt)} />
+						</div>
+
+						<SectionPanel title="Body excerpt">
+							<pre class="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-border/70 bg-black/20 p-3 text-xs">{selected.bodyExcerpt}</pre>
+						</SectionPanel>
+					</div>
+				{:else}
+					<p class="text-muted-foreground text-sm">Select a skill.</p>
+				{/if}
+			</div>
+		</div>
+	</StatePanel>
+</div>

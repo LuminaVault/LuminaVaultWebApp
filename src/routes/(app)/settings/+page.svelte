@@ -3,6 +3,11 @@
 
 	const links = [
 		{
+			href: '/settings/soul',
+			title: 'Personality',
+			description: 'Edit SOUL.md, the agent identity used by chat and automation.'
+		},
+		{
 			href: '/settings/intelligence',
 			title: 'Intelligence',
 			description: 'Managed brain vs bring-your-own LLM keys and models.'
@@ -18,6 +23,21 @@
 			description: 'Telegram, Discord, Slack, WhatsApp, and more.'
 		},
 		{
+			href: '/settings/plugins',
+			title: 'Plugins',
+			description: 'Catalog and installed Hermes connectors, skills, and memory extensions.'
+		},
+		{
+			href: '/settings/data-access',
+			title: 'Data Access',
+			description: 'Server-side consent for native data sources and sync mirrors.'
+		},
+		{
+			href: '/settings/notifications',
+			title: 'Notifications',
+			description: 'APNS category preferences for chat, nudges, and digests.'
+		},
+		{
 			href: '/settings/server',
 			title: 'Server Connection',
 			description: 'Override API base URL and probe /health before signing in again.'
@@ -28,7 +48,9 @@
 <div class="mx-auto flex max-w-2xl flex-col gap-6">
 	<header>
 		<h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
-		<p class="text-muted-foreground mt-1 text-sm">Configure intelligence, Hermes, and server connection.</p>
+		<p class="text-muted-foreground mt-1 text-sm">
+			Configure agent identity, intelligence, Hermes, gateways, plugins, data access, and server connection.
+		</p>
 	</header>
 
 	<div class="flex flex-col gap-2">
