@@ -5474,6 +5474,11 @@ export interface components {
             gateways: components["schemas"]["HermesDomainAvailability"];
             memory: components["schemas"]["HermesDomainAvailability"];
             providers: components["schemas"]["HermesDomainAvailability"];
+            multimodalIngestion?: components["schemas"]["HermesDomainAvailability"];
+            ingestionSupportedMimeTypes?: string[];
+            /** Format: int64 */
+            ingestionMaxSourceBytes?: number;
+            ingestionRemoteSourceURL?: boolean;
         };
         HermesCapabilitiesResponse: {
             capabilities: components["schemas"]["HermesCapabilities"];

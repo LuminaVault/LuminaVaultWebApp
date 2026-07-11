@@ -13,6 +13,14 @@
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
+	type IngestionCapabilities = {
+		isUserOverride: boolean;
+		multimodalIngestion?: 'live' | 'read_only' | 'unsupported' | 'managed';
+		ingestionSupportedMimeTypes?: string[];
+		ingestionMaxSourceBytes?: number;
+		ingestionRemoteSourceURL?: boolean;
+	};
+
 	let files = $state<File[]>([]);
 	let urlsText = $state('');
 	let batches = $state<IngestionBatch[]>([]);
@@ -20,6 +28,7 @@
 	let dragging = $state(false);
 	let error = $state<string | null>(null);
 	let uploadProgress = $state<Record<string, number>>({});
+	let capabilities = $state<IngestionCapabilities | null>(null);
 
 	const urls = $derived(
 		urlsText
@@ -28,9 +37,12 @@
 			.filter(Boolean)
 	);
 	const totalItems = $derived(files.length + urls.length);
+	const captureBlocked = $derived(
+		capabilities?.isUserOverride === true && capabilities.multimodalIngestion === 'unsupported'
+	);
 
 	onMount(() => {
-		void refresh().then(resumePendingUploads);
+		void Promise.all([refresh(), loadCapabilities()]).then(resumePendingUploads);
 		const timer = window.setInterval(() => {
 			if (batches.some((batch) => batch.state === 'active')) void refresh();
 		}, 3_000);
@@ -41,10 +53,44 @@
 		if (!list) return;
 		const next = [...files];
 		for (const file of Array.from(list)) {
+			if (!supports(file)) {
+				error = `${file.name} is not supported by the connected Hermes.`;
+				continue;
+			}
+			if (
+				capabilities?.ingestionMaxSourceBytes &&
+				file.size > capabilities.ingestionMaxSourceBytes
+			) {
+				error = `${file.name} exceeds the connected Hermes source-size limit.`;
+				continue;
+			}
 			if (!next.some((candidate) => candidate.name === file.name && candidate.size === file.size))
 				next.push(file);
 		}
 		files = next.slice(0, 50);
+	}
+
+	function supports(file: File) {
+		const patterns = capabilities?.ingestionSupportedMimeTypes;
+		if (!patterns?.length) return true;
+		const contentType = file.type.toLowerCase();
+		return patterns.some((pattern) => {
+			const normalized = pattern.toLowerCase();
+			return normalized.endsWith('/*')
+				? contentType.startsWith(normalized.slice(0, -1))
+				: contentType === normalized;
+		});
+	}
+
+	async function loadCapabilities() {
+		try {
+			const response = await session.api.request<{ capabilities: IngestionCapabilities }>(
+				'/v1/me/hermes/capabilities'
+			);
+			capabilities = response.capabilities;
+		} catch {
+			// The server remains the source of truth and returns a precise blocked state.
+		}
 	}
 
 	async function refresh() {
@@ -59,7 +105,7 @@
 	}
 
 	async function start() {
-		if (totalItems === 0) return;
+		if (totalItems === 0 || captureBlocked) return;
 		working = true;
 		error = null;
 		try {
@@ -194,6 +240,15 @@
 			'GET /v1/ingestions'
 		]}
 	/>
+	{#if captureBlocked}
+		<p
+			class="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-4 text-sm"
+			role="alert"
+		>
+			Your connected Hermes does not advertise multimodal ingestion with remote source access.
+			Upgrade or enable its ingestion API before uploading files.
+		</p>
+	{/if}
 
 	<section class="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
 		<div class="rounded-xl border border-border/70 bg-card/40 p-5">
@@ -243,7 +298,11 @@
 				class="border-input bg-background mt-2 min-h-36 flex-1 rounded-lg border p-3 text-sm"
 				bind:value={urlsText}
 				placeholder="Paste one or more URLs"></textarea>
-			<Button class="mt-4" disabled={working || totalItems === 0} onclick={() => void start()}>
+			<Button
+				class="mt-4"
+				disabled={working || totalItems === 0 || captureBlocked}
+				onclick={() => void start()}
+			>
 				{working
 					? 'Saving and processing…'
 					: `Capture ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`}
