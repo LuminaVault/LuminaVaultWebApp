@@ -87,6 +87,23 @@ export const parityEndpoints = {
 			return `/v1/insights/${encodePathSegment(id)}/dismiss`;
 		}
 	},
+	analytics: {
+		overview(range: '7d' | '30d' | '90d' = '30d', scope: 'personal' | 'active' = 'active') {
+			return withQuery('/v1/analytics/overview', { range, scope });
+		},
+		models(range: '7d' | '30d' | '90d' = '30d', scope: 'personal' | 'active' = 'active') {
+			return withQuery('/v1/analytics/models', { range, scope });
+		},
+		team(range: '7d' | '30d' | '90d' = '30d') {
+			return withQuery('/v1/analytics/team', { range });
+		},
+		events() {
+			return '/v1/analytics/events';
+		},
+		recommendations() {
+			return '/v1/analytics/recommendations';
+		}
+	},
 	agent: {
 		skills() {
 			return '/v1/skills';
