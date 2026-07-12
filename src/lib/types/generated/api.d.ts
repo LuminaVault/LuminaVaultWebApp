@@ -2865,6 +2865,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ingestions/{batchID}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream durable ingestion progress and terminal events. */
+        get: operations["ingestionEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ingestions/{batchID}/items/{itemID}/chunks/{index}": {
         parameters: {
             query?: never;
@@ -6859,6 +6876,12 @@ export interface components {
             credibility?: components["schemas"]["IngestionCredibilityDTO"];
             entities: components["schemas"]["IngestionEntityDTO"][];
             relationships: components["schemas"]["IngestionRelationshipDTO"][];
+            contentSHA256?: string;
+            pipelineVersion?: string;
+            /** Format: uuid */
+            reusedFromItemID?: string;
+            /** Format: date-time */
+            graphReadyAt?: string;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -6880,6 +6903,21 @@ export interface components {
         };
         IngestionBatchListDTO: {
             batches: components["schemas"]["IngestionBatchDTO"][];
+        };
+        IngestionEventDTO: {
+            /** Format: int64 */
+            id: number;
+            /** Format: uuid */
+            batchID: string;
+            /** Format: uuid */
+            itemID?: string;
+            /** @enum {string} */
+            type: "snapshot" | "state_changed" | "progress" | "terminal" | "heartbeat";
+            state?: components["schemas"]["IngestionItemStateDTO"];
+            /** Format: int64 */
+            uploadedBytes?: number;
+            /** Format: date-time */
+            createdAt: string;
         };
         ImportCreateRequest: {
             /** @example bookmarks */
@@ -12079,6 +12117,32 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IngestionBatchDTO"];
+                };
+            };
+        };
+    };
+    ingestionEvents: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: {
+                "Last-Event-ID"?: number;
+            };
+            path: {
+                batchID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Server-sent event stream; each ingestion event is durable and resumable by ID. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
                 };
             };
         };

@@ -3,6 +3,7 @@
 	import PageHeader from '$lib/components/parity/PageHeader.svelte';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import type { IngestionBatch, IngestionBatchList } from '$lib/parity/types';
+	import type { components } from '$lib/types/generated/api';
 	import {
 		pendingUploads,
 		removePendingUpload,
@@ -20,6 +21,7 @@
 		ingestionMaxSourceBytes?: number;
 		ingestionRemoteSourceURL?: boolean;
 	};
+	type SpaceDTO = components['schemas']['SpaceDTO'];
 
 	let files = $state<File[]>([]);
 	let urlsText = $state('');
@@ -29,6 +31,8 @@
 	let error = $state<string | null>(null);
 	let uploadProgress = $state<Record<string, number>>({});
 	let capabilities = $state<IngestionCapabilities | null>(null);
+	let spaces = $state<SpaceDTO[]>([]);
+	let selectedSpaceID = $state('');
 
 	const urls = $derived(
 		urlsText
@@ -42,7 +46,8 @@
 	);
 
 	onMount(() => {
-		void Promise.all([refresh(), loadCapabilities()]).then(resumePendingUploads);
+		selectedSpaceID = localStorage.getItem('lv.ingestion.spaceID') ?? '';
+		void Promise.all([refresh(), loadCapabilities(), loadSpaces()]).then(resumePendingUploads);
 		const timer = window.setInterval(() => {
 			if (batches.some((batch) => batch.state === 'active')) void refresh();
 		}, 3_000);
@@ -93,6 +98,16 @@
 		}
 	}
 
+	async function loadSpaces() {
+		try {
+			spaces = (await session.api.request<{ spaces: SpaceDTO[] }>('/v1/spaces')).spaces;
+			if (selectedSpaceID && !spaces.some((space) => space.id === selectedSpaceID))
+				selectedSpaceID = '';
+		} catch {
+			spaces = [];
+		}
+	}
+
 	async function refresh() {
 		try {
 			const response = await session.api.request<IngestionBatchList>(
@@ -112,6 +127,7 @@
 			let batch = await session.api.request<IngestionBatch>(parityEndpoints.ingestions.create(), {
 				method: 'POST',
 				body: {
+					spaceID: selectedSpaceID || undefined,
 					items: [
 						...files.map((file) => ({
 							kind: 'file',
@@ -123,6 +139,8 @@
 					]
 				}
 			});
+			if (selectedSpaceID) localStorage.setItem('lv.ingestion.spaceID', selectedSpaceID);
+			else localStorage.removeItem('lv.ingestion.spaceID');
 
 			const fileItems = batch.items.filter((item) => item.kind === 'file');
 			const uploads: PendingIngestionUpload[] = [];
@@ -292,6 +310,17 @@
 		</div>
 
 		<div class="flex flex-col rounded-xl border border-border/70 bg-card/40 p-5">
+			<label class="text-sm font-medium" for="capture-space">Save to Space</label>
+			<select
+				id="capture-space"
+				class="border-input bg-background mt-2 rounded-lg border px-3 py-2 text-sm"
+				bind:value={selectedSpaceID}
+			>
+				<option value="">Inbox</option>
+				{#each spaces as space (space.id)}
+					<option value={space.id}>{space.name}</option>
+				{/each}
+			</select>
 			<label class="text-sm font-medium" for="urls">Web pages</label>
 			<textarea
 				id="urls"
