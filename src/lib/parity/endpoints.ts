@@ -2,7 +2,10 @@ import type { components } from '$lib/types/generated/api';
 
 type EdgeKind = components['schemas']['MemoryEdgeKindDTO'];
 
-function withQuery(path: string, entries: Record<string, string | number | boolean | null | undefined>): string {
+function withQuery(
+	path: string,
+	entries: Record<string, string | number | boolean | null | undefined>
+): string {
 	const params = new URLSearchParams();
 	for (const [key, value] of Object.entries(entries)) {
 		if (value === null || value === undefined || value === '') continue;
@@ -164,9 +167,18 @@ export const parityEndpoints = {
 		}
 	},
 	ingestions: {
-		list() { return '/v1/ingestions'; },
-		create() { return '/v1/ingestions'; },
-		detail(batchID: string) { return `/v1/ingestions/${encodePathSegment(batchID)}`; },
+		list() {
+			return '/v1/ingestions';
+		},
+		create() {
+			return '/v1/ingestions';
+		},
+		detail(batchID: string) {
+			return `/v1/ingestions/${encodePathSegment(batchID)}`;
+		},
+		events(batchID: string) {
+			return `/v1/ingestions/${encodePathSegment(batchID)}/events`;
+		},
 		chunk(batchID: string, itemID: string, index: number) {
 			return `/v1/ingestions/${encodePathSegment(batchID)}/items/${encodePathSegment(itemID)}/chunks/${index}`;
 		},

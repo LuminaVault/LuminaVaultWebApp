@@ -12,7 +12,9 @@
 	} from '$lib/ingestion/upload-store';
 	import { session } from '$lib/stores/session.svelte';
 	import { onMount } from 'svelte';
+	import { SvelteMap } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
+	import { sha256 } from 'js-sha256';
 
 	type IngestionCapabilities = {
 		isUserOverride: boolean;
@@ -33,6 +35,7 @@
 	let capabilities = $state<IngestionCapabilities | null>(null);
 	let spaces = $state<SpaceDTO[]>([]);
 	let selectedSpaceID = $state('');
+	const streamControllers = new SvelteMap<string, AbortController>();
 
 	const urls = $derived(
 		urlsText
@@ -51,7 +54,11 @@
 		const timer = window.setInterval(() => {
 			if (batches.some((batch) => batch.state === 'active')) void refresh();
 		}, 3_000);
-		return () => window.clearInterval(timer);
+		return () => {
+			window.clearInterval(timer);
+			for (const controller of streamControllers.values()) controller.abort();
+			streamControllers.clear();
+		};
 	});
 
 	function addFiles(list: FileList | null) {
@@ -114,9 +121,39 @@
 				parityEndpoints.ingestions.list()
 			);
 			batches = response.batches;
+			for (const batch of batches) {
+				if (batch.state === 'active') subscribeToBatch(batch.id);
+				else streamControllers.get(batch.id)?.abort();
+			}
 		} catch (cause) {
 			error = cause instanceof Error ? cause.message : 'Could not load ingestion batches.';
 		}
+	}
+
+	function subscribeToBatch(batchID: string) {
+		if (streamControllers.has(batchID)) return;
+		const controller = new AbortController();
+		streamControllers.set(batchID, controller);
+		void session.api
+			.requestStream(parityEndpoints.ingestions.events(batchID), {
+				signal: controller.signal,
+				timeoutMs: 15_000,
+				onEvent: async () => refresh()
+			})
+			.catch(() => {
+				// The interval remains a polling fallback for proxies without SSE support.
+			})
+			.finally(() => streamControllers.delete(batchID));
+	}
+
+	async function contentSHA256(file: File): Promise<string> {
+		const digest = sha256.create();
+		const chunkSize = 4 * 1024 * 1024;
+		for (let offset = 0; offset < file.size; offset += chunkSize) {
+			digest.update(new Uint8Array(await file.slice(offset, offset + chunkSize).arrayBuffer()));
+			await new Promise((resolve) => window.setTimeout(resolve, 0));
+		}
+		return digest.hex();
 	}
 
 	async function start() {
@@ -124,21 +161,23 @@
 		working = true;
 		error = null;
 		try {
+			const fileInputs = await Promise.all(
+				files.map(async (file) => ({
+					kind: 'file',
+					fileName: file.name,
+					contentType: file.type || 'application/octet-stream',
+					sizeBytes: file.size,
+					sha256: await contentSHA256(file)
+				}))
+			);
 			let batch = await session.api.request<IngestionBatch>(parityEndpoints.ingestions.create(), {
 				method: 'POST',
 				body: {
 					spaceID: selectedSpaceID || undefined,
-					items: [
-						...files.map((file) => ({
-							kind: 'file',
-							fileName: file.name,
-							contentType: file.type || 'application/octet-stream',
-							sizeBytes: file.size
-						})),
-						...urls.map((url) => ({ kind: 'url', url }))
-					]
+					items: [...fileInputs, ...urls.map((url) => ({ kind: 'url', url }))]
 				}
 			});
+			subscribeToBatch(batch.id);
 			if (selectedSpaceID) localStorage.setItem('lv.ingestion.spaceID', selectedSpaceID);
 			else localStorage.removeItem('lv.ingestion.spaceID');
 

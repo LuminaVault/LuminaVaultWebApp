@@ -2848,6 +2848,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/ingestion-sources/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        /** Stream a short-lived BYO Hermes source with optional byte ranges. */
+        get: operations["ingestionSourceDownload"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        /** Inspect short-lived BYO Hermes source metadata. */
+        head: operations["ingestionSourceHead"];
+        patch?: never;
+        trace?: never;
+    };
     "/v1/ingestions/{batchID}": {
         parameters: {
             query?: never;
@@ -12097,6 +12117,68 @@ export interface operations {
                     "application/json": components["schemas"]["IngestionBatchDTO"];
                 };
             };
+        };
+    };
+    ingestionSourceDownload: {
+        parameters: {
+            query?: never;
+            header?: {
+                Range?: string;
+            };
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Complete source stream. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description Requested byte range. */
+            206: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /** @description Requested range is outside the source. */
+            416: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ingestionSourceHead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Source metadata headers. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
         };
     };
     ingestionDetail: {
