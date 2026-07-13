@@ -15,6 +15,7 @@ export class KnowledgeWorkbenchViewModel {
 	result = $state<ReasoningResult | null>(null);
 	explanation = $state<ConnectionExplanation | null>(null);
 	selectedPathID = $state<string | null>(null);
+	selectedNodeIDs = $state<string[]>([]);
 	loading = $state(false);
 	error = $state<string | null>(null);
 
@@ -54,6 +55,50 @@ export class KnowledgeWorkbenchViewModel {
 		this.selectedPathID = pathID;
 	}
 
+	async selectNode(nodeID: string): Promise<boolean> {
+		if (this.selectedNodeIDs.length !== 1 || this.selectedNodeIDs[0] === nodeID) {
+			this.selectedNodeIDs = this.selectedNodeIDs[0] === nodeID ? [] : [nodeID];
+			this.explanation = null;
+			this.selectedPathID = null;
+			return false;
+		}
+		this.selectedNodeIDs = [this.selectedNodeIDs[0], nodeID];
+		await this.explainNodes(this.selectedNodeIDs[0], nodeID);
+		return this.explanation !== null;
+	}
+
+	clearNodeSelection(): void {
+		this.selectedNodeIDs = [];
+		this.explanation = null;
+		this.selectedPathID = null;
+	}
+
+	get selectedNodes(): KnowledgeNode[] {
+		const selected = new Set(this.selectedNodeIDs);
+		return this.graph?.nodes.filter((node) => selected.has(node.id)) ?? [];
+	}
+
+	get highlightedKnowledgeNodeIDs(): Set<string> {
+		const ids = new Set(this.selectedNodeIDs);
+		for (const path of this.visiblePaths) {
+			for (const node of path.nodes) ids.add(node.id);
+		}
+		return ids;
+	}
+
+	get highlightedKnowledgeEdgeIDs(): Set<string> {
+		const ids = new Set<string>();
+		for (const path of this.visiblePaths) {
+			for (const edge of path.edges) ids.add(edge.id);
+		}
+		return ids;
+	}
+
+	private get visiblePaths() {
+		const paths = this.explanation?.paths ?? this.result?.paths ?? [];
+		return this.selectedPathID ? paths.filter((path) => path.id === this.selectedPathID) : paths;
+	}
+
 	get highlightedMemoryIDs(): Set<string> {
 		const result = this.result;
 		if (!result) return new Set();
@@ -90,14 +135,20 @@ export class KnowledgeWorkbenchViewModel {
 	}
 
 	async explain(edge: KnowledgeEdge): Promise<void> {
+		this.selectedNodeIDs = [edge.from, edge.to];
+		await this.explainNodes(edge.from, edge.to);
+	}
+
+	async explainNodes(fromNodeID: string, toNodeID: string): Promise<void> {
 		this.loading = true;
 		this.error = null;
+		this.selectedPathID = null;
 		try {
 			this.explanation = await session.api.request<ConnectionExplanation>(
 				'/v1/knowledge/connections/explain',
 				{
 					method: 'POST',
-					body: { fromNodeID: edge.from, toNodeID: edge.to, maxDepth: 4 }
+					body: { fromNodeID, toNodeID, maxDepth: 4 }
 				}
 			);
 		} catch (error) {
@@ -108,19 +159,27 @@ export class KnowledgeWorkbenchViewModel {
 	}
 
 	async review(edge: KnowledgeEdge, action: 'confirm' | 'dismiss'): Promise<void> {
-		const updated = await session.api.request<KnowledgeEdge>(
-			`/v1/knowledge/edges/${encodeURIComponent(edge.id)}/${action}`,
-			{ method: 'POST', body: {} }
-		);
-		if (this.graph) {
-			this.graph.edges = this.graph.edges.map((candidate) =>
-				candidate.id === updated.id ? updated : candidate
+		this.loading = true;
+		this.error = null;
+		try {
+			const updated = await session.api.request<KnowledgeEdge>(
+				`/v1/knowledge/edges/${encodeURIComponent(edge.id)}/${action}`,
+				{ method: 'POST', body: {} }
 			);
-		}
-		if (this.result) {
-			this.result.suggestions = this.result.suggestions.filter(
-				(candidate) => candidate.id !== updated.id
-			);
+			if (this.graph) {
+				this.graph.edges = this.graph.edges.map((candidate) =>
+					candidate.id === updated.id ? updated : candidate
+				);
+			}
+			if (this.result) {
+				this.result.suggestions = this.result.suggestions.filter(
+					(candidate) => candidate.id !== updated.id
+				);
+			}
+		} catch (error) {
+			this.error = error instanceof Error ? error.message : 'Connection review failed';
+		} finally {
+			this.loading = false;
 		}
 	}
 }

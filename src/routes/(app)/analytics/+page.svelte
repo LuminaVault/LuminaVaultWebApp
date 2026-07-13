@@ -7,11 +7,13 @@
 		CircleDollarSign,
 		Database,
 		Gauge,
+		Search,
 		Sparkles
 	} from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
 		createAnalyticsViewModel,
+		analyticsRecommendationDestination,
 		type AnalyticsRange,
 		type Recommendation
 	} from '$lib/analytics/analytics-view-model.svelte';
@@ -44,7 +46,7 @@
 
 	async function recommendationAction(item: Recommendation) {
 		await vm.openedRecommendation(item);
-		await goto(item.deepLink.startsWith('/analytics') ? item.deepLink : '/brain');
+		await goto(analyticsRecommendationDestination(item.deepLink));
 	}
 </script>
 
@@ -90,7 +92,12 @@
 		</div>
 	{:else}
 		{@const overview = vm.overview}
-		<section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+		<section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
+			<div class="border-border bg-card/65 rounded-2xl border p-4">
+				<Activity class="text-primary size-4" />
+				<p class="mt-4 text-2xl font-semibold tabular-nums">{overview.summary.sessions}</p>
+				<p class="text-muted-foreground text-xs">Sessions</p>
+			</div>
 			<div class="border-border bg-card/65 rounded-2xl border p-4">
 				<Activity class="text-primary size-4" />
 				<p class="mt-4 text-2xl font-semibold tabular-nums">{overview.summary.aiRequests}</p>
@@ -107,6 +114,11 @@
 				<Database class="text-primary size-4" />
 				<p class="mt-4 text-2xl font-semibold tabular-nums">{overview.summary.captures}</p>
 				<p class="text-muted-foreground text-xs">Memories captured</p>
+			</div>
+			<div class="border-border bg-card/65 rounded-2xl border p-4">
+				<Search class="text-primary size-4" />
+				<p class="mt-4 text-2xl font-semibold tabular-nums">{overview.summary.retrievals}</p>
+				<p class="text-muted-foreground text-xs">Memory retrievals</p>
 			</div>
 			<div class="border-border bg-card/65 rounded-2xl border p-4">
 				<CircleDollarSign class="text-primary size-4" />
@@ -149,6 +161,12 @@
 						</div>
 					{/each}
 				</div>
+				<p class="text-muted-foreground mt-5 text-xs leading-relaxed">
+					Health is a transparent weighted score: freshness 35%, engagement 25%, organization 20%,
+					and review readiness 20%. Freshness decays with a 30-day half-life; engagement rewards
+					useful retrievals; organization reflects tags and filing; review readiness rewards
+					recently reviewed, approved knowledge.
+				</p>
 				<div class="text-muted-foreground mt-6 grid grid-cols-2 gap-3 text-xs">
 					<p>
 						<strong class="text-foreground block text-lg">{overview.memoryHealth.staleCount}</strong
@@ -264,9 +282,9 @@
 						><tr
 							><th class="px-5 py-3">Model</th><th class="px-3 py-3">Requests</th><th
 								class="px-3 py-3">Success</th
-							><th class="px-3 py-3">Fallback</th><th class="px-3 py-3">Avg / p95 latency</th><th
-								class="px-5 py-3 text-right">Cost</th
-							></tr
+							><th class="px-3 py-3">Fallback</th><th class="px-3 py-3">Helpful</th><th
+								class="px-3 py-3">Avg / p95 latency</th
+							><th class="px-5 py-3 text-right">Cost</th></tr
 						></thead
 					><tbody
 						>{#each vm.models as model (`${model.provider}:${model.model}`)}<tr
@@ -278,13 +296,33 @@
 								><td class="px-3 py-3 tabular-nums">{model.requests}</td><td
 									class="px-3 py-3 tabular-nums">{Math.round(model.successRate * 100)}%</td
 								><td class="px-3 py-3 tabular-nums">{Math.round(model.fallbackRate * 100)}%</td><td
-									class="px-3 py-3 tabular-nums"
+									class="px-3 py-3"
+									>{#if vm.ratedModelKeys.includes(`${model.provider}:${model.model}`)}<span
+											class="text-muted-foreground text-xs">Rated</span
+										>{:else}<div class="flex gap-1">
+											<Button
+												size="sm"
+												variant="outline"
+												aria-label={`Mark ${model.model} as helpful`}
+												onclick={() => void vm.rateModel(model, 'positive')}>Yes</Button
+											><Button
+												size="sm"
+												variant="ghost"
+												aria-label={`Mark ${model.model} as not helpful`}
+												onclick={() => void vm.rateModel(model, 'negative')}>No</Button
+											>
+										</div>{/if}{#if model.satisfactionRate != null}<span
+											class="text-muted-foreground mt-1 block text-xs tabular-nums"
+											>{Math.round(model.satisfactionRate * 100)}% positive · {(model.positiveFeedback ??
+												0) + (model.negativeFeedback ?? 0)} ratings</span
+										>{/if}</td
+								><td class="px-3 py-3 tabular-nums"
 									>{model.averageLatencyMs} / {model.p95LatencyMs} ms</td
 								><td class="px-5 py-3 text-right tabular-nums"
 									>{money(model.estimatedCostUsdMicros)}</td
 								></tr
 							>{:else}<tr
-								><td colspan="6" class="text-muted-foreground px-5 py-8 text-center"
+								><td colspan="7" class="text-muted-foreground px-5 py-8 text-center"
 									>No attributed model runs in this range.</td
 								></tr
 							>{/each}</tbody

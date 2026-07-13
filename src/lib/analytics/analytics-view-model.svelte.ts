@@ -8,12 +8,31 @@ export type ModelEffectiveness = components['schemas']['ModelEffectivenessDTO'];
 export type TeamAnalytics = components['schemas']['TeamAnalyticsResponse'];
 export type Recommendation = components['schemas']['AnalyticsRecommendationDTO'];
 export type RecommendationDisposition = components['schemas']['AnalyticsRecommendationDisposition'];
+export type ModelFeedbackRating = components['schemas']['ModelFeedbackRating'];
+
+const recommendationPaths = new Set(['/analytics', '/memories']);
+
+export function analyticsRecommendationDestination(deepLink: string): string {
+	try {
+		const parsed = new URL(deepLink, 'https://luminavault.local');
+		if (
+			parsed.origin !== 'https://luminavault.local' ||
+			!recommendationPaths.has(parsed.pathname)
+		) {
+			return '/analytics';
+		}
+		return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+	} catch {
+		return '/analytics';
+	}
+}
 
 export class AnalyticsViewModel {
 	range = $state<AnalyticsRange>('30d');
 	overview = $state<AnalyticsOverview | null>(null);
 	models = $state<ModelEffectiveness[]>([]);
 	team = $state<TeamAnalytics | null>(null);
+	ratedModelKeys = $state<string[]>([]);
 	loading = $state(true);
 	error = $state<string | null>(null);
 
@@ -79,6 +98,22 @@ export class AnalyticsViewModel {
 
 	async openedRecommendation(item: Recommendation): Promise<void> {
 		await this.record('analytics_recommendation_opened', item.id);
+	}
+
+	async rateModel(model: ModelEffectiveness, rating: ModelFeedbackRating): Promise<void> {
+		const key = `${model.provider}:${model.model}`;
+		if (this.ratedModelKeys.includes(key)) return;
+
+		await session.api.request('/v1/analytics/model-feedback', {
+			method: 'POST',
+			body: {
+				provider: model.provider,
+				model: model.model,
+				rating,
+				idempotencyKey: crypto.randomUUID()
+			}
+		});
+		this.ratedModelKeys = [...this.ratedModelKeys, key];
 	}
 
 	private async record(

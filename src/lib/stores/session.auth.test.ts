@@ -15,6 +15,16 @@ vi.stubGlobal('sessionStorage', {
 	}
 });
 
+vi.stubGlobal('localStorage', {
+	getItem: (key: string) => storage.get(key) ?? null,
+	setItem: (key: string, value: string) => {
+		storage.set(key, value);
+	},
+	removeItem: (key: string) => {
+		storage.delete(key);
+	}
+});
+
 const { session } = await import('$lib/stores/session.svelte');
 
 function jsonResponse(body: unknown, status = 200): Response {
@@ -55,9 +65,7 @@ describe('session auth flows', () => {
 			challengeId: '00000000-0000-4000-8000-000000000099'
 		});
 		expect(session.mfaChallengeId).toBe('00000000-0000-4000-8000-000000000099');
-		expect(storage.get(MFA_CHALLENGE_STORAGE_KEY)).toBe(
-			'00000000-0000-4000-8000-000000000099'
-		);
+		expect(storage.get(MFA_CHALLENGE_STORAGE_KEY)).toBe('00000000-0000-4000-8000-000000000099');
 		expect(session.isAuthenticated).toBe(false);
 	});
 

@@ -16,7 +16,10 @@ interface HybridPreferences {
 }
 
 export class HybridSettingsViewModel {
-	profile = $state<HybridExecutionProfile>('quality');
+	profile = $state<HybridExecutionProfile>('balanced');
+	localFallbackEnabled = $state(true);
+	cloudFallbackEnabled = $state(true);
+	syncLocalConversations = $state(true);
 	kind = $state<LocalEndpointKind>('ollama');
 	baseUrl = $state('http://127.0.0.1:11434');
 	model = $state('qwen3:0.6b');
@@ -32,7 +35,12 @@ export class HybridSettingsViewModel {
 	get endpoint(): LocalEndpointConfiguration | null {
 		try {
 			const url = new SvelteURL(this.baseUrl);
-			if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || !this.model.trim()) {
+			if (
+				!['http:', 'https:'].includes(url.protocol) ||
+				url.username ||
+				url.password ||
+				!this.model.trim()
+			) {
 				return null;
 			}
 			return {
@@ -53,9 +61,15 @@ export class HybridSettingsViewModel {
 			const local = await this.store?.get<{
 				profile: HybridExecutionProfile;
 				endpoint: LocalEndpointConfiguration | null;
+				localFallbackEnabled?: boolean;
+				cloudFallbackEnabled?: boolean;
+				syncLocalConversations?: boolean;
 			}>('hybrid-configuration');
 			if (local) {
 				this.profile = local.profile;
+				this.localFallbackEnabled = local.localFallbackEnabled ?? true;
+				this.cloudFallbackEnabled = local.cloudFallbackEnabled ?? true;
+				this.syncLocalConversations = local.syncLocalConversations ?? true;
 				if (local.endpoint) {
 					this.kind = local.endpoint.kind;
 					this.baseUrl = local.endpoint.baseUrl;
@@ -67,6 +81,9 @@ export class HybridSettingsViewModel {
 				'/v1/me/preferences/hybrid-execution'
 			);
 			this.profile = preferences.profile;
+			this.localFallbackEnabled = preferences.localFallbackEnabled;
+			this.cloudFallbackEnabled = preferences.cloudFallbackEnabled;
+			this.syncLocalConversations = preferences.syncLocalConversations;
 		} catch {
 			// Hybrid preferences may be feature-gated or unavailable offline; device settings remain usable.
 		} finally {
@@ -98,14 +115,20 @@ export class HybridSettingsViewModel {
 		this.isSaving = true;
 		this.error = null;
 		try {
-			await this.store?.put('hybrid-configuration', { profile: this.profile, endpoint });
+			await this.store?.put('hybrid-configuration', {
+				profile: this.profile,
+				endpoint,
+				localFallbackEnabled: this.localFallbackEnabled,
+				cloudFallbackEnabled: this.cloudFallbackEnabled,
+				syncLocalConversations: this.syncLocalConversations
+			});
 			await session.api.request('/v1/me/preferences/hybrid-execution', {
 				method: 'PUT',
 				body: {
 					profile: this.profile,
-					localFallbackEnabled: true,
-					cloudFallbackEnabled: this.profile !== 'private',
-					syncLocalConversations: this.profile !== 'private'
+					localFallbackEnabled: this.localFallbackEnabled,
+					cloudFallbackEnabled: this.cloudFallbackEnabled,
+					syncLocalConversations: this.syncLocalConversations
 				}
 			});
 			return true;

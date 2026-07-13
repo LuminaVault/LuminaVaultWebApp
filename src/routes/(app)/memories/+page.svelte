@@ -28,6 +28,28 @@
 	let loadingLineage = $state(false);
 	let error = $state<string | null>(null);
 	let lineageError = $state<string | null>(null);
+	type HealthFilter = 'review-overdue' | 'pending' | 'unorganized' | 'unused';
+	const allowedHealthFilters = new Set<HealthFilter>([
+		'review-overdue',
+		'pending',
+		'unorganized',
+		'unused'
+	]);
+	let healthFilter = $state<HealthFilter | undefined>();
+	let reviewState = $state<string | undefined>();
+	const activeQueueLabel = $derived(
+		healthFilter === 'review-overdue'
+			? 'Review overdue'
+			: healthFilter === 'pending'
+				? 'Pending review'
+				: healthFilter === 'unorganized'
+					? 'Unorganized memories'
+					: healthFilter === 'unused'
+						? 'Unused knowledge'
+						: reviewState === 'pending'
+							? 'Pending review'
+							: null
+	);
 
 	const pendingCount = $derived(
 		memories.filter((memory) => memory.reviewState === 'pending').length
@@ -39,7 +61,12 @@
 		error = null;
 		try {
 			const response = await session.api.request<MemoryListResponse>(
-				parityEndpoints.memories.list({ limit: 50, offset: nextOffset })
+				parityEndpoints.memories.list({
+					limit: 50,
+					offset: nextOffset,
+					reviewState,
+					healthFilter
+				})
 			);
 			memories = response.memories ?? [];
 			offset = response.offset ?? nextOffset;
@@ -103,6 +130,12 @@
 	}
 
 	onMount(() => {
+		const params = new URLSearchParams(window.location.search);
+		const requestedFilter = params.get('filter');
+		healthFilter = allowedHealthFilters.has(requestedFilter as HealthFilter)
+			? (requestedFilter as HealthFilter)
+			: undefined;
+		reviewState = params.get('reviewState') || undefined;
 		void loadPage();
 	});
 </script>
@@ -124,6 +157,29 @@
 			Refresh
 		</Button>
 	</PageHeader>
+
+	{#if activeQueueLabel}
+		<div
+			class="border-primary/30 bg-primary/5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3"
+		>
+			<div>
+				<p class="text-sm font-medium">{activeQueueLabel}</p>
+				<p class="text-muted-foreground text-xs">
+					Showing the queue recommended by Usage Intelligence.
+				</p>
+			</div>
+			<Button
+				variant="ghost"
+				size="sm"
+				onclick={() => {
+					healthFilter = undefined;
+					reviewState = undefined;
+					history.replaceState(null, '', '/memories');
+					void loadPage(0);
+				}}>Show all</Button
+			>
+		</div>
+	{/if}
 
 	<div class="grid gap-3 sm:grid-cols-3">
 		<MetricTile label="Loaded memories" value={memories.length} />

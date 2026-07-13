@@ -4,15117 +4,16219 @@
  */
 
 export interface paths {
-    "/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Hello. */
-        get: operations["getHello"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Readiness probe. */
-        get: operations["getRootHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Email + password registration. */
-        post: operations["authRegister"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/login": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Email + password login. */
-        post: operations["authLogin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Exchange a refresh token for a new access token. */
-        post: operations["authRefresh"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/logout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Revoke the active refresh token. */
-        post: operations["authLogout"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/mfa/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify a TOTP / OTP second factor. */
-        post: operations["authMfaVerify"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/mfa/resend": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Re-send the MFA challenge. */
-        post: operations["authMfaResend"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/forgot-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Start password-reset flow. */
-        post: operations["authForgotPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/resend-reset": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Re-send the password-reset OTP. */
-        post: operations["authResendReset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/reset-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Complete password reset with OTP. */
-        post: operations["authResetPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/email/send-verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send email-verification OTP to the authenticated user. */
-        post: operations["authEmailSendVerify"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/email/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm email with the verification OTP. */
-        post: operations["authEmailConfirm"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/oauth/apple/exchange": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Exchange Apple Sign-In ID token for a LuminaVault session. */
-        post: operations["authOAuthAppleExchange"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/oauth/google/exchange": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Exchange Google ID token for a LuminaVault session. */
-        post: operations["authOAuthGoogleExchange"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/oauth/x/exchange": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Exchange X (Twitter) access token for a LuminaVault session. */
-        post: operations["authOAuthXExchange"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/phone/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send SMS OTP to a phone number. */
-        post: operations["authPhoneStart"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/phone/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify phone OTP, issue session. */
-        post: operations["authPhoneVerify"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/email/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send magic-link OTP to email. */
-        post: operations["authEmailStart"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/email/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Verify magic-link OTP, issue session. */
-        post: operations["authEmailVerify"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/webauthn/register/begin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Begin WebAuthn passkey registration — returns PublicKeyCredentialCreationOptions. */
-        post: operations["authWebAuthnRegisterBegin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/webauthn/register/finish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Finalise WebAuthn credential registration. */
-        post: operations["authWebAuthnRegisterFinish"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/webauthn/authenticate/begin": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Begin WebAuthn passkey authentication — returns PublicKeyCredentialRequestOptions. */
-        post: operations["authWebAuthnAuthenticateBegin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/webauthn/authenticate/finish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Finalise WebAuthn authentication, issue session. */
-        post: operations["authWebAuthnAuthenticateFinish"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/webauthn/credentials": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List enrolled WebAuthn passkeys for the authenticated user. */
-        get: operations["authWebAuthnListCredentials"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/webauthn/credentials/{credentialId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Revoke a WebAuthn passkey for the authenticated user. */
-        delete: operations["authWebAuthnDeleteCredential"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the authenticated user's profile. */
-        get: operations["meGet"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/me/privacy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update privacy flags. */
-        put: operations["mePrivacyUpdate"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/auth/me/billing": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Tier + trial status + days remaining. */
-        get: operations["meBilling"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/today": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Widget + daily-review digest (HER-206). */
-        get: operations["meToday"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/suggestions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Context-aware natural-language query suggestions (HER-37). */
-        get: operations["meSuggestions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/skills": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List skills + per-tenant state for the Skills hub (HER-247). */
-        get: operations["skillsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/apple/consent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Per-domain Apple data-access consent snapshot. */
-        get: operations["appleConsentGet"];
-        /** Set one domain's consent; disallow purges the synced server copy. */
-        put: operations["appleConsentPut"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/photos/index": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ingest derived photo text (OCR + scene tags + metadata) into the semantic index.
-         * @description Apple Photos derived-text index. Privacy-critical: only OCR text, on-device scene tags, and metadata are accepted — never pixel data. Consent-gated on the `photos` domain. Each item is embedded and upserted by `assetLocalID` (PHAsset localIdentifier).
-         */
-        post: operations["photosIndex"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/calendar/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Batch-upsert Apple Calendar (EventKit) event deltas into the server cache.
-         * @description Promotes Calendar from on-demand device-RPC to a persisted server cache (`calendar_events`, source `apple_eventkit`) that the `calendar_query` Hermes tool reads in the background. Consent-gated on the `calendar` domain. Upsert key is `(tenant_id, source, external_id)`; last-writer-wins on `remoteUpdatedAt`. Cancelled events are tombstoned, not deleted.
-         */
-        post: operations["appleCalendarSync"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/jobs/detect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Classify a chat message for recurring-job intent (Lumina Jobs P3). */
-        post: operations["jobsDetect"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/jobs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create a scheduled job (authored as a vault cron skill). */
-        post: operations["jobsCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the tenant's visual workflows. */
-        get: operations["workflowsList"];
-        put?: never;
-        /** Create a workflow draft. */
-        post: operations["workflowsCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["workflowsGet"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/{id}/draft": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["workflowsUpdateDraft"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/{id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["workflowsPublish"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/{id}/webhook/rotate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["workflowWebhookRotate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflow-hooks/{hookID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["workflowWebhookIngest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/{id}/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["workflowRunsList"];
-        put?: never;
-        post: operations["workflowRunCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["workflowRunsAll"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/runs/{runID}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["workflowRunCancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/approvals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["workflowApprovalsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/workflows/approvals/{approvalID}/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["workflowApprovalDecide"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/skills/{name}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Toggle enable/disable, set schedule override, or pick APNS category (HER-247 / HER-178). */
-        patch: operations["skillPatch"];
-        trace?: never;
-    };
-    "/v1/skills/{name}/runs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Paginated run history + 14-day sparkline for the Skills hub detail view (HER-247). */
-        get: operations["skillRuns"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/skills/outputs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Today-tab skill outputs feed (HER-177). Empty until skill dispatch lands (HER-169). */
-        get: operations["skillOutputs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/apns-categories": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Per-tenant APNS category opt-out (HER-179). */
-        get: operations["apnsPrefsGet"];
-        /** Update per-tenant APNS category opt-out (HER-179). */
-        put: operations["apnsPrefsPut"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List chat-history sessions for the OS Shell Sessions tab (HER-245 / HER-259). */
-        get: operations["sessionsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/dashboard/stats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Aggregated counters for the Home/Dashboard surface (HER-244).
-         * @description Returns the small set of numbers the iOS Home/Dashboard renders:
-         *     memories created today, total memories ever, and the most recent
-         *     space compile timestamp. Per-tenant scoped.
-         */
-        get: operations["dashboardStats"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/dashboard/profile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Player-profile HUD counters for the Home dashboard.
-         * @description Returns the "player profile" numbers the iOS Home dashboard renders:
-         *     enabled skills, total skill runs (jobs), conversations (sessions),
-         *     unlocked achievements (badges), and a derived power level + XP.
-         *     Per-tenant scoped.
-         */
-        get: operations["dashboardProfile"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/dashboard/home": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One-shot counts + active profile for the Home dashboard.
-         * @description Aggregates every Home card count in a single request: enabled skills,
-         *     skill runs (jobs), reminders, todos, non-archived projects, active
-         *     insights, plus the active Hermes profile's name + slug. Per-tenant.
-         */
-        get: operations["dashboardHome"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/analytics/usage-summary": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Month-to-date usage analytics for the caller.
-         * @description LLM token totals (in/out) and embedding tokens for the current
-         *     calendar month, plus session count and a coarse blended cost estimate
-         *     in cents. Powers the Home "Insights" card.
-         */
-        get: operations["analyticsUsageSummary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/analytics/overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Usage trends, memory health, and recommendations for a vault. */
-        get: operations["analyticsOverview"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/analytics/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Operational effectiveness grouped by provider and model. */
-        get: operations["analyticsModels"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/analytics/team": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Analytics for the selected shared vault. */
-        get: operations["analyticsTeam"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/analytics/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Record an allowlisted, content-free client analytics event. */
-        post: operations["analyticsEventCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/analytics/recommendations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Dismiss or snooze a recommendation for the current user and vault. */
-        patch: operations["analyticsRecommendationUpdate"];
-        trace?: never;
-    };
-    "/v1/tasks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List active and recent Hermes tasks (HER-244 / HER-246).
-         * @description Per-tenant list of long-running operations (kb-compile, deep
-         *     analysis, skill runs). Initial implementation returns an empty
-         *     list — real job tracking ships under HER-246.
-         */
-        get: operations["tasksList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/insights": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List proactive insights (HER-37 Slice D).
-         * @description Per-tenant list of "what Lumina noticed" findings, newest
-         *     first. Dismissed rows are filtered out — soft-dismiss via
-         *     `POST /v1/insights/{id}/dismiss`. Populated by the
-         *     SynthesisWorker; empty until the worker fires for the first
-         *     time.
-         */
-        get: operations["insightsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/insights/synthesis/latest": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Newest weekly/monthly synthesis row (HER-37 Slice D).
-         * @description Returns the most recent `thisWeek` or `thisMonth` row for the
-         *     tenant, regardless of dismissal. iOS hides the synthesis card
-         *     when this returns 404.
-         */
-        get: operations["insightsLatestSynthesis"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/insights/{id}/dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Soft-dismiss an insight (HER-37 Slice D).
-         * @description Sets `dismissed_at`. The row stays in the table for audit but
-         *     stops appearing in the `list` endpoint.
-         */
-        post: operations["insightsDismiss"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/settings/hermes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the per-user Hermes gateway override (HER-217). */
-        get: operations["hermesConfigGet"];
-        /** Upsert the Hermes gateway override. */
-        put: operations["hermesConfigPut"];
-        post?: never;
-        /** Drop the override; revert to managed default. */
-        delete: operations["hermesConfigDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/settings/hermes/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Probe the configured gateway and bump verified_at on success. */
-        post: operations["hermesConfigTest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes/capabilities": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * What the tenant's connected Hermes exposes, per settings domain (P3).
-         * @description Managed tenants report every domain as `managed`. BYO-Hermes tenants
-         *     get a cached probe of their remote `api_server` (`/v1/capabilities`
-         *     + `/api/jobs`), mapping each domain to `live` / `read_only` /
-         *     `unsupported` so clients can gate panes. Pass `?refresh=true` to
-         *     force a re-probe past the cache TTL.
-         */
-        get: operations["hermesCapabilitiesGet"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/providers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List per-user external LLM provider credentials (HER-252).
-         * @description Returns one row per supported provider. Plaintext credentials are
-         *     never echoed — only `hasCredential` and metadata. Providers with
-         *     no row are returned with `hasCredential: false`.
-         */
-        get: operations["providersList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/providers/{provider}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: components["schemas"]["ProviderID"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        /** Upsert credentials for a provider. */
-        put: operations["providerCredentialPut"];
-        post?: never;
-        /** Drop credentials for a provider. */
-        delete: operations["providerCredentialDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/providers/{provider}/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: components["schemas"]["ProviderID"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Probe the credential with a 1-token chat request.
-         * @description Builds a one-off adapter using the stored credential and sends a
-         *     `max_tokens: 1` request. On 2xx the row's `verifiedAt` is stamped
-         *     and `lastFailure*` cleared. On any other outcome the row is
-         *     marked failed and a stable code is returned.
-         */
-        post: operations["providerCredentialTest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/providers/{provider}/models": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: components["schemas"]["ProviderID"];
-            };
-            cookie?: never;
-        };
-        /**
-         * List models for a provider, fetched live when possible.
-         * @description For OpenAI-compatible providers (xai, nvidia, openai, openRouter,
-         *     nous) the server fetches the upstream `/v1/models` using the user's
-         *     stored credential and returns the live list (`fetchedLive: true`) —
-         *     keeping the client picker current with rotating model lists such as
-         *     Nous free models. On any failure, or for providers without a
-         *     standard `/v1/models` (anthropic, gemini, ollama), it returns the
-         *     offline curated catalog with `fetchedLive: false`. Always 200.
-         */
-        get: operations["providerModelsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List supported Hermes messaging gateways + per-user status (HER-241).
-         * @description Returns one row per supported gateway (telegram, discord, slack,
-         *     whatsapp). Plaintext config is never echoed — only `hasConfig`
-         *     and metadata. Gateways with no stored row are returned with
-         *     `status: not_configured` and `hasConfig: false`.
-         */
-        get: operations["hermesGatewaysList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["schemas"]["HermesGatewayID"];
-            };
-            cookie?: never;
-        };
-        /** Get a single gateway's catalog entry + status. */
-        get: operations["hermesGatewayGet"];
-        /**
-         * Upsert encrypted config for a gateway.
-         * @description Validates every required field for the chosen gateway. On
-         *     success the row is created or updated and `status` becomes
-         *     `configured`. `verifiedAt` and `lastFailure*` are reset so a
-         *     new /test call is required to confirm reachability.
-         */
-        put: operations["hermesGatewayPut"];
-        post?: never;
-        /** Drop a gateway's stored config. */
-        delete: operations["hermesGatewayDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/{id}/test": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["schemas"]["HermesGatewayID"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Probe the user's Hermes server's `/v1/health` for reachability.
-         * @description Hermes today exposes no gateway-admin HTTP API; this endpoint
-         *     only confirms the user's Hermes server is reachable and
-         *     responds 2xx on `/v1/health`. On success `verifiedAt` is
-         *     stamped; on failure `lastFailureCode` is recorded. The
-         *     gateway's own operational state must be checked via the
-         *     `hermes gateway status` CLI on the Hermes host.
-         */
-        post: operations["hermesGatewayTest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/apply": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Apply all configured gateways to the running Hermes container.
-         * @description Re-seeds the tenant's `/opt/data/.env` from the saved gateway rows
-         *     (token env-vars) and recreates the container so the new config takes
-         *     effect, streaming progress over SSE. Detached: returns a job id
-         *     immediately; observe via the stream or by polling the status route.
-         */
-        post: operations["hermesGatewaysApply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/apply/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Most recent in-flight (or last) apply job, for reconnect. */
-        get: operations["hermesGatewaysApplyCurrent"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/apply/{jobID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Full status snapshot for one apply job (poll fallback). */
-        get: operations["hermesGatewaysApplyStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/apply/{jobID}/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SSE stream of HermesGatewayApplyEvent for one job.
-         * @description `text/event-stream`; each `data:` line is one JSON-encoded `HermesGatewayApplyEvent` (discriminated by `type`), blank-line terminated.
-         */
-        get: operations["hermesGatewaysApplyStream"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/whatsapp/pair": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Start a WhatsApp QR pairing session.
-         * @description WhatsApp has no enterable credential — it pairs via the interactive
-         *     `hermes whatsapp` CLI. This runs that CLI inside the tenant's Hermes
-         *     container and returns a `sessionID`; the client then opens the SSE
-         *     stream to receive the QR (Unicode block-art) and live status until the
-         *     device is linked. The user scans the QR with their phone's
-         *     *WhatsApp → Linked Devices*.
-         */
-        post: operations["hermesGatewaysWhatsAppPair"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/whatsapp/pair/{sessionID}/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SSE stream of HermesWhatsAppPairEvent for a pairing session.
-         * @description `text/event-stream`; each `data:` line is one JSON-encoded `HermesWhatsAppPairEvent` (discriminated by `type`: `qr` | `status` | `linked` | `error`), blank-line terminated. The latest QR + status are replayed on connect.
-         */
-        get: operations["hermesGatewaysWhatsAppPairStream"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/hermes-gateways/whatsapp/session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Unlink WhatsApp (delete the persisted session) and restart.
-         * @description Deletes the tenant's persisted WhatsApp session from the container
-         *     volume and recreates the container so Hermes drops the connection.
-         *     Returns the refreshed gateway entry (status back to `not_configured`).
-         */
-        delete: operations["hermesGatewaysWhatsAppUnlink"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/preferences/llm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get per-user primary model + fallback chain (HER-252).
-         * @description Always returns 200. If no row exists, returns a deployment-default
-         *     primary so clients have something sensible to render.
-         */
-        get: operations["llmPreferencesGet"];
-        /** Upsert the primary model + ordered fallback chain. */
-        put: operations["llmPreferencesPut"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List routing profiles and the active user default. */
-        get: operations["routerProfilesList"];
-        put?: never;
-        /** Create a custom routing profile (Pro or Ultimate). */
-        post: operations["routerProfilesCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        /** Replace a routing profile using optimistic revision checking. */
-        put: operations["routerProfilesUpdate"];
-        post?: never;
-        /** Delete a non-default custom profile. */
-        delete: operations["routerProfilesDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/catalog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Versioned model/task catalog and caller entitlements. */
-        get: operations["routerCatalog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/bindings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List user, Space, and Job profile bindings. */
-        get: operations["routerBindingsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/bindings/{scope}/{scopeID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                scope: components["schemas"]["RouterBindingScope"];
-                scopeID: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        /** Assign a profile to a Space or Job. */
-        put: operations["routerBindingPut"];
-        post?: never;
-        /** Remove a Space or Job profile override. */
-        delete: operations["routerBindingDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Month-to-date prompt-free routing, cost, and performance analytics. */
-        get: operations["routerDashboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/parallel/executions/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Run an Ultimate-tier multi-model execution and stream progress. */
-        post: operations["parallelExecutionStream"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/parallel/executions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the caller's recent multi-model executions. */
-        get: operations["parallelExecutionsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/parallel/executions/{executionID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                executionID: string;
-            };
-            cookie?: never;
-        };
-        /** Fetch candidates, revisions, and synthesis for one execution. */
-        get: operations["parallelExecutionDetail"];
-        put?: never;
-        post?: never;
-        /** Delete an execution and all persisted outputs. */
-        delete: operations["parallelExecutionDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/synthesis-presets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["synthesisPresetsList"];
-        put?: never;
-        post: operations["synthesisPresetCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/router/synthesis-presets/{presetID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                presetID: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["synthesisPresetUpdate"];
-        post?: never;
-        delete: operations["synthesisPresetDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/chat-preferences": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get cross-device chat behavior preferences. */
-        get: operations["chatPreferencesGet"];
-        /** Upsert cross-device chat behavior preferences. */
-        put: operations["chatPreferencesPut"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/preferences/hybrid-execution": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get the cross-device local/cloud routing profile. */
-        get: operations["hybridExecutionPreferencesGet"];
-        /** Replace the cross-device local/cloud routing profile. */
-        put: operations["hybridExecutionPreferencesPut"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/connections": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Unified Settings connections summary. */
-        get: operations["connectionsSummary"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/connections/test-all": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Run the unified connection status check and record diagnostic events. */
-        post: operations["connectionsTestAll"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/me/connections/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Recent unified connection diagnostic events. */
-        get: operations["connectionDiagnosticEvents"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/onboarding": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Server-tracked resumable onboarding state (HER-93). */
-        get: operations["onboardingGet"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Latch one or more onboarding flags (one-way only). */
-        patch: operations["onboardingPatch"];
-        trace?: never;
-    };
-    "/v1/devices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Register an APNS / FCM device token. */
-        post: operations["deviceRegister"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/devices/command/{id}/result": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** App posts a device-RPC command's result (Apple Integration P0b). */
-        post: operations["deviceCommandResult"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/devices/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Unregister a device token. */
-        delete: operations["deviceUnregister"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/account": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** GDPR right-to-erasure (HER-92). */
-        delete: operations["accountDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/billing/revenuecat-webhook": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** RevenueCat server-to-server webhook (HER-184). */
-        post: operations["billingRevenueCatWebhook"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/llm/chat": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Chat completion. Routes via TableModelRouter; BYO Hermes-aware. */
-        post: operations["llmChat"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/transcribe": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Speech-to-text (HER-203). Multipart audio upload. */
-        post: operations["llmTranscribe"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/tts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Text-to-speech (HER-204). Returns audio/mpeg. */
-        post: operations["llmTTS"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vision/embed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Image embedding (HER-205). Returns a float vector. */
-        post: operations["llmVisionEmbed"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List memories for the authenticated user. */
-        get: operations["memoryList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory/upsert": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Capture a memory (creates or updates by content hash). */
-        post: operations["memoryUpsert"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory/search": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Semantic + lexical memory search. */
-        post: operations["memorySearch"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        /** Fetch a single memory. */
-        get: operations["memoryGet"];
-        put?: never;
-        post?: never;
-        /** Hard delete (does not archive). */
-        delete: operations["memoryDelete"];
-        options?: never;
-        head?: never;
-        /** Partial update. */
-        patch: operations["memoryPatch"];
-        trace?: never;
-    };
-    "/v1/memory/{id}/lineage": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        /** Trace a memory's source vault file + enrichment chain. */
-        get: operations["memoryLineage"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory/{id}/provenance": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        /** Append-only creator and updater history for a memory. */
-        get: operations["memoryProvenance"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory/{id}/review": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Mark a memory as explicitly reviewed now. */
-        post: operations["memoryReview"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory/facets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Provider, model, source, and date filter options. */
-        get: operations["memoryFacets"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory/graph": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Derived second-brain graph for the current tenant (HER-235).
-         * @description Nodes are memories and (optionally) wiki pages — one per text-like
-         *     vault file. Edges are derived on read: wikilink (memory→source page
-         *     lineage), tag, space (shared Space), semantic (pgvector cosine), and
-         *     temporal (same-day proximity). No edges are persisted in v1.
-         */
-        get: operations["memoryGraph"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/knowledge/graph": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Evidence-backed claim, entity, and event graph. */
-        get: operations["knowledgeGraph"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/knowledge/reason": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Run an evidence-backed reasoning query. */
-        post: operations["knowledgeReason"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/knowledge/reason/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Stream an evidence-backed reasoning query over SSE. */
-        post: operations["knowledgeReasonStream"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/knowledge/connections/explain": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Explain the strongest bounded paths between two knowledge nodes. */
-        post: operations["explainKnowledgeConnection"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/knowledge/edges/{id}/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirm a suggested connection. */
-        post: operations["confirmKnowledgeEdge"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/knowledge/edges/{id}/dismiss": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Dismiss a suggested connection without deleting its audit record. */
-        post: operations["dismissKnowledgeEdge"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/capture/safari": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Capture a URL with async OG / YouTube / X enrichment (HER-149). */
-        post: operations["captureSafari"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/query": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Natural-language semantic search across memories + vault. */
-        post: operations["query"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/query/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Streaming natural-language semantic query (SSE).
-         * @description Returns `text/event-stream` — each event is a JSON-encoded
-         *     `QueryStreamEvent` on a single SSE `data:` line.
-         *
-         *     Streams an answer in this order:
-         *
-         *     1. One `source` event per top-N retrieved memory hit (client may
-         *        render source chips immediately).
-         *     2. Many `token` events as the LLM produces output deltas.
-         *     3. Optional `summary` event with the final concatenated answer.
-         *     4. One `follow_ups` event with server-generated follow-up chips.
-         *     5. One `done` event to terminate the stream.
-         *
-         *     On stream-level failures an `error` event is emitted in lieu of
-         *     `done`. Clients should abort the read loop on either terminator.
-         */
-        post: operations["queryStream"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/chat/inbox": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Primary Chats inbox summary list. */
-        get: operations["chatInbox"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/conversations": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List the caller's conversations, newest first (HER-37). */
-        get: operations["conversationList"];
-        put?: never;
-        /** Create a new chat conversation (HER-37). */
-        post: operations["conversationCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/conversations/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        /** Conversation detail with full message transcript (HER-37). */
-        get: operations["conversationGet"];
-        put?: never;
-        post?: never;
-        /** Delete a conversation and its messages (HER-37). */
-        delete: operations["conversationDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/conversations/{id}/messages/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stream an assistant turn over SSE (HER-37).
-         * @description Persists the user's message immediately, then streams the
-         *     assistant reply as `QueryStreamEvent`s (`source` → `token`s →
-         *     `follow_ups` → `done`). The assistant turn is persisted exactly
-         *     once on `done`; mid-flight failures emit `error` and abort
-         *     persistence.
-         */
-        post: operations["conversationStreamReply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/conversations/{id}/messages/prepare": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Persist a user turn and prepare grounded context for local inference. */
-        post: operations["conversationPrepareLocalReply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/conversations/{id}/messages/commit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Idempotently commit a locally generated assistant turn. */
-        post: operations["conversationCommitLocalReply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/conversations/{id}/local-executions/{executionID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                executionID: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Cancel an uncommitted prepared local execution. */
-        delete: operations["conversationCancelLocalReply"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory/local-sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Incrementally synchronize memories for an encrypted client cache. */
-        get: operations["localMemorySync"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List memos saved under memos/<date>/<slug>.md for the caller (HER-37). */
-        get: operations["memoList"];
-        put?: never;
-        /** Generate a memo (agent loop → markdown synthesis → vault save). */
-        post: operations["memoGenerate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vault/files": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List vault files. */
-        get: operations["vaultList"];
-        put?: never;
-        /**
-         * Upload a vault file (markdown / image / arbitrary blob).
-         * @description Raw-body upload. The relative path under `<rawRoot>/` is supplied via
-         *     the `path` query param; the body bytes are written verbatim. The
-         *     optional `space_id` query param associates the row with a Space the
-         *     caller owns — used by the iOS Capture tab so first-tap captures land
-         *     directly into the active Space without a separate move call.
-         */
-        post: operations["vaultUpload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vault/files/move": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Rename / move a vault file. */
-        post: operations["vaultMove"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vault/files/{path}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream raw bytes for a single tenant-owned vault file (HER-105). */
-        get: operations["vaultRead"];
-        put?: never;
-        post?: never;
-        /** Delete a vault file by tenant-relative path. */
-        delete: operations["vaultDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vault/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream the full per-tenant vault as a ZIP (HER-91). */
-        get: operations["vaultExport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vault/create": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** HER-35 — initialize the tenant vault (folders, SOUL.md, default Spaces). Idempotent. */
-        post: operations["vaultCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/vault/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** HER-35 — report whether the tenant vault has been initialized. */
-        get: operations["vaultStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory-compile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Compile vault rows through the Hermes learning loop ("Sync & Learn").
-         * @description Reads `vault_files` rows for the caller and runs the per-tenant Hermes
-         *     agent loop over them. Three input modes:
-         *
-         *       * `vaultFileIds == null` (default) — compile every row where
-         *         `processed_at` is null. This is the one-tap UX behind the iOS
-         *         "Sync & Learn" button.
-         *       * `vaultFileIds == [ids]` — compile exactly those rows (tenant-scoped).
-         *       * `forceFullRecompile == true` — compile every row for the tenant,
-         *         ignoring `processed_at` and any explicit IDs.
-         *
-         *     Tap-with-nothing-pending is a no-op success: `memoriesIngested: 0` and
-         *     no side effects. First successful compile flips
-         *     `OnboardingState.firstKBCompileCompleted` (wire-format field name
-         *     preserved for backward compat) and emits the `kb_compiled` achievement
-         *     event.
-         *
-         *     HER-240 / spec ticket #2 — renamed from `/v1/kb-compile`. The legacy
-         *     path returns 308 Permanent Redirect to this one through one milestone
-         *     for client-migration safety.
-         */
-        post: operations["memoryCompile"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/memory-compile/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Cheap count of vault rows with `processed_at` IS NULL (HER-293).
-         * @description Drives the disabled state and microcopy of the iOS "Sync & Learn"
-         *     button (HER-108). Returns `{ pendingFiles: 0 }` when nothing is
-         *     pending so the client can disable the CTA instead of letting users
-         *     tap into the empty `memoriesIngested: 0` no-op response.
-         *
-         *     Tenant-scoped via the standard auth middleware. Backed by a single
-         *     indexed `COUNT(*)` against `vault_files` filtered by tenant + NULL
-         *     `processed_at`, so the endpoint is cheap to poll on screen focus.
-         *
-         *     HER-240 / spec ticket #2 — renamed from `/v1/kb-compile/pending`.
-         *     Legacy path 308-redirects to this one for one milestone.
-         */
-        get: operations["memoryCompilePending"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stage a batch of URLs into the import inbox ("Feed Your Brain").
-         * @description Stages each http(s) URL as a vault file in the reserved `imported`
-         *     Space (deduped by URL), tracked under a new import session. Follow with
-         *     POST /v1/import/{id}/categorize, then /approve.
-         */
-        post: operations["importLinks"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/import/bookmarks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Stage links from a Netscape bookmarks HTML export.
-         * @description Raw bookmarks HTML body (Safari / Chrome "Export Bookmarks"). Parses
-         *     out http(s) links and stages them like POST /v1/import.
-         */
-        post: operations["importBookmarks"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/import/files": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Open an import session over already-uploaded vault files.
-         * @description For photos / documents / EventKit-rendered notes: the client first
-         *     uploads each via POST /v1/vault/files, then registers the returned ids
-         *     here so they flow through categorize → approve.
-         */
-        post: operations["importFiles"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/import/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Import session status + items (with proposed Spaces). */
-        get: operations["importStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/import/{id}/categorize": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Run Smart Import LLM categorization; returns the proposal. */
-        post: operations["importCategorize"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/import/{id}/approve": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Apply the Space mapping — file items, enrich links, scoped compile. */
-        post: operations["importApprove"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ingestions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List recent multimodal ingestion batches. */
-        get: operations["ingestionList"];
-        put?: never;
-        /** Create a multimodal ingestion batch. */
-        post: operations["ingestionCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ingestion-sources/{token}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                token: string;
-            };
-            cookie?: never;
-        };
-        /** Stream a short-lived BYO Hermes source with optional byte ranges. */
-        get: operations["ingestionSourceDownload"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        /** Inspect short-lived BYO Hermes source metadata. */
-        head: operations["ingestionSourceHead"];
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ingestions/{batchID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get one ingestion batch and item progress. */
-        get: operations["ingestionDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ingestions/{batchID}/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Stream durable ingestion progress and terminal events. */
-        get: operations["ingestionEvents"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ingestions/{batchID}/items/{itemID}/chunks/{index}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Upload one idempotent chunk (maximum 8 MiB). */
-        put: operations["ingestionUploadChunk"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ingestions/{batchID}/items/{itemID}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Assemble, validate, vault, and process a completed upload. */
-        post: operations["ingestionCompleteUpload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ingestions/{batchID}/items/{itemID}/retry": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Retry a failed or capability-blocked item. */
-        post: operations["ingestionRetry"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ingestions/{batchID}/items/{itemID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Cancel an unfinished ingestion item and discard temporary chunks. */
-        delete: operations["ingestionCancelItem"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/plugins/catalog": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List first-party plugins available to install. */
-        get: operations["pluginCatalog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/plugins/hermes-skills": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read-only list of skills installed in the tenant's Hermes agent.
-         * @description Proxies the tenant's Hermes `GET /v1/skills`. Returns catalog entries
-         *     with `publisher: "Hermes"`. Empty when Hermes is unresolved/unreachable.
-         */
-        get: operations["pluginHermesSkills"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/plugins/hermes-skills/install": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Install a Hermes Hub skill into the tenant's Hermes container.
-         * @description Runs `hermes skills install <id>` inside the caller's per-tenant Hermes
-         *     container (CLI-only upstream → docker exec). Returns the refreshed
-         *     read-only list of installed skills. 409 if the tenant has no container.
-         */
-        post: operations["pluginHermesSkillInstall"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/plugins/hermes-skills/{name}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /**
-         * Uninstall a skill from the tenant's Hermes container.
-         * @description Runs `hermes skills uninstall <name>` inside the caller's container.
-         *     Returns the refreshed read-only list of installed skills.
-         */
-        delete: operations["pluginHermesSkillUninstall"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/plugins/installs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List this tenant's plugin installs. */
-        get: operations["pluginInstalls"];
-        put?: never;
-        /**
-         * Install a plugin with its config (re-installing replaces config).
-         * @description Validates `config` against the catalog entry's fields; secret values are
-         *     sealed at rest and never echoed (responses carry `hasConfig` only).
-         *     Premium plugins require the pro/ultimate tier → 402 otherwise.
-         */
-        post: operations["pluginInstall"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/plugins/installs/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Uninstall a plugin. */
-        delete: operations["pluginUninstall"];
-        options?: never;
-        head?: never;
-        /** Update an install's config and/or enable-disable it. */
-        patch: operations["pluginUpdateInstall"];
-        trace?: never;
-    };
-    "/v1/plugins/installs/{id}/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Run a connector install now — stages its items into the import inbox.
-         * @description Connector capability only. Returns a standard import session id; follow
-         *     with POST /v1/import/{id}/categorize then /approve to file + compile.
-         */
-        post: operations["pluginSync"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/plugins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Browse published marketplace plugins. */
-        get: operations["marketplaceList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/plugins/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get a published marketplace listing. */
-        get: operations["marketplaceDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/plugins/{slug}/reviews": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["marketplaceReviews"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/plugins/{slug}/rating": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Create or replace the caller's verified-install rating. */
-        put: operations["marketplaceRate"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/plugins/{slug}/install": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Install an approved immutable version with explicit permission grants. */
-        post: operations["marketplaceInstall"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/plugins/{slug}/upgrade": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upgrade an installed plugin with an optimistic version lock and renewed permission consent. */
-        post: operations["marketplaceUpgrade"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/plugins/{slug}/tools/{toolName}/run": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Execute an installed approved WASM tool in the isolated runner. */
-        post: operations["marketplaceRunTool"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/publisher/apply": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["marketplacePublisherApply"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/publisher": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["marketplacePublisherGet"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/publisher/plugins": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["marketplacePublisherCreatePlugin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/publisher/plugins/{slug}/versions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["marketplacePublisherCreateVersion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/publisher/plugins/{slug}/artifacts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Upload a WASM module into the immutable content-addressed artifact store. */
-        post: operations["marketplacePublisherUploadArtifact"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/publisher/plugins/{slug}/versions/{versionID}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["marketplacePublisherSubmitVersion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/publisher/submissions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["marketplacePublisherSubmissions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/admin/submissions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["marketplaceAdminSubmissions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/admin/publishers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["marketplaceAdminPublishers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/admin/submissions/{submissionID}/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["marketplaceAdminDecision"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/admin/publishers/{publisherID}/decision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["marketplaceAdminPublisherDecision"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/marketplace/admin/versions/{versionID}/revoke": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["marketplaceAdminRevokeVersion"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/kb-compile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Deprecated. Use POST /v1/memory-compile.
-         * @deprecated
-         * @description Returns 308 Permanent Redirect to `/v1/memory-compile`. Kept one
-         *     milestone after the rename for client-migration safety. Will be
-         *     removed once telemetry shows zero callers remaining.
-         */
-        post: operations["kbCompileLegacy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/kb-compile/pending": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Deprecated. Use GET /v1/memory-compile/pending.
-         * @deprecated
-         * @description Returns 308 Permanent Redirect to `/v1/memory-compile/pending`.
-         *     Kept one milestone after the rename for client-migration safety.
-         */
-        get: operations["kbCompilePendingLegacy"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/spaces": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List spaces (user-defined organising folders). */
-        get: operations["spacesList"];
-        put?: never;
-        /** Create a space. */
-        post: operations["spacesCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/spaces/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        /** Get one space. */
-        get: operations["spacesGet"];
-        /** Update a space. */
-        put: operations["spacesUpdate"];
-        post?: never;
-        /** Delete a space. */
-        delete: operations["spacesDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/soul": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read SOUL.md (HER-85). */
-        get: operations["soulGet"];
-        /** Write SOUL.md (full document replace). */
-        put: operations["soulPut"];
-        post?: never;
-        /** Reset SOUL.md to the bootstrap template. */
-        delete: operations["soulDelete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/soul/compose": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Compose a SOUL.md from structured agent traits.
-         * @description Renders the onboarding quiz answers into the canonical template (locked core covenant + editable sections) and persists it, unless `dry_run: true` is set, in which case the composition is returned without being written.
-         */
-        post: operations["composeSoul"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/achievements": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Full achievements catalog joined to per-tenant progress. */
-        get: operations["achievementsList"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/achievements/recent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Recently unlocked achievements. */
-        get: operations["achievementsRecent"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Read ingested health events (HER-202). */
-        get: operations["healthRead"];
-        put?: never;
-        /** Ingest health events (Apple Health / Withings / manual). */
-        post: operations["healthIngest"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/health/daily": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Per-day aggregation window for a single event type (HER-118 sparkline source).
-         * @description Returns a fixed-length chronological window of daily aggregates for the
-         *     given `type`. Sum aggregation for accumulating metrics (`steps`,
-         *     `active_energy`, `mindful_minutes`, `sleep_session`); average for
-         *     instantaneous metrics (`hr_bpm`, `hrv_ms`, `weight_kg`, `blood_oxygen`,
-         *     etc.). Gap-days are returned with `value: 0, sampleCount: 0` so the
-         *     client can render sparklines without local bucketing or gap-fill logic.
-         */
-        get: operations["healthDaily"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/skills/slash": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Dispatch a chat slash command to a skill or built-in service. */
-        post: operations["skillsSlash"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/skills/{name}/run": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Manually trigger a skill run. */
-        post: operations["skillsRun"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/ws": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Per-tenant WebSocket upgrade (broadcast channel). */
-        get: operations["wsUpgrade"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/hermes-profiles/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Hermes-profile reconciliation health snapshot. */
-        get: operations["adminHermesProfilesHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/hermes-profiles/reconcile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Force-run the reconciler pass. */
-        post: operations["adminHermesProfilesReconcile"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/hermes-profiles/reap-orphans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Delete profile.json files with no matching user row. */
-        post: operations["adminHermesProfilesReap"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/llm/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Provider-registry health (per-provider 2xx/last-error). */
-        get: operations["adminLLMHealth"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/health/correlate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Run the health-correlation engine across all tenants. */
-        post: operations["adminHealthCorrelateAll"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/health/correlate/{userID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Run health correlation for a single tenant. */
-        post: operations["adminHealthCorrelateOne"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/memory/recompute": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Recompute memory scores for all tenants. */
-        post: operations["adminMemoryRecomputeAll"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/memory/recompute/{userID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Recompute memory scores for one tenant. */
-        post: operations["adminMemoryRecomputeOne"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/memory/prune": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Run memory pruning across all tenants. */
-        post: operations["adminMemoryPruneAll"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/memory/prune/{userID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Prune memories for one tenant. */
-        post: operations["adminMemoryPruneOne"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/admin/users/{userID}/tier-override": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Override a user's billing tier (support / TestFlight). */
-        put: operations["adminTierOverride"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/reminders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the caller's reminders.
-         * @description Returns pending and fired reminders for the authed tenant, newest
-         *     `fireAt` first. Firing is server-side (ReminderScheduler); a fired
-         *     one-shot reminder carries a non-null `firedAt`.
-         */
-        get: operations["remindersList"];
-        put?: never;
-        /**
-         * Create a reminder.
-         * @description `fireAt` is the first delivery time. Set `recurrenceCron` (a 5-field
-         *     cron expression) for a recurring reminder; omit it for one-shot.
-         */
-        post: operations["remindersCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/reminders/detect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Classify a chat message for reminder intent (HER-55). */
-        post: operations["remindersDetect"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/reminders/sync": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Ingest Apple Reminders (EventKit) selective-sync deltas.
-         * @description Batch-upserts the iOS client's EventKit reminder deltas into the
-         *     server-side `apple_reminders` cache (DISTINCT from the app-scheduled
-         *     `reminders` table). Upsert key is `(tenant_id, externalID)` where
-         *     `externalID` is the EventKit `calendarItemIdentifier`; last-writer-wins
-         *     on `remoteUpdatedAt` keeps overlapping pushes idempotent. Consent-gated
-         *     on the `reminders` Apple data domain. The persisted cache backs the
-         *     Hermes `reminders_list` tool (device-RPC stays as a fallback).
-         */
-        post: operations["appleRemindersSync"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/reminders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a reminder. */
-        delete: operations["remindersDelete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update a reminder.
-         * @description Any unset field is left unchanged. Editing `fireAt` re-arms a
-         *     reminder that had already fired.
-         */
-        patch: operations["remindersPatch"];
-        trace?: never;
-    };
-    "/v1/calendar/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Google Calendar connection state.
-         * @description Reports whether the authed tenant has a connected Google Calendar,
-         *     the account email, and the last successful sync time. `needsReauth`
-         *     is true when the stored refresh token was rejected (revoked / expired)
-         *     — the client should prompt a reconnect.
-         */
-        get: operations["calendarStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/calendar/connect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Begin the Google Calendar OAuth flow.
-         * @description Returns the Google consent URL. The client opens it in an in-app
-         *     browser session (ASWebAuthenticationSession, scheme `luminavault`).
-         *     Google redirects to the server callback, which exchanges the code and
-         *     hands back to the app via `luminavault://oauth/google-calendar`.
-         */
-        post: operations["calendarConnect"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/calendar/disconnect": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Disconnect Google Calendar.
-         * @description Revokes the grant at Google (best-effort), deletes the stored tokens,
-         *     and purges this tenant's cached Google calendar events.
-         */
-        post: operations["calendarDisconnect"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/calendar/events": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Upcoming cached calendar events.
-         * @description Returns the tenant's non-cancelled events ending at or after now,
-         *     soonest first, from the local sync cache (window −7d…+30d).
-         */
-        get: operations["calendarEvents"];
-        put?: never;
-        /**
-         * Create a calendar event.
-         * @description Creates an event on the user's Google calendar (the app's explicit
-         *     "Add to Calendar" action), caches it, and returns it.
-         */
-        post: operations["calendarCreateEvent"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/calendar/oauth/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Google OAuth redirect target (public).
-         * @description Hit by the user's browser when Google redirects after consent. The
-         *     server exchanges the `code`, stores tokens, kicks an initial sync, and
-         *     303-redirects to the app via `luminavault://oauth/google-calendar`.
-         *     Unauthenticated — correlation + CSRF protection come from `state`.
-         */
-        get: operations["calendarOAuthCallback"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/projects": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the caller's projects.
-         * @description Projects group note-todos. Each carries a live `todoCount`.
-         */
-        get: operations["projectsList"];
-        put?: never;
-        /** Create a project. */
-        post: operations["projectsCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/projects/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a project. Note-todos that referenced it become unfiled. */
-        delete: operations["projectsDelete"];
-        options?: never;
-        head?: never;
-        /** Update a project (name / description / archived). */
-        patch: operations["projectsPatch"];
-        trace?: never;
-    };
-    "/v1/todos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the caller's todos (open first, then by soonest due).
-         * @description A todo is a vault note whose `metadata.isTodo` is true; this API and
-         *     the note browser are two views of the same store.
-         */
-        get: operations["todosList"];
-        put?: never;
-        /** Create a standalone todo (stored as a markdown todo-note). */
-        post: operations["todosCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/todos/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a todo (soft-deletes the note, cascades its recall memory). */
-        delete: operations["todosDelete"];
-        options?: never;
-        head?: never;
-        /** Toggle done / edit title, due date, or project. */
-        patch: operations["todosPatch"];
-        trace?: never;
-    };
-    "/v1/profiles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List the caller's Hermes personas.
-         * @description Returns every persona owned by the authed tenant plus the slug
-         *     of the row currently flagged as default (`activeSlug`). The
-         *     default persona is the one used when a chat request omits
-         *     `X-Hermes-Profile`.
-         */
-        get: operations["profilesList"];
-        put?: never;
-        /**
-         * Create a new Hermes persona.
-         * @description Slug must match `^[a-z0-9][a-z0-9-]{0,31}$`. `systemPrompt` is
-         *     used verbatim as the persona's seed system prompt unless
-         *     `templateSlug` is also set, in which case the template body
-         *     wins (templates: `personal-assistant`, `stocks-tracker`,
-         *     `news-curator`, `tv-and-movies`, `tech-and-programming`).
-         *     First persona for a tenant is auto-flagged as default.
-         */
-        post: operations["profilesCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/profiles/{slug}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        /** Get a single persona by slug. */
-        get: operations["profilesGet"];
-        put?: never;
-        post?: never;
-        /** Delete a non-default persona. */
-        delete: operations["profilesDelete"];
-        options?: never;
-        head?: never;
-        /**
-         * Update a persona's label / system prompt / enabled skills.
-         * @description Slug and default flag are immutable here; use
-         *     `POST /v1/profiles/{slug}/activate` to switch the default.
-         *     Any unset field is left unchanged.
-         */
-        patch: operations["profilesPatch"];
-        trace?: never;
-    };
-    "/v1/profiles/{slug}/activate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Set this persona as the tenant's default.
-         * @description Atomically clears the prior default and flags this slug.
-         *     Subsequent chat requests with no `X-Hermes-Profile` header
-         *     will resolve to this slug. Idempotent: activating the
-         *     already-default persona is a no-op.
-         */
-        post: operations["profilesActivate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/system/hermes/version": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Current central Hermes image + available-update info. */
-        get: operations["systemHermesVersion"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/system/hermes/update": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Start a Hermes self-update (detached, blue-green). */
-        post: operations["systemHermesUpdateStart"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/system/hermes/update/current": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Most recent in-flight (or last) update job, for reconnect. */
-        get: operations["systemHermesUpdateCurrent"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/system/hermes/update/{jobID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Full status snapshot for one update job (poll fallback). */
-        get: operations["systemHermesUpdateStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/system/hermes/update/{jobID}/stream": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * SSE stream of HermesUpdateEvent for one job.
-         * @description `text/event-stream`; each `data:` line is one JSON-encoded `HermesUpdateEvent` (discriminated by `type`), blank-line terminated.
-         */
-        get: operations["systemHermesUpdateStream"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/system/hermes/update/{jobID}/rollback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Manually roll a failed update back to its previous version. */
-        post: operations["systemHermesUpdateRollback"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/system/hermes/reprovision": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Bulk-reprovision all per-tenant Hermes containers onto the current image.
-         * @description Force-removes then re-creates every per-tenant Hermes container, re-seeding `config.yaml` from the latest template. The per-tenant data volume (memory DB + auth.json) is bind-mounted and untouched, so no data is lost. Idempotent. Does NOT run a central blue-green update.
-         */
-        post: operations["systemHermesReprovision"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/boards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all boards for the authenticated tenant. */
-        get: operations["boardsList"];
-        put?: never;
-        /** Create a new board. */
-        post: operations["boardsCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/boards/{boardID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Fetch a single board with all its columns and cards. */
-        get: operations["boardsGet"];
-        put?: never;
-        post?: never;
-        /** Delete a board and all its columns and cards. */
-        delete: operations["boardsDelete"];
-        options?: never;
-        head?: never;
-        /** Update board title and/or archived flag. */
-        patch: operations["boardsPatch"];
-        trace?: never;
-    };
-    "/v1/boards/{boardID}/version": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Fetch only the current version counter for a board (cheap poll / ETag alternative). */
-        get: operations["boardsVersion"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/boards/{boardID}/columns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Append a new column to the board. */
-        post: operations["columnsCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/boards/{boardID}/columns/{columnID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a column and all its cards. */
-        delete: operations["columnsDelete"];
-        options?: never;
-        head?: never;
-        /** Rename a column. */
-        patch: operations["columnsPatch"];
-        trace?: never;
-    };
-    "/v1/boards/{boardID}/columns/reorder": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Reorder a column relative to its siblings using fractional-index ranks. */
-        post: operations["columnsReorder"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/boards/{boardID}/cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create a card in the specified column. */
-        post: operations["cardsCreate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/cards/{cardID}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete a card. */
-        delete: operations["cardsDelete"];
-        options?: never;
-        head?: never;
-        /** Update card fields (title, body, priority, dueAt). */
-        patch: operations["cardsPatch"];
-        trace?: never;
-    };
-    "/v1/cards/{cardID}/move": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Move a card to a different column and/or position using fractional-index ranks. */
-        post: operations["cardsMove"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
+	'/': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Hello. */
+		get: operations['getHello'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/health': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Readiness probe. */
+		get: operations['getRootHealth'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/register': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Email + password registration. */
+		post: operations['authRegister'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/login': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Email + password login. */
+		post: operations['authLogin'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/refresh': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Exchange a refresh token for a new access token. */
+		post: operations['authRefresh'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/logout': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Revoke the active refresh token. */
+		post: operations['authLogout'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/mfa/verify': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Verify a TOTP / OTP second factor. */
+		post: operations['authMfaVerify'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/mfa/resend': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Re-send the MFA challenge. */
+		post: operations['authMfaResend'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/forgot-password': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Start password-reset flow. */
+		post: operations['authForgotPassword'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/resend-reset': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Re-send the password-reset OTP. */
+		post: operations['authResendReset'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/reset-password': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Complete password reset with OTP. */
+		post: operations['authResetPassword'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/email/send-verify': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Send email-verification OTP to the authenticated user. */
+		post: operations['authEmailSendVerify'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/email/confirm': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Confirm email with the verification OTP. */
+		post: operations['authEmailConfirm'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/oauth/apple/exchange': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Exchange Apple Sign-In ID token for a LuminaVault session. */
+		post: operations['authOAuthAppleExchange'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/oauth/google/exchange': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Exchange Google ID token for a LuminaVault session. */
+		post: operations['authOAuthGoogleExchange'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/oauth/x/exchange': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Exchange X (Twitter) access token for a LuminaVault session. */
+		post: operations['authOAuthXExchange'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/phone/start': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Send SMS OTP to a phone number. */
+		post: operations['authPhoneStart'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/phone/verify': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Verify phone OTP, issue session. */
+		post: operations['authPhoneVerify'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/email/start': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Send magic-link OTP to email. */
+		post: operations['authEmailStart'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/email/verify': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Verify magic-link OTP, issue session. */
+		post: operations['authEmailVerify'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/webauthn/register/begin': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Begin WebAuthn passkey registration — returns PublicKeyCredentialCreationOptions. */
+		post: operations['authWebAuthnRegisterBegin'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/webauthn/register/finish': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Finalise WebAuthn credential registration. */
+		post: operations['authWebAuthnRegisterFinish'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/webauthn/authenticate/begin': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Begin WebAuthn passkey authentication — returns PublicKeyCredentialRequestOptions. */
+		post: operations['authWebAuthnAuthenticateBegin'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/webauthn/authenticate/finish': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Finalise WebAuthn authentication, issue session. */
+		post: operations['authWebAuthnAuthenticateFinish'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/webauthn/credentials': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List enrolled WebAuthn passkeys for the authenticated user. */
+		get: operations['authWebAuthnListCredentials'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/webauthn/credentials/{credentialId}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Revoke a WebAuthn passkey for the authenticated user. */
+		delete: operations['authWebAuthnDeleteCredential'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/me': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get the authenticated user's profile. */
+		get: operations['meGet'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/me/privacy': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Update privacy flags. */
+		put: operations['mePrivacyUpdate'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/me/billing': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Tier + trial status + days remaining. */
+		get: operations['meBilling'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/today': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Widget + daily-review digest (HER-206). */
+		get: operations['meToday'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/suggestions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Context-aware natural-language query suggestions (HER-37). */
+		get: operations['meSuggestions'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/skills': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List skills + per-tenant state for the Skills hub (HER-247). */
+		get: operations['skillsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/apple/consent': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Per-domain Apple data-access consent snapshot. */
+		get: operations['appleConsentGet'];
+		/** Set one domain's consent; disallow purges the synced server copy. */
+		put: operations['appleConsentPut'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/photos/index': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Ingest derived photo text (OCR + scene tags + metadata) into the semantic index.
+		 * @description Apple Photos derived-text index. Privacy-critical: only OCR text, on-device scene tags, and metadata are accepted — never pixel data. Consent-gated on the `photos` domain. Each item is embedded and upserted by `assetLocalID` (PHAsset localIdentifier).
+		 */
+		post: operations['photosIndex'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/calendar/sync': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Batch-upsert Apple Calendar (EventKit) event deltas into the server cache.
+		 * @description Promotes Calendar from on-demand device-RPC to a persisted server cache (`calendar_events`, source `apple_eventkit`) that the `calendar_query` Hermes tool reads in the background. Consent-gated on the `calendar` domain. Upsert key is `(tenant_id, source, external_id)`; last-writer-wins on `remoteUpdatedAt`. Cancelled events are tombstoned, not deleted.
+		 */
+		post: operations['appleCalendarSync'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/jobs/detect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Classify a chat message for recurring-job intent (Lumina Jobs P3). */
+		post: operations['jobsDetect'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/jobs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Create a scheduled job (authored as a vault cron skill). */
+		post: operations['jobsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List the tenant's visual workflows. */
+		get: operations['workflowsList'];
+		put?: never;
+		/** Create a workflow draft. */
+		post: operations['workflowsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['workflowsGet'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/{id}/draft': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put: operations['workflowsUpdateDraft'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/{id}/publish': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['workflowsPublish'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/{id}/webhook/rotate': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['workflowWebhookRotate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflow-hooks/{hookID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['workflowWebhookIngest'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/{id}/runs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['workflowRunsList'];
+		put?: never;
+		post: operations['workflowRunCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/runs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['workflowRunsAll'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/runs/{runID}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['workflowRunCancel'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/approvals': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['workflowApprovalsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/workflows/approvals/{approvalID}/decision': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['workflowApprovalDecide'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/skills/{name}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		/** Toggle enable/disable, set schedule override, or pick APNS category (HER-247 / HER-178). */
+		patch: operations['skillPatch'];
+		trace?: never;
+	};
+	'/v1/skills/{name}/runs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Paginated run history + 14-day sparkline for the Skills hub detail view (HER-247). */
+		get: operations['skillRuns'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/skills/outputs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Today-tab skill outputs feed (HER-177). Empty until skill dispatch lands (HER-169). */
+		get: operations['skillOutputs'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/apns-categories': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Per-tenant APNS category opt-out (HER-179). */
+		get: operations['apnsPrefsGet'];
+		/** Update per-tenant APNS category opt-out (HER-179). */
+		put: operations['apnsPrefsPut'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/sessions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List chat-history sessions for the OS Shell Sessions tab (HER-245 / HER-259). */
+		get: operations['sessionsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/dashboard/stats': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Aggregated counters for the Home/Dashboard surface (HER-244).
+		 * @description Returns the small set of numbers the iOS Home/Dashboard renders:
+		 *     memories created today, total memories ever, and the most recent
+		 *     space compile timestamp. Per-tenant scoped.
+		 */
+		get: operations['dashboardStats'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/dashboard/profile': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Player-profile HUD counters for the Home dashboard.
+		 * @description Returns the "player profile" numbers the iOS Home dashboard renders:
+		 *     enabled skills, total skill runs (jobs), conversations (sessions),
+		 *     unlocked achievements (badges), and a derived power level + XP.
+		 *     Per-tenant scoped.
+		 */
+		get: operations['dashboardProfile'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/dashboard/home': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * One-shot counts + active profile for the Home dashboard.
+		 * @description Aggregates every Home card count in a single request: enabled skills,
+		 *     skill runs (jobs), reminders, todos, non-archived projects, active
+		 *     insights, plus the active Hermes profile's name + slug. Per-tenant.
+		 */
+		get: operations['dashboardHome'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/analytics/usage-summary': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Month-to-date usage analytics for the caller.
+		 * @description LLM token totals (in/out) and embedding tokens for the current
+		 *     calendar month, plus session count and a coarse blended cost estimate
+		 *     in cents. Powers the Home "Insights" card.
+		 */
+		get: operations['analyticsUsageSummary'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/analytics/overview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Usage trends, memory health, and recommendations for a vault. */
+		get: operations['analyticsOverview'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/analytics/models': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Operational effectiveness grouped by provider and model. */
+		get: operations['analyticsModels'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/analytics/team': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Analytics for the selected shared vault. */
+		get: operations['analyticsTeam'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/analytics/events': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Record an allowlisted, content-free client analytics event. */
+		post: operations['analyticsEventCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/analytics/model-feedback': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Record content-free positive or negative feedback for a provider/model. */
+		post: operations['analyticsModelFeedbackCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/analytics/recommendations': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		/** Dismiss or snooze a recommendation for the current user and vault. */
+		patch: operations['analyticsRecommendationUpdate'];
+		trace?: never;
+	};
+	'/v1/tasks': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List active and recent Hermes tasks (HER-244 / HER-246).
+		 * @description Per-tenant list of long-running operations (kb-compile, deep
+		 *     analysis, skill runs). Initial implementation returns an empty
+		 *     list — real job tracking ships under HER-246.
+		 */
+		get: operations['tasksList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/insights': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List proactive insights (HER-37 Slice D).
+		 * @description Per-tenant list of "what Lumina noticed" findings, newest
+		 *     first. Dismissed rows are filtered out — soft-dismiss via
+		 *     `POST /v1/insights/{id}/dismiss`. Populated by the
+		 *     SynthesisWorker; empty until the worker fires for the first
+		 *     time.
+		 */
+		get: operations['insightsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/insights/synthesis/latest': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Newest weekly/monthly synthesis row (HER-37 Slice D).
+		 * @description Returns the most recent `thisWeek` or `thisMonth` row for the
+		 *     tenant, regardless of dismissal. iOS hides the synthesis card
+		 *     when this returns 404.
+		 */
+		get: operations['insightsLatestSynthesis'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/insights/{id}/dismiss': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Soft-dismiss an insight (HER-37 Slice D).
+		 * @description Sets `dismissed_at`. The row stays in the table for audit but
+		 *     stops appearing in the `list` endpoint.
+		 */
+		post: operations['insightsDismiss'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/settings/hermes': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get the per-user Hermes gateway override (HER-217). */
+		get: operations['hermesConfigGet'];
+		/** Upsert the Hermes gateway override. */
+		put: operations['hermesConfigPut'];
+		post?: never;
+		/** Drop the override; revert to managed default. */
+		delete: operations['hermesConfigDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/settings/hermes/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Probe the configured gateway and bump verified_at on success. */
+		post: operations['hermesConfigTest'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes/capabilities': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * What the tenant's connected Hermes exposes, per settings domain (P3).
+		 * @description Managed tenants report every domain as `managed`. BYO-Hermes tenants
+		 *     get a cached probe of their remote `api_server` (`/v1/capabilities`
+		 *     + `/api/jobs`), mapping each domain to `live` / `read_only` /
+		 *     `unsupported` so clients can gate panes. Pass `?refresh=true` to
+		 *     force a re-probe past the cache TTL.
+		 */
+		get: operations['hermesCapabilitiesGet'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/providers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List per-user external LLM provider credentials (HER-252).
+		 * @description Returns one row per supported provider. Plaintext credentials are
+		 *     never echoed — only `hasCredential` and metadata. Providers with
+		 *     no row are returned with `hasCredential: false`.
+		 */
+		get: operations['providersList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/providers/{provider}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		/** Upsert credentials for a provider. */
+		put: operations['providerCredentialPut'];
+		post?: never;
+		/** Drop credentials for a provider. */
+		delete: operations['providerCredentialDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/providers/{provider}/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Probe the credential with a 1-token chat request.
+		 * @description Builds a one-off adapter using the stored credential and sends a
+		 *     `max_tokens: 1` request. On 2xx the row's `verifiedAt` is stamped
+		 *     and `lastFailure*` cleared. On any other outcome the row is
+		 *     marked failed and a stable code is returned.
+		 */
+		post: operations['providerCredentialTest'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/providers/{provider}/models': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		/**
+		 * List models for a provider, fetched live when possible.
+		 * @description For OpenAI-compatible providers (xai, nvidia, openai, openRouter,
+		 *     nous) the server fetches the upstream `/v1/models` using the user's
+		 *     stored credential and returns the live list (`fetchedLive: true`) —
+		 *     keeping the client picker current with rotating model lists such as
+		 *     Nous free models. On any failure, or for providers without a
+		 *     standard `/v1/models` (anthropic, gemini, ollama), it returns the
+		 *     offline curated catalog with `fetchedLive: false`. Always 200.
+		 */
+		get: operations['providerModelsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List supported Hermes messaging gateways + per-user status (HER-241).
+		 * @description Returns one row per supported gateway (telegram, discord, slack,
+		 *     whatsapp). Plaintext config is never echoed — only `hasConfig`
+		 *     and metadata. Gateways with no stored row are returned with
+		 *     `status: not_configured` and `hasConfig: false`.
+		 */
+		get: operations['hermesGatewaysList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['schemas']['HermesGatewayID'];
+			};
+			cookie?: never;
+		};
+		/** Get a single gateway's catalog entry + status. */
+		get: operations['hermesGatewayGet'];
+		/**
+		 * Upsert encrypted config for a gateway.
+		 * @description Validates every required field for the chosen gateway. On
+		 *     success the row is created or updated and `status` becomes
+		 *     `configured`. `verifiedAt` and `lastFailure*` are reset so a
+		 *     new /test call is required to confirm reachability.
+		 */
+		put: operations['hermesGatewayPut'];
+		post?: never;
+		/** Drop a gateway's stored config. */
+		delete: operations['hermesGatewayDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/{id}/test': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['schemas']['HermesGatewayID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Probe the user's Hermes server's `/v1/health` for reachability.
+		 * @description Hermes today exposes no gateway-admin HTTP API; this endpoint
+		 *     only confirms the user's Hermes server is reachable and
+		 *     responds 2xx on `/v1/health`. On success `verifiedAt` is
+		 *     stamped; on failure `lastFailureCode` is recorded. The
+		 *     gateway's own operational state must be checked via the
+		 *     `hermes gateway status` CLI on the Hermes host.
+		 */
+		post: operations['hermesGatewayTest'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/apply': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Apply all configured gateways to the running Hermes container.
+		 * @description Re-seeds the tenant's `/opt/data/.env` from the saved gateway rows
+		 *     (token env-vars) and recreates the container so the new config takes
+		 *     effect, streaming progress over SSE. Detached: returns a job id
+		 *     immediately; observe via the stream or by polling the status route.
+		 */
+		post: operations['hermesGatewaysApply'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/apply/current': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Most recent in-flight (or last) apply job, for reconnect. */
+		get: operations['hermesGatewaysApplyCurrent'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/apply/{jobID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Full status snapshot for one apply job (poll fallback). */
+		get: operations['hermesGatewaysApplyStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/apply/{jobID}/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * SSE stream of HermesGatewayApplyEvent for one job.
+		 * @description `text/event-stream`; each `data:` line is one JSON-encoded `HermesGatewayApplyEvent` (discriminated by `type`), blank-line terminated.
+		 */
+		get: operations['hermesGatewaysApplyStream'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/whatsapp/pair': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Start a WhatsApp QR pairing session.
+		 * @description WhatsApp has no enterable credential — it pairs via the interactive
+		 *     `hermes whatsapp` CLI. This runs that CLI inside the tenant's Hermes
+		 *     container and returns a `sessionID`; the client then opens the SSE
+		 *     stream to receive the QR (Unicode block-art) and live status until the
+		 *     device is linked. The user scans the QR with their phone's
+		 *     *WhatsApp → Linked Devices*.
+		 */
+		post: operations['hermesGatewaysWhatsAppPair'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/whatsapp/pair/{sessionID}/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * SSE stream of HermesWhatsAppPairEvent for a pairing session.
+		 * @description `text/event-stream`; each `data:` line is one JSON-encoded `HermesWhatsAppPairEvent` (discriminated by `type`: `qr` | `status` | `linked` | `error`), blank-line terminated. The latest QR + status are replayed on connect.
+		 */
+		get: operations['hermesGatewaysWhatsAppPairStream'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/whatsapp/session': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/**
+		 * Unlink WhatsApp (delete the persisted session) and restart.
+		 * @description Deletes the tenant's persisted WhatsApp session from the container
+		 *     volume and recreates the container so Hermes drops the connection.
+		 *     Returns the refreshed gateway entry (status back to `not_configured`).
+		 */
+		delete: operations['hermesGatewaysWhatsAppUnlink'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/preferences/llm': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Get per-user primary model + fallback chain (HER-252).
+		 * @description Always returns 200. If no row exists, returns a deployment-default
+		 *     primary so clients have something sensible to render.
+		 */
+		get: operations['llmPreferencesGet'];
+		/** Upsert the primary model + ordered fallback chain. */
+		put: operations['llmPreferencesPut'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List routing profiles and the active user default. */
+		get: operations['routerProfilesList'];
+		put?: never;
+		/** Create a custom routing profile (Pro or Ultimate). */
+		post: operations['routerProfilesCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		/** Replace a routing profile using optimistic revision checking. */
+		put: operations['routerProfilesUpdate'];
+		post?: never;
+		/** Delete a non-default custom profile. */
+		delete: operations['routerProfilesDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/catalog': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Versioned model/task catalog and caller entitlements. */
+		get: operations['routerCatalog'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/bindings': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List user, Space, and Job profile bindings. */
+		get: operations['routerBindingsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/bindings/{scope}/{scopeID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				scope: components['schemas']['RouterBindingScope'];
+				scopeID: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		/** Assign a profile to a Space or Job. */
+		put: operations['routerBindingPut'];
+		post?: never;
+		/** Remove a Space or Job profile override. */
+		delete: operations['routerBindingDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/dashboard': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Month-to-date prompt-free routing, cost, and performance analytics. */
+		get: operations['routerDashboard'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/parallel/executions/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Run an Ultimate-tier multi-model execution and stream progress. */
+		post: operations['parallelExecutionStream'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/parallel/executions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List the caller's recent multi-model executions. */
+		get: operations['parallelExecutionsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/parallel/executions/{executionID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				executionID: string;
+			};
+			cookie?: never;
+		};
+		/** Fetch candidates, revisions, and synthesis for one execution. */
+		get: operations['parallelExecutionDetail'];
+		put?: never;
+		post?: never;
+		/** Delete an execution and all persisted outputs. */
+		delete: operations['parallelExecutionDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/synthesis-presets': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['synthesisPresetsList'];
+		put?: never;
+		post: operations['synthesisPresetCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/router/synthesis-presets/{presetID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				presetID: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put: operations['synthesisPresetUpdate'];
+		post?: never;
+		delete: operations['synthesisPresetDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/chat-preferences': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get cross-device chat behavior preferences. */
+		get: operations['chatPreferencesGet'];
+		/** Upsert cross-device chat behavior preferences. */
+		put: operations['chatPreferencesPut'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/preferences/hybrid-execution': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get the cross-device local/cloud routing profile. */
+		get: operations['hybridExecutionPreferencesGet'];
+		/** Replace the cross-device local/cloud routing profile. */
+		put: operations['hybridExecutionPreferencesPut'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/connections': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Unified Settings connections summary. */
+		get: operations['connectionsSummary'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/connections/test-all': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Run the unified connection status check and record diagnostic events. */
+		post: operations['connectionsTestAll'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/connections/events': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Recent unified connection diagnostic events. */
+		get: operations['connectionDiagnosticEvents'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/onboarding': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Server-tracked resumable onboarding state (HER-93). */
+		get: operations['onboardingGet'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		/** Latch one or more onboarding flags (one-way only). */
+		patch: operations['onboardingPatch'];
+		trace?: never;
+	};
+	'/v1/devices': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Register an APNS / FCM device token. */
+		post: operations['deviceRegister'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/devices/command/{id}/result': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** App posts a device-RPC command's result (Apple Integration P0b). */
+		post: operations['deviceCommandResult'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/devices/{token}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Unregister a device token. */
+		delete: operations['deviceUnregister'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/account': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** GDPR right-to-erasure (HER-92). */
+		delete: operations['accountDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/billing/revenuecat-webhook': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** RevenueCat server-to-server webhook (HER-184). */
+		post: operations['billingRevenueCatWebhook'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/llm/chat': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Chat completion. Routes via TableModelRouter; BYO Hermes-aware. */
+		post: operations['llmChat'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/transcribe': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Speech-to-text (HER-203). Multipart audio upload. */
+		post: operations['llmTranscribe'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/tts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Text-to-speech (HER-204). Returns audio/mpeg. */
+		post: operations['llmTTS'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vision/embed': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Image embedding (HER-205). Returns a float vector. */
+		post: operations['llmVisionEmbed'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List memories for the authenticated user. */
+		get: operations['memoryList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/upsert': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Capture a memory (creates or updates by content hash). */
+		post: operations['memoryUpsert'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/search': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Semantic + lexical memory search. */
+		post: operations['memorySearch'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		/** Fetch a single memory. */
+		get: operations['memoryGet'];
+		put?: never;
+		post?: never;
+		/** Hard delete (does not archive). */
+		delete: operations['memoryDelete'];
+		options?: never;
+		head?: never;
+		/** Partial update. */
+		patch: operations['memoryPatch'];
+		trace?: never;
+	};
+	'/v1/memory/{id}/lineage': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		/** Trace a memory's source vault file + enrichment chain. */
+		get: operations['memoryLineage'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/{id}/provenance': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		/** Append-only creator and updater history for a memory. */
+		get: operations['memoryProvenance'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/{id}/review': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Mark a memory as explicitly reviewed now. */
+		post: operations['memoryReview'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/facets': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Provider, model, source, and date filter options. */
+		get: operations['memoryFacets'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/graph': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Derived second-brain graph for the current tenant (HER-235).
+		 * @description Nodes are memories and (optionally) wiki pages — one per text-like
+		 *     vault file. Edges are derived on read: wikilink (memory→source page
+		 *     lineage), tag, space (shared Space), semantic (pgvector cosine), and
+		 *     temporal (same-day proximity). No edges are persisted in v1.
+		 */
+		get: operations['memoryGraph'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/knowledge/graph': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Evidence-backed claim, entity, and event graph. */
+		get: operations['knowledgeGraph'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/knowledge/reason': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Run an evidence-backed reasoning query. */
+		post: operations['knowledgeReason'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/knowledge/reason/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Stream an evidence-backed reasoning query over SSE. */
+		post: operations['knowledgeReasonStream'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/knowledge/connections/explain': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Explain the strongest bounded paths between two knowledge nodes. */
+		post: operations['explainKnowledgeConnection'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/knowledge/edges/{id}/confirm': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Confirm a suggested connection. */
+		post: operations['confirmKnowledgeEdge'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/knowledge/edges/{id}/dismiss': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Dismiss a suggested connection without deleting its audit record. */
+		post: operations['dismissKnowledgeEdge'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/capture/safari': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Capture a URL with async OG / YouTube / X enrichment (HER-149). */
+		post: operations['captureSafari'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/query': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Natural-language semantic search across memories + vault. */
+		post: operations['query'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/query/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Streaming natural-language semantic query (SSE).
+		 * @description Returns `text/event-stream` — each event is a JSON-encoded
+		 *     `QueryStreamEvent` on a single SSE `data:` line.
+		 *
+		 *     Streams an answer in this order:
+		 *
+		 *     1. One `source` event per top-N retrieved memory hit (client may
+		 *        render source chips immediately).
+		 *     2. Many `token` events as the LLM produces output deltas.
+		 *     3. Optional `summary` event with the final concatenated answer.
+		 *     4. One `follow_ups` event with server-generated follow-up chips.
+		 *     5. One `done` event to terminate the stream.
+		 *
+		 *     On stream-level failures an `error` event is emitted in lieu of
+		 *     `done`. Clients should abort the read loop on either terminator.
+		 */
+		post: operations['queryStream'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/chat/inbox': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Primary Chats inbox summary list. */
+		get: operations['chatInbox'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/conversations': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List the caller's conversations, newest first (HER-37). */
+		get: operations['conversationList'];
+		put?: never;
+		/** Create a new chat conversation (HER-37). */
+		post: operations['conversationCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/conversations/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		/** Conversation detail with full message transcript (HER-37). */
+		get: operations['conversationGet'];
+		put?: never;
+		post?: never;
+		/** Delete a conversation and its messages (HER-37). */
+		delete: operations['conversationDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/conversations/{id}/messages/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Stream an assistant turn over SSE (HER-37).
+		 * @description Persists the user's message immediately, then streams the
+		 *     assistant reply as `QueryStreamEvent`s (`source` → `token`s →
+		 *     `follow_ups` → `done`). The assistant turn is persisted exactly
+		 *     once on `done`; mid-flight failures emit `error` and abort
+		 *     persistence.
+		 */
+		post: operations['conversationStreamReply'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/conversations/{id}/messages/prepare': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Persist a user turn and prepare grounded context for local inference. */
+		post: operations['conversationPrepareLocalReply'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/conversations/{id}/messages/commit': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Idempotently commit a locally generated assistant turn. */
+		post: operations['conversationCommitLocalReply'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/conversations/{id}/local-executions/{executionID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+				executionID: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Cancel an uncommitted prepared local execution. */
+		delete: operations['conversationCancelLocalReply'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/conversations/{id}/local-executions/{executionID}/tools': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+				executionID: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Invoke an allow-listed read-only tool for an active local execution. */
+		post: operations['localExecutionToolInvoke'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/local-sync': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Incrementally synchronize memories for an encrypted client cache. */
+		get: operations['localMemorySync'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memos': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List memos saved under memos/<date>/<slug>.md for the caller (HER-37). */
+		get: operations['memoList'];
+		put?: never;
+		/** Generate a memo (agent loop → markdown synthesis → vault save). */
+		post: operations['memoGenerate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/files': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List vault files. */
+		get: operations['vaultList'];
+		put?: never;
+		/**
+		 * Upload a vault file (markdown / image / arbitrary blob).
+		 * @description Raw-body upload. The relative path under `<rawRoot>/` is supplied via
+		 *     the `path` query param; the body bytes are written verbatim. The
+		 *     optional `space_id` query param associates the row with a Space the
+		 *     caller owns — used by the iOS Capture tab so first-tap captures land
+		 *     directly into the active Space without a separate move call.
+		 */
+		post: operations['vaultUpload'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/files/move': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Rename / move a vault file. */
+		post: operations['vaultMove'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/files/{path}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stream raw bytes for a single tenant-owned vault file (HER-105). */
+		get: operations['vaultRead'];
+		put?: never;
+		post?: never;
+		/** Delete a vault file by tenant-relative path. */
+		delete: operations['vaultDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/export': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stream the full per-tenant vault as a ZIP (HER-91). */
+		get: operations['vaultExport'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/create': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** HER-35 — initialize the tenant vault (folders, SOUL.md, default Spaces). Idempotent. */
+		post: operations['vaultCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/status': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** HER-35 — report whether the tenant vault has been initialized. */
+		get: operations['vaultStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory-compile': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Compile vault rows through the Hermes learning loop ("Sync & Learn").
+		 * @description Reads `vault_files` rows for the caller and runs the per-tenant Hermes
+		 *     agent loop over them. Three input modes:
+		 *
+		 *       * `vaultFileIds == null` (default) — compile every row where
+		 *         `processed_at` is null. This is the one-tap UX behind the iOS
+		 *         "Sync & Learn" button.
+		 *       * `vaultFileIds == [ids]` — compile exactly those rows (tenant-scoped).
+		 *       * `forceFullRecompile == true` — compile every row for the tenant,
+		 *         ignoring `processed_at` and any explicit IDs.
+		 *
+		 *     Tap-with-nothing-pending is a no-op success: `memoriesIngested: 0` and
+		 *     no side effects. First successful compile flips
+		 *     `OnboardingState.firstKBCompileCompleted` (wire-format field name
+		 *     preserved for backward compat) and emits the `kb_compiled` achievement
+		 *     event.
+		 *
+		 *     HER-240 / spec ticket #2 — renamed from `/v1/kb-compile`. The legacy
+		 *     path returns 308 Permanent Redirect to this one through one milestone
+		 *     for client-migration safety.
+		 */
+		post: operations['memoryCompile'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory-compile/pending': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Cheap count of vault rows with `processed_at` IS NULL (HER-293).
+		 * @description Drives the disabled state and microcopy of the iOS "Sync & Learn"
+		 *     button (HER-108). Returns `{ pendingFiles: 0 }` when nothing is
+		 *     pending so the client can disable the CTA instead of letting users
+		 *     tap into the empty `memoriesIngested: 0` no-op response.
+		 *
+		 *     Tenant-scoped via the standard auth middleware. Backed by a single
+		 *     indexed `COUNT(*)` against `vault_files` filtered by tenant + NULL
+		 *     `processed_at`, so the endpoint is cheap to poll on screen focus.
+		 *
+		 *     HER-240 / spec ticket #2 — renamed from `/v1/kb-compile/pending`.
+		 *     Legacy path 308-redirects to this one for one milestone.
+		 */
+		get: operations['memoryCompilePending'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Stage a batch of URLs into the import inbox ("Feed Your Brain").
+		 * @description Stages each http(s) URL as a vault file in the reserved `imported`
+		 *     Space (deduped by URL), tracked under a new import session. Follow with
+		 *     POST /v1/import/{id}/categorize, then /approve.
+		 */
+		post: operations['importLinks'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/import/bookmarks': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Stage links from a Netscape bookmarks HTML export.
+		 * @description Raw bookmarks HTML body (Safari / Chrome "Export Bookmarks"). Parses
+		 *     out http(s) links and stages them like POST /v1/import.
+		 */
+		post: operations['importBookmarks'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/import/files': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Open an import session over already-uploaded vault files.
+		 * @description For photos / documents / EventKit-rendered notes: the client first
+		 *     uploads each via POST /v1/vault/files, then registers the returned ids
+		 *     here so they flow through categorize → approve.
+		 */
+		post: operations['importFiles'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/import/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Import session status + items (with proposed Spaces). */
+		get: operations['importStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/import/{id}/categorize': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Run Smart Import LLM categorization; returns the proposal. */
+		post: operations['importCategorize'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/import/{id}/approve': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Apply the Space mapping — file items, enrich links, scoped compile. */
+		post: operations['importApprove'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ingestions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List recent multimodal ingestion batches. */
+		get: operations['ingestionList'];
+		put?: never;
+		/** Create a multimodal ingestion batch. */
+		post: operations['ingestionCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ingestion-sources/{token}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				token: string;
+			};
+			cookie?: never;
+		};
+		/** Stream a short-lived BYO Hermes source with optional byte ranges. */
+		get: operations['ingestionSourceDownload'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		/** Inspect short-lived BYO Hermes source metadata. */
+		head: operations['ingestionSourceHead'];
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ingestions/{batchID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get one ingestion batch and item progress. */
+		get: operations['ingestionDetail'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ingestions/{batchID}/events': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Stream durable ingestion progress and terminal events. */
+		get: operations['ingestionEvents'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ingestions/{batchID}/items/{itemID}/chunks/{index}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Upload one idempotent chunk (maximum 8 MiB). */
+		put: operations['ingestionUploadChunk'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ingestions/{batchID}/items/{itemID}/complete': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Assemble, validate, vault, and process a completed upload. */
+		post: operations['ingestionCompleteUpload'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ingestions/{batchID}/items/{itemID}/retry': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Retry a failed or capability-blocked item. */
+		post: operations['ingestionRetry'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ingestions/{batchID}/items/{itemID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Cancel an unfinished ingestion item and discard temporary chunks. */
+		delete: operations['ingestionCancelItem'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/plugins/catalog': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List first-party plugins available to install. */
+		get: operations['pluginCatalog'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/plugins/hermes-skills': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Read-only list of skills installed in the tenant's Hermes agent.
+		 * @description Proxies the tenant's Hermes `GET /v1/skills`. Returns catalog entries
+		 *     with `publisher: "Hermes"`. Empty when Hermes is unresolved/unreachable.
+		 */
+		get: operations['pluginHermesSkills'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/plugins/hermes-skills/install': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Install a Hermes Hub skill into the tenant's Hermes container.
+		 * @description Runs `hermes skills install <id>` inside the caller's per-tenant Hermes
+		 *     container (CLI-only upstream → docker exec). Returns the refreshed
+		 *     read-only list of installed skills. 409 if the tenant has no container.
+		 */
+		post: operations['pluginHermesSkillInstall'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/plugins/hermes-skills/{name}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/**
+		 * Uninstall a skill from the tenant's Hermes container.
+		 * @description Runs `hermes skills uninstall <name>` inside the caller's container.
+		 *     Returns the refreshed read-only list of installed skills.
+		 */
+		delete: operations['pluginHermesSkillUninstall'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/plugins/installs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List this tenant's plugin installs. */
+		get: operations['pluginInstalls'];
+		put?: never;
+		/**
+		 * Install a plugin with its config (re-installing replaces config).
+		 * @description Validates `config` against the catalog entry's fields; secret values are
+		 *     sealed at rest and never echoed (responses carry `hasConfig` only).
+		 *     Premium plugins require the pro/ultimate tier → 402 otherwise.
+		 */
+		post: operations['pluginInstall'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/plugins/installs/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Uninstall a plugin. */
+		delete: operations['pluginUninstall'];
+		options?: never;
+		head?: never;
+		/** Update an install's config and/or enable-disable it. */
+		patch: operations['pluginUpdateInstall'];
+		trace?: never;
+	};
+	'/v1/plugins/installs/{id}/sync': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Run a connector install now — stages its items into the import inbox.
+		 * @description Connector capability only. Returns a standard import session id; follow
+		 *     with POST /v1/import/{id}/categorize then /approve to file + compile.
+		 */
+		post: operations['pluginSync'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/plugins': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Browse published marketplace plugins. */
+		get: operations['marketplaceList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/plugins/{slug}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Get a published marketplace listing. */
+		get: operations['marketplaceDetail'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/plugins/{slug}/reviews': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['marketplaceReviews'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/plugins/{slug}/rating': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Create or replace the caller's verified-install rating. */
+		put: operations['marketplaceRate'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/plugins/{slug}/install': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Install an approved immutable version with explicit permission grants. */
+		post: operations['marketplaceInstall'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/plugins/{slug}/upgrade': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Upgrade an installed plugin with an optimistic version lock and renewed permission consent. */
+		post: operations['marketplaceUpgrade'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/plugins/{slug}/tools/{toolName}/run': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Execute an installed approved WASM tool in the isolated runner. */
+		post: operations['marketplaceRunTool'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/publisher/apply': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['marketplacePublisherApply'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/publisher': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['marketplacePublisherGet'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/publisher/plugins': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['marketplacePublisherCreatePlugin'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/publisher/plugins/{slug}/versions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['marketplacePublisherCreateVersion'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/publisher/plugins/{slug}/artifacts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Upload a WASM module into the immutable content-addressed artifact store. */
+		post: operations['marketplacePublisherUploadArtifact'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/publisher/plugins/{slug}/versions/{versionID}/submit': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['marketplacePublisherSubmitVersion'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/publisher/submissions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['marketplacePublisherSubmissions'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/admin/submissions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['marketplaceAdminSubmissions'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/admin/publishers': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['marketplaceAdminPublishers'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/admin/submissions/{submissionID}/decision': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['marketplaceAdminDecision'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/admin/publishers/{publisherID}/decision': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['marketplaceAdminPublisherDecision'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/marketplace/admin/versions/{versionID}/revoke': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['marketplaceAdminRevokeVersion'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/kb-compile': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Deprecated. Use POST /v1/memory-compile.
+		 * @deprecated
+		 * @description Returns 308 Permanent Redirect to `/v1/memory-compile`. Kept one
+		 *     milestone after the rename for client-migration safety. Will be
+		 *     removed once telemetry shows zero callers remaining.
+		 */
+		post: operations['kbCompileLegacy'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/kb-compile/pending': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Deprecated. Use GET /v1/memory-compile/pending.
+		 * @deprecated
+		 * @description Returns 308 Permanent Redirect to `/v1/memory-compile/pending`.
+		 *     Kept one milestone after the rename for client-migration safety.
+		 */
+		get: operations['kbCompilePendingLegacy'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/spaces': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List spaces (user-defined organising folders). */
+		get: operations['spacesList'];
+		put?: never;
+		/** Create a space. */
+		post: operations['spacesCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/spaces/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		/** Get one space. */
+		get: operations['spacesGet'];
+		/** Update a space. */
+		put: operations['spacesUpdate'];
+		post?: never;
+		/** Delete a space. */
+		delete: operations['spacesDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/soul': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Read SOUL.md (HER-85). */
+		get: operations['soulGet'];
+		/** Write SOUL.md (full document replace). */
+		put: operations['soulPut'];
+		post?: never;
+		/** Reset SOUL.md to the bootstrap template. */
+		delete: operations['soulDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/soul/compose': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Compose a SOUL.md from structured agent traits.
+		 * @description Renders the onboarding quiz answers into the canonical template (locked core covenant + editable sections) and persists it, unless `dry_run: true` is set, in which case the composition is returned without being written.
+		 */
+		post: operations['composeSoul'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/achievements': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Full achievements catalog joined to per-tenant progress. */
+		get: operations['achievementsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/achievements/recent': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Recently unlocked achievements. */
+		get: operations['achievementsRecent'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/health': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Read ingested health events (HER-202). */
+		get: operations['healthRead'];
+		put?: never;
+		/** Ingest health events (Apple Health / Withings / manual). */
+		post: operations['healthIngest'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/health/daily': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Per-day aggregation window for a single event type (HER-118 sparkline source).
+		 * @description Returns a fixed-length chronological window of daily aggregates for the
+		 *     given `type`. Sum aggregation for accumulating metrics (`steps`,
+		 *     `active_energy`, `mindful_minutes`, `sleep_session`); average for
+		 *     instantaneous metrics (`hr_bpm`, `hrv_ms`, `weight_kg`, `blood_oxygen`,
+		 *     etc.). Gap-days are returned with `value: 0, sampleCount: 0` so the
+		 *     client can render sparklines without local bucketing or gap-fill logic.
+		 */
+		get: operations['healthDaily'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/skills/slash': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Dispatch a chat slash command to a skill or built-in service. */
+		post: operations['skillsSlash'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/skills/{name}/run': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Manually trigger a skill run. */
+		post: operations['skillsRun'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/ws': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Per-tenant WebSocket upgrade (broadcast channel). */
+		get: operations['wsUpgrade'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/hermes-profiles/health': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Hermes-profile reconciliation health snapshot. */
+		get: operations['adminHermesProfilesHealth'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/hermes-profiles/reconcile': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Force-run the reconciler pass. */
+		post: operations['adminHermesProfilesReconcile'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/hermes-profiles/reap-orphans': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Delete profile.json files with no matching user row. */
+		post: operations['adminHermesProfilesReap'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/admin/llm/health': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Provider-registry health (per-provider 2xx/last-error). */
+		get: operations['adminLLMHealth'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/health/correlate': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Run the health-correlation engine across all tenants. */
+		post: operations['adminHealthCorrelateAll'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/health/correlate/{userID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Run health correlation for a single tenant. */
+		post: operations['adminHealthCorrelateOne'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/memory/recompute': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Recompute memory scores for all tenants. */
+		post: operations['adminMemoryRecomputeAll'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/memory/recompute/{userID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Recompute memory scores for one tenant. */
+		post: operations['adminMemoryRecomputeOne'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/memory/prune': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Run memory pruning across all tenants. */
+		post: operations['adminMemoryPruneAll'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/memory/prune/{userID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Prune memories for one tenant. */
+		post: operations['adminMemoryPruneOne'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/users/{userID}/tier-override': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Override a user's billing tier (support / TestFlight). */
+		put: operations['adminTierOverride'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/reminders': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List the caller's reminders.
+		 * @description Returns pending and fired reminders for the authed tenant, newest
+		 *     `fireAt` first. Firing is server-side (ReminderScheduler); a fired
+		 *     one-shot reminder carries a non-null `firedAt`.
+		 */
+		get: operations['remindersList'];
+		put?: never;
+		/**
+		 * Create a reminder.
+		 * @description `fireAt` is the first delivery time. Set `recurrenceCron` (a 5-field
+		 *     cron expression) for a recurring reminder; omit it for one-shot.
+		 */
+		post: operations['remindersCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/reminders/detect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Classify a chat message for reminder intent (HER-55). */
+		post: operations['remindersDetect'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/reminders/sync': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Ingest Apple Reminders (EventKit) selective-sync deltas.
+		 * @description Batch-upserts the iOS client's EventKit reminder deltas into the
+		 *     server-side `apple_reminders` cache (DISTINCT from the app-scheduled
+		 *     `reminders` table). Upsert key is `(tenant_id, externalID)` where
+		 *     `externalID` is the EventKit `calendarItemIdentifier`; last-writer-wins
+		 *     on `remoteUpdatedAt` keeps overlapping pushes idempotent. Consent-gated
+		 *     on the `reminders` Apple data domain. The persisted cache backs the
+		 *     Hermes `reminders_list` tool (device-RPC stays as a fallback).
+		 */
+		post: operations['appleRemindersSync'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/reminders/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Delete a reminder. */
+		delete: operations['remindersDelete'];
+		options?: never;
+		head?: never;
+		/**
+		 * Update a reminder.
+		 * @description Any unset field is left unchanged. Editing `fireAt` re-arms a
+		 *     reminder that had already fired.
+		 */
+		patch: operations['remindersPatch'];
+		trace?: never;
+	};
+	'/v1/calendar/status': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Google Calendar connection state.
+		 * @description Reports whether the authed tenant has a connected Google Calendar,
+		 *     the account email, and the last successful sync time. `needsReauth`
+		 *     is true when the stored refresh token was rejected (revoked / expired)
+		 *     — the client should prompt a reconnect.
+		 */
+		get: operations['calendarStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/calendar/connect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Begin the Google Calendar OAuth flow.
+		 * @description Returns the Google consent URL. The client opens it in an in-app
+		 *     browser session (ASWebAuthenticationSession, scheme `luminavault`).
+		 *     Google redirects to the server callback, which exchanges the code and
+		 *     hands back to the app via `luminavault://oauth/google-calendar`.
+		 */
+		post: operations['calendarConnect'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/calendar/disconnect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Disconnect Google Calendar.
+		 * @description Revokes the grant at Google (best-effort), deletes the stored tokens,
+		 *     and purges this tenant's cached Google calendar events.
+		 */
+		post: operations['calendarDisconnect'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/calendar/events': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Upcoming cached calendar events.
+		 * @description Returns the tenant's non-cancelled events ending at or after now,
+		 *     soonest first, from the local sync cache (window −7d…+30d).
+		 */
+		get: operations['calendarEvents'];
+		put?: never;
+		/**
+		 * Create a calendar event.
+		 * @description Creates an event on the user's Google calendar (the app's explicit
+		 *     "Add to Calendar" action), caches it, and returns it.
+		 */
+		post: operations['calendarCreateEvent'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/calendar/oauth/callback': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Google OAuth redirect target (public).
+		 * @description Hit by the user's browser when Google redirects after consent. The
+		 *     server exchanges the `code`, stores tokens, kicks an initial sync, and
+		 *     303-redirects to the app via `luminavault://oauth/google-calendar`.
+		 *     Unauthenticated — correlation + CSRF protection come from `state`.
+		 */
+		get: operations['calendarOAuthCallback'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/projects': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List the caller's projects.
+		 * @description Projects group note-todos. Each carries a live `todoCount`.
+		 */
+		get: operations['projectsList'];
+		put?: never;
+		/** Create a project. */
+		post: operations['projectsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/projects/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Delete a project. Note-todos that referenced it become unfiled. */
+		delete: operations['projectsDelete'];
+		options?: never;
+		head?: never;
+		/** Update a project (name / description / archived). */
+		patch: operations['projectsPatch'];
+		trace?: never;
+	};
+	'/v1/todos': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List the caller's todos (open first, then by soonest due).
+		 * @description A todo is a vault note whose `metadata.isTodo` is true; this API and
+		 *     the note browser are two views of the same store.
+		 */
+		get: operations['todosList'];
+		put?: never;
+		/** Create a standalone todo (stored as a markdown todo-note). */
+		post: operations['todosCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/todos/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Delete a todo (soft-deletes the note, cascades its recall memory). */
+		delete: operations['todosDelete'];
+		options?: never;
+		head?: never;
+		/** Toggle done / edit title, due date, or project. */
+		patch: operations['todosPatch'];
+		trace?: never;
+	};
+	'/v1/profiles': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List the caller's Hermes personas.
+		 * @description Returns every persona owned by the authed tenant plus the slug
+		 *     of the row currently flagged as default (`activeSlug`). The
+		 *     default persona is the one used when a chat request omits
+		 *     `X-Hermes-Profile`.
+		 */
+		get: operations['profilesList'];
+		put?: never;
+		/**
+		 * Create a new Hermes persona.
+		 * @description Slug must match `^[a-z0-9][a-z0-9-]{0,31}$`. `systemPrompt` is
+		 *     used verbatim as the persona's seed system prompt unless
+		 *     `templateSlug` is also set, in which case the template body
+		 *     wins (templates: `personal-assistant`, `stocks-tracker`,
+		 *     `news-curator`, `tv-and-movies`, `tech-and-programming`).
+		 *     First persona for a tenant is auto-flagged as default.
+		 */
+		post: operations['profilesCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/profiles/{slug}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		/** Get a single persona by slug. */
+		get: operations['profilesGet'];
+		put?: never;
+		post?: never;
+		/** Delete a non-default persona. */
+		delete: operations['profilesDelete'];
+		options?: never;
+		head?: never;
+		/**
+		 * Update a persona's label / system prompt / enabled skills.
+		 * @description Slug and default flag are immutable here; use
+		 *     `POST /v1/profiles/{slug}/activate` to switch the default.
+		 *     Any unset field is left unchanged.
+		 */
+		patch: operations['profilesPatch'];
+		trace?: never;
+	};
+	'/v1/profiles/{slug}/activate': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Set this persona as the tenant's default.
+		 * @description Atomically clears the prior default and flags this slug.
+		 *     Subsequent chat requests with no `X-Hermes-Profile` header
+		 *     will resolve to this slug. Idempotent: activating the
+		 *     already-default persona is a no-op.
+		 */
+		post: operations['profilesActivate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/system/hermes/version': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Current central Hermes image + available-update info. */
+		get: operations['systemHermesVersion'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/system/hermes/update': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Start a Hermes self-update (detached, blue-green). */
+		post: operations['systemHermesUpdateStart'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/system/hermes/update/current': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Most recent in-flight (or last) update job, for reconnect. */
+		get: operations['systemHermesUpdateCurrent'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/system/hermes/update/{jobID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Full status snapshot for one update job (poll fallback). */
+		get: operations['systemHermesUpdateStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/system/hermes/update/{jobID}/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * SSE stream of HermesUpdateEvent for one job.
+		 * @description `text/event-stream`; each `data:` line is one JSON-encoded `HermesUpdateEvent` (discriminated by `type`), blank-line terminated.
+		 */
+		get: operations['systemHermesUpdateStream'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/system/hermes/update/{jobID}/rollback': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Manually roll a failed update back to its previous version. */
+		post: operations['systemHermesUpdateRollback'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/system/hermes/reprovision': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Bulk-reprovision all per-tenant Hermes containers onto the current image.
+		 * @description Force-removes then re-creates every per-tenant Hermes container, re-seeding `config.yaml` from the latest template. The per-tenant data volume (memory DB + auth.json) is bind-mounted and untouched, so no data is lost. Idempotent. Does NOT run a central blue-green update.
+		 */
+		post: operations['systemHermesReprovision'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/boards': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List all boards for the authenticated tenant. */
+		get: operations['boardsList'];
+		put?: never;
+		/** Create a new board. */
+		post: operations['boardsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/boards/{boardID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Fetch a single board with all its columns and cards. */
+		get: operations['boardsGet'];
+		put?: never;
+		post?: never;
+		/** Delete a board and all its columns and cards. */
+		delete: operations['boardsDelete'];
+		options?: never;
+		head?: never;
+		/** Update board title and/or archived flag. */
+		patch: operations['boardsPatch'];
+		trace?: never;
+	};
+	'/v1/boards/{boardID}/version': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Fetch only the current version counter for a board (cheap poll / ETag alternative). */
+		get: operations['boardsVersion'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/boards/{boardID}/columns': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Append a new column to the board. */
+		post: operations['columnsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/boards/{boardID}/columns/{columnID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Delete a column and all its cards. */
+		delete: operations['columnsDelete'];
+		options?: never;
+		head?: never;
+		/** Rename a column. */
+		patch: operations['columnsPatch'];
+		trace?: never;
+	};
+	'/v1/boards/{boardID}/columns/reorder': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Reorder a column relative to its siblings using fractional-index ranks. */
+		post: operations['columnsReorder'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/boards/{boardID}/cards': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Create a card in the specified column. */
+		post: operations['cardsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/cards/{cardID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Delete a card. */
+		delete: operations['cardsDelete'];
+		options?: never;
+		head?: never;
+		/** Update card fields (title, body, priority, dueAt). */
+		patch: operations['cardsPatch'];
+		trace?: never;
+	};
+	'/v1/cards/{cardID}/move': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Move a card to a different column and/or position using fractional-index ranks. */
+		post: operations['cardsMove'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['teamsList'];
+		put?: never;
+		post: operations['teamsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams/{teamID}/vaults': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		get: operations['teamVaultsList'];
+		put?: never;
+		post: operations['teamVaultsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams/{teamID}/invitations': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		get: operations['teamInvitationsList'];
+		put?: never;
+		post: operations['teamInvitationsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams/{teamID}/invitations/{invitationID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+				invitationID: components['parameters']['InvitationID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		delete: operations['teamInvitationsRevoke'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams/{teamID}/invitations/{invitationID}/resend': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+				invitationID: components['parameters']['InvitationID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['teamInvitationsResend'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams/{teamID}/owner': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put: operations['teamsTransferOwner'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams/{teamID}/archive': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['teamsArchive'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams/{teamID}/restore': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['teamsRestore'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/teams/{teamID}/leave': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['teamsLeave'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vaults': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['vaultsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vaults/{vaultID}/members': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+			};
+			cookie?: never;
+		};
+		get: operations['vaultMembersList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vaults/{vaultID}/members/{userID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+				userID: components['parameters']['UserID'];
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put: operations['vaultMembersUpdate'];
+		post?: never;
+		delete: operations['vaultMembersRemove'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vaults/{vaultID}/activity': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+			};
+			cookie?: never;
+		};
+		get: operations['vaultActivityList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vaults/{vaultID}/activity/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+			};
+			cookie?: never;
+		};
+		get: operations['vaultActivityStream'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/team-invitations/{token}/accept': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post: operations['teamInvitationsAccept'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        ErrorEnvelope: {
-            error: string;
-            message?: string;
-        };
-        HermesVersionInfo: {
-            currentRef: string;
-            currentDigest?: string | null;
-            currentLabel: string;
-            availableLabel?: string | null;
-            updateAvailable: boolean;
-            /** Format: date-time */
-            lastUpdatedAt?: string | null;
-        };
-        StartHermesUpdateRequest: {
-            /** @description Release-channel tag to pull; defaults to the server's channel. */
-            targetTag?: string | null;
-        };
-        StartHermesUpdateResponse: {
-            /** Format: uuid */
-            jobID: string;
-            state: components["schemas"]["HermesUpdateJobState"];
-        };
-        /** @enum {string} */
-        HermesUpdateJobState: "running" | "succeeded" | "failed" | "rolledBack";
-        /** @enum {string} */
-        HermesUpdateStepID: "preflight" | "pullImage" | "verifyImage" | "snapshotCurrent" | "swapCentral" | "healthCheckCentral" | "reprovisionTenants" | "verifyTenants" | "promote" | "rollback";
-        /** @enum {string} */
-        HermesUpdateStepState: "pending" | "running" | "succeeded" | "failed" | "skipped";
-        HermesUpdateStep: {
-            id: components["schemas"]["HermesUpdateStepID"];
-            state: components["schemas"]["HermesUpdateStepState"];
-            detail?: string | null;
-            /** Format: date-time */
-            startedAt?: string | null;
-            /** Format: date-time */
-            finishedAt?: string | null;
-        };
-        HermesUpdateJobStatus: {
-            /** Format: uuid */
-            jobID: string;
-            state: components["schemas"]["HermesUpdateJobState"];
-            steps: components["schemas"]["HermesUpdateStep"][];
-            fromVersion?: string | null;
-            toVersion?: string | null;
-            errorMessage?: string | null;
-            /** Format: date-time */
-            startedAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        /** @description SSE frame discriminated by `type`. `payload` shape depends on `type`: step→HermesUpdateStep, status→HermesUpdateJobState string, done→HermesUpdateJobStatus, error→string. */
-        HermesUpdateEvent: {
-            /** @enum {string} */
-            type: "step" | "status" | "done" | "error";
-            payload?: unknown;
-        };
-        UpstreamError: {
-            error: {
-                /**
-                 * @description Machine-readable reason code. Stable; clients localize via this.
-                 * @enum {string}
-                 */
-                code: "upstream_timeout" | "upstream_unreachable" | "upstream_rejected" | "upstream_error" | "rate_limit" | "credit_exhausted" | "network" | "no_providers";
-                /** @description Human-readable explanation safe to display. */
-                message: string;
-                /**
-                 * Format: int32
-                 * @description Optional client hint for retry delay in milliseconds.
-                 */
-                retry_after_ms?: number;
-            };
-        };
-        RegisterRequest: {
-            /** Format: email */
-            email: string;
-            username: string;
-            password: string;
-        };
-        LoginRequest: {
-            /** Format: email */
-            email: string;
-            password: string;
-        };
-        RefreshRequest: {
-            refreshToken: string;
-        };
-        AuthResponse: {
-            accessToken: string;
-            refreshToken?: string;
-            expiresIn?: number;
-            /** Format: uuid */
-            userId: string;
-            username?: string;
-            /** Format: email */
-            email?: string;
-            /** @description HER-35 — false until `POST /v1/vault/create` runs; clients gate the "Create My Vault" screen on this flag. */
-            vaultInitialized: boolean;
-        };
-        EmailOnlyRequest: {
-            /** Format: email */
-            email: string;
-        };
-        EmailConfirmRequest: {
-            code: string;
-        };
-        ResetPasswordRequest: {
-            /** Format: email */
-            email: string;
-            code: string;
-            newPassword: string;
-        };
-        MFAVerifyRequest: {
-            challengeId: string;
-            code: string;
-        };
-        MFAResendRequest: {
-            challengeId: string;
-        };
-        OAuthIDTokenRequest: {
-            idToken: string;
-        };
-        OAuthAccessTokenRequest: {
-            accessToken: string;
-        };
-        PhoneStartRequest: {
-            phoneE164: string;
-        };
-        PhoneVerifyRequest: {
-            phoneE164: string;
-            code: string;
-        };
-        EmailMagicVerifyRequest: {
-            /** Format: email */
-            email: string;
-            code: string;
-        };
-        WebAuthnBeginRegistrationRequest: {
-            username: string;
-            displayName?: string | null;
-        };
-        WebAuthnAuthOptionsRequest: {
-            username: string;
-        };
-        /**
-         * @description Opaque PublicKeyCredentialCreationOptions / RequestOptions JSON
-         *     as returned by the WebAuthn relying-party library. Forwarded
-         *     verbatim to the iOS / browser WebAuthn API.
-         */
-        WebAuthnOptions: {
-            [key: string]: unknown;
-        };
-        /**
-         * @description Browser/iOS-returned PublicKeyCredential JSON. Forwarded verbatim
-         *     to the relying-party library for verification.
-         */
-        WebAuthnFinish: {
-            [key: string]: unknown;
-        };
-        WebAuthnFinishRegistrationResponse: {
-            /** @description Base64url credential ID. */
-            credentialID: string;
-        };
-        WebAuthnCredentialSummary: {
-            /** @description Base64url credential ID. */
-            id: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            lastUsedAt?: string | null;
-            nickname?: string | null;
-        };
-        WebAuthnCredentialListResponse: {
-            credentials: components["schemas"]["WebAuthnCredentialSummary"][];
-        };
-        MeResponse: {
-            /** Format: uuid */
-            userId: string;
-            /** Format: email */
-            email: string;
-            username: string;
-            isVerified: boolean;
-            /** @description Enables authenticated marketplace moderation UI. */
-            isAdmin: boolean;
-            privacyNoCNOrigin?: boolean;
-            contextRouting?: boolean;
-            /**
-             * @description HER-274 — gates the chat auto-save-link post-processor. When
-             *     `true` (default), URLs detected in chat prompts and replies
-             *     are auto-captured to the vault and surfaced as `link_saved`
-             *     SSE events.
-             */
-            autoSaveLinks?: boolean;
-            /**
-             * @description Mnemosyne default-memory toggle for the tenant's managed Hermes.
-             *     When `true` (default), Mnemosyne is the memory layer and Hermes'
-             *     native file memory is disabled; when `false`, Hermes falls back to
-             *     its built-in file memory. Applied on the container's next restart.
-             */
-            mnemosyneEnabled?: boolean;
-        };
-        UpdatePrivacyRequest: {
-            privacyNoCNOrigin?: boolean;
-            contextRouting?: boolean;
-            /** @description HER-274 — opt out of the chat auto-save-link behavior. */
-            autoSaveLinks?: boolean;
-            /**
-             * @description Toggle Mnemosyne as the tenant's default memory layer. `false`
-             *     falls back to Hermes' native file memory; applied on next restart.
-             */
-            mnemosyneEnabled?: boolean;
-        };
-        MeBillingResponse: {
-            /** @enum {string} */
-            tier: "trial" | "pro" | "ultimate" | "lapsed" | "archived";
-            /** Format: date-time */
-            tierExpiresAt?: string;
-            tierOverride: string;
-            inTrial: boolean;
-            daysRemaining: number;
-            enforcementEnabled: boolean;
-        };
-        /** @description Widget + daily-review digest (HER-206). */
-        MeTodayResponse: {
-            /** Format: date */
-            date?: string;
-            memories?: components["schemas"]["MemoryDTO"][];
-            achievements?: components["schemas"]["AchievementDTO"][];
-            soulExcerpt?: string;
-            suggestedActions?: string[];
-        };
-        /** @enum {string} */
-        SkillSource: "builtin" | "vault";
-        /** @enum {string} */
-        SkillRunStatus: "pending" | "running" | "success" | "error";
-        /** @enum {string} */
-        SkillCapability: "low" | "medium" | "high";
-        /** @enum {string} */
-        APNSCategory: "chat" | "nudge" | "digest";
-        SkillDTO: {
-            id: string;
-            source: components["schemas"]["SkillSource"];
-            name: string;
-            title: string;
-            descriptionText: string;
-            capability: components["schemas"]["SkillCapability"];
-            schedule?: string;
-            scheduleOverride?: string;
-            enabled: boolean;
-            /** Format: date-time */
-            lastRunAt?: string;
-            lastStatus?: components["schemas"]["SkillRunStatus"];
-            lastError?: string;
-            dailyRunCount: number;
-            dailyRunCap: number;
-            apnsCategory?: components["schemas"]["APNSCategory"];
-            bodyExcerpt: string;
-        };
-        SkillListResponse: {
-            skills: components["schemas"]["SkillDTO"][];
-        };
-        SkillRunDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            startedAt: string;
-            /** Format: date-time */
-            endedAt?: string;
-            status: components["schemas"]["SkillRunStatus"];
-            error?: string;
-            modelUsed?: string;
-            mtokIn?: number;
-            mtokOut?: number;
-            /** @description Lumina Jobs P1 — the run's rendered Markdown output, shown as the job result on iOS. */
-            markdown?: string;
-            /** @description Lumina Jobs P2 — structured native-render blocks; client renders these instead of markdown when present. */
-            blocks?: components["schemas"]["LuminaBlock"][];
-        };
-        /** @description Flat discriminated union (type + optional typed fields). Unknown types render a client-side fallback. */
-        LuminaBlock: {
-            /** @description heading|paragraph|markdown|statCard|lineChart|barChart|list|table|badge|keyValue|quote|image|divider */
-            type: string;
-            text?: string;
-            level?: number;
-            label?: string;
-            value?: string;
-            delta?: string;
-            trend?: string;
-            items?: string[];
-            columns?: string[];
-            rows?: string[][];
-            url?: string;
-            series?: {
-                name: string;
-                points: {
-                    x: string;
-                    y: number;
-                }[];
-            }[];
-            pairs?: {
-                key: string;
-                value: string;
-            }[];
-        };
-        /** @enum {string} */
-        AppleDataDomain: "health" | "calendar" | "reminders" | "photos" | "location" | "files";
-        AppleConsentDTO: {
-            domain: components["schemas"]["AppleDataDomain"];
-            allowed: boolean;
-            allowWrites: boolean;
-            /** Format: date-time */
-            lastSyncAt?: string;
-        };
-        AppleConsentResponse: {
-            consents: components["schemas"]["AppleConsentDTO"][];
-        };
-        AppleConsentUpdateRequest: {
-            domain: components["schemas"]["AppleDataDomain"];
-            allowed: boolean;
-            allowWrites?: boolean;
-        };
-        /** @description One photo's derived data. PRIVACY: OCR text + scene tags + metadata only — never pixels. */
-        PhotoIndexInput: {
-            /** @description PHAsset localIdentifier — the upsert key. */
-            assetLocalID: string;
-            /** Format: date-time */
-            takenAt?: string;
-            isScreenshot: boolean;
-            /** @description On-device VNRecognizeTextRequest output. */
-            ocrText?: string;
-            /** @description On-device VNClassifyImageRequest labels. */
-            sceneTags?: string[];
-        };
-        PhotoIndexSyncRequest: {
-            items: components["schemas"]["PhotoIndexInput"][];
-        };
-        AppleCalendarEventInput: {
-            /** @description EventKit eventIdentifier — upsert key. */
-            externalID: string;
-            calendarID?: string;
-            title: string;
-            notes?: string;
-            location?: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            allDay: boolean;
-            /** @description "confirmed" | "cancelled"; cancelled rows are tombstoned. */
-            status?: string;
-            organizer?: string;
-            /**
-             * Format: date-time
-             * @description EventKit lastModifiedDate — drives last-writer-wins.
-             */
-            remoteUpdatedAt?: string;
-        };
-        AppleCalendarSyncRequest: {
-            events: components["schemas"]["AppleCalendarEventInput"][];
-        };
-        /** @description Apple Integration P0b — result of a server→device command. */
-        DeviceCommandResult: {
-            /** Format: uuid */
-            id: string;
-            ok: boolean;
-            payload?: {
-                [key: string]: string;
-            };
-            error?: string;
-        };
-        /** @description Lumina Jobs P3 — recurring-job intent classification result. */
-        JobProposalDTO: {
-            isJob: boolean;
-            title?: string;
-            cron?: string;
-            scheduleHuman?: string;
-            domain?: string;
-            spec?: string;
-        };
-        /** @description Lumina Jobs P3 — create a scheduled job (a vault cron skill). */
-        JobCreateRequest: {
-            title: string;
-            cron: string;
-            domain?: string;
-            spec: string;
-            /** Format: uuid */
-            spaceId?: string;
-        };
-        /** @enum {string} */
-        WorkflowTriggerKind: "manual" | "chat" | "schedule" | "webhook";
-        /** @enum {string} */
-        WorkflowNodeKind: "trigger" | "llm" | "skill" | "memorySearch" | "memoryWrite" | "template" | "condition" | "approval" | "parallel" | "forEach" | "whileLoop" | "output";
-        /** @enum {string} */
-        WorkflowRunStatus: "queued" | "running" | "waitingForApproval" | "succeeded" | "failed" | "cancelled" | "timedOut";
-        /** @enum {string} */
-        WorkflowNodeRunStatus: "pending" | "running" | "waitingForApproval" | "succeeded" | "failed" | "skipped" | "cancelled";
-        StringMap: {
-            [key: string]: string;
-        };
-        WorkflowNodeDTO: {
-            /** Format: uuid */
-            id: string;
-            kind: components["schemas"]["WorkflowNodeKind"];
-            name: string;
-            /** Format: double */
-            x: number;
-            /** Format: double */
-            y: number;
-            configuration: components["schemas"]["StringMap"];
-        };
-        WorkflowEdgeDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            sourceNodeID: string;
-            sourcePort: string;
-            /** Format: uuid */
-            targetNodeID: string;
-            targetPort: string;
-        };
-        WorkflowDefinitionDTO: {
-            trigger: components["schemas"]["WorkflowTriggerKind"];
-            triggerConfiguration: components["schemas"]["StringMap"];
-            nodes: components["schemas"]["WorkflowNodeDTO"][];
-            edges: components["schemas"]["WorkflowEdgeDTO"][];
-        };
-        WorkflowSummaryDTO: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            descriptionText?: string;
-            enabled: boolean;
-            trigger: components["schemas"]["WorkflowTriggerKind"];
-            draftRevision: number;
-            publishedVersion?: number;
-            lastRunStatus?: components["schemas"]["WorkflowRunStatus"];
-            /** Format: date-time */
-            lastRunAt?: string;
-            pendingApprovalCount: number;
-            isLegacyJob: boolean;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        WorkflowDetailDTO: {
-            workflow: components["schemas"]["WorkflowSummaryDTO"];
-            definition: components["schemas"]["WorkflowDefinitionDTO"];
-        };
-        WorkflowListResponse: {
-            workflows: components["schemas"]["WorkflowSummaryDTO"][];
-        };
-        WorkflowCreateRequest: {
-            name: string;
-            descriptionText?: string;
-            definition: components["schemas"]["WorkflowDefinitionDTO"];
-        };
-        WorkflowDraftUpdateRequest: {
-            name?: string;
-            descriptionText?: string;
-            enabled?: boolean;
-            expectedRevision: number;
-            definition: components["schemas"]["WorkflowDefinitionDTO"];
-        };
-        WorkflowRunRequest: {
-            input: components["schemas"]["StringMap"];
-            /** Format: uuid */
-            conversationID?: string;
-        };
-        WorkflowNodeRunDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            nodeID: string;
-            nodeName: string;
-            status: components["schemas"]["WorkflowNodeRunStatus"];
-            attempt: number;
-            /** Format: date-time */
-            startedAt?: string;
-            /** Format: date-time */
-            endedAt?: string;
-            outputPreview?: string;
-            error?: string;
-        };
-        WorkflowRunDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            workflowID: string;
-            workflowName: string;
-            version: number;
-            status: components["schemas"]["WorkflowRunStatus"];
-            trigger: components["schemas"]["WorkflowTriggerKind"];
-            /** Format: date-time */
-            startedAt?: string;
-            /** Format: date-time */
-            endedAt?: string;
-            /** Format: date-time */
-            createdAt: string;
-            error?: string;
-            nodeRuns: components["schemas"]["WorkflowNodeRunDTO"][];
-        };
-        WorkflowRunsResponse: {
-            runs: components["schemas"]["WorkflowRunDTO"][];
-        };
-        WorkflowApprovalDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            runID: string;
-            /** Format: uuid */
-            workflowID: string;
-            workflowName: string;
-            /** Format: uuid */
-            nodeID: string;
-            title: string;
-            message?: string;
-            /** Format: date-time */
-            expiresAt: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        WorkflowApprovalsResponse: {
-            approvals: components["schemas"]["WorkflowApprovalDTO"][];
-        };
-        WorkflowApprovalDecisionRequest: {
-            approved: boolean;
-            note?: string;
-        };
-        WorkflowWebhookCredentialDTO: {
-            /** Format: uuid */
-            hookID: string;
-            path: string;
-            /** @description Write-only secret returned once. */
-            secret: string;
-        };
-        SkillSparklinePoint: {
-            /** Format: date-time */
-            day: string;
-            count: number;
-        };
-        SkillRunsResponse: {
-            runs: components["schemas"]["SkillRunDTO"][];
-            sparkline: components["schemas"]["SkillSparklinePoint"][];
-            nextCursor?: string;
-        };
-        SkillPatchRequest: {
-            enabled?: boolean;
-            scheduleOverride?: string;
-            apnsCategory?: components["schemas"]["APNSCategory"];
-        };
-        /** @enum {string} */
-        SkillOutputKind: "daily_brief" | "weekly_memo" | "correlation_insight" | "capture_enriched" | "pattern_finding" | "contradiction_finding" | "generic";
-        SkillOutputDTO: {
-            /** Format: uuid */
-            id: string;
-            skillName: string;
-            source: components["schemas"]["SkillSource"];
-            kind: components["schemas"]["SkillOutputKind"];
-            headline: string;
-            body: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: uuid */
-            memoryID?: string;
-            /** Format: uuid */
-            memoID?: string;
-            vaultFilePath?: string;
-        };
-        SkillOutputListResponse: {
-            outputs: components["schemas"]["SkillOutputDTO"][];
-            streakDays: number;
-            activeRun: boolean;
-            nextCursor?: string;
-        };
-        APNSCategoryPrefsResponse: {
-            chatEnabled: boolean;
-            nudgeEnabled: boolean;
-            digestEnabled: boolean;
-        };
-        APNSCategoryPrefsPutRequest: {
-            chatEnabled?: boolean;
-            nudgeEnabled?: boolean;
-            digestEnabled?: boolean;
-        };
-        SessionDTO: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            preview: string;
-            messageCount: number;
-            /** Format: date-time */
-            lastMessageAt: string;
-            /** Format: uuid */
-            workspaceID?: string;
-            pinned: boolean;
-            archived: boolean;
-        };
-        SessionListResponse: {
-            sessions: components["schemas"]["SessionDTO"][];
-            nextCursor?: string;
-        };
-        /** @description Google Calendar connection state (HER-340). */
-        CalendarStatusResponse: {
-            connected: boolean;
-            /** @description Refresh token rejected — client should prompt reconnect. */
-            needsReauth: boolean;
-            accountEmail?: string;
-            /** Format: date-time */
-            lastSyncedAt?: string;
-        };
-        CalendarConnectStartResponse: {
-            /** @description Google consent URL to open in ASWebAuthenticationSession. */
-            authorizeURL: string;
-        };
-        /** @description A cached calendar event (source-agnostic). */
-        CalendarEventDTO: {
-            /** Format: uuid */
-            id: string;
-            /** @description `google` | `apple_eventkit`. */
-            source: string;
-            /** @description Provider event id. */
-            externalID: string;
-            title: string;
-            notes?: string;
-            location?: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            allDay: boolean;
-            /** @description `confirmed` | `tentative` | `cancelled`. */
-            status: string;
-            organizer?: string;
-            htmlLink?: string;
-        };
-        CalendarEventsResponse: {
-            events: components["schemas"]["CalendarEventDTO"][];
-        };
-        /** @description Create an event on the user's Google calendar. */
-        CalendarCreateEventRequest: {
-            title: string;
-            /** Format: date-time */
-            startsAt: string;
-            /** Format: date-time */
-            endsAt: string;
-            location?: string;
-            notes?: string;
-            attendees?: string[];
-        };
-        /** @description Aggregated counters for the OS Shell Home/Dashboard (HER-244). */
-        DashboardStatsResponse: {
-            memoriesToday: number;
-            memoriesTotal: number;
-            /**
-             * Format: date-time
-             * @description Most recent space compile timestamp; null if never compiled.
-             */
-            lastCompileAt?: string;
-        };
-        /** @description Player-profile HUD counters for the Home dashboard. */
-        DashboardProfileResponse: {
-            /** @description Enabled skills. */
-            skillsCount: number;
-            /** @description Total skill runs. */
-            jobsCount: number;
-            /** @description Total conversations. */
-            sessionsCount: number;
-            /** @description Unlocked sub-achievements. */
-            badgesEarned: number;
-            /** @description Derived: floor(sqrt(powerXP)) + 1. */
-            powerLevel: number;
-            /** @description Raw weighted activity XP behind the level. */
-            powerXP: number;
-        };
-        /** @description One-shot counts + active profile for the Home dashboard. */
-        HomeSummaryResponse: {
-            skillsCount: number;
-            jobsCount: number;
-            remindersCount: number;
-            todosCount: number;
-            projectsCount: number;
-            insightsCount: number;
-            activeProfileName?: string;
-            activeProfileSlug?: string;
-        };
-        /** @description Month-to-date usage analytics for the caller. */
-        UsageSummaryResponse: {
-            llmTokensIn: number;
-            llmTokensOut: number;
-            embeddingTokens: number;
-            sessionsCount: number;
-            /** @description Coarse blended estimate */
-            estimatedCostCents: number;
-            /** Format: date-time */
-            periodStart: string;
-            /** Format: date-time */
-            periodEnd: string;
-        };
-        /**
-         * @default 30d
-         * @enum {string}
-         */
-        AnalyticsRange: "7d" | "30d" | "90d";
-        /**
-         * @default active
-         * @enum {string}
-         */
-        AnalyticsScope: "personal" | "active";
-        AnalyticsSummaryDTO: {
-            sessions: number;
-            aiRequests: number;
-            tokensIn: number;
-            tokensOut: number;
-            captures: number;
-            retrievals: number;
-            /** Format: int64 */
-            estimatedCostUsdMicros: number;
-        };
-        AnalyticsDailyPointDTO: {
-            /** Format: date-time */
-            date: string;
-            sessions: number;
-            aiRequests: number;
-            tokens: number;
-            captures: number;
-            retrievals: number;
-            /** Format: int64 */
-            estimatedCostUsdMicros: number;
-        };
-        MemoryHealthComponentDTO: {
-            key: string;
-            title: string;
-            score: number;
-            weight: number;
-        };
-        MemoryHealthDTO: {
-            score: number;
-            totalMemories: number;
-            staleCount: number;
-            neverRetrievedCount: number;
-            unorganizedCount: number;
-            pendingReviewCount: number;
-            components: components["schemas"]["MemoryHealthComponentDTO"][];
-        };
-        /** @enum {string} */
-        AnalyticsRecommendationSeverity: "info" | "attention" | "important";
-        AnalyticsRecommendationDTO: {
-            id: string;
-            title: string;
-            detail: string;
-            severity: components["schemas"]["AnalyticsRecommendationSeverity"];
-            actionTitle: string;
-            deepLink: string;
-        };
-        AnalyticsOverviewResponse: {
-            scope: components["schemas"]["AnalyticsScope"];
-            /** Format: uuid */
-            vaultId: string;
-            range: components["schemas"]["AnalyticsRange"];
-            /** Format: date-time */
-            periodStart: string;
-            /** Format: date-time */
-            periodEnd: string;
-            summary: components["schemas"]["AnalyticsSummaryDTO"];
-            daily: components["schemas"]["AnalyticsDailyPointDTO"][];
-            memoryHealth: components["schemas"]["MemoryHealthDTO"];
-            recommendations: components["schemas"]["AnalyticsRecommendationDTO"][];
-        };
-        ModelEffectivenessDTO: {
-            provider: string;
-            model: string;
-            requests: number;
-            /** Format: double */
-            successRate: number;
-            /** Format: double */
-            fallbackRate: number;
-            averageLatencyMs: number;
-            p95LatencyMs: number;
-            tokens: number;
-            /** Format: int64 */
-            estimatedCostUsdMicros: number;
-        };
-        ModelEffectivenessResponse: {
-            range: components["schemas"]["AnalyticsRange"];
-            models: components["schemas"]["ModelEffectivenessDTO"][];
-        };
-        TeamMemberAnalyticsDTO: {
-            /** Format: uuid */
-            id: string;
-            displayName: string;
-            captures: number;
-            retrievals: number;
-            aiRequests: number;
-            tokens: number;
-            /** Format: int64 */
-            estimatedCostUsdMicros: number;
-        };
-        TeamAnalyticsResponse: {
-            /** Format: uuid */
-            vaultId: string;
-            range: components["schemas"]["AnalyticsRange"];
-            summary: components["schemas"]["AnalyticsSummaryDTO"];
-            members?: components["schemas"]["TeamMemberAnalyticsDTO"][];
-        };
-        /** @enum {string} */
-        AnalyticsClientEventName: "analytics_dashboard_viewed" | "analytics_range_changed" | "analytics_recommendation_opened" | "analytics_recommendation_dismissed" | "analytics_recommendation_snoozed";
-        /** @enum {string} */
-        AnalyticsEventSource: "ios" | "web";
-        AnalyticsEventRequest: {
-            name: components["schemas"]["AnalyticsClientEventName"];
-            source: components["schemas"]["AnalyticsEventSource"];
-            range?: components["schemas"]["AnalyticsRange"];
-            recommendationId?: string;
-            idempotencyKey?: string;
-        };
-        /** @enum {string} */
-        AnalyticsRecommendationDisposition: "dismiss" | "snooze7" | "snooze30";
-        AnalyticsRecommendationStateRequest: {
-            recommendationId: string;
-            disposition: components["schemas"]["AnalyticsRecommendationDisposition"];
-        };
-        AnalyticsMutationResponse: {
-            accepted: boolean;
-        };
-        MemoryReviewResponse: {
-            /** Format: uuid */
-            memoryId: string;
-            /** Format: date-time */
-            reviewedAt: string;
-            reviewCount: number;
-        };
-        /** @enum {string} */
-        TaskState: "running" | "queued" | "completed" | "failed";
-        /** @description A long-running server-side operation (HER-244 / HER-246). */
-        TaskDTO: {
-            /** Format: uuid */
-            id: string;
-            /** @description Stable identifier for the kind of work (e.g. "kb-compile"). */
-            kind: string;
-            /** @description Human-readable label rendered in the iOS Tasks card. */
-            label: string;
-            state: components["schemas"]["TaskState"];
-            /** Format: double */
-            progress?: number;
-            /** Format: date-time */
-            startedAt?: string;
-            elapsedSeconds?: number;
-            error?: string;
-        };
-        TaskListResponse: {
-            tasks: components["schemas"]["TaskDTO"][];
-            nextCursor?: string;
-        };
-        /** @enum {string} */
-        InsightSection: "this_week" | "this_month" | "patterns" | "contradictions" | "connections";
-        /**
-         * @description A proactive finding surfaced by Hermes (HER-244 / HER-248 / HER-37).
-         *     For `this_week` / `this_month` synthesis rows the `periodStart` /
-         *     `periodEnd` fields demarcate the analytical window. Pattern rows
-         *     leave both nil.
-         */
-        InsightDTO: {
-            /** Format: uuid */
-            id: string;
-            headline: string;
-            summary: string;
-            section: components["schemas"]["InsightSection"];
-            /** Format: date-time */
-            createdAt: string;
-            sourceMemoryIDs?: string[];
-            /** @default false */
-            dismissed: boolean;
-            /** Format: date-time */
-            periodStart?: string;
-            /** Format: date-time */
-            periodEnd?: string;
-        };
-        InsightListResponse: {
-            insights: components["schemas"]["InsightDTO"][];
-            nextCursor?: string;
-        };
-        /**
-         * @description A user-scheduled timed message. When `fireAt` arrives the server
-         *     fires an APNS push (category `reminder`) and stamps `firedAt`.
-         *     One-shot unless `recurrenceCron` is set.
-         */
-        ReminderDTO: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            body: string;
-            /** Format: date-time */
-            fireAt: string;
-            recurrenceCron?: string;
-            /** Format: date-time */
-            firedAt?: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ReminderListResponse: {
-            reminders: components["schemas"]["ReminderDTO"][];
-            nextCursor?: string;
-        };
-        ReminderCreateRequest: {
-            title: string;
-            body: string;
-            /** Format: date-time */
-            fireAt: string;
-            recurrenceCron?: string;
-        };
-        ReminderPatchRequest: {
-            title?: string;
-            body?: string;
-            /** Format: date-time */
-            fireAt?: string;
-            recurrenceCron?: string;
-        };
-        /** @description HER-55 — reminder intent classification result (chat→reminder). */
-        ReminderProposalDTO: {
-            isReminder: boolean;
-            title?: string;
-            body?: string;
-            /** Format: date-time */
-            fireAt?: string;
-            recurrenceCron?: string;
-            scheduleHuman?: string;
-        };
-        ProjectDTO: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            description?: string;
-            /** @default false */
-            archived: boolean;
-            todoCount?: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ProjectListResponse: {
-            projects: components["schemas"]["ProjectDTO"][];
-            nextCursor?: string;
-        };
-        ProjectCreateRequest: {
-            name: string;
-            description?: string;
-        };
-        ProjectPatchRequest: {
-            name?: string;
-            description?: string;
-            archived?: boolean;
-        };
-        /** @description A user to-do. Backed by a vault note (`metadata.isTodo`). */
-        TodoDTO: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** @default false */
-            done: boolean;
-            /** Format: date-time */
-            dueAt?: string;
-            /** Format: uuid */
-            projectID?: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        TodoListResponse: {
-            todos: components["schemas"]["TodoDTO"][];
-            nextCursor?: string;
-        };
-        TodoCreateRequest: {
-            title: string;
-            /** Format: date-time */
-            dueAt?: string;
-            /** Format: uuid */
-            projectID?: string;
-        };
-        TodoPatchRequest: {
-            title?: string;
-            done?: boolean;
-            /** Format: date-time */
-            dueAt?: string;
-            /** Format: uuid */
-            projectID?: string;
-        };
-        /**
-         * @description Availability of a settings domain against the connected Hermes.
-         *     `live` = read/write the remote box; `read_only` = display only;
-         *     `unsupported` = remote doesn't expose it; `managed` = owned by the
-         *     LuminaVault-managed container (tenant not on BYO Hermes).
-         * @enum {string}
-         */
-        HermesDomainAvailability: "live" | "read_only" | "unsupported" | "managed";
-        HermesCapabilities: {
-            isUserOverride: boolean;
-            remoteVersion?: string;
-            chat: components["schemas"]["HermesDomainAvailability"];
-            sessions: components["schemas"]["HermesDomainAvailability"];
-            jobs: components["schemas"]["HermesDomainAvailability"];
-            skills: components["schemas"]["HermesDomainAvailability"];
-            soul: components["schemas"]["HermesDomainAvailability"];
-            gateways: components["schemas"]["HermesDomainAvailability"];
-            memory: components["schemas"]["HermesDomainAvailability"];
-            providers: components["schemas"]["HermesDomainAvailability"];
-            multimodalIngestion?: components["schemas"]["HermesDomainAvailability"];
-            ingestionSupportedMimeTypes?: string[];
-            /** Format: int64 */
-            ingestionMaxSourceBytes?: number;
-            ingestionRemoteSourceURL?: boolean;
-        };
-        HermesCapabilitiesResponse: {
-            capabilities: components["schemas"]["HermesCapabilities"];
-            /** Format: date-time */
-            checkedAt?: string;
-        };
-        HermesConfigGetResponse: {
-            /** Format: uri */
-            baseUrl: string;
-            hasAuthHeader: boolean;
-            /** Format: date-time */
-            verifiedAt?: string;
-        };
-        HermesConfigPutRequest: {
-            /** Format: uri */
-            baseUrl: string;
-            /** @description Full Authorization header value (e.g. `Bearer xyz`). */
-            authHeader?: string;
-        };
-        HermesConfigTestResponse: {
-            /** Format: date-time */
-            verifiedAt: string;
-        };
-        /**
-         * @description Wire identifier for an external LLM provider the user can attach
-         *     credentials to. `hermesGateway` is intentionally excluded — it's
-         *     deployment infrastructure, not user-credential surface. `nous` is
-         *     the OpenAI-compatible Nous Research portal inference API (rotating
-         *     free models), distinct from the container-scoped Nous OAuth flow.
-         * @enum {string}
-         */
-        ProviderID: "xai" | "anthropic" | "openai" | "ollama" | "openRouter" | "nvidia" | "gemini" | "nous" | "custom";
-        /** @enum {string} */
-        ProviderCredentialKind: "apiKey" | "oauth" | "hostURL";
-        ProviderCredentialDTO: {
-            provider: components["schemas"]["ProviderID"];
-            kind: components["schemas"]["ProviderCredentialKind"];
-            hasCredential: boolean;
-            /** Format: uri */
-            baseUrl?: string;
-            label?: string;
-            /** Format: date-time */
-            verifiedAt?: string;
-            /** Format: date-time */
-            lastFailureAt?: string;
-            /**
-             * @description Stable code from the last failed /test or runtime failover:
-             *     `credit_exhausted` / `rate_limit` / `upstream_error` /
-             *     `upstream_rejected` / `network` / `tls_error` / `timeout`.
-             */
-            lastFailureCode?: string;
-        };
-        ProviderCredentialsListResponse: {
-            providers: components["schemas"]["ProviderCredentialDTO"][];
-        };
-        LLMModelInfo: {
-            /** @description Wire model id sent to the provider (e.g. `stepfun/step-3.7-flash:free`). */
-            id: string;
-            displayName: string;
-            /** @description Approximate context window in tokens, when known. UI hint only. */
-            contextWindow?: number;
-        };
-        ProviderModelsResponse: {
-            provider: components["schemas"]["ProviderID"];
-            models: components["schemas"]["LLMModelInfo"][];
-            /**
-             * @description `true` when the list came from the provider's live `/v1/models`;
-             *     `false` when it fell back to the offline curated catalog.
-             */
-            fetchedLive: boolean;
-        };
-        ProviderCredentialPutRequest: {
-            kind: components["schemas"]["ProviderCredentialKind"];
-            apiKey?: string;
-            /** Format: uri */
-            baseUrl?: string;
-            label?: string;
-        };
-        ProviderTestResponse: {
-            /** Format: date-time */
-            verifiedAt: string;
-            model?: string;
-        };
-        /**
-         * @description Identifier for a Hermes messaging gateway the user can configure.
-         *     Outbound-connecting platforms only (no inbound public webhook).
-         *     Webhook-based platforms (Teams, LINE) and file-credential ones
-         *     (Google Chat) land in follow-up tickets.
-         * @enum {string}
-         */
-        HermesGatewayID: "telegram" | "discord" | "slack" | "whatsapp" | "email" | "matrix" | "ntfy" | "mattermost";
-        /**
-         * @description Lifecycle of a per-user gateway. `not_configured` means no row.
-         *     `configured` is the terminal state today — Hermes exposes no
-         *     HTTP API to confirm a gateway is actually live, so we cannot
-         *     promote past `configured` until upstream ships introspection.
-         * @enum {string}
-         */
-        HermesGatewayStatus: "not_configured" | "configured" | "verified" | "error";
-        /** @enum {string} */
-        HermesGatewayFieldKind: "text" | "secret" | "url";
-        HermesGatewayField: {
-            key: string;
-            label: string;
-            placeholder?: string;
-            kind: components["schemas"]["HermesGatewayFieldKind"];
-            isRequired: boolean;
-        };
-        HermesGatewayCatalogEntry: {
-            id: components["schemas"]["HermesGatewayID"];
-            displayName: string;
-            iconSlug: string;
-            description: string;
-            requiredFields: components["schemas"]["HermesGatewayField"][];
-            status: components["schemas"]["HermesGatewayStatus"];
-            hasConfig: boolean;
-            /** Format: date-time */
-            verifiedAt?: string;
-            /**
-             * @description Stable code from the last failed /test probe:
-             *     `hermes_unauthorized` / `hermes_unreachable:<reason>`.
-             */
-            lastFailureCode?: string;
-            /**
-             * @description Non-null → this gateway uses an interactive pairing flow instead
-             *     of a credential form (WhatsApp). Absent/null for credential
-             *     gateways. The client branches its detail screen on this.
-             */
-            pairingKind?: components["schemas"]["HermesGatewayPairingKind"];
-        };
-        /** @enum {string} */
-        HermesGatewayPairingKind: "whatsappQR";
-        HermesGatewaysListResponse: {
-            items: components["schemas"]["HermesGatewayCatalogEntry"][];
-        };
-        HermesGatewayPutRequest: {
-            /**
-             * @description Map of gateway field key → value. Required fields per
-             *     gateway are advertised in the catalog entry's
-             *     `requiredFields`. Secrets are sealed via SecretBox at rest
-             *     and never echoed back.
-             */
-            config: {
-                [key: string]: string;
-            };
-        };
-        HermesGatewayTestResponse: {
-            ok: boolean;
-            /** Format: date-time */
-            verifiedAt?: string;
-            errorCode?: string;
-            errorMessage?: string;
-        };
-        /** @enum {string} */
-        HermesGatewayApplyStepID: "writeEnv" | "restartContainer" | "healthCheck";
-        /** @enum {string} */
-        HermesGatewayApplyStepState: "pending" | "running" | "succeeded" | "failed" | "skipped";
-        HermesGatewayApplyStep: {
-            id: components["schemas"]["HermesGatewayApplyStepID"];
-            state: components["schemas"]["HermesGatewayApplyStepState"];
-            detail?: string;
-            /** Format: date-time */
-            startedAt?: string;
-            /** Format: date-time */
-            finishedAt?: string;
-        };
-        /** @enum {string} */
-        HermesGatewayApplyJobState: "running" | "succeeded" | "failed";
-        HermesGatewayApplyJobStatus: {
-            /** Format: uuid */
-            jobID: string;
-            state: components["schemas"]["HermesGatewayApplyJobState"];
-            steps: components["schemas"]["HermesGatewayApplyStep"][];
-            errorMessage?: string;
-            /** Format: date-time */
-            startedAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        StartHermesGatewayApplyResponse: {
-            /** Format: uuid */
-            jobID: string;
-            state: components["schemas"]["HermesGatewayApplyJobState"];
-        };
-        /** @enum {string} */
-        HermesWhatsAppPairStatus: "starting" | "awaitingScan" | "linking" | "linked" | "expired" | "failed";
-        /** @description Discriminated-union SSE frame. `type` selects the case; `payload` carries the case value (absent for `linked`). */
-        HermesWhatsAppPairEvent: {
-            /** @enum {string} */
-            type: "qr" | "status" | "linked" | "error";
-            /** @description `qr` → QR block-art string; `status` → HermesWhatsAppPairStatus; `error` → message string; `linked` → omitted. */
-            payload?: string | components["schemas"]["HermesWhatsAppPairStatus"];
-        };
-        StartWhatsAppPairResponse: {
-            /** Format: uuid */
-            sessionID: string;
-        };
-        HermesProfileDTO: {
-            /** Format: uuid */
-            id: string;
-            slug: string;
-            label: string;
-            systemPrompt: string;
-            isDefault: boolean;
-            skillsEnabled: string[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        HermesProfilesListResponse: {
-            items: components["schemas"]["HermesProfileDTO"][];
-            /** @description Slug of the persona currently flagged as the tenant default. */
-            activeSlug?: string;
-        };
-        HermesProfileCreateRequest: {
-            slug: string;
-            label: string;
-            systemPrompt?: string;
-            /**
-             * @description Optional preset SOUL template slug. Wins over `systemPrompt`
-             *     when both are set. Catalogue: `personal-assistant`,
-             *     `stocks-tracker`, `news-curator`, `tv-and-movies`,
-             *     `tech-and-programming`. Replaced by HER-273-B5 once
-             *     `/v1/soul/templates` ships.
-             */
-            templateSlug?: string;
-            skillsEnabled?: string[];
-        };
-        HermesProfilePatchRequest: {
-            label?: string;
-            systemPrompt?: string;
-            skillsEnabled?: string[];
-        };
-        HermesProfileActivateResponse: {
-            slug: string;
-            /** Format: date-time */
-            activatedAt: string;
-        };
-        ModelRouteDTO: {
-            provider: components["schemas"]["ProviderID"];
-            model: string;
-        };
-        /**
-         * @description HER-300 — `managed` ⇒ server-funded default routing (Hermes
-         *     gateway + LuminaVault-provided keys). `byok` ⇒ user-supplied
-         *     provider credentials drive the routing primary + fallback chain.
-         * @enum {string}
-         */
-        LLMBrainMode: "managed" | "byok";
-        LLMPreferencesGetResponse: {
-            /** @description Defaults to `managed` when omitted (legacy server payload). */
-            mode?: components["schemas"]["LLMBrainMode"];
-            primaryProvider: components["schemas"]["ProviderID"];
-            primaryModel: string;
-            fallbackChain: components["schemas"]["ModelRouteDTO"][];
-            allowedProviders?: components["schemas"]["ProviderID"][];
-            blockedProviders?: components["schemas"]["ProviderID"][];
-        };
-        LLMPreferencesPutRequest: {
-            /** @description Defaults to `managed` when omitted. */
-            mode?: components["schemas"]["LLMBrainMode"];
-            primaryProvider: components["schemas"]["ProviderID"];
-            primaryModel: string;
-            fallbackChain: components["schemas"]["ModelRouteDTO"][];
-            allowedProviders?: components["schemas"]["ProviderID"][];
-            blockedProviders?: components["schemas"]["ProviderID"][];
-        };
-        /** @enum {string} */
-        RouterTaskType: "general" | "reasoning" | "coding" | "search" | "summarization" | "extraction" | "creative" | "automation";
-        /** @enum {string} */
-        RouterSurface: "chat" | "query" | "knowledgeCompile" | "job" | "skill" | "memo" | "system";
-        /** @enum {string} */
-        RouterActionKind: "sequential" | "ensemble";
-        /** @enum {string} */
-        RouterRetryPolicy: "fast" | "resilient";
-        /** @enum {string} */
-        ParallelStrategyDTO: "auto" | "bestOfN" | "debate" | "consensus" | "specialist";
-        /** @enum {string} */
-        ParallelExecutionStatusDTO: "running" | "completed" | "degraded" | "failed" | "cancelled";
-        /** @enum {string} */
-        ParallelOutputStageDTO: "answer" | "revision" | "synthesis";
-        /** @enum {string} */
-        ParallelStreamEventKindDTO: "executionStarted" | "outputStarted" | "outputDelta" | "outputCompleted" | "outputFailed" | "synthesisStarted" | "executionCompleted";
-        RouterObjectiveWeightsDTO: {
-            quality: number;
-            cost: number;
-            latency: number;
-        };
-        RouterBudgetPolicyDTO: {
-            /** Format: int64 */
-            softLimitUsdMicros?: number;
-            /** Format: int64 */
-            hardLimitUsdMicros?: number;
-        };
-        RouterModelRouteDTO: {
-            provider: components["schemas"]["ProviderID"];
-            model: string;
-            /** Format: int64 */
-            inputPerMillionUsdMicros?: number;
-            /** Format: int64 */
-            outputPerMillionUsdMicros?: number;
-        };
-        ParallelParticipantDTO: {
-            /** Format: uuid */
-            id: string;
-            role: string;
-            instructions?: string;
-            route: components["schemas"]["RouterModelRouteDTO"];
-        };
-        ChatMultiModelOptionsDTO: {
-            enabled: boolean;
-            strategy: components["schemas"]["ParallelStrategyDTO"];
-        };
-        RouterActionDTO: {
-            kind: components["schemas"]["RouterActionKind"];
-            routes: components["schemas"]["RouterModelRouteDTO"][];
-            synthesisRoute?: components["schemas"]["RouterModelRouteDTO"];
-            minimumSuccessfulResults?: number;
-            retryPolicy: components["schemas"]["RouterRetryPolicy"];
-            parallelStrategy?: components["schemas"]["ParallelStrategyDTO"];
-            participants?: components["schemas"]["ParallelParticipantDTO"][];
-        };
-        ParallelExecutionRequestDTO: {
-            prompt: string;
-            strategy: components["schemas"]["ParallelStrategyDTO"];
-            participants?: components["schemas"]["ParallelParticipantDTO"][];
-            synthesisRoute?: components["schemas"]["RouterModelRouteDTO"];
-            synthesisPrompt?: string;
-            /** Format: uuid */
-            synthesisPresetID?: string;
-            /** Format: uuid */
-            spaceID?: string;
-        };
-        ParallelStreamEventDTO: {
-            /** Format: uuid */
-            executionID: string;
-            kind: components["schemas"]["ParallelStreamEventKindDTO"];
-            strategy?: components["schemas"]["ParallelStrategyDTO"];
-            /** Format: uuid */
-            outputID?: string;
-            /** Format: uuid */
-            participantID?: string;
-            role?: string;
-            route?: components["schemas"]["RouterModelRouteDTO"];
-            stage?: components["schemas"]["ParallelOutputStageDTO"];
-            round?: number;
-            delta?: string;
-            errorCode?: string;
-            status?: components["schemas"]["ParallelExecutionStatusDTO"];
-        };
-        ParallelOutputDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            participantID?: string;
-            role: string;
-            route: components["schemas"]["RouterModelRouteDTO"];
-            stage: components["schemas"]["ParallelOutputStageDTO"];
-            round: number;
-            content: string;
-            status: string;
-            tokensIn: number;
-            tokensOut: number;
-            /** Format: int64 */
-            estimatedCostUsdMicros: number;
-            latencyMs: number;
-        };
-        ParallelExecutionSummaryDTO: {
-            /** Format: uuid */
-            id: string;
-            strategy: components["schemas"]["ParallelStrategyDTO"];
-            status: components["schemas"]["ParallelExecutionStatusDTO"];
-            promptPreview: string;
-            participantCount: number;
-            /** Format: int64 */
-            estimatedCostUsdMicros: number;
-            latencyMs: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ParallelExecutionDetailDTO: {
-            summary: components["schemas"]["ParallelExecutionSummaryDTO"];
-            prompt: string;
-            outputs: components["schemas"]["ParallelOutputDTO"][];
-            synthesizedAnswer?: string;
-        };
-        ParallelExecutionsResponse: {
-            executions: components["schemas"]["ParallelExecutionSummaryDTO"][];
-        };
-        SynthesisPresetDTO: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            prompt: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        SynthesisPresetWriteRequest: {
-            name: string;
-            prompt: string;
-        };
-        SynthesisPresetsResponse: {
-            presets: components["schemas"]["SynthesisPresetDTO"][];
-        };
-        RouterRuleDTO: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            enabled: boolean;
-            priority: number;
-            taskTypes: components["schemas"]["RouterTaskType"][];
-            surfaces: components["schemas"]["RouterSurface"][];
-            action: components["schemas"]["RouterActionDTO"];
-        };
-        RouterProfileDTO: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            mode: components["schemas"]["LLMBrainMode"];
-            isPreset: boolean;
-            objective: components["schemas"]["RouterObjectiveWeightsDTO"];
-            budget: components["schemas"]["RouterBudgetPolicyDTO"];
-            allowedProviders: components["schemas"]["ProviderID"][];
-            blockedProviders: components["schemas"]["ProviderID"][];
-            defaultAction: components["schemas"]["RouterActionDTO"];
-            rules: components["schemas"]["RouterRuleDTO"][];
-            revision: number;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        RouterProfileWriteRequest: {
-            name: string;
-            mode: components["schemas"]["LLMBrainMode"];
-            objective: components["schemas"]["RouterObjectiveWeightsDTO"];
-            budget: components["schemas"]["RouterBudgetPolicyDTO"];
-            allowedProviders: components["schemas"]["ProviderID"][];
-            blockedProviders: components["schemas"]["ProviderID"][];
-            defaultAction: components["schemas"]["RouterActionDTO"];
-            rules: components["schemas"]["RouterRuleDTO"][];
-            expectedRevision?: number;
-        };
-        RouterProfilesResponse: {
-            profiles: components["schemas"]["RouterProfileDTO"][];
-            /** Format: uuid */
-            defaultProfileID: string;
-        };
-        /** @enum {string} */
-        RouterBindingScope: "user" | "space" | "job";
-        RouterBindingDTO: {
-            /** Format: uuid */
-            id: string;
-            scope: components["schemas"]["RouterBindingScope"];
-            scopeID: string;
-            /** Format: uuid */
-            profileID: string;
-        };
-        RouterBindingPutRequest: {
-            /** Format: uuid */
-            profileID: string;
-        };
-        RouterBindingsResponse: {
-            bindings: components["schemas"]["RouterBindingDTO"][];
-        };
-        RouterModelCatalogEntryDTO: {
-            provider: components["schemas"]["ProviderID"];
-            model: string;
-            displayName: string;
-            taskQuality: {
-                [key: string]: number;
-            };
-            /** Format: int64 */
-            inputPerMillionUsdMicros?: number;
-            /** Format: int64 */
-            outputPerMillionUsdMicros?: number;
-            defaultLatencyMs: number;
-            capabilities: string[];
-        };
-        RouterCatalogResponse: {
-            models: components["schemas"]["RouterModelCatalogEntryDTO"][];
-            taskTypes: components["schemas"]["RouterTaskType"][];
-            surfaces: components["schemas"]["RouterSurface"][];
-            customProfilesAllowed: boolean;
-            ensemblesAllowed: boolean;
-        };
-        RouterDashboardResponse: {
-            /** Format: date-time */
-            periodStart: string;
-            /** Format: date-time */
-            periodEnd: string;
-            requests: number;
-            successfulRequests: number;
-            fallbackCount: number;
-            tokensIn: number;
-            tokensOut: number;
-            /** Format: int64 */
-            estimatedCostUsdMicros: number;
-            averageLatencyMs: number;
-            /** Format: int64 */
-            monthlySoftLimitUsdMicros?: number;
-            /** Format: int64 */
-            monthlyHardLimitUsdMicros?: number;
-        };
-        /** @enum {string} */
-        RouterEventPhase: "selected" | "attemptStarted" | "synthesisStarted" | "completed";
-        RouterRoutingEventDTO: {
-            /** Format: uuid */
-            executionID: string;
-            phase: components["schemas"]["RouterEventPhase"];
-            /** Format: uuid */
-            profileID: string;
-            profileName: string;
-            taskType: components["schemas"]["RouterTaskType"];
-            strategy: components["schemas"]["RouterActionKind"];
-            activeRoutes: components["schemas"]["RouterModelRouteDTO"][];
-        };
-        RouterUsageDTO: {
-            /** Format: uuid */
-            executionID: string;
-            provider?: components["schemas"]["ProviderID"];
-            model?: string;
-            tokensIn: number;
-            tokensOut: number;
-            /** Format: int64 */
-            estimatedCostUsdMicros: number;
-            latencyMs: number;
-            usageEstimated: boolean;
-        };
-        /** @enum {string} */
-        ConnectionKind: "llm_provider" | "hermes_server" | "hermes_gateway" | "linked_account" | "calendar" | "nous" | "plugin" | "server";
-        /** @enum {string} */
-        ConnectionHealth: "connected" | "needs_setup" | "degraded" | "error" | "unknown" | "testing";
-        /** @enum {string} */
-        ConnectionActionHint: "configure_provider" | "configure_hermes" | "configure_gateway" | "connect_account" | "open_plugin" | "open_server_settings" | "view_diagnostics";
-        ConnectionSummaryDTO: {
-            id: string;
-            kind: components["schemas"]["ConnectionKind"];
-            title: string;
-            subtitle?: string;
-            health: components["schemas"]["ConnectionHealth"];
-            providerID?: components["schemas"]["ProviderID"];
-            gatewayID?: components["schemas"]["HermesGatewayID"];
-            /** Format: date-time */
-            lastCheckedAt?: string;
-            statusDetail?: string;
-            actionHint?: components["schemas"]["ConnectionActionHint"];
-        };
-        ConnectionsSummaryResponse: {
-            connections: components["schemas"]["ConnectionSummaryDTO"][];
-            /** Format: date-time */
-            checkedAt?: string;
-        };
-        ConnectionTestResultDTO: {
-            id: string;
-            kind: components["schemas"]["ConnectionKind"];
-            title: string;
-            health: components["schemas"]["ConnectionHealth"];
-            ok: boolean;
-            /** Format: date-time */
-            checkedAt: string;
-            statusDetail?: string;
-            errorCode?: string;
-            errorMessage?: string;
-        };
-        ConnectionsTestAllResponse: {
-            results: components["schemas"]["ConnectionTestResultDTO"][];
-            /** Format: date-time */
-            checkedAt: string;
-        };
-        /** @enum {string} */
-        ConnectionDiagnosticSeverity: "info" | "warning" | "error";
-        ConnectionDiagnosticEventDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: date-time */
-            occurredAt: string;
-            kind: components["schemas"]["ConnectionKind"];
-            connectionID?: string;
-            connectionTitle?: string;
-            severity: components["schemas"]["ConnectionDiagnosticSeverity"];
-            message: string;
-            code?: string;
-        };
-        ConnectionDiagnosticEventsResponse: {
-            events: components["schemas"]["ConnectionDiagnosticEventDTO"][];
-            nextCursor?: string;
-        };
-        /**
-         * @description Payload of the `fallback` SSE event emitted by streaming chat /
-         *     query endpoints when RoutedLLMTransport advances candidates on a
-         *     recoverable failure. Clients render `userMessage` verbatim as a
-         *     banner.
-         */
-        ProviderFallbackNoticeDTO: {
-            originalProvider: components["schemas"]["ProviderID"];
-            originalModel: string;
-            fallbackProvider: components["schemas"]["ProviderID"];
-            fallbackModel: string;
-            /**
-             * @description `credit_exhausted` / `rate_limit` / `upstream_error` /
-             *     `network` / `upstream_rejected`.
-             */
-            reasonCode: string;
-            userMessage: string;
-        };
-        OnboardingStateDTO: {
-            signupCompleted?: boolean;
-            /** Format: date-time */
-            signupCompletedAt?: string;
-            emailVerifiedCompleted?: boolean;
-            /** Format: date-time */
-            emailVerifiedCompletedAt?: string;
-            soulConfiguredCompleted?: boolean;
-            /** Format: date-time */
-            soulConfiguredCompletedAt?: string;
-            firstCaptureCompleted?: boolean;
-            /** Format: date-time */
-            firstCaptureCompletedAt?: string;
-            firstKBCompileCompleted?: boolean;
-            /** Format: date-time */
-            firstKBCompileCompletedAt?: string;
-            firstQueryCompleted?: boolean;
-            /** Format: date-time */
-            firstQueryCompletedAt?: string;
-            /** @description HER-300 — true once user completes "Choose Your Brain". */
-            brainConfiguredCompleted?: boolean;
-            /** Format: date-time */
-            brainConfiguredCompletedAt?: string;
-        };
-        /**
-         * @description All fields optional. Only `true` is accepted — `false` rejected
-         *     with 400 because the flags are one-way latches.
-         */
-        OnboardingPatchRequest: {
-            signupCompleted?: boolean;
-            emailVerifiedCompleted?: boolean;
-            soulConfiguredCompleted?: boolean;
-            firstCaptureCompleted?: boolean;
-            firstKBCompileCompleted?: boolean;
-            firstQueryCompleted?: boolean;
-            brainConfiguredCompleted?: boolean;
-        };
-        DeviceRegistrationRequest: {
-            token: string;
-            /** @enum {string} */
-            platform: "ios" | "android";
-        };
-        DeviceRegistrationResponse: {
-            /** Format: uuid */
-            id: string;
-            token: string;
-            platform: string;
-        };
-        AccountDeleteRequest: {
-            /** @description Optional re-auth; bypassed for OAuth-only accounts. */
-            password?: string;
-        };
-        /** @description Opaque RevenueCat event envelope; forwarded verbatim. */
-        RevenueCatWebhookBody: {
-            [key: string]: unknown;
-        };
-        ChatRequest: {
-            model?: string;
-            messages: components["schemas"]["ChatMessage"][];
-            temperature?: number;
-            /** @default false */
-            stream: boolean;
-        };
-        ChatMessage: {
-            /** @enum {string} */
-            role: "system" | "user" | "assistant" | "tool";
-            content: string;
-            toolCalls?: {
-                [key: string]: unknown;
-            }[];
-        };
-        ChatResponse: {
-            id: string;
-            model?: string;
-            choices: components["schemas"]["ChatChoice"][];
-            usage?: components["schemas"]["ChatUsage"];
-        };
-        ChatChoice: {
-            index: number;
-            message: components["schemas"]["ChatMessage"];
-            finishReason?: string;
-        };
-        ChatUsage: {
-            promptTokens?: number;
-            completionTokens?: number;
-            totalTokens?: number;
-        };
-        TranscribeMultipartRequest: {
-            /** Format: binary */
-            audio: string;
-            model?: string;
-            language?: string;
-        };
-        TranscribeResponse: {
-            text: string;
-            durationSec?: number;
-        };
-        TTSRequest: {
-            text: string;
-            voice?: string;
-            model?: string;
-            /**
-             * @default mp3
-             * @enum {string}
-             */
-            format: "mp3";
-        };
-        VisionEmbedRequest: {
-            /**
-             * Format: byte
-             * @description Base64-encoded image bytes.
-             */
-            image: string;
-            /** @enum {string} */
-            mimeType?: "image/png" | "image/jpeg" | "image/webp";
-            model?: string;
-        };
-        VisionEmbedResponse: {
-            embedding: number[];
-        };
-        MemoryDTO: {
-            /** Format: uuid */
-            id: string;
-            content: string;
-            tags?: string[];
-            score?: number;
-            accessCount?: number;
-            queryHitCount?: number;
-            /** Format: date-time */
-            lastAccessedAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-            /** Format: uuid */
-            sourceVaultFileId?: string;
-            /**
-             * @description HER-290 — moderation state. `auto` for manual upserts + backfill;
-             *     `pending` for kb-compile-produced memories awaiting approve/reject;
-             *     `approved` / `rejected` after the user acts. Reject also lands the
-             *     content hash on the per-tenant `kb_compile_reject_list` so future
-             *     compile runs skip the same content.
-             * @enum {string}
-             */
-            reviewState: "auto" | "pending" | "approved" | "rejected";
-            provenance?: components["schemas"]["MemoryProvenanceSummaryDTO"];
-        };
-        /** @enum {string} */
-        MemoryActorKindDTO: "user" | "model" | "system";
-        /** @enum {string} */
-        MemoryContributionOperationDTO: "create" | "update";
-        /** @enum {string} */
-        MemorySourceKindDTO: "manual" | "chat" | "query" | "knowledge_compile" | "skill" | "vault" | "import" | "link" | "legacy";
-        ModelProvenanceDTO: {
-            provider: string;
-            model: string;
-        };
-        MemoryContributionDTO: {
-            /** Format: uuid */
-            id: string;
-            operation: components["schemas"]["MemoryContributionOperationDTO"];
-            actor: components["schemas"]["MemoryActorKindDTO"];
-            source: components["schemas"]["MemorySourceKindDTO"];
-            model?: components["schemas"]["ModelProvenanceDTO"];
-            sourceReference?: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        MemoryProvenanceSummaryDTO: {
-            createdBy?: components["schemas"]["MemoryContributionDTO"];
-            lastUpdatedBy?: components["schemas"]["MemoryContributionDTO"];
-            contributors: components["schemas"]["ModelProvenanceDTO"][];
-        };
-        MemoryProvenanceResponse: {
-            /** Format: uuid */
-            memoryID: string;
-            contributions: components["schemas"]["MemoryContributionDTO"][];
-        };
-        MemoryFacetDTO: {
-            value: string;
-            count: number;
-        };
-        MemoryFacetsResponse: {
-            providers: components["schemas"]["MemoryFacetDTO"][];
-            models: components["schemas"]["MemoryFacetDTO"][];
-            sources: components["schemas"]["MemoryFacetDTO"][];
-            /** Format: date-time */
-            oldestAt?: string;
-            /** Format: date-time */
-            newestAt?: string;
-        };
-        MemoryListResponse: {
-            memories: components["schemas"]["MemoryDTO"][];
-            limit?: number;
-            offset?: number;
-        };
-        MemoryUpsertRequest: {
-            content: string;
-            tags?: string[];
-            /** Format: uuid */
-            sourceVaultFileId?: string;
-        };
-        MemorySearchRequest: {
-            query: string;
-            /** @default 20 */
-            limit: number;
-            filters?: {
-                [key: string]: unknown;
-            };
-        };
-        MemorySearchResponse: {
-            results: components["schemas"]["MemorySearchResult"][];
-        };
-        MemorySearchResult: {
-            memory: components["schemas"]["MemoryDTO"];
-            score: number;
-        };
-        MemoryPatchRequest: {
-            content?: string;
-            tags?: string[];
-            /**
-             * @description HER-290 — only `pending → approved` and `pending → rejected`
-             *     transitions are legal. Other source/target combinations return
-             *     422. On `rejected` the server records the source + content_hash
-             *     so future kb-compile runs skip the same content.
-             * @enum {string}
-             */
-            reviewState?: "approved" | "rejected";
-        };
-        MemoryLineageResponse: {
-            memory?: components["schemas"]["MemoryDTO"];
-            vaultFile?: components["schemas"]["VaultFileDTO"];
-            ancestors?: components["schemas"]["MemoryDTO"][];
-        };
-        /**
-         * @description Which store the node's id belongs to: memory, wikiPage (vault_files source page), or space (synthetic Space hub node, id = Space UUID).
-         * @enum {string}
-         */
-        GraphNodeKindDTO: "memory" | "wikiPage" | "space";
-        /** @description Precomputed stable 3D layout coordinate (HER-235 3D viz), from note embeddings (PCA top-3), normalized to a bounded cube. */
-        GraphPosition3D: {
-            /** Format: double */
-            x: number;
-            /** Format: double */
-            y: number;
-            /** Format: double */
-            z: number;
-        };
-        MemoryGraphNodeDTO: {
-            /** Format: uuid */
-            id: string;
-            /** @description Memory content snippet or wiki-page title; used as node label. */
-            title: string;
-            tags: string[];
-            /** Format: date-time */
-            createdAt: string;
-            /**
-             * Format: double
-             * @description Drives node radius client-side. Memory uses memories.score; wiki pages use a constant.
-             */
-            score: number;
-            /** @description Defaults to memory when omitted (pre-enrich payloads). */
-            kind?: components["schemas"]["GraphNodeKindDTO"];
-            /**
-             * Format: uuid
-             * @description Optional Space the node is filed under; powers space edges.
-             */
-            spaceID?: string;
-            /**
-             * Format: double
-             * @description HER-235 3D viz — activity/heat in [0,1] (last-access recency blended with score). Drives the cyan→amber color ramp. Omitted by pre-enrich servers.
-             */
-            activity?: number;
-            /** @description HER-235 3D viz — precomputed stable 3D coordinate. Omitted until the layout worker has run for this node → client force-directed fallback. */
-            position?: components["schemas"]["GraphPosition3D"];
-            provenance?: components["schemas"]["MemoryProvenanceSummaryDTO"];
-        };
-        /** @enum {string} */
-        MemoryEdgeKindDTO: "wikilink" | "tag" | "space" | "semantic" | "temporal";
-        MemoryGraphEdgeDTO: {
-            /** Format: uuid */
-            from: string;
-            /** Format: uuid */
-            to: string;
-            kind: components["schemas"]["MemoryEdgeKindDTO"];
-            /** @description Populated when kind == tag: the shared tag that produced the edge. */
-            tag?: string;
-            /**
-             * Format: double
-             * @description Populated when kind == semantic: cosine similarity in [0, 1].
-             */
-            similarity?: number;
-            /**
-             * Format: double
-             * @description Normalised edge strength used for visual alpha/thickness.
-             */
-            weight: number;
-        };
-        MemoryGraphResponse: {
-            nodes: components["schemas"]["MemoryGraphNodeDTO"][];
-            edges: components["schemas"]["MemoryGraphEdgeDTO"][];
-            /** Format: date-time */
-            generatedAt: string;
-        };
-        /** @enum {string} */
-        KnowledgeNodeKindDTO: "claim" | "entity" | "event";
-        /** @enum {string} */
-        KnowledgeEdgePredicateDTO: "mentions" | "about" | "supports" | "contradicts" | "causes" | "precedes" | "related_to" | "derived_from";
-        /** @enum {string} */
-        KnowledgeEdgeStateDTO: "asserted" | "suggested" | "confirmed" | "dismissed" | "stale";
-        KnowledgeEvidenceDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            memoryID: string;
-            /** Format: uuid */
-            sourceVaultFileID?: string;
-            quote: string;
-            startOffset?: number;
-            endOffset?: number;
-        };
-        KnowledgeNodeDTO: {
-            /** Format: uuid */
-            id: string;
-            kind: components["schemas"]["KnowledgeNodeKindDTO"];
-            label: string;
-            summary?: string;
-            /** Format: date-time */
-            occurredAt?: string;
-            confidence: number;
-            evidence: components["schemas"]["KnowledgeEvidenceDTO"][];
-        };
-        KnowledgeEdgeDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            from: string;
-            /** Format: uuid */
-            to: string;
-            predicate: components["schemas"]["KnowledgeEdgePredicateDTO"];
-            state: components["schemas"]["KnowledgeEdgeStateDTO"];
-            confidence: number;
-            rationale?: string;
-            counterEvidence?: string;
-            evidence: components["schemas"]["KnowledgeEvidenceDTO"][];
-        };
-        KnowledgeGraphResponse: {
-            nodes: components["schemas"]["KnowledgeNodeDTO"][];
-            edges: components["schemas"]["KnowledgeEdgeDTO"][];
-            /** Format: date-time */
-            generatedAt: string;
-        };
-        KnowledgePathDTO: {
-            /** Format: uuid */
-            id: string;
-            nodes: components["schemas"]["KnowledgeNodeDTO"][];
-            edges: components["schemas"]["KnowledgeEdgeDTO"][];
-            confidence: number;
-        };
-        ConnectionExplanationRequest: {
-            /** Format: uuid */
-            fromNodeID: string;
-            /** Format: uuid */
-            toNodeID: string;
-            maxDepth?: number;
-        };
-        ConnectionExplanationResponse: {
-            explanation: string;
-            paths: components["schemas"]["KnowledgePathDTO"][];
-            confidence: number;
-            caveats: string[];
-        };
-        ReasoningQueryRequest: {
-            query: string;
-            maxDepth?: number;
-            limit?: number;
-        };
-        ReasoningQueryResponse: {
-            answer: string;
-            paths: components["schemas"]["KnowledgePathDTO"][];
-            evidence: components["schemas"]["KnowledgeEvidenceDTO"][];
-            confidence: number;
-            caveats: string[];
-            suggestions: components["schemas"]["KnowledgeEdgeDTO"][];
-        };
-        ReasoningStreamEventDTO: {
-            /** @enum {string} */
-            type: "context" | "token" | "suggestions" | "result" | "done" | "error";
-            response?: components["schemas"]["ReasoningQueryResponse"];
-            message?: string;
-        };
-        InferenceReviewRequest: {
-            note?: string;
-        };
-        CaptureSafariRequest: {
-            /** Format: uri */
-            url: string;
-            notes?: string;
-            /** Format: uuid */
-            spaceId?: string;
-        };
-        CaptureSafariResponse: {
-            /** Format: uuid */
-            vaultFileId: string;
-            /** @enum {string} */
-            enrichmentStatus?: "pending" | "complete" | "failed";
-        };
-        QueryRequest: {
-            query: string;
-            /** @default 10 */
-            limit: number;
-        };
-        /** @description A single retrieved memory snippet returned by `/v1/query`. */
-        QueryHitDTO: {
-            /** Format: uuid */
-            id: string;
-            content: string;
-            /** Format: float */
-            distance: number;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        /**
-         * @description Non-streaming response for `POST /v1/query`. The streaming variant
-         *     emits `QueryStreamEvent` over SSE — see `/v1/query/stream`.
-         *     `followUps` is server-generated and optional for backward
-         *     compatibility with pre-HER-37 clients.
-         */
-        QueryResponse: {
-            summary: string;
-            hits: components["schemas"]["QueryHitDTO"][];
-            followUps?: string[];
-        };
-        /**
-         * @description Discriminated-union event emitted on `POST /v1/query/stream` and
-         *     `POST /v1/conversations/{id}/messages/stream` Server-Sent-Event
-         *     streams. Each SSE `data:` line carries one JSON object of this
-         *     shape. The `payload` shape depends on `type`:
-         *
-         *     - `source` — `QueryHitDTO`
-         *     - `token` — `string` (incremental LLM delta, concatenate in order)
-         *     - `summary` — `string` (final summary, sent after all tokens)
-         *     - `follow_ups` — `array<string>` (server-generated follow-up chips)
-         *     - `done` — no payload (stream terminator)
-         *     - `error` — `string` (stream-level error; client surfaces and aborts)
-         *     - `fallback` — `ProviderFallbackNoticeDTO` (HER-252 routing failover)
-         *     - `routing` — `RouterRoutingEventDTO` (Cerberus route/phase)
-         *     - `usage` — `RouterUsageDTO` (prompt-free terminal usage)
-         *     - `parallel` — `ParallelStreamEventDTO` (multi-model candidate progress)
-         *     - `link_saved` — `LinkSavedDTO` (HER-274 auto-saved chat link)
-         */
-        QueryStreamEvent: {
-            /** @enum {string} */
-            type: "source" | "token" | "summary" | "follow_ups" | "done" | "error" | "fallback" | "routing" | "usage" | "parallel" | "link_saved";
-            /** @description Case-specific payload; absent for `done`. */
-            payload?: unknown;
-        };
-        /**
-         * @description HER-274 — payload of the `link_saved` SSE event. One emitted per
-         *     unique URL the server auto-captured to the vault while processing
-         *     a chat turn, after tokens and before `.done`.
-         */
-        LinkSavedDTO: {
-            /** Format: uri */
-            url: string;
-            /** @description Tenant-relative vault path (e.g. `captures/2026-05-24-103045-news-ycombinator-com.md`). */
-            vaultPath: string;
-            /** Format: date-time */
-            capturedAt: string;
-            /**
-             * @description `true` when the URL appeared in the user prompt; `false` when
-             *     it appeared only in the assistant reply. Drives client toast
-             *     copy variant.
-             */
-            fromUserMessage: boolean;
-        };
-        /** @enum {string} */
-        ConversationMessageRole: "user" | "assistant" | "system";
-        /**
-         * @description A persisted multi-turn chat thread. Backs the "thinking workspace"
-         *     continuity surface on the Think tab.
-         */
-        ConversationDTO: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** Format: uuid */
-            spaceId?: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-            pinnedMemoryIDs?: string[];
-            routeOverride?: components["schemas"]["RouterModelRouteDTO"];
-        };
-        /**
-         * @description A single persisted turn within a Conversation. Durable record;
-         *     distinct from the transient `ChatMessage` used on the Hermes
-         *     upstream wire.
-         */
-        ConversationMessageDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            conversationId: string;
-            role: components["schemas"]["ConversationMessageRole"];
-            content: string;
-            sourceMemoryIDs?: string[];
-            /** Format: uuid */
-            parallelExecutionID?: string;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ConversationCreateRequest: {
-            title?: string;
-            /** Format: uuid */
-            spaceId?: string;
-            pinnedMemoryIDs?: string[];
-            routeOverride?: components["schemas"]["RouterModelRouteDTO"];
-        };
-        ConversationListResponse: {
-            conversations: components["schemas"]["ConversationDTO"][];
-            nextCursor?: string;
-        };
-        ConversationDetailResponse: {
-            conversation: components["schemas"]["ConversationDTO"];
-            messages: components["schemas"]["ConversationMessageDTO"][];
-        };
-        MessageStreamRequest: {
-            content: string;
-            multiModel?: components["schemas"]["ChatMultiModelOptionsDTO"];
-        };
-        /** @enum {string} */
-        HybridExecutionProfile: "private" | "balanced" | "quality";
-        /** @enum {string} */
-        ExecutionLocation: "on_device" | "local_endpoint" | "cloud";
-        /** @enum {string} */
-        LocalEndpointKind: "ollama" | "lm_studio" | "mlx_server" | "openai_compatible";
-        HybridRoutingPreferencesDTO: {
-            profile: components["schemas"]["HybridExecutionProfile"];
-            localFallbackEnabled: boolean;
-            cloudFallbackEnabled: boolean;
-            syncLocalConversations: boolean;
-        };
-        ConversationPrepareRequest: {
-            content: string;
-        };
-        ConversationPrepareResponse: {
-            /** Format: uuid */
-            executionID: string;
-            messages: components["schemas"]["ChatMessage"][];
-            sources: components["schemas"]["QueryHitDTO"][];
-            /** Format: date-time */
-            expiresAt: string;
-        };
-        LocalExecutionUsageDTO: {
-            inputTokens: number;
-            outputTokens: number;
-            latencyMs: number;
-        };
-        ConversationCommitRequest: {
-            /** Format: uuid */
-            executionID: string;
-            content: string;
-            location: components["schemas"]["ExecutionLocation"];
-            provider: string;
-            model: string;
-            usage?: components["schemas"]["LocalExecutionUsageDTO"];
-        };
-        ConversationCommitResponse: {
-            message: components["schemas"]["ConversationMessageDTO"];
-            followUps: string[];
-        };
-        LocalMemorySyncItemDTO: {
-            /** Format: uuid */
-            id: string;
-            content: string;
-            source: components["schemas"]["MemorySourceKindDTO"];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        LocalMemorySyncResponse: {
-            memories: components["schemas"]["LocalMemorySyncItemDTO"][];
-            deletedIDs: string[];
-            /** Format: date-time */
-            nextCursor?: string;
-        };
-        /** @description Summary row for the primary Chats inbox. */
-        ChatInboxItemDTO: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            preview: string;
-            messageCount: number;
-            /** Format: date-time */
-            lastMessageAt: string;
-            /** Format: uuid */
-            workspaceID?: string;
-            sourceLabel?: string;
-            providerID?: components["schemas"]["ProviderID"];
-            model?: string;
-            pinned: boolean;
-            archived: boolean;
-        };
-        ChatInboxResponse: {
-            items: components["schemas"]["ChatInboxItemDTO"][];
-            nextCursor?: string;
-        };
-        ChatPreferencesDTO: {
-            /** @default true */
-            autoExpandThinking: boolean;
-            /** @default false */
-            sendOnReturn: boolean;
-        };
-        ChatPreferencesGetResponse: {
-            preferences: components["schemas"]["ChatPreferencesDTO"];
-        };
-        ChatPreferencesPutRequest: {
-            preferences: components["schemas"]["ChatPreferencesDTO"];
-        };
-        MemoGenerateRequest: {
-            topic: string;
-            /** @enum {string} */
-            depth?: "quick" | "deep";
-        };
-        MemoGenerateResponse: {
-            /** Format: uuid */
-            vaultFileId: string;
-            markdown: string;
-        };
-        MemoSummaryDTO: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            path: string;
-            /** Format: date-time */
-            createdAt: string;
-            summary?: string;
-        };
-        MemoListResponse: {
-            memos: components["schemas"]["MemoSummaryDTO"][];
-        };
-        SuggestionsResponse: {
-            suggestions: string[];
-        };
-        VaultFileDTO: {
-            /** Format: uuid */
-            id: string;
-            path: string;
-            contentType: string;
-            sizeBytes: number;
-            sha256?: string;
-            /** Format: date-time */
-            processedAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        VaultListResponse: {
-            files: components["schemas"]["VaultFileDTO"][];
-        };
-        VaultUploadResponse: {
-            path: string;
-            size: number;
-            contentType: string;
-            sha256: string;
-        };
-        VaultMoveRequest: {
-            from: string;
-            to: string;
-        };
-        KBCompileRequest: {
-            vaultFileIds?: string[];
-            /** @default false */
-            forceFullRecompile: boolean;
-        };
-        KBCompileResponse: {
-            memoriesIngested: number;
-            memoriesUpdated?: number;
-            durationMs?: number;
-            /**
-             * Format: uuid
-             * @description HER-288 — UUID correlation handle. Same value appears in every
-             *     kb-compile WS progress event (`KBCompileProgressEvent`) emitted
-             *     during this run.
-             */
-            runId: string;
-            /**
-             * @description HER-290 — IDs of the freshly-saved memories this run produced
-             *     that are now awaiting approve/reject. Empty when the compile
-             *     short-circuited (no pending vault files) or when the agent
-             *     decided nothing was worth persisting.
-             */
-            pendingMemoryIds: string[];
-        };
-        KBCompilePendingResponse: {
-            /** @description HER-293 — vault rows with `processed_at` IS NULL for the caller's tenant. */
-            pendingFiles: number;
-        };
-        /** @enum {string} */
-        IngestionSourceKindDTO: "file" | "url";
-        /** @enum {string} */
-        IngestionItemStateDTO: "awaiting_upload" | "queued" | "extracting" | "analyzing" | "saving" | "blocked_capability" | "completed" | "failed" | "cancelled";
-        IngestionCreateItemRequest: {
-            kind: components["schemas"]["IngestionSourceKindDTO"];
-            fileName?: string;
-            contentType?: string;
-            /** Format: int64 */
-            sizeBytes?: number;
-            sha256?: string;
-            /** Format: uri */
-            url?: string;
-        };
-        IngestionCreateRequest: {
-            /** Format: uuid */
-            spaceID?: string;
-            items: components["schemas"]["IngestionCreateItemRequest"][];
-        };
-        IngestionCredibilityDTO: {
-            score?: number | null;
-            confidence: number;
-            signals: string[];
-            rationale: string;
-            version: string;
-        };
-        IngestionEntityDTO: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            type: string;
-            confidence: number;
-        };
-        IngestionRelationshipDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            subjectEntityID: string;
-            predicate: string;
-            /** Format: uuid */
-            objectEntityID: string;
-            confidence: number;
-            evidence?: string;
-        };
-        IngestionItemDTO: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            batchID: string;
-            kind: components["schemas"]["IngestionSourceKindDTO"];
-            state: components["schemas"]["IngestionItemStateDTO"];
-            fileName?: string;
-            contentType?: string;
-            /** Format: int64 */
-            sizeBytes?: number;
-            /** Format: int64 */
-            uploadedBytes: number;
-            /** Format: uri */
-            url?: string;
-            /** Format: uuid */
-            vaultFileID?: string;
-            /** Format: uuid */
-            memoryID?: string;
-            summary?: string;
-            error?: string;
-            credibility?: components["schemas"]["IngestionCredibilityDTO"];
-            entities: components["schemas"]["IngestionEntityDTO"][];
-            relationships: components["schemas"]["IngestionRelationshipDTO"][];
-            contentSHA256?: string;
-            pipelineVersion?: string;
-            /** Format: uuid */
-            reusedFromItemID?: string;
-            /** Format: date-time */
-            graphReadyAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        IngestionBatchDTO: {
-            /** Format: uuid */
-            id: string;
-            state: string;
-            total: number;
-            completed: number;
-            failed: number;
-            chunkSizeBytes: number;
-            items: components["schemas"]["IngestionItemDTO"][];
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        IngestionBatchListDTO: {
-            batches: components["schemas"]["IngestionBatchDTO"][];
-        };
-        IngestionEventDTO: {
-            /** Format: int64 */
-            id: number;
-            /** Format: uuid */
-            batchID: string;
-            /** Format: uuid */
-            itemID?: string;
-            /** @enum {string} */
-            type: "snapshot" | "state_changed" | "progress" | "terminal" | "heartbeat";
-            state?: components["schemas"]["IngestionItemStateDTO"];
-            /** Format: int64 */
-            uploadedBytes?: number;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ImportCreateRequest: {
-            /** @example bookmarks */
-            sourceType: string;
-            urls: string[];
-        };
-        ImportFilesRequest: {
-            /** @example documents */
-            sourceType: string;
-            vaultFileIds: string[];
-        };
-        ImportCreateResponse: {
-            /** Format: uuid */
-            sessionId: string;
-            status: string;
-            total: number;
-            staged: number;
-            skipped: number;
-        };
-        ImportItemDTO: {
-            /** Format: uuid */
-            id: string;
-            url?: string | null;
-            title?: string | null;
-            /** @description existing Space slug, `new:<Name>`, or `imported`. */
-            proposedSpace?: string | null;
-            status: string;
-        };
-        ImportStatusResponse: {
-            /** Format: uuid */
-            id: string;
-            sourceType: string;
-            status: string;
-            total: number;
-            staged: number;
-            items: components["schemas"]["ImportItemDTO"][];
-        };
-        ImportApproveRequest: {
-            /** @description itemId → `slug | new:Name | imported`. Absent items keep their proposal. */
-            overrides?: {
-                [key: string]: string;
-            } | null;
-        };
-        ImportApproveResponse: {
-            /** Format: uuid */
-            sessionId: string;
-            status: string;
-            filed: number;
-            memoriesIngested: number;
-        };
-        /** @enum {string} */
-        PluginCategory: "connector" | "skill" | "memory" | "export" | "ui" | "theme" | "capture";
-        PluginConfigField: {
-            key: string;
-            label: string;
-            placeholder?: string | null;
-            /** @enum {string} */
-            kind: "text" | "secret" | "url";
-            isRequired: boolean;
-        };
-        PluginCatalogEntryDTO: {
-            slug: string;
-            name: string;
-            summary: string;
-            description: string;
-            category: components["schemas"]["PluginCategory"];
-            /** @enum {string} */
-            capabilityKind: "connector" | "skill" | "memory" | "captureHook";
-            iconSlug: string;
-            version: string;
-            publisher: string;
-            verified: boolean;
-            configFields: components["schemas"]["PluginConfigField"][];
-        };
-        PluginCatalogListResponse: {
-            items: components["schemas"]["PluginCatalogEntryDTO"][];
-        };
-        PluginInstallDTO: {
-            /** Format: uuid */
-            id: string;
-            pluginSlug: string;
-            /** @enum {string} */
-            status: "enabled" | "disabled";
-            hasConfig: boolean;
-            /** Format: date-time */
-            createdAt?: string | null;
-            /** Format: date-time */
-            lastSyncAt?: string | null;
-            /** Format: uuid */
-            marketplaceVersionId?: string;
-            grantedPermissions?: components["schemas"]["PluginPermission"][];
-        };
-        PluginInstallsListResponse: {
-            items: components["schemas"]["PluginInstallDTO"][];
-        };
-        InstallPluginRequest: {
-            pluginSlug: string;
-            /** @description field key → value, validated against the catalog entry. */
-            config: {
-                [key: string]: string;
-            };
-        };
-        UpdatePluginInstallRequest: {
-            config?: {
-                [key: string]: string;
-            } | null;
-            /** @enum {string|null} */
-            status?: "enabled" | "disabled" | null;
-        };
-        PluginSyncResponse: {
-            /** Format: uuid */
-            installId: string;
-            /** Format: uuid */
-            sessionId: string;
-            status: string;
-            total: number;
-            staged: number;
-            skipped: number;
-        };
-        /** @enum {string} */
-        MarketplacePluginStatus: "draft" | "in_review" | "published" | "suspended";
-        /** @enum {string} */
-        MarketplaceVersionStatus: "draft" | "validating" | "in_review" | "approved" | "rejected" | "revoked";
-        /** @enum {string} */
-        MarketplaceRuntimeKind: "native" | "declarative" | "wasm";
-        /** @enum {string} */
-        PluginPermission: "memory.read" | "memory.write" | "vault.read" | "vault.write" | "network.fetch" | "output.emit";
-        MarketplacePublisherDTO: {
-            /** Format: uuid */
-            id: string;
-            handle: string;
-            displayName: string;
-            bio?: string;
-            /** Format: uri */
-            websiteURL?: string;
-            verified: boolean;
-            /** @enum {string} */
-            status?: "pending" | "approved" | "rejected";
-        };
-        MarketplacePublishersResponse: {
-            items: components["schemas"]["MarketplacePublisherDTO"][];
-        };
-        MarketplaceToolManifest: {
-            name: string;
-            description: string;
-        };
-        MarketplaceVersionDTO: {
-            /** Format: uuid */
-            id: string;
-            version: string;
-            status: components["schemas"]["MarketplaceVersionStatus"];
-            runtimeKind: components["schemas"]["MarketplaceRuntimeKind"];
-            permissions: components["schemas"]["PluginPermission"][];
-            networkHosts: string[];
-            changelog?: string;
-            /** Format: date-time */
-            publishedAt?: string;
-            tools?: components["schemas"]["MarketplaceToolManifest"][];
-        };
-        MarketplacePluginDTO: {
-            slug: string;
-            name: string;
-            summary: string;
-            description: string;
-            category: components["schemas"]["PluginCategory"];
-            /** Format: uri */
-            iconURL?: string;
-            screenshots: string[];
-            publisher: components["schemas"]["MarketplacePublisherDTO"];
-            latestVersion: components["schemas"]["MarketplaceVersionDTO"];
-            featured: boolean;
-            /** Format: double */
-            ratingAverage: number;
-            ratingCount: number;
-            installCount: number;
-            configFields: components["schemas"]["PluginConfigField"][];
-        };
-        MarketplaceListResponse: {
-            items: components["schemas"]["MarketplacePluginDTO"][];
-            nextCursor?: string;
-        };
-        MarketplaceReviewDTO: {
-            /** Format: uuid */
-            id: string;
-            rating: number;
-            body?: string;
-            authorUsername: string;
-            verifiedInstall: boolean;
-            /** Format: date-time */
-            createdAt?: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        MarketplaceReviewsResponse: {
-            items: components["schemas"]["MarketplaceReviewDTO"][];
-        };
-        MarketplaceRatingRequest: {
-            rating: number;
-            body?: string;
-        };
-        MarketplaceInstallRequest: {
-            /** Format: uuid */
-            versionId: string;
-            grantedPermissions: components["schemas"]["PluginPermission"][];
-            config: {
-                [key: string]: string;
-            };
-        };
-        MarketplaceUpgradeRequest: {
-            /** Format: uuid */
-            fromVersionId: string;
-            /** Format: uuid */
-            toVersionId: string;
-            grantedPermissions: components["schemas"]["PluginPermission"][];
-            config: {
-                [key: string]: string;
-            };
-        };
-        PublisherApplicationRequest: {
-            handle: string;
-            displayName: string;
-            bio?: string;
-            /** Format: uri */
-            websiteURL?: string;
-        };
-        MarketplaceListingCreateRequest: {
-            slug: string;
-            name: string;
-            summary: string;
-            description: string;
-            category: components["schemas"]["PluginCategory"];
-            /** Format: uri */
-            iconURL?: string;
-            screenshots?: string[];
-        };
-        MarketplaceVersionCreateRequest: {
-            version: string;
-            runtimeKind: components["schemas"]["MarketplaceRuntimeKind"];
-            permissions: components["schemas"]["PluginPermission"][];
-            networkHosts?: string[];
-            configFields?: components["schemas"]["PluginConfigField"][];
-            changelog?: string;
-            artifactKey?: string;
-            artifactSHA256?: string;
-            artifactSignature?: string;
-            manifestJSON?: string;
-        };
-        MarketplaceSubmissionDTO: {
-            /** Format: uuid */
-            id: string;
-            pluginSlug: string;
-            /** Format: uuid */
-            versionId: string;
-            status: components["schemas"]["MarketplaceVersionStatus"];
-            validationErrors: string[];
-            reviewNote?: string;
-            /** Format: date-time */
-            submittedAt?: string;
-            /** Format: date-time */
-            reviewedAt?: string;
-        };
-        MarketplaceSubmissionsResponse: {
-            items: components["schemas"]["MarketplaceSubmissionDTO"][];
-        };
-        MarketplaceModerationRequest: {
-            approved: boolean;
-            note?: string;
-        };
-        MarketplaceRevokeVersionRequest: {
-            reason: string;
-        };
-        PluginToolRunRequest: {
-            input: {
-                [key: string]: string;
-            };
-        };
-        PluginToolRunResponse: {
-            /** Format: uuid */
-            runId: string;
-            output: {
-                [key: string]: string;
-            };
-            fuelConsumed: number;
-        };
-        MarketplaceArtifactUploadRequest: {
-            fileName: string;
-            /** Format: byte */
-            bytesBase64: string;
-        };
-        MarketplaceArtifactUploadResponse: {
-            artifactKey: string;
-            sha256: string;
-            sizeBytes: number;
-            signature: string;
-        };
-        KBCompileStartedDTO: {
-            /** Format: uuid */
-            runId: string;
-            totalFiles: number;
-        };
-        KBCompilePreparingDTO: {
-            /** Format: uuid */
-            runId: string;
-        };
-        KBCompileThinkingDTO: {
-            /** Format: uuid */
-            runId: string;
-            iteration: number;
-        };
-        KBCompileMemorySavedDTO: {
-            /** Format: uuid */
-            runId: string;
-            memory: components["schemas"]["MemoryDTO"];
-        };
-        KBCompileCompletedDTO: {
-            /** Format: uuid */
-            runId: string;
-            response: components["schemas"]["KBCompileResponse"];
-        };
-        KBCompileErrorDTO: {
-            /** Format: uuid */
-            runId: string;
-            message: string;
-        };
-        /**
-         * @description HER-288 — message sent over `/v1/ws` while a kb-compile run is in
-         *     flight. WebSocket messages aren't formalized in OpenAPI 3.0; this
-         *     component exists for client codegen + contract documentation.
-         *     Server emits one started, one preparing, one or more thinking,
-         *     zero or more memorySaved, then exactly one completed or error.
-         */
-        KBCompileProgressEvent: {
-            /** @enum {string} */
-            type: "started" | "preparing" | "thinking" | "memorySaved" | "completed" | "error";
-            /** @description Shape depends on `type` — refer to the corresponding `KBCompile*DTO`. */
-            payload: components["schemas"]["KBCompileStartedDTO"] | components["schemas"]["KBCompilePreparingDTO"] | components["schemas"]["KBCompileThinkingDTO"] | components["schemas"]["KBCompileMemorySavedDTO"] | components["schemas"]["KBCompileCompletedDTO"] | components["schemas"]["KBCompileErrorDTO"];
-        };
-        SpaceDTO: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            slug: string;
-            description?: string;
-            color?: string;
-            icon?: string;
-            /** @description HER-35 — free-form bucket label (e.g. "ai", "stocks") rendered as a segmented chip on the client. */
-            category?: string;
-            /** @description HER-35 — denormalized memo count for the Space card. Default 0; updated by the ingest path. */
-            noteCount: number;
-            /**
-             * Format: date-time
-             * @description HER-35 — timestamp of the last KB compile that included this Space; null if never compiled.
-             */
-            lastCompiledAt?: string;
-            /** Format: date-time */
-            createdAt?: string;
-        };
-        SpaceListResponse: {
-            spaces: components["schemas"]["SpaceDTO"][];
-        };
-        SpaceCreateRequest: {
-            name: string;
-            slug?: string;
-            description?: string;
-            color?: string;
-            icon?: string;
-            category?: string;
-        };
-        SpaceUpdateRequest: {
-            name?: string;
-            description?: string;
-            color?: string;
-            icon?: string;
-            category?: string;
-        };
-        /** @description HER-35 — `POST /v1/vault/create` has no body. Defined as an empty schema so generated clients keep a typed Encodable. */
-        VaultCreateRequest: Record<string, never>;
-        VaultStatusResponse: {
-            /** @description True once the tenant has run `POST /v1/vault/create`. */
-            initialized: boolean;
-            /** Format: date-time */
-            createdAt?: string;
-            /** @description Slugs of Spaces seeded on first vault create. */
-            defaultSpaceSlugs: string[];
-        };
-        SoulResponse: {
-            markdown: string;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        SoulPutRequest: {
-            markdown: string;
-        };
-        /** @description Template v2: every field is optional — absent fields get deterministic server defaults, so legacy 4-field clients keep working. The composed document always embeds the locked core covenant block (`<!-- lv:core:vN:start -->` … `<!-- lv:core:vN:end -->`), which the server strips and re-injects on every write. */
-        SoulComposeRequest: {
-            agent_name?: string;
-            /** @enum {string} */
-            tone?: "warm" | "concise_technical" | "playful" | "coach" | "formal" | "casual" | "dry";
-            /** @enum {string} */
-            role?: "assistant" | "coworker" | "coach" | "second_brain";
-            /** @enum {string} */
-            autonomy?: "ask_first" | "suggest" | "act";
-            priorities?: ("focus" | "health" | "learning" | "family" | "money" | "creative" | "other")[];
-            other_priority?: string;
-            /** @enum {string} */
-            format?: "bullets" | "prose";
-            /** @enum {string} */
-            length?: "short" | "long";
-            emojis?: boolean;
-            voice_samples?: string[];
-            /** @description When true, returns the composed markdown without persisting it (no SOUL.md write, no achievement) — used by onboarding to preview the draft before the user edits and saves via PUT. */
-            dry_run?: boolean;
-        };
-        AchievementDTO: {
-            key: string;
-            title: string;
-            description?: string;
-            tier?: string;
-            progressCount?: number;
-            targetCount?: number;
-            /** Format: date-time */
-            unlockedAt?: string;
-        };
-        AchievementsListResponse: {
-            achievements: components["schemas"]["AchievementDTO"][];
-        };
-        AchievementsRecentResponse: {
-            unlocks: components["schemas"]["AchievementDTO"][];
-        };
-        HealthEventDTO: {
-            /** Format: uuid */
-            id: string;
-            eventType: string;
-            valueNumeric?: number;
-            valueText?: string;
-            unit?: string;
-            /** Format: date-time */
-            recordedAt: string;
-            source?: string;
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        HealthIngestRequest: {
-            events: components["schemas"]["HealthEventInput"][];
-        };
-        HealthEventInput: {
-            eventType: string;
-            valueNumeric?: number;
-            valueText?: string;
-            unit?: string;
-            /** Format: date-time */
-            recordedAt: string;
-            source?: string;
-            metadata?: {
-                [key: string]: unknown;
-            };
-        };
-        HealthIngestResponse: {
-            ingested: number;
-        };
-        AppleReminderInput: {
-            /** @description EventKit `calendarItemIdentifier` — upsert key. */
-            externalID: string;
-            title: string;
-            notes?: string;
-            /** Format: date-time */
-            dueAt?: string;
-            completed: boolean;
-            /** Format: date-time */
-            completedAt?: string;
-            listName?: string;
-            /** @description EventKit priority 0–9 (0 = none). */
-            priority?: number;
-            /**
-             * Format: date-time
-             * @description EventKit `lastModifiedDate`; drives last-writer-wins on upsert.
-             */
-            remoteUpdatedAt?: string;
-        };
-        AppleRemindersSyncRequest: {
-            reminders: components["schemas"]["AppleReminderInput"][];
-        };
-        AppleSyncResponse: {
-            inserted: number;
-            updated: number;
-            skipped: number;
-        };
-        HealthListResponse: {
-            events: components["schemas"]["HealthEventDTO"][];
-            limit: number;
-            offset: number;
-        };
-        HealthDayAggregateDTO: {
-            /**
-             * Format: date-time
-             * @description Start of the day in UTC.
-             */
-            date: string;
-            type: string;
-            /**
-             * Format: double
-             * @description Sum or average over the day per the metric's aggregation policy.
-             */
-            value: number;
-            /** @description Contributing sample count for this day. Zero indicates a gap-fill placeholder. */
-            sampleCount: number;
-        };
-        HealthDailyResponse: {
-            type: string;
-            /** @description Chronologically ascending; always exactly `days` entries long (gaps filled). */
-            days: components["schemas"]["HealthDayAggregateDTO"][];
-        };
-        SkillRunRequest: {
-            input?: string;
-            arguments?: {
-                [key: string]: string;
-            };
-            save?: boolean;
-        };
-        SkillRunResponse: {
-            /** Format: uuid */
-            id: string;
-            skillName: string;
-            status: components["schemas"]["SkillRunStatus"];
-            markdown: string;
-            savedPath?: string | null;
-            modelUsed?: string | null;
-            mtokIn?: number | null;
-            mtokOut?: number | null;
-            /** Format: date-time */
-            startedAt: string;
-            /** Format: date-time */
-            endedAt?: string | null;
-        };
-        SkillSlashCommandRequest: {
-            command: string;
-        };
-        AdminHermesProfilesHealth: {
-            totalUsers?: number;
-            provisioned?: number;
-            errored?: number;
-            provisioning?: number;
-        };
-        AdminReconcileResponse: {
-            retried?: number;
-            succeeded?: number;
-            failed?: number;
-        };
-        AdminReapResponse: {
-            orphansReaped?: number;
-        };
-        AdminLLMHealthResponse: {
-            providers?: {
-                kind?: string;
-                enabled?: boolean;
-                /** Format: date-time */
-                lastSuccessAt?: string;
-                /** Format: date-time */
-                lastErrorAt?: string;
-                lastErrorClass?: string;
-            }[];
-        };
-        AdminCorrelateResponse: {
-            tenantsProcessed?: number;
-            correlationsFound?: number;
-            durationMs?: number;
-        };
-        AdminMemoryScoreResponse: {
-            memoriesScored?: number;
-            durationMs?: number;
-        };
-        AdminMemoryPruneResponse: {
-            memoriesPruned?: number;
-            memoriesArchived?: number;
-            durationMs?: number;
-        };
-        TierOverrideRequest: {
-            /** @enum {string} */
-            override: "none" | "trial" | "pro" | "ultimate" | "lapsed" | "archived";
-            /** Format: date-time */
-            expiresAt?: string;
-        };
-        TierOverrideResponse: {
-            /** Format: uuid */
-            userId?: string;
-            tier?: string;
-            tierOverride?: string;
-            /** Format: date-time */
-            tierExpiresAt?: string;
-        };
-        /** @enum {string} */
-        KanbanCardPriority: "low" | "medium" | "high" | "urgent";
-        KanbanCard: {
-            /** Format: uuid */
-            id: string;
-            /** Format: uuid */
-            columnID: string;
-            title: string;
-            body?: string | null;
-            priority?: components["schemas"]["KanbanCardPriority"] | null;
-            /** Format: date-time */
-            dueAt?: string | null;
-            rank: string;
-            /** Format: date-time */
-            updatedAt?: string | null;
-        };
-        KanbanColumn: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            rank: string;
-            cards: components["schemas"]["KanbanCard"][];
-        };
-        KanbanBoard: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** Format: int64 */
-            version: number;
-            columns: components["schemas"]["KanbanColumn"][];
-        };
-        KanbanBoardSummary: {
-            /** Format: uuid */
-            id: string;
-            title: string;
-            /** Format: int64 */
-            version: number;
-            columnCount: number;
-            cardCount: number;
-            /** Format: date-time */
-            updatedAt?: string | null;
-        };
-        BoardVersionResponse: {
-            /** Format: int64 */
-            version: number;
-        };
-        BoardCreateRequest: {
-            title: string;
-        };
-        BoardPatchRequest: {
-            title?: string | null;
-            archived?: boolean | null;
-        };
-        ColumnCreateRequest: {
-            title: string;
-        };
-        ColumnPatchRequest: {
-            title: string;
-        };
-        ColumnReorderRequest: {
-            /** Format: uuid */
-            columnID: string;
-            /** Format: uuid */
-            beforeID?: string | null;
-            /** Format: uuid */
-            afterID?: string | null;
-        };
-        CardCreateRequest: {
-            /** Format: uuid */
-            columnID: string;
-            title: string;
-            body?: string | null;
-            priority?: components["schemas"]["KanbanCardPriority"] | null;
-            /** Format: date-time */
-            dueAt?: string | null;
-        };
-        CardPatchRequest: {
-            title?: string | null;
-            body?: string | null;
-            priority?: components["schemas"]["KanbanCardPriority"] | null;
-            /** Format: date-time */
-            dueAt?: string | null;
-        };
-        CardMoveRequest: {
-            /** Format: uuid */
-            toColumnID: string;
-            /** Format: uuid */
-            beforeID?: string | null;
-            /** Format: uuid */
-            afterID?: string | null;
-        };
-    };
-    responses: {
-        /** @description Missing / invalid credential. */
-        Unauthorized: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErrorEnvelope"];
-            };
-        };
-        /** @description Resource not found. */
-        NotFound: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErrorEnvelope"];
-            };
-        };
-        /** @description Resource conflict (e.g. duplicate registration). */
-        Conflict: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErrorEnvelope"];
-            };
-        };
-        /** @description Rate-limit exceeded; honour `Retry-After`. */
-        RateLimited: {
-            headers: {
-                "Retry-After"?: number;
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["ErrorEnvelope"];
-            };
-        };
-    };
-    parameters: {
-        MemoryId: string;
-        /** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
-        IdempotencyKey: string;
-    };
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+	schemas: {
+		TeamSummary: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			/** @enum {string} */
+			role: 'owner' | 'admin' | 'member';
+			/** Format: date-time */
+			archivedAt?: string | null;
+		};
+		VaultSummary: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			teamID?: string | null;
+			name: string;
+			isPersonal: boolean;
+			/** @enum {string} */
+			role: 'viewer' | 'editor' | 'admin';
+			canUseAI: boolean;
+			/** Format: date-time */
+			archivedAt?: string | null;
+		};
+		VaultMember: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			userID: string;
+			username: string;
+			/** Format: email */
+			email: string;
+			/** @enum {string} */
+			role: 'viewer' | 'editor' | 'admin';
+			canUseAI: boolean;
+		};
+		TeamInvitation: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			teamID: string;
+			/** Format: email */
+			email: string;
+			/** Format: date-time */
+			expiresAt: string;
+			token?: string | null;
+		};
+		VaultActivity: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			vaultID: string;
+			/** Format: uuid */
+			actorUserID?: string | null;
+			actorName: string;
+			action: string;
+			targetType: string;
+			/** Format: uuid */
+			targetID?: string | null;
+			targetTitle?: string | null;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		TeamCreateRequest: {
+			name: string;
+		};
+		SharedVaultCreateRequest: {
+			name: string;
+		};
+		VaultInviteGrant: {
+			/** @enum {string} */
+			role: 'viewer' | 'editor' | 'admin';
+			canUseAI: boolean;
+		};
+		TeamInviteRequest: {
+			/** Format: email */
+			email: string;
+			vaultGrants: {
+				[key: string]: components['schemas']['VaultInviteGrant'];
+			};
+		};
+		VaultMembershipUpdateRequest: {
+			/** @enum {string} */
+			role: 'viewer' | 'editor' | 'admin';
+			canUseAI: boolean;
+		};
+		OwnershipTransferRequest: {
+			/** Format: uuid */
+			userID: string;
+		};
+		ErrorEnvelope: {
+			error: string;
+			message?: string;
+		};
+		HermesVersionInfo: {
+			currentRef: string;
+			currentDigest?: string | null;
+			currentLabel: string;
+			availableLabel?: string | null;
+			updateAvailable: boolean;
+			/** Format: date-time */
+			lastUpdatedAt?: string | null;
+		};
+		StartHermesUpdateRequest: {
+			/** @description Release-channel tag to pull; defaults to the server's channel. */
+			targetTag?: string | null;
+		};
+		StartHermesUpdateResponse: {
+			/** Format: uuid */
+			jobID: string;
+			state: components['schemas']['HermesUpdateJobState'];
+		};
+		/** @enum {string} */
+		HermesUpdateJobState: 'running' | 'succeeded' | 'failed' | 'rolledBack';
+		/** @enum {string} */
+		HermesUpdateStepID:
+			| 'preflight'
+			| 'pullImage'
+			| 'verifyImage'
+			| 'snapshotCurrent'
+			| 'swapCentral'
+			| 'healthCheckCentral'
+			| 'reprovisionTenants'
+			| 'verifyTenants'
+			| 'promote'
+			| 'rollback';
+		/** @enum {string} */
+		HermesUpdateStepState: 'pending' | 'running' | 'succeeded' | 'failed' | 'skipped';
+		HermesUpdateStep: {
+			id: components['schemas']['HermesUpdateStepID'];
+			state: components['schemas']['HermesUpdateStepState'];
+			detail?: string | null;
+			/** Format: date-time */
+			startedAt?: string | null;
+			/** Format: date-time */
+			finishedAt?: string | null;
+		};
+		HermesUpdateJobStatus: {
+			/** Format: uuid */
+			jobID: string;
+			state: components['schemas']['HermesUpdateJobState'];
+			steps: components['schemas']['HermesUpdateStep'][];
+			fromVersion?: string | null;
+			toVersion?: string | null;
+			errorMessage?: string | null;
+			/** Format: date-time */
+			startedAt: string;
+			/** Format: date-time */
+			updatedAt: string;
+		};
+		/** @description SSE frame discriminated by `type`. `payload` shape depends on `type`: step→HermesUpdateStep, status→HermesUpdateJobState string, done→HermesUpdateJobStatus, error→string. */
+		HermesUpdateEvent: {
+			/** @enum {string} */
+			type: 'step' | 'status' | 'done' | 'error';
+			payload?: unknown;
+		};
+		UpstreamError: {
+			error: {
+				/**
+				 * @description Machine-readable reason code. Stable; clients localize via this.
+				 * @enum {string}
+				 */
+				code:
+					| 'upstream_timeout'
+					| 'upstream_unreachable'
+					| 'upstream_rejected'
+					| 'upstream_error'
+					| 'rate_limit'
+					| 'credit_exhausted'
+					| 'network'
+					| 'no_providers';
+				/** @description Human-readable explanation safe to display. */
+				message: string;
+				/**
+				 * Format: int32
+				 * @description Optional client hint for retry delay in milliseconds.
+				 */
+				retry_after_ms?: number;
+			};
+		};
+		RegisterRequest: {
+			/** Format: email */
+			email: string;
+			username: string;
+			password: string;
+		};
+		LoginRequest: {
+			/** Format: email */
+			email: string;
+			password: string;
+		};
+		RefreshRequest: {
+			refreshToken: string;
+		};
+		AuthResponse: {
+			accessToken: string;
+			refreshToken?: string;
+			expiresIn?: number;
+			/** Format: uuid */
+			userId: string;
+			username?: string;
+			/** Format: email */
+			email?: string;
+			/** @description HER-35 — false until `POST /v1/vault/create` runs; clients gate the "Create My Vault" screen on this flag. */
+			vaultInitialized: boolean;
+		};
+		EmailOnlyRequest: {
+			/** Format: email */
+			email: string;
+		};
+		EmailConfirmRequest: {
+			code: string;
+		};
+		ResetPasswordRequest: {
+			/** Format: email */
+			email: string;
+			code: string;
+			newPassword: string;
+		};
+		MFAVerifyRequest: {
+			challengeId: string;
+			code: string;
+		};
+		MFAResendRequest: {
+			challengeId: string;
+		};
+		OAuthIDTokenRequest: {
+			idToken: string;
+		};
+		OAuthAccessTokenRequest: {
+			accessToken: string;
+		};
+		PhoneStartRequest: {
+			phoneE164: string;
+		};
+		PhoneVerifyRequest: {
+			phoneE164: string;
+			code: string;
+		};
+		EmailMagicVerifyRequest: {
+			/** Format: email */
+			email: string;
+			code: string;
+		};
+		WebAuthnBeginRegistrationRequest: {
+			username: string;
+			displayName?: string | null;
+		};
+		WebAuthnAuthOptionsRequest: {
+			username: string;
+		};
+		/**
+		 * @description Opaque PublicKeyCredentialCreationOptions / RequestOptions JSON
+		 *     as returned by the WebAuthn relying-party library. Forwarded
+		 *     verbatim to the iOS / browser WebAuthn API.
+		 */
+		WebAuthnOptions: {
+			[key: string]: unknown;
+		};
+		/**
+		 * @description Browser/iOS-returned PublicKeyCredential JSON. Forwarded verbatim
+		 *     to the relying-party library for verification.
+		 */
+		WebAuthnFinish: {
+			[key: string]: unknown;
+		};
+		WebAuthnFinishRegistrationResponse: {
+			/** @description Base64url credential ID. */
+			credentialID: string;
+		};
+		WebAuthnCredentialSummary: {
+			/** @description Base64url credential ID. */
+			id: string;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			lastUsedAt?: string | null;
+			nickname?: string | null;
+		};
+		WebAuthnCredentialListResponse: {
+			credentials: components['schemas']['WebAuthnCredentialSummary'][];
+		};
+		MeResponse: {
+			/** Format: uuid */
+			userId: string;
+			/** Format: email */
+			email: string;
+			username: string;
+			isVerified: boolean;
+			/** @description Enables authenticated marketplace moderation UI. */
+			isAdmin: boolean;
+			privacyNoCNOrigin?: boolean;
+			contextRouting?: boolean;
+			/**
+			 * @description HER-274 — gates the chat auto-save-link post-processor. When
+			 *     `true` (default), URLs detected in chat prompts and replies
+			 *     are auto-captured to the vault and surfaced as `link_saved`
+			 *     SSE events.
+			 */
+			autoSaveLinks?: boolean;
+			/**
+			 * @description Mnemosyne default-memory toggle for the tenant's managed Hermes.
+			 *     When `true` (default), Mnemosyne is the memory layer and Hermes'
+			 *     native file memory is disabled; when `false`, Hermes falls back to
+			 *     its built-in file memory. Applied on the container's next restart.
+			 */
+			mnemosyneEnabled?: boolean;
+		};
+		UpdatePrivacyRequest: {
+			privacyNoCNOrigin?: boolean;
+			contextRouting?: boolean;
+			/** @description HER-274 — opt out of the chat auto-save-link behavior. */
+			autoSaveLinks?: boolean;
+			/**
+			 * @description Toggle Mnemosyne as the tenant's default memory layer. `false`
+			 *     falls back to Hermes' native file memory; applied on next restart.
+			 */
+			mnemosyneEnabled?: boolean;
+		};
+		MeBillingResponse: {
+			/** @enum {string} */
+			tier: 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
+			/** Format: date-time */
+			tierExpiresAt?: string;
+			tierOverride: string;
+			inTrial: boolean;
+			daysRemaining: number;
+			enforcementEnabled: boolean;
+		};
+		/** @description Widget + daily-review digest (HER-206). */
+		MeTodayResponse: {
+			/** Format: date */
+			date?: string;
+			memories?: components['schemas']['MemoryDTO'][];
+			achievements?: components['schemas']['AchievementDTO'][];
+			soulExcerpt?: string;
+			suggestedActions?: string[];
+		};
+		/** @enum {string} */
+		SkillSource: 'builtin' | 'vault';
+		/** @enum {string} */
+		SkillRunStatus: 'pending' | 'running' | 'success' | 'error';
+		/** @enum {string} */
+		SkillCapability: 'low' | 'medium' | 'high';
+		/** @enum {string} */
+		APNSCategory: 'chat' | 'nudge' | 'digest';
+		SkillDTO: {
+			id: string;
+			source: components['schemas']['SkillSource'];
+			name: string;
+			title: string;
+			descriptionText: string;
+			capability: components['schemas']['SkillCapability'];
+			schedule?: string;
+			scheduleOverride?: string;
+			enabled: boolean;
+			/** Format: date-time */
+			lastRunAt?: string;
+			lastStatus?: components['schemas']['SkillRunStatus'];
+			lastError?: string;
+			dailyRunCount: number;
+			dailyRunCap: number;
+			apnsCategory?: components['schemas']['APNSCategory'];
+			bodyExcerpt: string;
+		};
+		SkillListResponse: {
+			skills: components['schemas']['SkillDTO'][];
+		};
+		SkillRunDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: date-time */
+			startedAt: string;
+			/** Format: date-time */
+			endedAt?: string;
+			status: components['schemas']['SkillRunStatus'];
+			error?: string;
+			modelUsed?: string;
+			mtokIn?: number;
+			mtokOut?: number;
+			/** @description Lumina Jobs P1 — the run's rendered Markdown output, shown as the job result on iOS. */
+			markdown?: string;
+			/** @description Lumina Jobs P2 — structured native-render blocks; client renders these instead of markdown when present. */
+			blocks?: components['schemas']['LuminaBlock'][];
+		};
+		/** @description Flat discriminated union (type + optional typed fields). Unknown types render a client-side fallback. */
+		LuminaBlock: {
+			/** @description heading|paragraph|markdown|statCard|lineChart|barChart|list|table|badge|keyValue|quote|image|divider */
+			type: string;
+			text?: string;
+			level?: number;
+			label?: string;
+			value?: string;
+			delta?: string;
+			trend?: string;
+			items?: string[];
+			columns?: string[];
+			rows?: string[][];
+			url?: string;
+			series?: {
+				name: string;
+				points: {
+					x: string;
+					y: number;
+				}[];
+			}[];
+			pairs?: {
+				key: string;
+				value: string;
+			}[];
+		};
+		/** @enum {string} */
+		AppleDataDomain: 'health' | 'calendar' | 'reminders' | 'photos' | 'location' | 'files';
+		AppleConsentDTO: {
+			domain: components['schemas']['AppleDataDomain'];
+			allowed: boolean;
+			allowWrites: boolean;
+			/** Format: date-time */
+			lastSyncAt?: string;
+		};
+		AppleConsentResponse: {
+			consents: components['schemas']['AppleConsentDTO'][];
+		};
+		AppleConsentUpdateRequest: {
+			domain: components['schemas']['AppleDataDomain'];
+			allowed: boolean;
+			allowWrites?: boolean;
+		};
+		/** @description One photo's derived data. PRIVACY: OCR text + scene tags + metadata only — never pixels. */
+		PhotoIndexInput: {
+			/** @description PHAsset localIdentifier — the upsert key. */
+			assetLocalID: string;
+			/** Format: date-time */
+			takenAt?: string;
+			isScreenshot: boolean;
+			/** @description On-device VNRecognizeTextRequest output. */
+			ocrText?: string;
+			/** @description On-device VNClassifyImageRequest labels. */
+			sceneTags?: string[];
+		};
+		PhotoIndexSyncRequest: {
+			items: components['schemas']['PhotoIndexInput'][];
+		};
+		AppleCalendarEventInput: {
+			/** @description EventKit eventIdentifier — upsert key. */
+			externalID: string;
+			calendarID?: string;
+			title: string;
+			notes?: string;
+			location?: string;
+			/** Format: date-time */
+			startsAt: string;
+			/** Format: date-time */
+			endsAt: string;
+			allDay: boolean;
+			/** @description "confirmed" | "cancelled"; cancelled rows are tombstoned. */
+			status?: string;
+			organizer?: string;
+			/**
+			 * Format: date-time
+			 * @description EventKit lastModifiedDate — drives last-writer-wins.
+			 */
+			remoteUpdatedAt?: string;
+		};
+		AppleCalendarSyncRequest: {
+			events: components['schemas']['AppleCalendarEventInput'][];
+		};
+		/** @description Apple Integration P0b — result of a server→device command. */
+		DeviceCommandResult: {
+			/** Format: uuid */
+			id: string;
+			ok: boolean;
+			payload?: {
+				[key: string]: string;
+			};
+			error?: string;
+		};
+		/** @description Lumina Jobs P3 — recurring-job intent classification result. */
+		JobProposalDTO: {
+			isJob: boolean;
+			title?: string;
+			cron?: string;
+			scheduleHuman?: string;
+			domain?: string;
+			spec?: string;
+		};
+		/** @description Lumina Jobs P3 — create a scheduled job (a vault cron skill). */
+		JobCreateRequest: {
+			title: string;
+			cron: string;
+			domain?: string;
+			spec: string;
+			/** Format: uuid */
+			spaceId?: string;
+		};
+		/** @enum {string} */
+		WorkflowTriggerKind: 'manual' | 'chat' | 'schedule' | 'webhook';
+		/** @enum {string} */
+		WorkflowNodeKind:
+			| 'trigger'
+			| 'llm'
+			| 'skill'
+			| 'memorySearch'
+			| 'memoryWrite'
+			| 'template'
+			| 'condition'
+			| 'approval'
+			| 'parallel'
+			| 'forEach'
+			| 'whileLoop'
+			| 'output';
+		/** @enum {string} */
+		WorkflowRunStatus:
+			| 'queued'
+			| 'running'
+			| 'waitingForApproval'
+			| 'succeeded'
+			| 'failed'
+			| 'cancelled'
+			| 'timedOut';
+		/** @enum {string} */
+		WorkflowNodeRunStatus:
+			| 'pending'
+			| 'running'
+			| 'waitingForApproval'
+			| 'succeeded'
+			| 'failed'
+			| 'skipped'
+			| 'cancelled';
+		StringMap: {
+			[key: string]: string;
+		};
+		WorkflowNodeDTO: {
+			/** Format: uuid */
+			id: string;
+			kind: components['schemas']['WorkflowNodeKind'];
+			name: string;
+			/** Format: double */
+			x: number;
+			/** Format: double */
+			y: number;
+			configuration: components['schemas']['StringMap'];
+		};
+		WorkflowEdgeDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			sourceNodeID: string;
+			sourcePort: string;
+			/** Format: uuid */
+			targetNodeID: string;
+			targetPort: string;
+		};
+		WorkflowDefinitionDTO: {
+			trigger: components['schemas']['WorkflowTriggerKind'];
+			triggerConfiguration: components['schemas']['StringMap'];
+			nodes: components['schemas']['WorkflowNodeDTO'][];
+			edges: components['schemas']['WorkflowEdgeDTO'][];
+		};
+		WorkflowSummaryDTO: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			descriptionText?: string;
+			enabled: boolean;
+			trigger: components['schemas']['WorkflowTriggerKind'];
+			draftRevision: number;
+			publishedVersion?: number;
+			lastRunStatus?: components['schemas']['WorkflowRunStatus'];
+			/** Format: date-time */
+			lastRunAt?: string;
+			pendingApprovalCount: number;
+			isLegacyJob: boolean;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			updatedAt: string;
+		};
+		WorkflowDetailDTO: {
+			workflow: components['schemas']['WorkflowSummaryDTO'];
+			definition: components['schemas']['WorkflowDefinitionDTO'];
+		};
+		WorkflowListResponse: {
+			workflows: components['schemas']['WorkflowSummaryDTO'][];
+		};
+		WorkflowCreateRequest: {
+			name: string;
+			descriptionText?: string;
+			definition: components['schemas']['WorkflowDefinitionDTO'];
+		};
+		WorkflowDraftUpdateRequest: {
+			name?: string;
+			descriptionText?: string;
+			enabled?: boolean;
+			expectedRevision: number;
+			definition: components['schemas']['WorkflowDefinitionDTO'];
+		};
+		WorkflowRunRequest: {
+			input: components['schemas']['StringMap'];
+			/** Format: uuid */
+			conversationID?: string;
+		};
+		WorkflowNodeRunDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			nodeID: string;
+			nodeName: string;
+			status: components['schemas']['WorkflowNodeRunStatus'];
+			attempt: number;
+			/** Format: date-time */
+			startedAt?: string;
+			/** Format: date-time */
+			endedAt?: string;
+			outputPreview?: string;
+			error?: string;
+		};
+		WorkflowRunDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			workflowID: string;
+			workflowName: string;
+			version: number;
+			status: components['schemas']['WorkflowRunStatus'];
+			trigger: components['schemas']['WorkflowTriggerKind'];
+			/** Format: date-time */
+			startedAt?: string;
+			/** Format: date-time */
+			endedAt?: string;
+			/** Format: date-time */
+			createdAt: string;
+			error?: string;
+			nodeRuns: components['schemas']['WorkflowNodeRunDTO'][];
+		};
+		WorkflowRunsResponse: {
+			runs: components['schemas']['WorkflowRunDTO'][];
+		};
+		WorkflowApprovalDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			runID: string;
+			/** Format: uuid */
+			workflowID: string;
+			workflowName: string;
+			/** Format: uuid */
+			nodeID: string;
+			title: string;
+			message?: string;
+			/** Format: date-time */
+			expiresAt: string;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		WorkflowApprovalsResponse: {
+			approvals: components['schemas']['WorkflowApprovalDTO'][];
+		};
+		WorkflowApprovalDecisionRequest: {
+			approved: boolean;
+			note?: string;
+		};
+		WorkflowWebhookCredentialDTO: {
+			/** Format: uuid */
+			hookID: string;
+			path: string;
+			/** @description Write-only secret returned once. */
+			secret: string;
+		};
+		SkillSparklinePoint: {
+			/** Format: date-time */
+			day: string;
+			count: number;
+		};
+		SkillRunsResponse: {
+			runs: components['schemas']['SkillRunDTO'][];
+			sparkline: components['schemas']['SkillSparklinePoint'][];
+			nextCursor?: string;
+		};
+		SkillPatchRequest: {
+			enabled?: boolean;
+			scheduleOverride?: string;
+			apnsCategory?: components['schemas']['APNSCategory'];
+		};
+		/** @enum {string} */
+		SkillOutputKind:
+			| 'daily_brief'
+			| 'weekly_memo'
+			| 'correlation_insight'
+			| 'capture_enriched'
+			| 'pattern_finding'
+			| 'contradiction_finding'
+			| 'generic';
+		SkillOutputDTO: {
+			/** Format: uuid */
+			id: string;
+			skillName: string;
+			source: components['schemas']['SkillSource'];
+			kind: components['schemas']['SkillOutputKind'];
+			headline: string;
+			body: string;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: uuid */
+			memoryID?: string;
+			/** Format: uuid */
+			memoID?: string;
+			vaultFilePath?: string;
+		};
+		SkillOutputListResponse: {
+			outputs: components['schemas']['SkillOutputDTO'][];
+			streakDays: number;
+			activeRun: boolean;
+			nextCursor?: string;
+		};
+		APNSCategoryPrefsResponse: {
+			chatEnabled: boolean;
+			nudgeEnabled: boolean;
+			digestEnabled: boolean;
+		};
+		APNSCategoryPrefsPutRequest: {
+			chatEnabled?: boolean;
+			nudgeEnabled?: boolean;
+			digestEnabled?: boolean;
+		};
+		SessionDTO: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			preview: string;
+			messageCount: number;
+			/** Format: date-time */
+			lastMessageAt: string;
+			/** Format: uuid */
+			workspaceID?: string;
+			pinned: boolean;
+			archived: boolean;
+		};
+		SessionListResponse: {
+			sessions: components['schemas']['SessionDTO'][];
+			nextCursor?: string;
+		};
+		/** @description Google Calendar connection state (HER-340). */
+		CalendarStatusResponse: {
+			connected: boolean;
+			/** @description Refresh token rejected — client should prompt reconnect. */
+			needsReauth: boolean;
+			accountEmail?: string;
+			/** Format: date-time */
+			lastSyncedAt?: string;
+		};
+		CalendarConnectStartResponse: {
+			/** @description Google consent URL to open in ASWebAuthenticationSession. */
+			authorizeURL: string;
+		};
+		/** @description A cached calendar event (source-agnostic). */
+		CalendarEventDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @description `google` | `apple_eventkit`. */
+			source: string;
+			/** @description Provider event id. */
+			externalID: string;
+			title: string;
+			notes?: string;
+			location?: string;
+			/** Format: date-time */
+			startsAt: string;
+			/** Format: date-time */
+			endsAt: string;
+			allDay: boolean;
+			/** @description `confirmed` | `tentative` | `cancelled`. */
+			status: string;
+			organizer?: string;
+			htmlLink?: string;
+		};
+		CalendarEventsResponse: {
+			events: components['schemas']['CalendarEventDTO'][];
+		};
+		/** @description Create an event on the user's Google calendar. */
+		CalendarCreateEventRequest: {
+			title: string;
+			/** Format: date-time */
+			startsAt: string;
+			/** Format: date-time */
+			endsAt: string;
+			location?: string;
+			notes?: string;
+			attendees?: string[];
+		};
+		/** @description Aggregated counters for the OS Shell Home/Dashboard (HER-244). */
+		DashboardStatsResponse: {
+			memoriesToday: number;
+			memoriesTotal: number;
+			/**
+			 * Format: date-time
+			 * @description Most recent space compile timestamp; null if never compiled.
+			 */
+			lastCompileAt?: string;
+		};
+		/** @description Player-profile HUD counters for the Home dashboard. */
+		DashboardProfileResponse: {
+			/** @description Enabled skills. */
+			skillsCount: number;
+			/** @description Total skill runs. */
+			jobsCount: number;
+			/** @description Total conversations. */
+			sessionsCount: number;
+			/** @description Unlocked sub-achievements. */
+			badgesEarned: number;
+			/** @description Derived: floor(sqrt(powerXP)) + 1. */
+			powerLevel: number;
+			/** @description Raw weighted activity XP behind the level. */
+			powerXP: number;
+		};
+		/** @description One-shot counts + active profile for the Home dashboard. */
+		HomeSummaryResponse: {
+			skillsCount: number;
+			jobsCount: number;
+			remindersCount: number;
+			todosCount: number;
+			projectsCount: number;
+			insightsCount: number;
+			activeProfileName?: string;
+			activeProfileSlug?: string;
+		};
+		/** @description Month-to-date usage analytics for the caller. */
+		UsageSummaryResponse: {
+			llmTokensIn: number;
+			llmTokensOut: number;
+			embeddingTokens: number;
+			sessionsCount: number;
+			/** @description Coarse blended estimate */
+			estimatedCostCents: number;
+			/** Format: date-time */
+			periodStart: string;
+			/** Format: date-time */
+			periodEnd: string;
+		};
+		/**
+		 * @default 30d
+		 * @enum {string}
+		 */
+		AnalyticsRange: '7d' | '30d' | '90d';
+		/**
+		 * @default active
+		 * @enum {string}
+		 */
+		AnalyticsScope: 'personal' | 'active';
+		AnalyticsSummaryDTO: {
+			sessions: number;
+			aiRequests: number;
+			tokensIn: number;
+			tokensOut: number;
+			captures: number;
+			retrievals: number;
+			/** Format: int64 */
+			estimatedCostUsdMicros: number;
+		};
+		AnalyticsDailyPointDTO: {
+			/** Format: date-time */
+			date: string;
+			sessions: number;
+			aiRequests: number;
+			tokens: number;
+			captures: number;
+			retrievals: number;
+			/** Format: int64 */
+			estimatedCostUsdMicros: number;
+		};
+		MemoryHealthComponentDTO: {
+			key: string;
+			title: string;
+			score: number;
+			weight: number;
+		};
+		MemoryHealthDTO: {
+			score: number;
+			totalMemories: number;
+			staleCount: number;
+			neverRetrievedCount: number;
+			unorganizedCount: number;
+			pendingReviewCount: number;
+			components: components['schemas']['MemoryHealthComponentDTO'][];
+		};
+		/** @enum {string} */
+		AnalyticsRecommendationSeverity: 'info' | 'attention' | 'important';
+		AnalyticsRecommendationDTO: {
+			id: string;
+			title: string;
+			detail: string;
+			severity: components['schemas']['AnalyticsRecommendationSeverity'];
+			actionTitle: string;
+			deepLink: string;
+		};
+		AnalyticsOverviewResponse: {
+			scope: components['schemas']['AnalyticsScope'];
+			/** Format: uuid */
+			vaultId: string;
+			range: components['schemas']['AnalyticsRange'];
+			/** Format: date-time */
+			periodStart: string;
+			/** Format: date-time */
+			periodEnd: string;
+			summary: components['schemas']['AnalyticsSummaryDTO'];
+			daily: components['schemas']['AnalyticsDailyPointDTO'][];
+			memoryHealth: components['schemas']['MemoryHealthDTO'];
+			recommendations: components['schemas']['AnalyticsRecommendationDTO'][];
+		};
+		ModelEffectivenessDTO: {
+			provider: string;
+			model: string;
+			requests: number;
+			/** Format: double */
+			successRate: number;
+			/** Format: double */
+			fallbackRate: number;
+			averageLatencyMs: number;
+			p95LatencyMs: number;
+			tokens: number;
+			/** Format: int64 */
+			estimatedCostUsdMicros: number;
+			positiveFeedback?: number;
+			negativeFeedback?: number;
+			/** Format: double */
+			satisfactionRate?: number;
+		};
+		ModelEffectivenessResponse: {
+			range: components['schemas']['AnalyticsRange'];
+			models: components['schemas']['ModelEffectivenessDTO'][];
+		};
+		/** @enum {string} */
+		ModelFeedbackRating: 'positive' | 'negative';
+		ModelFeedbackRequest: {
+			provider: string;
+			model: string;
+			rating: components['schemas']['ModelFeedbackRating'];
+			idempotencyKey?: string;
+		};
+		TeamMemberAnalyticsDTO: {
+			/** Format: uuid */
+			id: string;
+			displayName: string;
+			captures: number;
+			retrievals: number;
+			aiRequests: number;
+			tokens: number;
+			/** Format: int64 */
+			estimatedCostUsdMicros: number;
+		};
+		TeamAnalyticsResponse: {
+			/** Format: uuid */
+			vaultId: string;
+			range: components['schemas']['AnalyticsRange'];
+			summary: components['schemas']['AnalyticsSummaryDTO'];
+			members?: components['schemas']['TeamMemberAnalyticsDTO'][];
+		};
+		/** @enum {string} */
+		AnalyticsClientEventName:
+			| 'analytics_dashboard_viewed'
+			| 'analytics_range_changed'
+			| 'analytics_recommendation_opened'
+			| 'analytics_recommendation_dismissed'
+			| 'analytics_recommendation_snoozed';
+		/** @enum {string} */
+		AnalyticsEventSource: 'ios' | 'web';
+		AnalyticsEventRequest: {
+			name: components['schemas']['AnalyticsClientEventName'];
+			source: components['schemas']['AnalyticsEventSource'];
+			range?: components['schemas']['AnalyticsRange'];
+			recommendationId?: string;
+			idempotencyKey?: string;
+		};
+		/** @enum {string} */
+		AnalyticsRecommendationDisposition: 'dismiss' | 'snooze7' | 'snooze30';
+		AnalyticsRecommendationStateRequest: {
+			recommendationId: string;
+			disposition: components['schemas']['AnalyticsRecommendationDisposition'];
+		};
+		AnalyticsMutationResponse: {
+			accepted: boolean;
+		};
+		MemoryReviewResponse: {
+			/** Format: uuid */
+			memoryId: string;
+			/** Format: date-time */
+			reviewedAt: string;
+			reviewCount: number;
+		};
+		/** @enum {string} */
+		TaskState: 'running' | 'queued' | 'completed' | 'failed';
+		/** @description A long-running server-side operation (HER-244 / HER-246). */
+		TaskDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @description Stable identifier for the kind of work (e.g. "kb-compile"). */
+			kind: string;
+			/** @description Human-readable label rendered in the iOS Tasks card. */
+			label: string;
+			state: components['schemas']['TaskState'];
+			/** Format: double */
+			progress?: number;
+			/** Format: date-time */
+			startedAt?: string;
+			elapsedSeconds?: number;
+			error?: string;
+		};
+		TaskListResponse: {
+			tasks: components['schemas']['TaskDTO'][];
+			nextCursor?: string;
+		};
+		/** @enum {string} */
+		InsightSection: 'this_week' | 'this_month' | 'patterns' | 'contradictions' | 'connections';
+		/**
+		 * @description A proactive finding surfaced by Hermes (HER-244 / HER-248 / HER-37).
+		 *     For `this_week` / `this_month` synthesis rows the `periodStart` /
+		 *     `periodEnd` fields demarcate the analytical window. Pattern rows
+		 *     leave both nil.
+		 */
+		InsightDTO: {
+			/** Format: uuid */
+			id: string;
+			headline: string;
+			summary: string;
+			section: components['schemas']['InsightSection'];
+			/** Format: date-time */
+			createdAt: string;
+			sourceMemoryIDs?: string[];
+			/** @default false */
+			dismissed: boolean;
+			/** Format: date-time */
+			periodStart?: string;
+			/** Format: date-time */
+			periodEnd?: string;
+		};
+		InsightListResponse: {
+			insights: components['schemas']['InsightDTO'][];
+			nextCursor?: string;
+		};
+		/**
+		 * @description A user-scheduled timed message. When `fireAt` arrives the server
+		 *     fires an APNS push (category `reminder`) and stamps `firedAt`.
+		 *     One-shot unless `recurrenceCron` is set.
+		 */
+		ReminderDTO: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			body: string;
+			/** Format: date-time */
+			fireAt: string;
+			recurrenceCron?: string;
+			/** Format: date-time */
+			firedAt?: string;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		ReminderListResponse: {
+			reminders: components['schemas']['ReminderDTO'][];
+			nextCursor?: string;
+		};
+		ReminderCreateRequest: {
+			title: string;
+			body: string;
+			/** Format: date-time */
+			fireAt: string;
+			recurrenceCron?: string;
+		};
+		ReminderPatchRequest: {
+			title?: string;
+			body?: string;
+			/** Format: date-time */
+			fireAt?: string;
+			recurrenceCron?: string;
+		};
+		/** @description HER-55 — reminder intent classification result (chat→reminder). */
+		ReminderProposalDTO: {
+			isReminder: boolean;
+			title?: string;
+			body?: string;
+			/** Format: date-time */
+			fireAt?: string;
+			recurrenceCron?: string;
+			scheduleHuman?: string;
+		};
+		ProjectDTO: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			description?: string;
+			/** @default false */
+			archived: boolean;
+			todoCount?: number;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		ProjectListResponse: {
+			projects: components['schemas']['ProjectDTO'][];
+			nextCursor?: string;
+		};
+		ProjectCreateRequest: {
+			name: string;
+			description?: string;
+		};
+		ProjectPatchRequest: {
+			name?: string;
+			description?: string;
+			archived?: boolean;
+		};
+		/** @description A user to-do. Backed by a vault note (`metadata.isTodo`). */
+		TodoDTO: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			/** @default false */
+			done: boolean;
+			/** Format: date-time */
+			dueAt?: string;
+			/** Format: uuid */
+			projectID?: string;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		TodoListResponse: {
+			todos: components['schemas']['TodoDTO'][];
+			nextCursor?: string;
+		};
+		TodoCreateRequest: {
+			title: string;
+			/** Format: date-time */
+			dueAt?: string;
+			/** Format: uuid */
+			projectID?: string;
+		};
+		TodoPatchRequest: {
+			title?: string;
+			done?: boolean;
+			/** Format: date-time */
+			dueAt?: string;
+			/** Format: uuid */
+			projectID?: string;
+		};
+		/**
+		 * @description Availability of a settings domain against the connected Hermes.
+		 *     `live` = read/write the remote box; `read_only` = display only;
+		 *     `unsupported` = remote doesn't expose it; `managed` = owned by the
+		 *     LuminaVault-managed container (tenant not on BYO Hermes).
+		 * @enum {string}
+		 */
+		HermesDomainAvailability: 'live' | 'read_only' | 'unsupported' | 'managed';
+		HermesCapabilities: {
+			isUserOverride: boolean;
+			remoteVersion?: string;
+			chat: components['schemas']['HermesDomainAvailability'];
+			sessions: components['schemas']['HermesDomainAvailability'];
+			jobs: components['schemas']['HermesDomainAvailability'];
+			skills: components['schemas']['HermesDomainAvailability'];
+			soul: components['schemas']['HermesDomainAvailability'];
+			gateways: components['schemas']['HermesDomainAvailability'];
+			memory: components['schemas']['HermesDomainAvailability'];
+			providers: components['schemas']['HermesDomainAvailability'];
+			multimodalIngestion?: components['schemas']['HermesDomainAvailability'];
+			ingestionSupportedMimeTypes?: string[];
+			/** Format: int64 */
+			ingestionMaxSourceBytes?: number;
+			ingestionRemoteSourceURL?: boolean;
+		};
+		HermesCapabilitiesResponse: {
+			capabilities: components['schemas']['HermesCapabilities'];
+			/** Format: date-time */
+			checkedAt?: string;
+		};
+		HermesConfigGetResponse: {
+			/** Format: uri */
+			baseUrl: string;
+			hasAuthHeader: boolean;
+			/** Format: date-time */
+			verifiedAt?: string;
+		};
+		HermesConfigPutRequest: {
+			/** Format: uri */
+			baseUrl: string;
+			/** @description Full Authorization header value (e.g. `Bearer xyz`). */
+			authHeader?: string;
+		};
+		HermesConfigTestResponse: {
+			/** Format: date-time */
+			verifiedAt: string;
+		};
+		/**
+		 * @description Wire identifier for an external LLM provider the user can attach
+		 *     credentials to. `hermesGateway` is intentionally excluded — it's
+		 *     deployment infrastructure, not user-credential surface. `nous` is
+		 *     the OpenAI-compatible Nous Research portal inference API (rotating
+		 *     free models), distinct from the container-scoped Nous OAuth flow.
+		 * @enum {string}
+		 */
+		ProviderID:
+			| 'xai'
+			| 'anthropic'
+			| 'openai'
+			| 'ollama'
+			| 'openRouter'
+			| 'nvidia'
+			| 'gemini'
+			| 'nous'
+			| 'custom';
+		/** @enum {string} */
+		ProviderCredentialKind: 'apiKey' | 'oauth' | 'hostURL';
+		ProviderCredentialDTO: {
+			provider: components['schemas']['ProviderID'];
+			kind: components['schemas']['ProviderCredentialKind'];
+			hasCredential: boolean;
+			/** Format: uri */
+			baseUrl?: string;
+			label?: string;
+			/** Format: date-time */
+			verifiedAt?: string;
+			/** Format: date-time */
+			lastFailureAt?: string;
+			/**
+			 * @description Stable code from the last failed /test or runtime failover:
+			 *     `credit_exhausted` / `rate_limit` / `upstream_error` /
+			 *     `upstream_rejected` / `network` / `tls_error` / `timeout`.
+			 */
+			lastFailureCode?: string;
+		};
+		ProviderCredentialsListResponse: {
+			providers: components['schemas']['ProviderCredentialDTO'][];
+		};
+		LLMModelInfo: {
+			/** @description Wire model id sent to the provider (e.g. `stepfun/step-3.7-flash:free`). */
+			id: string;
+			displayName: string;
+			/** @description Approximate context window in tokens, when known. UI hint only. */
+			contextWindow?: number;
+		};
+		ProviderModelsResponse: {
+			provider: components['schemas']['ProviderID'];
+			models: components['schemas']['LLMModelInfo'][];
+			/**
+			 * @description `true` when the list came from the provider's live `/v1/models`;
+			 *     `false` when it fell back to the offline curated catalog.
+			 */
+			fetchedLive: boolean;
+		};
+		ProviderCredentialPutRequest: {
+			kind: components['schemas']['ProviderCredentialKind'];
+			apiKey?: string;
+			/** Format: uri */
+			baseUrl?: string;
+			label?: string;
+		};
+		ProviderTestResponse: {
+			/** Format: date-time */
+			verifiedAt: string;
+			model?: string;
+		};
+		/**
+		 * @description Identifier for a Hermes messaging gateway the user can configure.
+		 *     Outbound-connecting platforms only (no inbound public webhook).
+		 *     Webhook-based platforms (Teams, LINE) and file-credential ones
+		 *     (Google Chat) land in follow-up tickets.
+		 * @enum {string}
+		 */
+		HermesGatewayID:
+			| 'telegram'
+			| 'discord'
+			| 'slack'
+			| 'whatsapp'
+			| 'email'
+			| 'matrix'
+			| 'ntfy'
+			| 'mattermost';
+		/**
+		 * @description Lifecycle of a per-user gateway. `not_configured` means no row.
+		 *     `configured` is the terminal state today — Hermes exposes no
+		 *     HTTP API to confirm a gateway is actually live, so we cannot
+		 *     promote past `configured` until upstream ships introspection.
+		 * @enum {string}
+		 */
+		HermesGatewayStatus: 'not_configured' | 'configured' | 'verified' | 'error';
+		/** @enum {string} */
+		HermesGatewayFieldKind: 'text' | 'secret' | 'url';
+		HermesGatewayField: {
+			key: string;
+			label: string;
+			placeholder?: string;
+			kind: components['schemas']['HermesGatewayFieldKind'];
+			isRequired: boolean;
+		};
+		HermesGatewayCatalogEntry: {
+			id: components['schemas']['HermesGatewayID'];
+			displayName: string;
+			iconSlug: string;
+			description: string;
+			requiredFields: components['schemas']['HermesGatewayField'][];
+			status: components['schemas']['HermesGatewayStatus'];
+			hasConfig: boolean;
+			/** Format: date-time */
+			verifiedAt?: string;
+			/**
+			 * @description Stable code from the last failed /test probe:
+			 *     `hermes_unauthorized` / `hermes_unreachable:<reason>`.
+			 */
+			lastFailureCode?: string;
+			/**
+			 * @description Non-null → this gateway uses an interactive pairing flow instead
+			 *     of a credential form (WhatsApp). Absent/null for credential
+			 *     gateways. The client branches its detail screen on this.
+			 */
+			pairingKind?: components['schemas']['HermesGatewayPairingKind'];
+		};
+		/** @enum {string} */
+		HermesGatewayPairingKind: 'whatsappQR';
+		HermesGatewaysListResponse: {
+			items: components['schemas']['HermesGatewayCatalogEntry'][];
+		};
+		HermesGatewayPutRequest: {
+			/**
+			 * @description Map of gateway field key → value. Required fields per
+			 *     gateway are advertised in the catalog entry's
+			 *     `requiredFields`. Secrets are sealed via SecretBox at rest
+			 *     and never echoed back.
+			 */
+			config: {
+				[key: string]: string;
+			};
+		};
+		HermesGatewayTestResponse: {
+			ok: boolean;
+			/** Format: date-time */
+			verifiedAt?: string;
+			errorCode?: string;
+			errorMessage?: string;
+		};
+		/** @enum {string} */
+		HermesGatewayApplyStepID: 'writeEnv' | 'restartContainer' | 'healthCheck';
+		/** @enum {string} */
+		HermesGatewayApplyStepState: 'pending' | 'running' | 'succeeded' | 'failed' | 'skipped';
+		HermesGatewayApplyStep: {
+			id: components['schemas']['HermesGatewayApplyStepID'];
+			state: components['schemas']['HermesGatewayApplyStepState'];
+			detail?: string;
+			/** Format: date-time */
+			startedAt?: string;
+			/** Format: date-time */
+			finishedAt?: string;
+		};
+		/** @enum {string} */
+		HermesGatewayApplyJobState: 'running' | 'succeeded' | 'failed';
+		HermesGatewayApplyJobStatus: {
+			/** Format: uuid */
+			jobID: string;
+			state: components['schemas']['HermesGatewayApplyJobState'];
+			steps: components['schemas']['HermesGatewayApplyStep'][];
+			errorMessage?: string;
+			/** Format: date-time */
+			startedAt: string;
+			/** Format: date-time */
+			updatedAt: string;
+		};
+		StartHermesGatewayApplyResponse: {
+			/** Format: uuid */
+			jobID: string;
+			state: components['schemas']['HermesGatewayApplyJobState'];
+		};
+		/** @enum {string} */
+		HermesWhatsAppPairStatus:
+			| 'starting'
+			| 'awaitingScan'
+			| 'linking'
+			| 'linked'
+			| 'expired'
+			| 'failed';
+		/** @description Discriminated-union SSE frame. `type` selects the case; `payload` carries the case value (absent for `linked`). */
+		HermesWhatsAppPairEvent: {
+			/** @enum {string} */
+			type: 'qr' | 'status' | 'linked' | 'error';
+			/** @description `qr` → QR block-art string; `status` → HermesWhatsAppPairStatus; `error` → message string; `linked` → omitted. */
+			payload?: string | components['schemas']['HermesWhatsAppPairStatus'];
+		};
+		StartWhatsAppPairResponse: {
+			/** Format: uuid */
+			sessionID: string;
+		};
+		HermesProfileDTO: {
+			/** Format: uuid */
+			id: string;
+			slug: string;
+			label: string;
+			systemPrompt: string;
+			isDefault: boolean;
+			skillsEnabled: string[];
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			updatedAt: string;
+		};
+		HermesProfilesListResponse: {
+			items: components['schemas']['HermesProfileDTO'][];
+			/** @description Slug of the persona currently flagged as the tenant default. */
+			activeSlug?: string;
+		};
+		HermesProfileCreateRequest: {
+			slug: string;
+			label: string;
+			systemPrompt?: string;
+			/**
+			 * @description Optional preset SOUL template slug. Wins over `systemPrompt`
+			 *     when both are set. Catalogue: `personal-assistant`,
+			 *     `stocks-tracker`, `news-curator`, `tv-and-movies`,
+			 *     `tech-and-programming`. Replaced by HER-273-B5 once
+			 *     `/v1/soul/templates` ships.
+			 */
+			templateSlug?: string;
+			skillsEnabled?: string[];
+		};
+		HermesProfilePatchRequest: {
+			label?: string;
+			systemPrompt?: string;
+			skillsEnabled?: string[];
+		};
+		HermesProfileActivateResponse: {
+			slug: string;
+			/** Format: date-time */
+			activatedAt: string;
+		};
+		ModelRouteDTO: {
+			provider: components['schemas']['ProviderID'];
+			model: string;
+		};
+		/**
+		 * @description HER-300 — `managed` ⇒ server-funded default routing (Hermes
+		 *     gateway + LuminaVault-provided keys). `byok` ⇒ user-supplied
+		 *     provider credentials drive the routing primary + fallback chain.
+		 * @enum {string}
+		 */
+		LLMBrainMode: 'managed' | 'byok';
+		LLMPreferencesGetResponse: {
+			/** @description Defaults to `managed` when omitted (legacy server payload). */
+			mode?: components['schemas']['LLMBrainMode'];
+			primaryProvider: components['schemas']['ProviderID'];
+			primaryModel: string;
+			fallbackChain: components['schemas']['ModelRouteDTO'][];
+			allowedProviders?: components['schemas']['ProviderID'][];
+			blockedProviders?: components['schemas']['ProviderID'][];
+		};
+		LLMPreferencesPutRequest: {
+			/** @description Defaults to `managed` when omitted. */
+			mode?: components['schemas']['LLMBrainMode'];
+			primaryProvider: components['schemas']['ProviderID'];
+			primaryModel: string;
+			fallbackChain: components['schemas']['ModelRouteDTO'][];
+			allowedProviders?: components['schemas']['ProviderID'][];
+			blockedProviders?: components['schemas']['ProviderID'][];
+		};
+		/** @enum {string} */
+		RouterTaskType:
+			| 'general'
+			| 'reasoning'
+			| 'coding'
+			| 'search'
+			| 'summarization'
+			| 'extraction'
+			| 'creative'
+			| 'automation';
+		/** @enum {string} */
+		RouterSurface: 'chat' | 'query' | 'knowledgeCompile' | 'job' | 'skill' | 'memo' | 'system';
+		/** @enum {string} */
+		RouterActionKind: 'sequential' | 'ensemble';
+		/** @enum {string} */
+		RouterRetryPolicy: 'fast' | 'resilient';
+		/** @enum {string} */
+		ParallelStrategyDTO: 'auto' | 'bestOfN' | 'debate' | 'consensus' | 'specialist';
+		/** @enum {string} */
+		ParallelExecutionStatusDTO: 'running' | 'completed' | 'degraded' | 'failed' | 'cancelled';
+		/** @enum {string} */
+		ParallelOutputStageDTO: 'answer' | 'revision' | 'synthesis';
+		/** @enum {string} */
+		ParallelStreamEventKindDTO:
+			| 'executionStarted'
+			| 'outputStarted'
+			| 'outputDelta'
+			| 'outputCompleted'
+			| 'outputFailed'
+			| 'synthesisStarted'
+			| 'executionCompleted';
+		RouterObjectiveWeightsDTO: {
+			quality: number;
+			cost: number;
+			latency: number;
+		};
+		RouterBudgetPolicyDTO: {
+			/** Format: int64 */
+			softLimitUsdMicros?: number;
+			/** Format: int64 */
+			hardLimitUsdMicros?: number;
+		};
+		RouterModelRouteDTO: {
+			provider: components['schemas']['ProviderID'];
+			model: string;
+			/** Format: int64 */
+			inputPerMillionUsdMicros?: number;
+			/** Format: int64 */
+			outputPerMillionUsdMicros?: number;
+		};
+		ParallelParticipantDTO: {
+			/** Format: uuid */
+			id: string;
+			role: string;
+			instructions?: string;
+			route: components['schemas']['RouterModelRouteDTO'];
+		};
+		ChatMultiModelOptionsDTO: {
+			enabled: boolean;
+			strategy: components['schemas']['ParallelStrategyDTO'];
+		};
+		RouterActionDTO: {
+			kind: components['schemas']['RouterActionKind'];
+			routes: components['schemas']['RouterModelRouteDTO'][];
+			synthesisRoute?: components['schemas']['RouterModelRouteDTO'];
+			minimumSuccessfulResults?: number;
+			retryPolicy: components['schemas']['RouterRetryPolicy'];
+			parallelStrategy?: components['schemas']['ParallelStrategyDTO'];
+			participants?: components['schemas']['ParallelParticipantDTO'][];
+		};
+		ParallelExecutionRequestDTO: {
+			prompt: string;
+			strategy: components['schemas']['ParallelStrategyDTO'];
+			participants?: components['schemas']['ParallelParticipantDTO'][];
+			synthesisRoute?: components['schemas']['RouterModelRouteDTO'];
+			synthesisPrompt?: string;
+			/** Format: uuid */
+			synthesisPresetID?: string;
+			/** Format: uuid */
+			spaceID?: string;
+		};
+		ParallelStreamEventDTO: {
+			/** Format: uuid */
+			executionID: string;
+			kind: components['schemas']['ParallelStreamEventKindDTO'];
+			strategy?: components['schemas']['ParallelStrategyDTO'];
+			/** Format: uuid */
+			outputID?: string;
+			/** Format: uuid */
+			participantID?: string;
+			role?: string;
+			route?: components['schemas']['RouterModelRouteDTO'];
+			stage?: components['schemas']['ParallelOutputStageDTO'];
+			round?: number;
+			delta?: string;
+			errorCode?: string;
+			status?: components['schemas']['ParallelExecutionStatusDTO'];
+		};
+		ParallelOutputDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			participantID?: string;
+			role: string;
+			route: components['schemas']['RouterModelRouteDTO'];
+			stage: components['schemas']['ParallelOutputStageDTO'];
+			round: number;
+			content: string;
+			status: string;
+			tokensIn: number;
+			tokensOut: number;
+			/** Format: int64 */
+			estimatedCostUsdMicros: number;
+			latencyMs: number;
+		};
+		ParallelExecutionSummaryDTO: {
+			/** Format: uuid */
+			id: string;
+			strategy: components['schemas']['ParallelStrategyDTO'];
+			status: components['schemas']['ParallelExecutionStatusDTO'];
+			promptPreview: string;
+			participantCount: number;
+			/** Format: int64 */
+			estimatedCostUsdMicros: number;
+			latencyMs: number;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		ParallelExecutionDetailDTO: {
+			summary: components['schemas']['ParallelExecutionSummaryDTO'];
+			prompt: string;
+			outputs: components['schemas']['ParallelOutputDTO'][];
+			synthesizedAnswer?: string;
+		};
+		ParallelExecutionsResponse: {
+			executions: components['schemas']['ParallelExecutionSummaryDTO'][];
+		};
+		SynthesisPresetDTO: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			prompt: string;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			updatedAt: string;
+		};
+		SynthesisPresetWriteRequest: {
+			name: string;
+			prompt: string;
+		};
+		SynthesisPresetsResponse: {
+			presets: components['schemas']['SynthesisPresetDTO'][];
+		};
+		RouterRuleDTO: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			enabled: boolean;
+			priority: number;
+			taskTypes: components['schemas']['RouterTaskType'][];
+			surfaces: components['schemas']['RouterSurface'][];
+			action: components['schemas']['RouterActionDTO'];
+		};
+		RouterProfileDTO: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			mode: components['schemas']['LLMBrainMode'];
+			isPreset: boolean;
+			objective: components['schemas']['RouterObjectiveWeightsDTO'];
+			budget: components['schemas']['RouterBudgetPolicyDTO'];
+			allowedProviders: components['schemas']['ProviderID'][];
+			blockedProviders: components['schemas']['ProviderID'][];
+			defaultAction: components['schemas']['RouterActionDTO'];
+			rules: components['schemas']['RouterRuleDTO'][];
+			revision: number;
+			/** Format: date-time */
+			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+		};
+		RouterProfileWriteRequest: {
+			name: string;
+			mode: components['schemas']['LLMBrainMode'];
+			objective: components['schemas']['RouterObjectiveWeightsDTO'];
+			budget: components['schemas']['RouterBudgetPolicyDTO'];
+			allowedProviders: components['schemas']['ProviderID'][];
+			blockedProviders: components['schemas']['ProviderID'][];
+			defaultAction: components['schemas']['RouterActionDTO'];
+			rules: components['schemas']['RouterRuleDTO'][];
+			expectedRevision?: number;
+		};
+		RouterProfilesResponse: {
+			profiles: components['schemas']['RouterProfileDTO'][];
+			/** Format: uuid */
+			defaultProfileID: string;
+		};
+		/** @enum {string} */
+		RouterBindingScope: 'user' | 'space' | 'job';
+		RouterBindingDTO: {
+			/** Format: uuid */
+			id: string;
+			scope: components['schemas']['RouterBindingScope'];
+			scopeID: string;
+			/** Format: uuid */
+			profileID: string;
+		};
+		RouterBindingPutRequest: {
+			/** Format: uuid */
+			profileID: string;
+		};
+		RouterBindingsResponse: {
+			bindings: components['schemas']['RouterBindingDTO'][];
+		};
+		RouterModelCatalogEntryDTO: {
+			provider: components['schemas']['ProviderID'];
+			model: string;
+			displayName: string;
+			taskQuality: {
+				[key: string]: number;
+			};
+			/** Format: int64 */
+			inputPerMillionUsdMicros?: number;
+			/** Format: int64 */
+			outputPerMillionUsdMicros?: number;
+			defaultLatencyMs: number;
+			capabilities: string[];
+		};
+		RouterCatalogResponse: {
+			models: components['schemas']['RouterModelCatalogEntryDTO'][];
+			taskTypes: components['schemas']['RouterTaskType'][];
+			surfaces: components['schemas']['RouterSurface'][];
+			customProfilesAllowed: boolean;
+			ensemblesAllowed: boolean;
+		};
+		RouterDashboardResponse: {
+			/** Format: date-time */
+			periodStart: string;
+			/** Format: date-time */
+			periodEnd: string;
+			requests: number;
+			successfulRequests: number;
+			fallbackCount: number;
+			tokensIn: number;
+			tokensOut: number;
+			/** Format: int64 */
+			estimatedCostUsdMicros: number;
+			averageLatencyMs: number;
+			/** Format: int64 */
+			monthlySoftLimitUsdMicros?: number;
+			/** Format: int64 */
+			monthlyHardLimitUsdMicros?: number;
+		};
+		/** @enum {string} */
+		RouterEventPhase: 'selected' | 'attemptStarted' | 'synthesisStarted' | 'completed';
+		RouterRoutingEventDTO: {
+			/** Format: uuid */
+			executionID: string;
+			phase: components['schemas']['RouterEventPhase'];
+			/** Format: uuid */
+			profileID: string;
+			profileName: string;
+			taskType: components['schemas']['RouterTaskType'];
+			strategy: components['schemas']['RouterActionKind'];
+			activeRoutes: components['schemas']['RouterModelRouteDTO'][];
+		};
+		RouterUsageDTO: {
+			/** Format: uuid */
+			executionID: string;
+			provider?: components['schemas']['ProviderID'];
+			model?: string;
+			tokensIn: number;
+			tokensOut: number;
+			/** Format: int64 */
+			estimatedCostUsdMicros: number;
+			latencyMs: number;
+			usageEstimated: boolean;
+		};
+		/** @enum {string} */
+		ConnectionKind:
+			| 'llm_provider'
+			| 'hermes_server'
+			| 'hermes_gateway'
+			| 'linked_account'
+			| 'calendar'
+			| 'nous'
+			| 'plugin'
+			| 'server';
+		/** @enum {string} */
+		ConnectionHealth: 'connected' | 'needs_setup' | 'degraded' | 'error' | 'unknown' | 'testing';
+		/** @enum {string} */
+		ConnectionActionHint:
+			| 'configure_provider'
+			| 'configure_hermes'
+			| 'configure_gateway'
+			| 'connect_account'
+			| 'open_plugin'
+			| 'open_server_settings'
+			| 'view_diagnostics';
+		ConnectionSummaryDTO: {
+			id: string;
+			kind: components['schemas']['ConnectionKind'];
+			title: string;
+			subtitle?: string;
+			health: components['schemas']['ConnectionHealth'];
+			providerID?: components['schemas']['ProviderID'];
+			gatewayID?: components['schemas']['HermesGatewayID'];
+			/** Format: date-time */
+			lastCheckedAt?: string;
+			statusDetail?: string;
+			actionHint?: components['schemas']['ConnectionActionHint'];
+		};
+		ConnectionsSummaryResponse: {
+			connections: components['schemas']['ConnectionSummaryDTO'][];
+			/** Format: date-time */
+			checkedAt?: string;
+		};
+		ConnectionTestResultDTO: {
+			id: string;
+			kind: components['schemas']['ConnectionKind'];
+			title: string;
+			health: components['schemas']['ConnectionHealth'];
+			ok: boolean;
+			/** Format: date-time */
+			checkedAt: string;
+			statusDetail?: string;
+			errorCode?: string;
+			errorMessage?: string;
+		};
+		ConnectionsTestAllResponse: {
+			results: components['schemas']['ConnectionTestResultDTO'][];
+			/** Format: date-time */
+			checkedAt: string;
+		};
+		/** @enum {string} */
+		ConnectionDiagnosticSeverity: 'info' | 'warning' | 'error';
+		ConnectionDiagnosticEventDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: date-time */
+			occurredAt: string;
+			kind: components['schemas']['ConnectionKind'];
+			connectionID?: string;
+			connectionTitle?: string;
+			severity: components['schemas']['ConnectionDiagnosticSeverity'];
+			message: string;
+			code?: string;
+		};
+		ConnectionDiagnosticEventsResponse: {
+			events: components['schemas']['ConnectionDiagnosticEventDTO'][];
+			nextCursor?: string;
+		};
+		/**
+		 * @description Payload of the `fallback` SSE event emitted by streaming chat /
+		 *     query endpoints when RoutedLLMTransport advances candidates on a
+		 *     recoverable failure. Clients render `userMessage` verbatim as a
+		 *     banner.
+		 */
+		ProviderFallbackNoticeDTO: {
+			originalProvider: components['schemas']['ProviderID'];
+			originalModel: string;
+			fallbackProvider: components['schemas']['ProviderID'];
+			fallbackModel: string;
+			/**
+			 * @description `credit_exhausted` / `rate_limit` / `upstream_error` /
+			 *     `network` / `upstream_rejected`.
+			 */
+			reasonCode: string;
+			userMessage: string;
+		};
+		OnboardingStateDTO: {
+			signupCompleted?: boolean;
+			/** Format: date-time */
+			signupCompletedAt?: string;
+			emailVerifiedCompleted?: boolean;
+			/** Format: date-time */
+			emailVerifiedCompletedAt?: string;
+			soulConfiguredCompleted?: boolean;
+			/** Format: date-time */
+			soulConfiguredCompletedAt?: string;
+			firstCaptureCompleted?: boolean;
+			/** Format: date-time */
+			firstCaptureCompletedAt?: string;
+			firstKBCompileCompleted?: boolean;
+			/** Format: date-time */
+			firstKBCompileCompletedAt?: string;
+			firstQueryCompleted?: boolean;
+			/** Format: date-time */
+			firstQueryCompletedAt?: string;
+			/** @description HER-300 — true once user completes "Choose Your Brain". */
+			brainConfiguredCompleted?: boolean;
+			/** Format: date-time */
+			brainConfiguredCompletedAt?: string;
+		};
+		/**
+		 * @description All fields optional. Only `true` is accepted — `false` rejected
+		 *     with 400 because the flags are one-way latches.
+		 */
+		OnboardingPatchRequest: {
+			signupCompleted?: boolean;
+			emailVerifiedCompleted?: boolean;
+			soulConfiguredCompleted?: boolean;
+			firstCaptureCompleted?: boolean;
+			firstKBCompileCompleted?: boolean;
+			firstQueryCompleted?: boolean;
+			brainConfiguredCompleted?: boolean;
+		};
+		DeviceRegistrationRequest: {
+			token: string;
+			/** @enum {string} */
+			platform: 'ios' | 'android';
+		};
+		DeviceRegistrationResponse: {
+			/** Format: uuid */
+			id: string;
+			token: string;
+			platform: string;
+		};
+		AccountDeleteRequest: {
+			/** @description Optional re-auth; bypassed for OAuth-only accounts. */
+			password?: string;
+		};
+		/** @description Opaque RevenueCat event envelope; forwarded verbatim. */
+		RevenueCatWebhookBody: {
+			[key: string]: unknown;
+		};
+		ChatRequest: {
+			model?: string;
+			messages: components['schemas']['ChatMessage'][];
+			temperature?: number;
+			/** @default false */
+			stream: boolean;
+		};
+		ChatMessage: {
+			/** @enum {string} */
+			role: 'system' | 'user' | 'assistant' | 'tool';
+			content: string;
+			toolCalls?: {
+				[key: string]: unknown;
+			}[];
+		};
+		ChatResponse: {
+			id: string;
+			model?: string;
+			choices: components['schemas']['ChatChoice'][];
+			usage?: components['schemas']['ChatUsage'];
+		};
+		ChatChoice: {
+			index: number;
+			message: components['schemas']['ChatMessage'];
+			finishReason?: string;
+		};
+		ChatUsage: {
+			promptTokens?: number;
+			completionTokens?: number;
+			totalTokens?: number;
+		};
+		TranscribeMultipartRequest: {
+			/** Format: binary */
+			audio: string;
+			model?: string;
+			language?: string;
+		};
+		TranscribeResponse: {
+			text: string;
+			durationSec?: number;
+		};
+		TTSRequest: {
+			text: string;
+			voice?: string;
+			model?: string;
+			/**
+			 * @default mp3
+			 * @enum {string}
+			 */
+			format: 'mp3';
+		};
+		VisionEmbedRequest: {
+			/**
+			 * Format: byte
+			 * @description Base64-encoded image bytes.
+			 */
+			image: string;
+			/** @enum {string} */
+			mimeType?: 'image/png' | 'image/jpeg' | 'image/webp';
+			model?: string;
+		};
+		VisionEmbedResponse: {
+			embedding: number[];
+		};
+		MemoryDTO: {
+			/** Format: uuid */
+			id: string;
+			content: string;
+			tags?: string[];
+			score?: number;
+			accessCount?: number;
+			queryHitCount?: number;
+			/** Format: date-time */
+			lastAccessedAt?: string;
+			/** Format: date-time */
+			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+			/** Format: uuid */
+			sourceVaultFileId?: string;
+			/**
+			 * @description HER-290 — moderation state. `auto` for manual upserts + backfill;
+			 *     `pending` for kb-compile-produced memories awaiting approve/reject;
+			 *     `approved` / `rejected` after the user acts. Reject also lands the
+			 *     content hash on the per-tenant `kb_compile_reject_list` so future
+			 *     compile runs skip the same content.
+			 * @enum {string}
+			 */
+			reviewState: 'auto' | 'pending' | 'approved' | 'rejected';
+			provenance?: components['schemas']['MemoryProvenanceSummaryDTO'];
+		};
+		/** @enum {string} */
+		MemoryActorKindDTO: 'user' | 'model' | 'system';
+		/** @enum {string} */
+		MemoryContributionOperationDTO: 'create' | 'update';
+		/** @enum {string} */
+		MemorySourceKindDTO:
+			| 'manual'
+			| 'chat'
+			| 'query'
+			| 'knowledge_compile'
+			| 'skill'
+			| 'vault'
+			| 'import'
+			| 'link'
+			| 'legacy';
+		ModelProvenanceDTO: {
+			provider: string;
+			model: string;
+		};
+		MemoryContributionDTO: {
+			/** Format: uuid */
+			id: string;
+			operation: components['schemas']['MemoryContributionOperationDTO'];
+			actor: components['schemas']['MemoryActorKindDTO'];
+			source: components['schemas']['MemorySourceKindDTO'];
+			model?: components['schemas']['ModelProvenanceDTO'];
+			sourceReference?: string;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		MemoryProvenanceSummaryDTO: {
+			createdBy?: components['schemas']['MemoryContributionDTO'];
+			lastUpdatedBy?: components['schemas']['MemoryContributionDTO'];
+			contributors: components['schemas']['ModelProvenanceDTO'][];
+		};
+		MemoryProvenanceResponse: {
+			/** Format: uuid */
+			memoryID: string;
+			contributions: components['schemas']['MemoryContributionDTO'][];
+		};
+		MemoryFacetDTO: {
+			value: string;
+			count: number;
+		};
+		MemoryFacetsResponse: {
+			providers: components['schemas']['MemoryFacetDTO'][];
+			models: components['schemas']['MemoryFacetDTO'][];
+			sources: components['schemas']['MemoryFacetDTO'][];
+			/** Format: date-time */
+			oldestAt?: string;
+			/** Format: date-time */
+			newestAt?: string;
+		};
+		MemoryListResponse: {
+			memories: components['schemas']['MemoryDTO'][];
+			limit?: number;
+			offset?: number;
+		};
+		MemoryUpsertRequest: {
+			content: string;
+			tags?: string[];
+			/** Format: uuid */
+			sourceVaultFileId?: string;
+		};
+		MemorySearchRequest: {
+			query: string;
+			/** @default 20 */
+			limit: number;
+			filters?: {
+				[key: string]: unknown;
+			};
+		};
+		MemorySearchResponse: {
+			results: components['schemas']['MemorySearchResult'][];
+		};
+		MemorySearchResult: {
+			memory: components['schemas']['MemoryDTO'];
+			score: number;
+		};
+		MemoryPatchRequest: {
+			content?: string;
+			tags?: string[];
+			/**
+			 * @description HER-290 — only `pending → approved` and `pending → rejected`
+			 *     transitions are legal. Other source/target combinations return
+			 *     422. On `rejected` the server records the source + content_hash
+			 *     so future kb-compile runs skip the same content.
+			 * @enum {string}
+			 */
+			reviewState?: 'approved' | 'rejected';
+		};
+		MemoryLineageResponse: {
+			memory?: components['schemas']['MemoryDTO'];
+			vaultFile?: components['schemas']['VaultFileDTO'];
+			ancestors?: components['schemas']['MemoryDTO'][];
+		};
+		/**
+		 * @description Which store the node's id belongs to: memory, wikiPage (vault_files source page), or space (synthetic Space hub node, id = Space UUID).
+		 * @enum {string}
+		 */
+		GraphNodeKindDTO: 'memory' | 'wikiPage' | 'space';
+		/** @description Precomputed stable 3D layout coordinate (HER-235 3D viz), from note embeddings (PCA top-3), normalized to a bounded cube. */
+		GraphPosition3D: {
+			/** Format: double */
+			x: number;
+			/** Format: double */
+			y: number;
+			/** Format: double */
+			z: number;
+		};
+		MemoryGraphNodeDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @description Memory content snippet or wiki-page title; used as node label. */
+			title: string;
+			tags: string[];
+			/** Format: date-time */
+			createdAt: string;
+			/**
+			 * Format: double
+			 * @description Drives node radius client-side. Memory uses memories.score; wiki pages use a constant.
+			 */
+			score: number;
+			/** @description Defaults to memory when omitted (pre-enrich payloads). */
+			kind?: components['schemas']['GraphNodeKindDTO'];
+			/**
+			 * Format: uuid
+			 * @description Optional Space the node is filed under; powers space edges.
+			 */
+			spaceID?: string;
+			/**
+			 * Format: double
+			 * @description HER-235 3D viz — activity/heat in [0,1] (last-access recency blended with score). Drives the cyan→amber color ramp. Omitted by pre-enrich servers.
+			 */
+			activity?: number;
+			/** @description HER-235 3D viz — precomputed stable 3D coordinate. Omitted until the layout worker has run for this node → client force-directed fallback. */
+			position?: components['schemas']['GraphPosition3D'];
+			provenance?: components['schemas']['MemoryProvenanceSummaryDTO'];
+		};
+		/** @enum {string} */
+		MemoryEdgeKindDTO: 'wikilink' | 'tag' | 'space' | 'semantic' | 'temporal';
+		MemoryGraphEdgeDTO: {
+			/** Format: uuid */
+			from: string;
+			/** Format: uuid */
+			to: string;
+			kind: components['schemas']['MemoryEdgeKindDTO'];
+			/** @description Populated when kind == tag: the shared tag that produced the edge. */
+			tag?: string;
+			/**
+			 * Format: double
+			 * @description Populated when kind == semantic: cosine similarity in [0, 1].
+			 */
+			similarity?: number;
+			/**
+			 * Format: double
+			 * @description Normalised edge strength used for visual alpha/thickness.
+			 */
+			weight: number;
+		};
+		MemoryGraphResponse: {
+			nodes: components['schemas']['MemoryGraphNodeDTO'][];
+			edges: components['schemas']['MemoryGraphEdgeDTO'][];
+			/** Format: date-time */
+			generatedAt: string;
+		};
+		/** @enum {string} */
+		KnowledgeNodeKindDTO: 'claim' | 'entity' | 'event';
+		/** @enum {string} */
+		KnowledgeEdgePredicateDTO:
+			| 'mentions'
+			| 'about'
+			| 'supports'
+			| 'contradicts'
+			| 'causes'
+			| 'precedes'
+			| 'related_to'
+			| 'derived_from';
+		/** @enum {string} */
+		KnowledgeEdgeStateDTO: 'asserted' | 'suggested' | 'confirmed' | 'dismissed' | 'stale';
+		KnowledgeEvidenceDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			memoryID: string;
+			/** Format: uuid */
+			sourceVaultFileID?: string;
+			quote: string;
+			startOffset?: number;
+			endOffset?: number;
+		};
+		KnowledgeNodeDTO: {
+			/** Format: uuid */
+			id: string;
+			kind: components['schemas']['KnowledgeNodeKindDTO'];
+			label: string;
+			summary?: string;
+			/** Format: date-time */
+			occurredAt?: string;
+			confidence: number;
+			evidence: components['schemas']['KnowledgeEvidenceDTO'][];
+		};
+		KnowledgeEdgeDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			from: string;
+			/** Format: uuid */
+			to: string;
+			predicate: components['schemas']['KnowledgeEdgePredicateDTO'];
+			state: components['schemas']['KnowledgeEdgeStateDTO'];
+			confidence: number;
+			rationale?: string;
+			counterEvidence?: string;
+			evidence: components['schemas']['KnowledgeEvidenceDTO'][];
+		};
+		KnowledgeGraphResponse: {
+			nodes: components['schemas']['KnowledgeNodeDTO'][];
+			edges: components['schemas']['KnowledgeEdgeDTO'][];
+			/** Format: date-time */
+			generatedAt: string;
+		};
+		KnowledgePathDTO: {
+			/** Format: uuid */
+			id: string;
+			nodes: components['schemas']['KnowledgeNodeDTO'][];
+			edges: components['schemas']['KnowledgeEdgeDTO'][];
+			confidence: number;
+		};
+		ConnectionExplanationRequest: {
+			/** Format: uuid */
+			fromNodeID: string;
+			/** Format: uuid */
+			toNodeID: string;
+			maxDepth?: number;
+		};
+		ConnectionExplanationResponse: {
+			explanation: string;
+			paths: components['schemas']['KnowledgePathDTO'][];
+			confidence: number;
+			caveats: string[];
+		};
+		ReasoningQueryRequest: {
+			query: string;
+			maxDepth?: number;
+			limit?: number;
+		};
+		ReasoningQueryResponse: {
+			answer: string;
+			paths: components['schemas']['KnowledgePathDTO'][];
+			evidence: components['schemas']['KnowledgeEvidenceDTO'][];
+			confidence: number;
+			caveats: string[];
+			suggestions: components['schemas']['KnowledgeEdgeDTO'][];
+		};
+		ReasoningStreamEventDTO: {
+			/** @enum {string} */
+			type: 'context' | 'token' | 'suggestions' | 'result' | 'done' | 'error';
+			response?: components['schemas']['ReasoningQueryResponse'];
+			message?: string;
+		};
+		InferenceReviewRequest: {
+			note?: string;
+		};
+		CaptureSafariRequest: {
+			/** Format: uri */
+			url: string;
+			notes?: string;
+			/** Format: uuid */
+			spaceId?: string;
+		};
+		CaptureSafariResponse: {
+			/** Format: uuid */
+			vaultFileId: string;
+			/** @enum {string} */
+			enrichmentStatus?: 'pending' | 'complete' | 'failed';
+		};
+		QueryRequest: {
+			query: string;
+			/** @default 10 */
+			limit: number;
+		};
+		/** @description A single retrieved memory snippet returned by `/v1/query`. */
+		QueryHitDTO: {
+			/** Format: uuid */
+			id: string;
+			content: string;
+			/** Format: float */
+			distance: number;
+			/** Format: date-time */
+			createdAt?: string;
+		};
+		/**
+		 * @description Non-streaming response for `POST /v1/query`. The streaming variant
+		 *     emits `QueryStreamEvent` over SSE — see `/v1/query/stream`.
+		 *     `followUps` is server-generated and optional for backward
+		 *     compatibility with pre-HER-37 clients.
+		 */
+		QueryResponse: {
+			summary: string;
+			hits: components['schemas']['QueryHitDTO'][];
+			followUps?: string[];
+		};
+		/**
+		 * @description Discriminated-union event emitted on `POST /v1/query/stream` and
+		 *     `POST /v1/conversations/{id}/messages/stream` Server-Sent-Event
+		 *     streams. Each SSE `data:` line carries one JSON object of this
+		 *     shape. The `payload` shape depends on `type`:
+		 *
+		 *     - `source` — `QueryHitDTO`
+		 *     - `token` — `string` (incremental LLM delta, concatenate in order)
+		 *     - `summary` — `string` (final summary, sent after all tokens)
+		 *     - `follow_ups` — `array<string>` (server-generated follow-up chips)
+		 *     - `done` — no payload (stream terminator)
+		 *     - `error` — `string` (stream-level error; client surfaces and aborts)
+		 *     - `fallback` — `ProviderFallbackNoticeDTO` (HER-252 routing failover)
+		 *     - `routing` — `RouterRoutingEventDTO` (Cerberus route/phase)
+		 *     - `usage` — `RouterUsageDTO` (prompt-free terminal usage)
+		 *     - `parallel` — `ParallelStreamEventDTO` (multi-model candidate progress)
+		 *     - `link_saved` — `LinkSavedDTO` (HER-274 auto-saved chat link)
+		 */
+		QueryStreamEvent: {
+			/** @enum {string} */
+			type:
+				| 'source'
+				| 'token'
+				| 'summary'
+				| 'follow_ups'
+				| 'done'
+				| 'error'
+				| 'fallback'
+				| 'routing'
+				| 'usage'
+				| 'parallel'
+				| 'link_saved';
+			/** @description Case-specific payload; absent for `done`. */
+			payload?: unknown;
+		};
+		/**
+		 * @description HER-274 — payload of the `link_saved` SSE event. One emitted per
+		 *     unique URL the server auto-captured to the vault while processing
+		 *     a chat turn, after tokens and before `.done`.
+		 */
+		LinkSavedDTO: {
+			/** Format: uri */
+			url: string;
+			/** @description Tenant-relative vault path (e.g. `captures/2026-05-24-103045-news-ycombinator-com.md`). */
+			vaultPath: string;
+			/** Format: date-time */
+			capturedAt: string;
+			/**
+			 * @description `true` when the URL appeared in the user prompt; `false` when
+			 *     it appeared only in the assistant reply. Drives client toast
+			 *     copy variant.
+			 */
+			fromUserMessage: boolean;
+		};
+		/** @enum {string} */
+		ConversationMessageRole: 'user' | 'assistant' | 'system';
+		/**
+		 * @description A persisted multi-turn chat thread. Backs the "thinking workspace"
+		 *     continuity surface on the Think tab.
+		 */
+		ConversationDTO: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			/** Format: uuid */
+			spaceId?: string;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			updatedAt: string;
+			pinnedMemoryIDs?: string[];
+			routeOverride?: components['schemas']['RouterModelRouteDTO'];
+		};
+		/**
+		 * @description A single persisted turn within a Conversation. Durable record;
+		 *     distinct from the transient `ChatMessage` used on the Hermes
+		 *     upstream wire.
+		 */
+		ConversationMessageDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			conversationId: string;
+			role: components['schemas']['ConversationMessageRole'];
+			content: string;
+			sourceMemoryIDs?: string[];
+			/** Format: uuid */
+			parallelExecutionID?: string;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		ConversationCreateRequest: {
+			title?: string;
+			/** Format: uuid */
+			spaceId?: string;
+			pinnedMemoryIDs?: string[];
+			routeOverride?: components['schemas']['RouterModelRouteDTO'];
+		};
+		ConversationListResponse: {
+			conversations: components['schemas']['ConversationDTO'][];
+			nextCursor?: string;
+		};
+		ConversationDetailResponse: {
+			conversation: components['schemas']['ConversationDTO'];
+			messages: components['schemas']['ConversationMessageDTO'][];
+		};
+		MessageStreamRequest: {
+			content: string;
+			multiModel?: components['schemas']['ChatMultiModelOptionsDTO'];
+		};
+		/** @enum {string} */
+		HybridExecutionProfile: 'private' | 'balanced' | 'quality';
+		/** @enum {string} */
+		ExecutionLocation: 'on_device' | 'local_endpoint' | 'cloud';
+		/** @enum {string} */
+		LocalEndpointKind: 'ollama' | 'lm_studio' | 'mlx_server' | 'openai_compatible';
+		HybridRoutingPreferencesDTO: {
+			profile: components['schemas']['HybridExecutionProfile'];
+			localFallbackEnabled: boolean;
+			cloudFallbackEnabled: boolean;
+			syncLocalConversations: boolean;
+		};
+		ConversationPrepareRequest: {
+			content: string;
+		};
+		ConversationPrepareResponse: {
+			/** Format: uuid */
+			executionID: string;
+			messages: components['schemas']['ChatMessage'][];
+			sources: components['schemas']['QueryHitDTO'][];
+			/** Format: date-time */
+			expiresAt: string;
+			allowedTools: components['schemas']['LocalExecutionToolDTO'][];
+		};
+		/** @enum {string} */
+		LocalExecutionToolName: 'memory_search';
+		LocalExecutionToolDTO: {
+			name: components['schemas']['LocalExecutionToolName'];
+			description: string;
+		};
+		LocalToolInvokeRequest: {
+			name: components['schemas']['LocalExecutionToolName'];
+			query: string;
+			/** @default 5 */
+			limit: number;
+		};
+		LocalToolInvokeResponse: {
+			name: components['schemas']['LocalExecutionToolName'];
+			content: string;
+			sources: components['schemas']['QueryHitDTO'][];
+		};
+		LocalExecutionUsageDTO: {
+			inputTokens: number;
+			outputTokens: number;
+			latencyMs: number;
+		};
+		ConversationCommitRequest: {
+			/** Format: uuid */
+			executionID: string;
+			content: string;
+			location: components['schemas']['ExecutionLocation'];
+			provider: string;
+			model: string;
+			usage?: components['schemas']['LocalExecutionUsageDTO'];
+		};
+		ConversationCommitResponse: {
+			message: components['schemas']['ConversationMessageDTO'];
+			followUps: string[];
+		};
+		LocalMemorySyncItemDTO: {
+			/** Format: uuid */
+			id: string;
+			content: string;
+			source: components['schemas']['MemorySourceKindDTO'];
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			updatedAt: string;
+		};
+		LocalMemorySyncResponse: {
+			memories: components['schemas']['LocalMemorySyncItemDTO'][];
+			deletedIDs: string[];
+			/** @description Opaque stable pagination cursor. */
+			nextCursor?: string;
+		};
+		/** @description Summary row for the primary Chats inbox. */
+		ChatInboxItemDTO: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			preview: string;
+			messageCount: number;
+			/** Format: date-time */
+			lastMessageAt: string;
+			/** Format: uuid */
+			workspaceID?: string;
+			sourceLabel?: string;
+			providerID?: components['schemas']['ProviderID'];
+			model?: string;
+			pinned: boolean;
+			archived: boolean;
+		};
+		ChatInboxResponse: {
+			items: components['schemas']['ChatInboxItemDTO'][];
+			nextCursor?: string;
+		};
+		ChatPreferencesDTO: {
+			/** @default true */
+			autoExpandThinking: boolean;
+			/** @default false */
+			sendOnReturn: boolean;
+		};
+		ChatPreferencesGetResponse: {
+			preferences: components['schemas']['ChatPreferencesDTO'];
+		};
+		ChatPreferencesPutRequest: {
+			preferences: components['schemas']['ChatPreferencesDTO'];
+		};
+		MemoGenerateRequest: {
+			topic: string;
+			/** @enum {string} */
+			depth?: 'quick' | 'deep';
+		};
+		MemoGenerateResponse: {
+			/** Format: uuid */
+			vaultFileId: string;
+			markdown: string;
+		};
+		MemoSummaryDTO: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			path: string;
+			/** Format: date-time */
+			createdAt: string;
+			summary?: string;
+		};
+		MemoListResponse: {
+			memos: components['schemas']['MemoSummaryDTO'][];
+		};
+		SuggestionsResponse: {
+			suggestions: string[];
+		};
+		VaultFileDTO: {
+			/** Format: uuid */
+			id: string;
+			path: string;
+			contentType: string;
+			sizeBytes: number;
+			sha256?: string;
+			/** Format: date-time */
+			processedAt?: string;
+			/** Format: date-time */
+			createdAt?: string;
+			metadata?: {
+				[key: string]: unknown;
+			};
+		};
+		VaultListResponse: {
+			files: components['schemas']['VaultFileDTO'][];
+		};
+		VaultUploadResponse: {
+			path: string;
+			size: number;
+			contentType: string;
+			sha256: string;
+		};
+		VaultMoveRequest: {
+			from: string;
+			to: string;
+		};
+		KBCompileRequest: {
+			vaultFileIds?: string[];
+			/** @default false */
+			forceFullRecompile: boolean;
+		};
+		KBCompileResponse: {
+			memoriesIngested: number;
+			memoriesUpdated?: number;
+			durationMs?: number;
+			/**
+			 * Format: uuid
+			 * @description HER-288 — UUID correlation handle. Same value appears in every
+			 *     kb-compile WS progress event (`KBCompileProgressEvent`) emitted
+			 *     during this run.
+			 */
+			runId: string;
+			/**
+			 * @description HER-290 — IDs of the freshly-saved memories this run produced
+			 *     that are now awaiting approve/reject. Empty when the compile
+			 *     short-circuited (no pending vault files) or when the agent
+			 *     decided nothing was worth persisting.
+			 */
+			pendingMemoryIds: string[];
+		};
+		KBCompilePendingResponse: {
+			/** @description HER-293 — vault rows with `processed_at` IS NULL for the caller's tenant. */
+			pendingFiles: number;
+		};
+		/** @enum {string} */
+		IngestionSourceKindDTO: 'file' | 'url';
+		/** @enum {string} */
+		IngestionItemStateDTO:
+			| 'awaiting_upload'
+			| 'queued'
+			| 'extracting'
+			| 'analyzing'
+			| 'saving'
+			| 'blocked_capability'
+			| 'completed'
+			| 'failed'
+			| 'cancelled';
+		IngestionCreateItemRequest: {
+			kind: components['schemas']['IngestionSourceKindDTO'];
+			fileName?: string;
+			contentType?: string;
+			/** Format: int64 */
+			sizeBytes?: number;
+			sha256?: string;
+			/** Format: uri */
+			url?: string;
+		};
+		IngestionCreateRequest: {
+			/** Format: uuid */
+			spaceID?: string;
+			items: components['schemas']['IngestionCreateItemRequest'][];
+		};
+		IngestionCredibilityDTO: {
+			score?: number | null;
+			confidence: number;
+			signals: string[];
+			rationale: string;
+			version: string;
+		};
+		IngestionEntityDTO: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			type: string;
+			confidence: number;
+		};
+		IngestionRelationshipDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			subjectEntityID: string;
+			predicate: string;
+			/** Format: uuid */
+			objectEntityID: string;
+			confidence: number;
+			evidence?: string;
+		};
+		IngestionItemDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			batchID: string;
+			kind: components['schemas']['IngestionSourceKindDTO'];
+			state: components['schemas']['IngestionItemStateDTO'];
+			fileName?: string;
+			contentType?: string;
+			/** Format: int64 */
+			sizeBytes?: number;
+			/** Format: int64 */
+			uploadedBytes: number;
+			/** Format: uri */
+			url?: string;
+			/** Format: uuid */
+			vaultFileID?: string;
+			/** Format: uuid */
+			memoryID?: string;
+			summary?: string;
+			error?: string;
+			credibility?: components['schemas']['IngestionCredibilityDTO'];
+			entities: components['schemas']['IngestionEntityDTO'][];
+			relationships: components['schemas']['IngestionRelationshipDTO'][];
+			contentSHA256?: string;
+			pipelineVersion?: string;
+			/** Format: uuid */
+			reusedFromItemID?: string;
+			/** Format: date-time */
+			graphReadyAt?: string;
+			/** Format: date-time */
+			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+		};
+		IngestionBatchDTO: {
+			/** Format: uuid */
+			id: string;
+			state: string;
+			total: number;
+			completed: number;
+			failed: number;
+			chunkSizeBytes: number;
+			items: components['schemas']['IngestionItemDTO'][];
+			/** Format: date-time */
+			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+		};
+		IngestionBatchListDTO: {
+			batches: components['schemas']['IngestionBatchDTO'][];
+		};
+		IngestionEventDTO: {
+			/** Format: int64 */
+			id: number;
+			/** Format: uuid */
+			batchID: string;
+			/** Format: uuid */
+			itemID?: string;
+			/** @enum {string} */
+			type: 'snapshot' | 'state_changed' | 'progress' | 'terminal' | 'heartbeat';
+			state?: components['schemas']['IngestionItemStateDTO'];
+			/** Format: int64 */
+			uploadedBytes?: number;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		ImportCreateRequest: {
+			/** @example bookmarks */
+			sourceType: string;
+			urls: string[];
+		};
+		ImportFilesRequest: {
+			/** @example documents */
+			sourceType: string;
+			vaultFileIds: string[];
+		};
+		ImportCreateResponse: {
+			/** Format: uuid */
+			sessionId: string;
+			status: string;
+			total: number;
+			staged: number;
+			skipped: number;
+		};
+		ImportItemDTO: {
+			/** Format: uuid */
+			id: string;
+			url?: string | null;
+			title?: string | null;
+			/** @description existing Space slug, `new:<Name>`, or `imported`. */
+			proposedSpace?: string | null;
+			status: string;
+		};
+		ImportStatusResponse: {
+			/** Format: uuid */
+			id: string;
+			sourceType: string;
+			status: string;
+			total: number;
+			staged: number;
+			items: components['schemas']['ImportItemDTO'][];
+		};
+		ImportApproveRequest: {
+			/** @description itemId → `slug | new:Name | imported`. Absent items keep their proposal. */
+			overrides?: {
+				[key: string]: string;
+			} | null;
+		};
+		ImportApproveResponse: {
+			/** Format: uuid */
+			sessionId: string;
+			status: string;
+			filed: number;
+			memoriesIngested: number;
+		};
+		/** @enum {string} */
+		PluginCategory: 'connector' | 'skill' | 'memory' | 'export' | 'ui' | 'theme' | 'capture';
+		PluginConfigField: {
+			key: string;
+			label: string;
+			placeholder?: string | null;
+			/** @enum {string} */
+			kind: 'text' | 'secret' | 'url';
+			isRequired: boolean;
+		};
+		PluginCatalogEntryDTO: {
+			slug: string;
+			name: string;
+			summary: string;
+			description: string;
+			category: components['schemas']['PluginCategory'];
+			/** @enum {string} */
+			capabilityKind: 'connector' | 'skill' | 'memory' | 'captureHook';
+			iconSlug: string;
+			version: string;
+			publisher: string;
+			verified: boolean;
+			configFields: components['schemas']['PluginConfigField'][];
+		};
+		PluginCatalogListResponse: {
+			items: components['schemas']['PluginCatalogEntryDTO'][];
+		};
+		PluginInstallDTO: {
+			/** Format: uuid */
+			id: string;
+			pluginSlug: string;
+			/** @enum {string} */
+			status: 'enabled' | 'disabled';
+			hasConfig: boolean;
+			/** Format: date-time */
+			createdAt?: string | null;
+			/** Format: date-time */
+			lastSyncAt?: string | null;
+			/** Format: uuid */
+			marketplaceVersionId?: string;
+			grantedPermissions?: components['schemas']['PluginPermission'][];
+		};
+		PluginInstallsListResponse: {
+			items: components['schemas']['PluginInstallDTO'][];
+		};
+		InstallPluginRequest: {
+			pluginSlug: string;
+			/** @description field key → value, validated against the catalog entry. */
+			config: {
+				[key: string]: string;
+			};
+		};
+		UpdatePluginInstallRequest: {
+			config?: {
+				[key: string]: string;
+			} | null;
+			/** @enum {string|null} */
+			status?: 'enabled' | 'disabled' | null;
+		};
+		PluginSyncResponse: {
+			/** Format: uuid */
+			installId: string;
+			/** Format: uuid */
+			sessionId: string;
+			status: string;
+			total: number;
+			staged: number;
+			skipped: number;
+		};
+		/** @enum {string} */
+		MarketplacePluginStatus: 'draft' | 'in_review' | 'published' | 'suspended';
+		/** @enum {string} */
+		MarketplaceVersionStatus:
+			| 'draft'
+			| 'validating'
+			| 'in_review'
+			| 'approved'
+			| 'rejected'
+			| 'revoked';
+		/** @enum {string} */
+		MarketplaceRuntimeKind: 'native' | 'declarative' | 'wasm';
+		/** @enum {string} */
+		PluginPermission:
+			| 'memory.read'
+			| 'memory.write'
+			| 'vault.read'
+			| 'vault.write'
+			| 'network.fetch'
+			| 'output.emit';
+		MarketplacePublisherDTO: {
+			/** Format: uuid */
+			id: string;
+			handle: string;
+			displayName: string;
+			bio?: string;
+			/** Format: uri */
+			websiteURL?: string;
+			verified: boolean;
+			/** @enum {string} */
+			status?: 'pending' | 'approved' | 'rejected';
+		};
+		MarketplacePublishersResponse: {
+			items: components['schemas']['MarketplacePublisherDTO'][];
+		};
+		MarketplaceToolManifest: {
+			name: string;
+			description: string;
+		};
+		MarketplaceVersionDTO: {
+			/** Format: uuid */
+			id: string;
+			version: string;
+			status: components['schemas']['MarketplaceVersionStatus'];
+			runtimeKind: components['schemas']['MarketplaceRuntimeKind'];
+			permissions: components['schemas']['PluginPermission'][];
+			networkHosts: string[];
+			changelog?: string;
+			/** Format: date-time */
+			publishedAt?: string;
+			tools?: components['schemas']['MarketplaceToolManifest'][];
+		};
+		MarketplacePluginDTO: {
+			slug: string;
+			name: string;
+			summary: string;
+			description: string;
+			category: components['schemas']['PluginCategory'];
+			/** Format: uri */
+			iconURL?: string;
+			screenshots: string[];
+			publisher: components['schemas']['MarketplacePublisherDTO'];
+			latestVersion: components['schemas']['MarketplaceVersionDTO'];
+			featured: boolean;
+			/** Format: double */
+			ratingAverage: number;
+			ratingCount: number;
+			installCount: number;
+			configFields: components['schemas']['PluginConfigField'][];
+		};
+		MarketplaceListResponse: {
+			items: components['schemas']['MarketplacePluginDTO'][];
+			nextCursor?: string;
+		};
+		MarketplaceReviewDTO: {
+			/** Format: uuid */
+			id: string;
+			rating: number;
+			body?: string;
+			authorUsername: string;
+			verifiedInstall: boolean;
+			/** Format: date-time */
+			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+		};
+		MarketplaceReviewsResponse: {
+			items: components['schemas']['MarketplaceReviewDTO'][];
+		};
+		MarketplaceRatingRequest: {
+			rating: number;
+			body?: string;
+		};
+		MarketplaceInstallRequest: {
+			/** Format: uuid */
+			versionId: string;
+			grantedPermissions: components['schemas']['PluginPermission'][];
+			config: {
+				[key: string]: string;
+			};
+		};
+		MarketplaceUpgradeRequest: {
+			/** Format: uuid */
+			fromVersionId: string;
+			/** Format: uuid */
+			toVersionId: string;
+			grantedPermissions: components['schemas']['PluginPermission'][];
+			config: {
+				[key: string]: string;
+			};
+		};
+		PublisherApplicationRequest: {
+			handle: string;
+			displayName: string;
+			bio?: string;
+			/** Format: uri */
+			websiteURL?: string;
+		};
+		MarketplaceListingCreateRequest: {
+			slug: string;
+			name: string;
+			summary: string;
+			description: string;
+			category: components['schemas']['PluginCategory'];
+			/** Format: uri */
+			iconURL?: string;
+			screenshots?: string[];
+		};
+		MarketplaceVersionCreateRequest: {
+			version: string;
+			runtimeKind: components['schemas']['MarketplaceRuntimeKind'];
+			permissions: components['schemas']['PluginPermission'][];
+			networkHosts?: string[];
+			configFields?: components['schemas']['PluginConfigField'][];
+			changelog?: string;
+			artifactKey?: string;
+			artifactSHA256?: string;
+			artifactSignature?: string;
+			manifestJSON?: string;
+		};
+		MarketplaceSubmissionDTO: {
+			/** Format: uuid */
+			id: string;
+			pluginSlug: string;
+			/** Format: uuid */
+			versionId: string;
+			status: components['schemas']['MarketplaceVersionStatus'];
+			validationErrors: string[];
+			reviewNote?: string;
+			/** Format: date-time */
+			submittedAt?: string;
+			/** Format: date-time */
+			reviewedAt?: string;
+		};
+		MarketplaceSubmissionsResponse: {
+			items: components['schemas']['MarketplaceSubmissionDTO'][];
+		};
+		MarketplaceModerationRequest: {
+			approved: boolean;
+			note?: string;
+		};
+		MarketplaceRevokeVersionRequest: {
+			reason: string;
+		};
+		PluginToolRunRequest: {
+			input: {
+				[key: string]: string;
+			};
+		};
+		PluginToolRunResponse: {
+			/** Format: uuid */
+			runId: string;
+			output: {
+				[key: string]: string;
+			};
+			fuelConsumed: number;
+		};
+		MarketplaceArtifactUploadRequest: {
+			fileName: string;
+			/** Format: byte */
+			bytesBase64: string;
+		};
+		MarketplaceArtifactUploadResponse: {
+			artifactKey: string;
+			sha256: string;
+			sizeBytes: number;
+			signature: string;
+		};
+		KBCompileStartedDTO: {
+			/** Format: uuid */
+			runId: string;
+			totalFiles: number;
+		};
+		KBCompilePreparingDTO: {
+			/** Format: uuid */
+			runId: string;
+		};
+		KBCompileThinkingDTO: {
+			/** Format: uuid */
+			runId: string;
+			iteration: number;
+		};
+		KBCompileMemorySavedDTO: {
+			/** Format: uuid */
+			runId: string;
+			memory: components['schemas']['MemoryDTO'];
+		};
+		KBCompileCompletedDTO: {
+			/** Format: uuid */
+			runId: string;
+			response: components['schemas']['KBCompileResponse'];
+		};
+		KBCompileErrorDTO: {
+			/** Format: uuid */
+			runId: string;
+			message: string;
+		};
+		/**
+		 * @description HER-288 — message sent over `/v1/ws` while a kb-compile run is in
+		 *     flight. WebSocket messages aren't formalized in OpenAPI 3.0; this
+		 *     component exists for client codegen + contract documentation.
+		 *     Server emits one started, one preparing, one or more thinking,
+		 *     zero or more memorySaved, then exactly one completed or error.
+		 */
+		KBCompileProgressEvent: {
+			/** @enum {string} */
+			type: 'started' | 'preparing' | 'thinking' | 'memorySaved' | 'completed' | 'error';
+			/** @description Shape depends on `type` — refer to the corresponding `KBCompile*DTO`. */
+			payload:
+				| components['schemas']['KBCompileStartedDTO']
+				| components['schemas']['KBCompilePreparingDTO']
+				| components['schemas']['KBCompileThinkingDTO']
+				| components['schemas']['KBCompileMemorySavedDTO']
+				| components['schemas']['KBCompileCompletedDTO']
+				| components['schemas']['KBCompileErrorDTO'];
+		};
+		SpaceDTO: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			slug: string;
+			description?: string;
+			color?: string;
+			icon?: string;
+			/** @description HER-35 — free-form bucket label (e.g. "ai", "stocks") rendered as a segmented chip on the client. */
+			category?: string;
+			/** @description HER-35 — denormalized memo count for the Space card. Default 0; updated by the ingest path. */
+			noteCount: number;
+			/**
+			 * Format: date-time
+			 * @description HER-35 — timestamp of the last KB compile that included this Space; null if never compiled.
+			 */
+			lastCompiledAt?: string;
+			/** Format: date-time */
+			createdAt?: string;
+		};
+		SpaceListResponse: {
+			spaces: components['schemas']['SpaceDTO'][];
+		};
+		SpaceCreateRequest: {
+			name: string;
+			slug?: string;
+			description?: string;
+			color?: string;
+			icon?: string;
+			category?: string;
+		};
+		SpaceUpdateRequest: {
+			name?: string;
+			description?: string;
+			color?: string;
+			icon?: string;
+			category?: string;
+		};
+		/** @description HER-35 — `POST /v1/vault/create` has no body. Defined as an empty schema so generated clients keep a typed Encodable. */
+		VaultCreateRequest: Record<string, never>;
+		VaultStatusResponse: {
+			/** @description True once the tenant has run `POST /v1/vault/create`. */
+			initialized: boolean;
+			/** Format: date-time */
+			createdAt?: string;
+			/** @description Slugs of Spaces seeded on first vault create. */
+			defaultSpaceSlugs: string[];
+		};
+		SoulResponse: {
+			markdown: string;
+			/** Format: date-time */
+			updatedAt?: string;
+		};
+		SoulPutRequest: {
+			markdown: string;
+		};
+		/** @description Template v2: every field is optional — absent fields get deterministic server defaults, so legacy 4-field clients keep working. The composed document always embeds the locked core covenant block (`<!-- lv:core:vN:start -->` … `<!-- lv:core:vN:end -->`), which the server strips and re-injects on every write. */
+		SoulComposeRequest: {
+			agent_name?: string;
+			/** @enum {string} */
+			tone?: 'warm' | 'concise_technical' | 'playful' | 'coach' | 'formal' | 'casual' | 'dry';
+			/** @enum {string} */
+			role?: 'assistant' | 'coworker' | 'coach' | 'second_brain';
+			/** @enum {string} */
+			autonomy?: 'ask_first' | 'suggest' | 'act';
+			priorities?: ('focus' | 'health' | 'learning' | 'family' | 'money' | 'creative' | 'other')[];
+			other_priority?: string;
+			/** @enum {string} */
+			format?: 'bullets' | 'prose';
+			/** @enum {string} */
+			length?: 'short' | 'long';
+			emojis?: boolean;
+			voice_samples?: string[];
+			/** @description When true, returns the composed markdown without persisting it (no SOUL.md write, no achievement) — used by onboarding to preview the draft before the user edits and saves via PUT. */
+			dry_run?: boolean;
+		};
+		AchievementDTO: {
+			key: string;
+			title: string;
+			description?: string;
+			tier?: string;
+			progressCount?: number;
+			targetCount?: number;
+			/** Format: date-time */
+			unlockedAt?: string;
+		};
+		AchievementsListResponse: {
+			achievements: components['schemas']['AchievementDTO'][];
+		};
+		AchievementsRecentResponse: {
+			unlocks: components['schemas']['AchievementDTO'][];
+		};
+		HealthEventDTO: {
+			/** Format: uuid */
+			id: string;
+			eventType: string;
+			valueNumeric?: number;
+			valueText?: string;
+			unit?: string;
+			/** Format: date-time */
+			recordedAt: string;
+			source?: string;
+			metadata?: {
+				[key: string]: unknown;
+			};
+		};
+		HealthIngestRequest: {
+			events: components['schemas']['HealthEventInput'][];
+		};
+		HealthEventInput: {
+			eventType: string;
+			valueNumeric?: number;
+			valueText?: string;
+			unit?: string;
+			/** Format: date-time */
+			recordedAt: string;
+			source?: string;
+			metadata?: {
+				[key: string]: unknown;
+			};
+		};
+		HealthIngestResponse: {
+			ingested: number;
+		};
+		AppleReminderInput: {
+			/** @description EventKit `calendarItemIdentifier` — upsert key. */
+			externalID: string;
+			title: string;
+			notes?: string;
+			/** Format: date-time */
+			dueAt?: string;
+			completed: boolean;
+			/** Format: date-time */
+			completedAt?: string;
+			listName?: string;
+			/** @description EventKit priority 0–9 (0 = none). */
+			priority?: number;
+			/**
+			 * Format: date-time
+			 * @description EventKit `lastModifiedDate`; drives last-writer-wins on upsert.
+			 */
+			remoteUpdatedAt?: string;
+		};
+		AppleRemindersSyncRequest: {
+			reminders: components['schemas']['AppleReminderInput'][];
+		};
+		AppleSyncResponse: {
+			inserted: number;
+			updated: number;
+			skipped: number;
+		};
+		HealthListResponse: {
+			events: components['schemas']['HealthEventDTO'][];
+			limit: number;
+			offset: number;
+		};
+		HealthDayAggregateDTO: {
+			/**
+			 * Format: date-time
+			 * @description Start of the day in UTC.
+			 */
+			date: string;
+			type: string;
+			/**
+			 * Format: double
+			 * @description Sum or average over the day per the metric's aggregation policy.
+			 */
+			value: number;
+			/** @description Contributing sample count for this day. Zero indicates a gap-fill placeholder. */
+			sampleCount: number;
+		};
+		HealthDailyResponse: {
+			type: string;
+			/** @description Chronologically ascending; always exactly `days` entries long (gaps filled). */
+			days: components['schemas']['HealthDayAggregateDTO'][];
+		};
+		SkillRunRequest: {
+			input?: string;
+			arguments?: {
+				[key: string]: string;
+			};
+			save?: boolean;
+		};
+		SkillRunResponse: {
+			/** Format: uuid */
+			id: string;
+			skillName: string;
+			status: components['schemas']['SkillRunStatus'];
+			markdown: string;
+			savedPath?: string | null;
+			modelUsed?: string | null;
+			mtokIn?: number | null;
+			mtokOut?: number | null;
+			/** Format: date-time */
+			startedAt: string;
+			/** Format: date-time */
+			endedAt?: string | null;
+		};
+		SkillSlashCommandRequest: {
+			command: string;
+		};
+		AdminHermesProfilesHealth: {
+			totalUsers?: number;
+			provisioned?: number;
+			errored?: number;
+			provisioning?: number;
+		};
+		AdminReconcileResponse: {
+			retried?: number;
+			succeeded?: number;
+			failed?: number;
+		};
+		AdminReapResponse: {
+			orphansReaped?: number;
+		};
+		AdminLLMHealthResponse: {
+			providers?: {
+				kind?: string;
+				enabled?: boolean;
+				/** Format: date-time */
+				lastSuccessAt?: string;
+				/** Format: date-time */
+				lastErrorAt?: string;
+				lastErrorClass?: string;
+			}[];
+		};
+		AdminCorrelateResponse: {
+			tenantsProcessed?: number;
+			correlationsFound?: number;
+			durationMs?: number;
+		};
+		AdminMemoryScoreResponse: {
+			memoriesScored?: number;
+			durationMs?: number;
+		};
+		AdminMemoryPruneResponse: {
+			memoriesPruned?: number;
+			memoriesArchived?: number;
+			durationMs?: number;
+		};
+		TierOverrideRequest: {
+			/** @enum {string} */
+			override: 'none' | 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
+			/** Format: date-time */
+			expiresAt?: string;
+		};
+		TierOverrideResponse: {
+			/** Format: uuid */
+			userId?: string;
+			tier?: string;
+			tierOverride?: string;
+			/** Format: date-time */
+			tierExpiresAt?: string;
+		};
+		/** @enum {string} */
+		KanbanCardPriority: 'low' | 'medium' | 'high' | 'urgent';
+		KanbanCard: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			columnID: string;
+			title: string;
+			body?: string | null;
+			priority?: components['schemas']['KanbanCardPriority'] | null;
+			/** Format: date-time */
+			dueAt?: string | null;
+			rank: string;
+			/** Format: date-time */
+			updatedAt?: string | null;
+		};
+		KanbanColumn: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			rank: string;
+			cards: components['schemas']['KanbanCard'][];
+		};
+		KanbanBoard: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			/** Format: int64 */
+			version: number;
+			columns: components['schemas']['KanbanColumn'][];
+		};
+		KanbanBoardSummary: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			/** Format: int64 */
+			version: number;
+			columnCount: number;
+			cardCount: number;
+			/** Format: date-time */
+			updatedAt?: string | null;
+		};
+		BoardVersionResponse: {
+			/** Format: int64 */
+			version: number;
+		};
+		BoardCreateRequest: {
+			title: string;
+		};
+		BoardPatchRequest: {
+			title?: string | null;
+			archived?: boolean | null;
+		};
+		ColumnCreateRequest: {
+			title: string;
+		};
+		ColumnPatchRequest: {
+			title: string;
+		};
+		ColumnReorderRequest: {
+			/** Format: uuid */
+			columnID: string;
+			/** Format: uuid */
+			beforeID?: string | null;
+			/** Format: uuid */
+			afterID?: string | null;
+		};
+		CardCreateRequest: {
+			/** Format: uuid */
+			columnID: string;
+			title: string;
+			body?: string | null;
+			priority?: components['schemas']['KanbanCardPriority'] | null;
+			/** Format: date-time */
+			dueAt?: string | null;
+		};
+		CardPatchRequest: {
+			title?: string | null;
+			body?: string | null;
+			priority?: components['schemas']['KanbanCardPriority'] | null;
+			/** Format: date-time */
+			dueAt?: string | null;
+		};
+		CardMoveRequest: {
+			/** Format: uuid */
+			toColumnID: string;
+			/** Format: uuid */
+			beforeID?: string | null;
+			/** Format: uuid */
+			afterID?: string | null;
+		};
+	};
+	responses: {
+		/** @description Missing / invalid credential. */
+		Unauthorized: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorEnvelope'];
+			};
+		};
+		/** @description Resource not found. */
+		NotFound: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorEnvelope'];
+			};
+		};
+		/** @description Resource conflict (e.g. duplicate registration). */
+		Conflict: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorEnvelope'];
+			};
+		};
+		/** @description Rate-limit exceeded; honour `Retry-After`. */
+		RateLimited: {
+			headers: {
+				'Retry-After'?: number;
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorEnvelope'];
+			};
+		};
+	};
+	parameters: {
+		TeamID: string;
+		VaultID: string;
+		UserID: string;
+		InvitationID: string;
+		MemoryId: string;
+		/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+		IdempotencyKey: string;
+	};
+	requestBodies: never;
+	headers: never;
+	pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    getHello: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Plaintext greeting. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": string;
-                };
-            };
-        };
-    };
-    getRootHealth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description ok */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/plain": string;
-                };
-            };
-        };
-    };
-    authRegister: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterRequest"];
-            };
-        };
-        responses: {
-            /** @description Account created, session token issued. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-            409: components["responses"]["Conflict"];
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    authLogin: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Session token issued. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    authRefresh: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshRequest"];
-            };
-        };
-        responses: {
-            /** @description New access + refresh token pair. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    authLogout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Logged out. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    authMfaVerify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MFAVerifyRequest"];
-            };
-        };
-        responses: {
-            /** @description Session token issued after second factor. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    authMfaResend: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MFAResendRequest"];
-            };
-        };
-        responses: {
-            /** @description Challenge re-sent. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    authForgotPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailOnlyRequest"];
-            };
-        };
-        responses: {
-            /** @description Reset email sent (idempotent). */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    authResendReset: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailOnlyRequest"];
-            };
-        };
-        responses: {
-            /** @description Reset OTP re-sent. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    authResetPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ResetPasswordRequest"];
-            };
-        };
-        responses: {
-            /** @description Password reset. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    authEmailSendVerify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Verification OTP sent. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    authEmailConfirm: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailConfirmRequest"];
-            };
-        };
-        responses: {
-            /** @description Email confirmed. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    authOAuthAppleExchange: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OAuthIDTokenRequest"];
-            };
-        };
-        responses: {
-            /** @description Session issued. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    authOAuthGoogleExchange: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OAuthIDTokenRequest"];
-            };
-        };
-        responses: {
-            /** @description Session issued. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    authOAuthXExchange: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OAuthAccessTokenRequest"];
-            };
-        };
-        responses: {
-            /** @description Session issued. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-        };
-    };
-    authPhoneStart: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PhoneStartRequest"];
-            };
-        };
-        responses: {
-            /** @description SMS sent. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    authPhoneVerify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PhoneVerifyRequest"];
-            };
-        };
-        responses: {
-            /** @description Session issued. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-        };
-    };
-    authEmailStart: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailOnlyRequest"];
-            };
-        };
-        responses: {
-            /** @description Magic link sent. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    authEmailVerify: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EmailMagicVerifyRequest"];
-            };
-        };
-        responses: {
-            /** @description Session issued. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-        };
-    };
-    authWebAuthnRegisterBegin: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WebAuthnBeginRegistrationRequest"];
-            };
-        };
-        responses: {
-            /** @description PublicKeyCredentialCreationOptions JSON. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WebAuthnOptions"];
-                };
-            };
-            /** @description WebAuthn disabled (WEBAUTHN_ENABLED=false). */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    authWebAuthnRegisterFinish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WebAuthnFinish"];
-            };
-        };
-        responses: {
-            /** @description Credential registered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WebAuthnFinishRegistrationResponse"];
-                };
-            };
-        };
-    };
-    authWebAuthnAuthenticateBegin: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WebAuthnAuthOptionsRequest"];
-            };
-        };
-        responses: {
-            /** @description PublicKeyCredentialRequestOptions JSON. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WebAuthnOptions"];
-                };
-            };
-        };
-    };
-    authWebAuthnAuthenticateFinish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WebAuthnFinish"];
-            };
-        };
-        responses: {
-            /** @description Session issued. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthResponse"];
-                };
-            };
-        };
-    };
-    authWebAuthnListCredentials: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Credential summaries. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WebAuthnCredentialListResponse"];
-                };
-            };
-            /** @description Not authenticated. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    authWebAuthnDeleteCredential: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Base64url credential ID. */
-                credentialId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Credential revoked. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Credential not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    meGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description User profile. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeResponse"];
-                };
-            };
-        };
-    };
-    mePrivacyUpdate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePrivacyRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated profile. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeResponse"];
-                };
-            };
-        };
-    };
-    meBilling: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Billing snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeBillingResponse"];
-                };
-            };
-        };
-    };
-    meToday: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Today snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeTodayResponse"];
-                };
-            };
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    meSuggestions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Suggestions list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SuggestionsResponse"];
-                };
-            };
-            429: components["responses"]["RateLimited"];
-        };
-    };
-    skillsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Skill list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillListResponse"];
-                };
-            };
-        };
-    };
-    appleConsentGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Consent snapshot (every domain; absent = not allowed). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppleConsentResponse"];
-                };
-            };
-        };
-    };
-    appleConsentPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppleConsentUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppleConsentResponse"];
-                };
-            };
-        };
-    };
-    photosIndex: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PhotoIndexSyncRequest"];
-            };
-        };
-        responses: {
-            /** @description Per-batch insert/update/skip counts. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppleSyncResponse"];
-                };
-            };
-            /** @description Photos access not allowed by the user. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    appleCalendarSync: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppleCalendarSyncRequest"];
-            };
-        };
-        responses: {
-            /** @description Sync result counts. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppleSyncResponse"];
-                };
-            };
-            /** @description Calendar access not allowed by the user. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    jobsDetect: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    text: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Job proposal (isJob=false when not a recurring job). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobProposalDTO"];
-                };
-            };
-        };
-    };
-    jobsCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["JobCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description The created job, as a SkillDTO. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillDTO"];
-                };
-            };
-        };
-    };
-    workflowsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Workflow summaries. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowListResponse"];
-                };
-            };
-        };
-    };
-    workflowsCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WorkflowCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Created workflow. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowDetailDTO"];
-                };
-            };
-            /** @description Workflow creation requires Pro or Ultimate. */
-            402: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    workflowsGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Workflow draft. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowDetailDTO"];
-                };
-            };
-        };
-    };
-    workflowsUpdateDraft: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WorkflowDraftUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated draft. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowDetailDTO"];
-                };
-            };
-            /** @description Draft revision conflict. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    workflowsPublish: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Published immutable version. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowDetailDTO"];
-                };
-            };
-        };
-    };
-    workflowWebhookRotate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description New write-only webhook credential. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowWebhookCredentialDTO"];
-                };
-            };
-        };
-    };
-    workflowWebhookIngest: {
-        parameters: {
-            query?: never;
-            header: {
-                "X-Lumina-Timestamp": string;
-                "X-Lumina-Signature": string;
-                "Idempotency-Key": string;
-            };
-            path: {
-                hookID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    [key: string]: unknown;
-                };
-            };
-        };
-        responses: {
-            /** @description Queued or previously queued run. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunDTO"];
-                };
-            };
-            /** @description Invalid signature or replay window. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    workflowRunsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Workflow run history. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunsResponse"];
-                };
-            };
-        };
-    };
-    workflowRunCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WorkflowRunRequest"];
-            };
-        };
-        responses: {
-            /** @description Queued run. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunDTO"];
-                };
-            };
-        };
-    };
-    workflowRunsAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Tenant run history. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowRunsResponse"];
-                };
-            };
-        };
-    };
-    workflowRunCancel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                runID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Run cancelled or already terminal. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Workflow run not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    workflowApprovalsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Pending approvals. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WorkflowApprovalsResponse"];
-                };
-            };
-        };
-    };
-    workflowApprovalDecide: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                approvalID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WorkflowApprovalDecisionRequest"];
-            };
-        };
-        responses: {
-            /** @description Decision accepted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    skillPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SkillPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated skill snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillDTO"];
-                };
-            };
-            /** @description Invalid cron expression or category. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Skill not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    skillRuns: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Run history + sparkline. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillRunsResponse"];
-                };
-            };
-        };
-    };
-    skillOutputs: {
-        parameters: {
-            query?: {
-                since?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Outputs feed + streak + active-run flag. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillOutputListResponse"];
-                };
-            };
-        };
-    };
-    apnsPrefsGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Current preferences. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["APNSCategoryPrefsResponse"];
-                };
-            };
-        };
-    };
-    apnsPrefsPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["APNSCategoryPrefsPutRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated preferences. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["APNSCategoryPrefsResponse"];
-                };
-            };
-        };
-    };
-    sessionsList: {
-        parameters: {
-            query?: {
-                limit?: number;
-                /** @description HER-261 — scope to a single Workspace (Space) ID. */
-                workspace?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Session list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionListResponse"];
-                };
-            };
-        };
-    };
-    dashboardStats: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Dashboard stats snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DashboardStatsResponse"];
-                };
-            };
-        };
-    };
-    dashboardProfile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Dashboard profile snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DashboardProfileResponse"];
-                };
-            };
-        };
-    };
-    dashboardHome: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Home summary snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HomeSummaryResponse"];
-                };
-            };
-        };
-    };
-    analyticsUsageSummary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Usage summary for the current period. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UsageSummaryResponse"];
-                };
-            };
-        };
-    };
-    analyticsOverview: {
-        parameters: {
-            query?: {
-                range?: components["schemas"]["AnalyticsRange"];
-                scope?: components["schemas"]["AnalyticsScope"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Analytics overview. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnalyticsOverviewResponse"];
-                };
-            };
-        };
-    };
-    analyticsModels: {
-        parameters: {
-            query?: {
-                range?: components["schemas"]["AnalyticsRange"];
-                scope?: components["schemas"]["AnalyticsScope"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Model effectiveness analytics. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ModelEffectivenessResponse"];
-                };
-            };
-        };
-    };
-    analyticsTeam: {
-        parameters: {
-            query?: {
-                range?: components["schemas"]["AnalyticsRange"];
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Team-vault aggregate with admin-only member detail. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TeamAnalyticsResponse"];
-                };
-            };
-        };
-    };
-    analyticsEventCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnalyticsEventRequest"];
-            };
-        };
-        responses: {
-            /** @description Event accepted. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnalyticsMutationResponse"];
-                };
-            };
-        };
-    };
-    analyticsRecommendationUpdate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AnalyticsRecommendationStateRequest"];
-            };
-        };
-        responses: {
-            /** @description Recommendation state updated. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AnalyticsMutationResponse"];
-                };
-            };
-        };
-    };
-    tasksList: {
-        parameters: {
-            query?: {
-                state?: "running" | "queued" | "completed" | "failed";
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Task list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TaskListResponse"];
-                };
-            };
-        };
-    };
-    insightsList: {
-        parameters: {
-            query?: {
-                section?: "this_week" | "this_month" | "patterns" | "contradictions" | "connections";
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Insight list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InsightListResponse"];
-                };
-            };
-        };
-    };
-    insightsLatestSynthesis: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Latest synthesis insight. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InsightDTO"];
-                };
-            };
-            /** @description No synthesis available yet. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    insightsDismiss: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Insight dismissed. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Insight not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    hermesConfigGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Override config. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesConfigGetResponse"];
-                };
-            };
-            /** @description No row — falling back to managed default. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    hermesConfigPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HermesConfigPutRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated config (verifiedAt reset to null). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesConfigGetResponse"];
-                };
-            };
-            /** @description SSRFGuard rejection (invalid_base_url:<reason>). */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    hermesConfigDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Row deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    hermesConfigTest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Verified. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesConfigTestResponse"];
-                };
-            };
-            /** @description No config to test. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /**
-             * @description Probe failed. `message` is a stable TestError code:
-             *     `timeout` / `tls_error` / `http_4xx` / `http_5xx` /
-             *     `ssrf_rejected` / `decrypt_failed` / `unreachable`.
-             */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    hermesCapabilitiesGet: {
-        parameters: {
-            query?: {
-                refresh?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Capabilities view. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesCapabilitiesResponse"];
-                };
-            };
-        };
-    };
-    providersList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description List of provider credential records. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderCredentialsListResponse"];
-                };
-            };
-        };
-    };
-    providerCredentialPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: components["schemas"]["ProviderID"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProviderCredentialPutRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated record (verifiedAt + lastFailure* reset). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderCredentialDTO"];
-                };
-            };
-            /** @description Validation error (api_key_required / base_url_required / invalid_base_url). */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    providerCredentialDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: components["schemas"]["ProviderID"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Row deleted (idempotent — 204 even if absent). */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    providerCredentialTest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: components["schemas"]["ProviderID"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Verified. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderTestResponse"];
-                };
-            };
-            /**
-             * @description Stable code in `message`:
-             *     `no_credential` (no stored row) /
-             *     `unsupported_provider` (unknown path param).
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /**
-             * @description Probe failed. Stable code in `message`:
-             *     `credit_exhausted` / `rate_limit` / `upstream_error` /
-             *     `upstream_rejected` / `network` / `tls_error` / `timeout`.
-             */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    providerModelsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                provider: components["schemas"]["ProviderID"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Model list (live or fallback). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProviderModelsResponse"];
-                };
-            };
-            /** @description `unsupported_provider` — unknown path param. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    hermesGatewaysList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description List of gateway catalog entries with status. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesGatewaysListResponse"];
-                };
-            };
-        };
-    };
-    hermesGatewayGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["schemas"]["HermesGatewayID"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Gateway catalog entry. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesGatewayCatalogEntry"];
-                };
-            };
-            /** @description Unsupported gateway id (`unsupported_gateway`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    hermesGatewayPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["schemas"]["HermesGatewayID"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HermesGatewayPutRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated catalog entry. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesGatewayCatalogEntry"];
-                };
-            };
-            /**
-             * @description Stable code in `message`:
-             *     `missing_field:<key>` (required field empty).
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    hermesGatewayDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["schemas"]["HermesGatewayID"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Row deleted (idempotent — 204 even if absent). */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    hermesGatewayTest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["schemas"]["HermesGatewayID"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Probe result (200 even on failure — see `ok`). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesGatewayTestResponse"];
-                };
-            };
-            /**
-             * @description Stable code in `message`:
-             *     `hermes_not_configured` (user has no resolved Hermes endpoint).
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    hermesGatewaysApply: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Apply job accepted. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartHermesGatewayApplyResponse"];
-                };
-            };
-            /** @description `apply_unavailable` — per-tenant containers are disabled. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description An apply is already in progress for this tenant. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    hermesGatewaysApplyCurrent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Job snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesGatewayApplyJobStatus"];
-                };
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    hermesGatewaysApplyStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                jobID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Job snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesGatewayApplyJobStatus"];
-                };
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    hermesGatewaysApplyStream: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                jobID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Event stream. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": string;
-                };
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    hermesGatewaysWhatsAppPair: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Pairing session started. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartWhatsAppPairResponse"];
-                };
-            };
-            /** @description `whatsapp_pairing_unavailable` — per-tenant containers are disabled. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    hermesGatewaysWhatsAppPairStream: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                sessionID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Event stream. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": string;
-                };
-            };
-            /** @description `invalid_session_id`. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    hermesGatewaysWhatsAppUnlink: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Updated WhatsApp gateway entry. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesGatewayCatalogEntry"];
-                };
-            };
-            /** @description `whatsapp_pairing_unavailable` — per-tenant containers are disabled. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    llmPreferencesGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Preference snapshot (real or default). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LLMPreferencesGetResponse"];
-                };
-            };
-        };
-    };
-    llmPreferencesPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LLMPreferencesPutRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LLMPreferencesGetResponse"];
-                };
-            };
-            /**
-             * @description Validation error in `message`:
-             *     `primary_model_required` / `fallback_model_required`.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    routerProfilesList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Router profiles. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouterProfilesResponse"];
-                };
-            };
-        };
-    };
-    routerProfilesCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RouterProfileWriteRequest"];
-            };
-        };
-        responses: {
-            /** @description Created profile. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouterProfileDTO"];
-                };
-            };
-        };
-    };
-    routerProfilesUpdate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RouterProfileWriteRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated profile. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouterProfileDTO"];
-                };
-            };
-            /** @description Revision conflict or attempt to delete the default profile. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    routerProfilesDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    routerCatalog: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Router catalog. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouterCatalogResponse"];
-                };
-            };
-        };
-    };
-    routerBindingsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Bindings. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouterBindingsResponse"];
-                };
-            };
-        };
-    };
-    routerBindingPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                scope: components["schemas"]["RouterBindingScope"];
-                scopeID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RouterBindingPutRequest"];
-            };
-        };
-        responses: {
-            /** @description Binding. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouterBindingDTO"];
-                };
-            };
-        };
-    };
-    routerBindingDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                scope: components["schemas"]["RouterBindingScope"];
-                scopeID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Removed. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    routerDashboard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Router analytics. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RouterDashboardResponse"];
-                };
-            };
-        };
-    };
-    parallelExecutionStream: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ParallelExecutionRequestDTO"];
-            };
-        };
-        responses: {
-            /** @description Server-Sent Events stream of `QueryStreamEvent`. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": components["schemas"]["QueryStreamEvent"];
-                };
-            };
-        };
-    };
-    parallelExecutionsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Execution history. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ParallelExecutionsResponse"];
-                };
-            };
-        };
-    };
-    parallelExecutionDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                executionID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Execution detail. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ParallelExecutionDetailDTO"];
-                };
-            };
-        };
-    };
-    parallelExecutionDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                executionID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    synthesisPresetsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Saved synthesis prompts. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SynthesisPresetsResponse"];
-                };
-            };
-        };
-    };
-    synthesisPresetCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SynthesisPresetWriteRequest"];
-            };
-        };
-        responses: {
-            /** @description Created preset. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SynthesisPresetDTO"];
-                };
-            };
-        };
-    };
-    synthesisPresetUpdate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                presetID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SynthesisPresetWriteRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated preset. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SynthesisPresetDTO"];
-                };
-            };
-        };
-    };
-    synthesisPresetDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                presetID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    chatPreferencesGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Chat preference snapshot, defaulted when no row exists. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatPreferencesGetResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    chatPreferencesPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatPreferencesPutRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated chat preference snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatPreferencesGetResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    hybridExecutionPreferencesGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Hybrid execution preferences. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HybridRoutingPreferencesDTO"];
-                };
-            };
-        };
-    };
-    hybridExecutionPreferencesPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HybridRoutingPreferencesDTO"];
-            };
-        };
-        responses: {
-            /** @description Updated hybrid execution preferences. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HybridRoutingPreferencesDTO"];
-                };
-            };
-        };
-    };
-    connectionsSummary: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Provider, gateway, linked-account, calendar, plugin, and server connection statuses. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConnectionsSummaryResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    connectionsTestAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Per-connection test/status results. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConnectionsTestAllResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    connectionDiagnosticEvents: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Recent diagnostic events, newest first. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConnectionDiagnosticEventsResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    onboardingGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Onboarding state. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OnboardingStateDTO"];
-                };
-            };
-        };
-    };
-    onboardingPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OnboardingPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated state. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OnboardingStateDTO"];
-                };
-            };
-            /** @description Attempted to set a flag to false (latches are one-way). */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    deviceRegister: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeviceRegistrationRequest"];
-            };
-        };
-        responses: {
-            /** @description Registered. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceRegistrationResponse"];
-                };
-            };
-        };
-    };
-    deviceCommandResult: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeviceCommandResult"];
-            };
-        };
-        responses: {
-            /** @description Result accepted. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    deviceUnregister: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Unregistered. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    accountDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["AccountDeleteRequest"];
-            };
-        };
-        responses: {
-            /** @description Account wiped. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    billingRevenueCatWebhook: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RevenueCatWebhookBody"];
-            };
-        };
-        responses: {
-            /** @description Event ingested. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad webhook secret. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Webhook disabled (revenuecat.webhookSecret empty). */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    llmChat: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatRequest"];
-            };
-        };
-        responses: {
-            /** @description OpenAI-compatible chat-completions response. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatResponse"];
-                };
-            };
-            /** @description Entitlement / billing block. */
-            402: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            429: components["responses"]["RateLimited"];
-            /** @description LLM upstream rejected, was unreachable, or all providers exhausted. */
-            502: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpstreamError"];
-                };
-            };
-            /** @description LLM upstream timed out. Safe to retry once after retry_after_ms. */
-            504: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UpstreamError"];
-                };
-            };
-        };
-    };
-    llmTranscribe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": components["schemas"]["TranscribeMultipartRequest"];
-            };
-        };
-        responses: {
-            /** @description Transcription result. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TranscribeResponse"];
-                };
-            };
-        };
-    };
-    llmTTS: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TTSRequest"];
-            };
-        };
-        responses: {
-            /** @description MP3 audio stream. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "audio/mpeg": string;
-                };
-            };
-        };
-    };
-    llmVisionEmbed: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VisionEmbedRequest"];
-            };
-        };
-        responses: {
-            /** @description Embedding vector. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VisionEmbedResponse"];
-                };
-            };
-        };
-    };
-    memoryList: {
-        parameters: {
-            query?: {
-                limit?: number;
-                offset?: number;
-                /** @description HER-18 — filter to memories carrying this tag. */
-                tag?: string;
-                /**
-                 * @description HER-290 — comma-separated subset of `auto | pending | approved | rejected`
-                 *     (e.g. `pending` or `pending,approved`). When omitted, the default
-                 *     returns all states except `rejected`.
-                 */
-                reviewState?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Memory page. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryListResponse"];
-                };
-            };
-        };
-    };
-    memoryUpsert: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MemoryUpsertRequest"];
-            };
-        };
-        responses: {
-            /** @description Stored memory. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryDTO"];
-                };
-            };
-        };
-    };
-    memorySearch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MemorySearchRequest"];
-            };
-        };
-        responses: {
-            /** @description Ranked results. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemorySearchResponse"];
-                };
-            };
-        };
-    };
-    memoryGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Memory. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryDTO"];
-                };
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    memoryDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    memoryPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MemoryPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated memory. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryDTO"];
-                };
-            };
-        };
-    };
-    memoryLineage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Lineage tree. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryLineageResponse"];
-                };
-            };
-        };
-    };
-    memoryProvenance: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Contribution timeline. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryProvenanceResponse"];
-                };
-            };
-        };
-    };
-    memoryReview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["MemoryId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Updated review metadata. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryReviewResponse"];
-                };
-            };
-        };
-    };
-    memoryFacets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Available memory facets for the current tenant. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryFacetsResponse"];
-                };
-            };
-        };
-    };
-    memoryGraph: {
-        parameters: {
-            query?: {
-                /** @description Max number of nodes returned per source (memories, and wiki pages). */
-                limit?: number;
-                /**
-                 * @description Minimum cosine similarity (1 - pgvector distance) required for a
-                 *     semantic edge. Values in [0, 1]; 0 keeps every comparable pair.
-                 */
-                similarityThreshold?: number;
-                /**
-                 * @description After all edge kinds are merged, each node is pruned to its top-K
-                 *     strongest edges (undirected); explicit links win over inferred.
-                 */
-                maxEdgesPerNode?: number;
-                /** @description When true (default), text-like vault files are added as wiki-page nodes. */
-                includeWikiPages?: boolean;
-                /**
-                 * @description CSV of edge kinds to compute (wikilink,tag,space,semantic,temporal).
-                 *     Absent or empty computes every kind.
-                 * @example wikilink,space,semantic
-                 */
-                kinds?: string;
-                /** @description CSV provider identifiers. */
-                providers?: string;
-                /** @description CSV model identifiers. */
-                models?: string;
-                /** @description CSV memory source kinds. */
-                sources?: string;
-                createdAfter?: string;
-                createdBefore?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Derived graph for the current tenant. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoryGraphResponse"];
-                };
-            };
-        };
-    };
-    knowledgeGraph: {
-        parameters: {
-            query?: {
-                limit?: number;
-                /** @description CSV node kinds. */
-                kinds?: string;
-                /** @description CSV edge predicates. */
-                predicates?: string;
-                /** @description CSV edge review states. */
-                states?: string;
-                minimumConfidence?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Tenant-scoped reasoning graph. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KnowledgeGraphResponse"];
-                };
-            };
-        };
-    };
-    knowledgeReason: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReasoningQueryRequest"];
-            };
-        };
-        responses: {
-            /** @description Grounded reasoning result. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReasoningQueryResponse"];
-                };
-            };
-        };
-    };
-    knowledgeReasonStream: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReasoningQueryRequest"];
-            };
-        };
-        responses: {
-            /** @description SSE stream of ReasoningStreamEventDTO objects. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": string;
-                };
-            };
-        };
-    };
-    explainKnowledgeConnection: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConnectionExplanationRequest"];
-            };
-        };
-        responses: {
-            /** @description Ranked paths, evidence, confidence, and caveats. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConnectionExplanationResponse"];
-                };
-            };
-        };
-    };
-    confirmKnowledgeEdge: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["InferenceReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description Confirmed edge. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KnowledgeEdgeDTO"];
-                };
-            };
-        };
-    };
-    dismissKnowledgeEdge: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["InferenceReviewRequest"];
-            };
-        };
-        responses: {
-            /** @description Dismissed edge. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KnowledgeEdgeDTO"];
-                };
-            };
-        };
-    };
-    captureSafari: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CaptureSafariRequest"];
-            };
-        };
-        responses: {
-            /** @description Capture queued; vault file id returned. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CaptureSafariResponse"];
-                };
-            };
-        };
-    };
-    query: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["QueryRequest"];
-            };
-        };
-        responses: {
-            /** @description Query result. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueryResponse"];
-                };
-            };
-        };
-    };
-    queryStream: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["QueryRequest"];
-            };
-        };
-        responses: {
-            /** @description Server-Sent Events stream of `QueryStreamEvent`. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": components["schemas"]["QueryStreamEvent"];
-                };
-            };
-        };
-    };
-    chatInbox: {
-        parameters: {
-            query?: {
-                limit?: number;
-                workspace?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Chat inbox items with preview, count, source, and recency metadata. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatInboxResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    conversationList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Conversation list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationListResponse"];
-                };
-            };
-        };
-    };
-    conversationCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConversationCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Created conversation. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationDTO"];
-                };
-            };
-        };
-    };
-    conversationGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Conversation + ordered messages. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationDetailResponse"];
-                };
-            };
-            /** @description Conversation not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    conversationDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Conversation deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Conversation not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    conversationStreamReply: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MessageStreamRequest"];
-            };
-        };
-        responses: {
-            /** @description Server-Sent Events stream of `QueryStreamEvent`. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": components["schemas"]["QueryStreamEvent"];
-                };
-            };
-            /** @description Conversation not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    conversationPrepareLocalReply: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConversationPrepareRequest"];
-            };
-        };
-        responses: {
-            /** @description Expiring local-execution context. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationPrepareResponse"];
-                };
-            };
-        };
-    };
-    conversationCommitLocalReply: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConversationCommitRequest"];
-            };
-        };
-        responses: {
-            /** @description Persisted assistant turn and follow-up suggestions. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ConversationCommitResponse"];
-                };
-            };
-        };
-    };
-    conversationCancelLocalReply: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-                executionID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Cancelled. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Execution was already committed. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    localMemorySync: {
-        parameters: {
-            query?: {
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Updated memories and the next synchronization cursor. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LocalMemorySyncResponse"];
-                };
-            };
-        };
-    };
-    memoList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Memo list (most-recent first, max 200). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoListResponse"];
-                };
-            };
-        };
-    };
-    memoGenerate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MemoGenerateRequest"];
-            };
-        };
-        responses: {
-            /** @description Memo generated. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MemoGenerateResponse"];
-                };
-            };
-        };
-    };
-    vaultList: {
-        parameters: {
-            query?: {
-                /** @description Filter by Space slug (HER-9 binding). The reserved value `inbox` returns unfiled notes (space_id IS NULL) instead of resolving a Space row. */
-                space?: string;
-                /** @description When `true`, returns only unfiled notes (space_id IS NULL). Alias for `space=inbox`. The Inbox bucket uses this. */
-                unfiled?: boolean;
-                /** @description Case-insensitive substring match on file path (HER-105). */
-                q?: string;
-                /** @description Cursor — ISO-8601 createdAt; returns rows older than this. */
-                before?: string;
-                /** @description Cursor — ISO-8601 createdAt; returns rows newer than this. */
-                after?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Vault file index. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultListResponse"];
-                };
-            };
-        };
-    };
-    vaultUpload: {
-        parameters: {
-            query: {
-                /** @description Tenant-relative file path (e.g. `notes/today.md`). */
-                path: string;
-                /**
-                 * @description Optional Space association (HER-CaptureTab). Must belong to the
-                 *     caller's tenant; cross-tenant UUIDs and malformed UUIDs both
-                 *     return 400. Omit to leave the file unfiled. On re-upload to an
-                 *     existing path, a provided value overwrites the prior link; an
-                 *     omitted value leaves the existing link intact.
-                 */
-                space_id?: string;
-            };
-            header?: {
-                /** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/octet-stream": string;
-            };
-        };
-        responses: {
-            /** @description File stored. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultUploadResponse"];
-                };
-            };
-            /** @description Malformed `path`, malformed `space_id`, cross-tenant space, empty body, or content-type mismatch. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    vaultMove: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VaultMoveRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated file. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultFileDTO"];
-                };
-            };
-        };
-    };
-    vaultRead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                path: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description File body with the stored `Content-Type`. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": string;
-                };
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    vaultDelete: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-            };
-            path: {
-                path: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    vaultExport: {
-        parameters: {
-            query?: {
-                /** @description Optional incremental cutoff. */
-                since?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description ZIP stream. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/zip": string;
-                };
-            };
-        };
-    };
-    vaultCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["VaultCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Vault status after create. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultStatusResponse"];
-                };
-            };
-        };
-    };
-    vaultStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Vault status. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VaultStatusResponse"];
-                };
-            };
-        };
-    };
-    memoryCompile: {
-        parameters: {
-            query?: never;
-            header?: {
-                /** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
-                "Idempotency-Key"?: components["parameters"]["IdempotencyKey"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["KBCompileRequest"];
-            };
-        };
-        responses: {
-            /** @description Compile result. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KBCompileResponse"];
-                };
-            };
-        };
-    };
-    memoryCompilePending: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Pending count. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KBCompilePendingResponse"];
-                };
-            };
-        };
-    };
-    importLinks: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ImportCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Import session created. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportCreateResponse"];
-                };
-            };
-        };
-    };
-    importBookmarks: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "text/html": string;
-            };
-        };
-        responses: {
-            /** @description Import session created. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportCreateResponse"];
-                };
-            };
-        };
-    };
-    importFiles: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ImportFilesRequest"];
-            };
-        };
-        responses: {
-            /** @description Import session created. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportCreateResponse"];
-                };
-            };
-        };
-    };
-    importStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Session status. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportStatusResponse"];
-                };
-            };
-        };
-    };
-    importCategorize: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Updated session with proposed Spaces per item. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportStatusResponse"];
-                };
-            };
-        };
-    };
-    importApprove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["ImportApproveRequest"];
-            };
-        };
-        responses: {
-            /** @description Import filed and compiled. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportApproveResponse"];
-                };
-            };
-        };
-    };
-    ingestionList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Recent batches. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngestionBatchListDTO"];
-                };
-            };
-        };
-    };
-    ingestionCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["IngestionCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Batch created; URL items may already be processing. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngestionBatchDTO"];
-                };
-            };
-        };
-    };
-    ingestionSourceDownload: {
-        parameters: {
-            query?: never;
-            header?: {
-                Range?: string;
-            };
-            path: {
-                token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Complete source stream. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": string;
-                };
-            };
-            /** @description Requested byte range. */
-            206: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/octet-stream": string;
-                };
-            };
-            404: components["responses"]["NotFound"];
-            /** @description Requested range is outside the source. */
-            416: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ingestionSourceHead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                token: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Source metadata headers. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    ingestionDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                batchID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Batch detail. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngestionBatchDTO"];
-                };
-            };
-        };
-    };
-    ingestionEvents: {
-        parameters: {
-            query?: {
-                after?: number;
-            };
-            header?: {
-                "Last-Event-ID"?: number;
-            };
-            path: {
-                batchID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Server-sent event stream; each ingestion event is durable and resumable by ID. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": string;
-                };
-            };
-        };
-    };
-    ingestionUploadChunk: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                batchID: string;
-                itemID: string;
-                index: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/octet-stream": string;
-            };
-        };
-        responses: {
-            /** @description Chunk accepted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    ingestionCompleteUpload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                batchID: string;
-                itemID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Updated batch. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngestionBatchDTO"];
-                };
-            };
-        };
-    };
-    ingestionRetry: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                batchID: string;
-                itemID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Updated batch. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngestionBatchDTO"];
-                };
-            };
-        };
-    };
-    ingestionCancelItem: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                batchID: string;
-                itemID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Updated batch. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["IngestionBatchDTO"];
-                };
-            };
-        };
-    };
-    pluginCatalog: {
-        parameters: {
-            query?: {
-                category?: "connector" | "skill" | "memory" | "export" | "ui" | "theme";
-                /** @description When true, returns only Featured marketplace entries. */
-                featured?: boolean;
-                /** @description When true, returns only premium (paid-tier) entries. */
-                premium?: boolean;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Catalog entries (connectors + LV predefined skills). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginCatalogListResponse"];
-                };
-            };
-        };
-    };
-    pluginHermesSkills: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Hermes-installed skills as read-only catalog entries. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginCatalogListResponse"];
-                };
-            };
-        };
-    };
-    pluginHermesSkillInstall: {
-        parameters: {
-            query: {
-                /** @description Hub skill id or URL (`hermes skills install` argument). */
-                id: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Installed; refreshed Hermes-installed skills list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginCatalogListResponse"];
-                };
-            };
-        };
-    };
-    pluginHermesSkillUninstall: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Uninstalled; refreshed Hermes-installed skills list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginCatalogListResponse"];
-                };
-            };
-        };
-    };
-    pluginInstalls: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Installs. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginInstallsListResponse"];
-                };
-            };
-        };
-    };
-    pluginInstall: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["InstallPluginRequest"];
-            };
-        };
-        responses: {
-            /** @description Install created or updated. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginInstallDTO"];
-                };
-            };
-            /** @description Premium plugin requires a paid subscription (premium_required). */
-            402: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    pluginUninstall: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Uninstalled. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    pluginUpdateInstall: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePluginInstallRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated install. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginInstallDTO"];
-                };
-            };
-        };
-    };
-    pluginSync: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Sync staged items into a new import session. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginSyncResponse"];
-                };
-            };
-        };
-    };
-    marketplaceList: {
-        parameters: {
-            query?: {
-                query?: string;
-                category?: components["schemas"]["PluginCategory"];
-                featured?: boolean;
-                cursor?: string;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Published plugins. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceListResponse"];
-                };
-            };
-        };
-    };
-    marketplaceDetail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Marketplace plugin. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplacePluginDTO"];
-                };
-            };
-            /** @description Listing or approved version not found. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    marketplaceReviews: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Published reviews. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceReviewsResponse"];
-                };
-            };
-        };
-    };
-    marketplaceRate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceRatingRequest"];
-            };
-        };
-        responses: {
-            /** @description Saved review. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceReviewDTO"];
-                };
-            };
-            /** @description A verified install is required; publishers cannot rate their own plugin. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    marketplaceInstall: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceInstallRequest"];
-            };
-        };
-        responses: {
-            /** @description Installed. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginInstallDTO"];
-                };
-            };
-        };
-    };
-    marketplaceUpgrade: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceUpgradeRequest"];
-            };
-        };
-        responses: {
-            /** @description Upgraded. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginInstallDTO"];
-                };
-            };
-            /** @description The installed version changed or is already current. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    marketplaceRunTool: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                toolName: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PluginToolRunRequest"];
-            };
-        };
-        responses: {
-            /** @description Sandboxed tool output. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PluginToolRunResponse"];
-                };
-            };
-        };
-    };
-    marketplacePublisherApply: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PublisherApplicationRequest"];
-            };
-        };
-        responses: {
-            /** @description Publisher application. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplacePublisherDTO"];
-                };
-            };
-        };
-    };
-    marketplacePublisherGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Caller publisher profile. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplacePublisherDTO"];
-                };
-            };
-        };
-    };
-    marketplacePublisherCreatePlugin: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceListingCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Draft listing. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplacePluginDTO"];
-                };
-            };
-        };
-    };
-    marketplacePublisherCreateVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceVersionCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Draft immutable version. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceVersionDTO"];
-                };
-            };
-        };
-    };
-    marketplacePublisherUploadArtifact: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceArtifactUploadRequest"];
-            };
-        };
-        responses: {
-            /** @description Stored artifact reference. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceArtifactUploadResponse"];
-                };
-            };
-        };
-    };
-    marketplacePublisherSubmitVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-                versionID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Validation/submission result. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceSubmissionDTO"];
-                };
-            };
-        };
-    };
-    marketplacePublisherSubmissions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Caller submissions. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceSubmissionsResponse"];
-                };
-            };
-        };
-    };
-    marketplaceAdminSubmissions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Moderation queue. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceSubmissionsResponse"];
-                };
-            };
-            /** @description Admin required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    marketplaceAdminPublishers: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Pending publisher applications. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplacePublishersResponse"];
-                };
-            };
-            /** @description Admin required. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    marketplaceAdminDecision: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                submissionID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceModerationRequest"];
-            };
-        };
-        responses: {
-            /** @description Reviewed submission. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceSubmissionDTO"];
-                };
-            };
-        };
-    };
-    marketplaceAdminPublisherDecision: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                publisherID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceModerationRequest"];
-            };
-        };
-        responses: {
-            /** @description Reviewed publisher. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplacePublisherDTO"];
-                };
-            };
-        };
-    };
-    marketplaceAdminRevokeVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                versionID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarketplaceRevokeVersionRequest"];
-            };
-        };
-        responses: {
-            /** @description Revoked version. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MarketplaceVersionDTO"];
-                };
-            };
-        };
-    };
-    kbCompileLegacy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Permanent redirect to the canonical path. */
-            308: {
-                headers: {
-                    /** @description Always `/v1/memory-compile`. */
-                    Location?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    kbCompilePendingLegacy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Permanent redirect to the canonical path. */
-            308: {
-                headers: {
-                    /** @description Always `/v1/memory-compile/pending`. */
-                    Location?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    spacesList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Spaces. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SpaceListResponse"];
-                };
-            };
-        };
-    };
-    spacesCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SpaceCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Created space. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SpaceDTO"];
-                };
-            };
-        };
-    };
-    spacesGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Space. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SpaceDTO"];
-                };
-            };
-        };
-    };
-    spacesUpdate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SpaceUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated space. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SpaceDTO"];
-                };
-            };
-        };
-    };
-    spacesDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    soulGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description SOUL.md. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SoulResponse"];
-                };
-            };
-        };
-    };
-    soulPut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SoulPutRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated SOUL.md. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SoulResponse"];
-                };
-            };
-        };
-    };
-    soulDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Reset. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    composeSoul: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SoulComposeRequest"];
-            };
-        };
-        responses: {
-            /** @description Composed SOUL.md. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SoulResponse"];
-                };
-            };
-            /** @description Composed document exceeds the maximum allowed size. */
-            413: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    achievementsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Achievements catalog. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AchievementsListResponse"];
-                };
-            };
-        };
-    };
-    achievementsRecent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Recent unlocks. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AchievementsRecentResponse"];
-                };
-            };
-        };
-    };
-    healthRead: {
-        parameters: {
-            query?: {
-                type?: string;
-                from?: string;
-                to?: string;
-                limit?: number;
-                offset?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Health events page. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthListResponse"];
-                };
-            };
-        };
-    };
-    healthIngest: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HealthIngestRequest"];
-            };
-        };
-        responses: {
-            /** @description Ingested. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthIngestResponse"];
-                };
-            };
-        };
-    };
-    healthDaily: {
-        parameters: {
-            query: {
-                /** @description Lowercased event type identifier. */
-                type: string;
-                days?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Daily aggregation window. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HealthDailyResponse"];
-                };
-            };
-        };
-    };
-    skillsSlash: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SkillSlashCommandRequest"];
-            };
-        };
-        responses: {
-            /** @description Slash command completed. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillRunResponse"];
-                };
-            };
-            /** @description Not a slash command. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Tier entitlement or daily-cap exhaustion. */
-            402: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unknown skill. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    skillsRun: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                name: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["SkillRunRequest"];
-            };
-        };
-        responses: {
-            /** @description Skill dispatched. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SkillRunResponse"];
-                };
-            };
-            /** @description Tier entitlement or daily-cap exhaustion. */
-            402: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unknown skill. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    wsUpgrade: {
-        parameters: {
-            query?: never;
-            header: {
-                Upgrade: "websocket";
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Switching Protocols. */
-            101: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Missing / invalid JWT. */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    adminHermesProfilesHealth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Status. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminHermesProfilesHealth"];
-                };
-            };
-        };
-    };
-    adminHermesProfilesReconcile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Reconcile result. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminReconcileResponse"];
-                };
-            };
-        };
-    };
-    adminHermesProfilesReap: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Reap result. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminReapResponse"];
-                };
-            };
-        };
-    };
-    adminLLMHealth: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Provider health table. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminLLMHealthResponse"];
-                };
-            };
-        };
-    };
-    adminHealthCorrelateAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Correlation summary. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminCorrelateResponse"];
-                };
-            };
-        };
-    };
-    adminHealthCorrelateOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Correlation summary. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminCorrelateResponse"];
-                };
-            };
-        };
-    };
-    adminMemoryRecomputeAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Recompute summary. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminMemoryScoreResponse"];
-                };
-            };
-        };
-    };
-    adminMemoryRecomputeOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Recompute summary. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminMemoryScoreResponse"];
-                };
-            };
-        };
-    };
-    adminMemoryPruneAll: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Prune summary. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminMemoryPruneResponse"];
-                };
-            };
-        };
-    };
-    adminMemoryPruneOne: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Prune summary. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AdminMemoryPruneResponse"];
-                };
-            };
-        };
-    };
-    adminTierOverride: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                userID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TierOverrideRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated user. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TierOverrideResponse"];
-                };
-            };
-        };
-    };
-    remindersList: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Reminder list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReminderListResponse"];
-                };
-            };
-        };
-    };
-    remindersCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReminderCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Created reminder. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReminderDTO"];
-                };
-            };
-            /** @description Missing title or invalid recurrence cron. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    remindersDetect: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": {
-                    text: string;
-                };
-            };
-        };
-        responses: {
-            /** @description Reminder proposal (isReminder=false when not a reminder request). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReminderProposalDTO"];
-                };
-            };
-        };
-    };
-    appleRemindersSync: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AppleRemindersSyncRequest"];
-            };
-        };
-        responses: {
-            /** @description Sync result. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AppleSyncResponse"];
-                };
-            };
-            /** @description Empty reminders array. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Reminders access not allowed by the user. */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    remindersDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Row deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unknown reminder. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    remindersPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReminderPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated reminder. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ReminderDTO"];
-                };
-            };
-            /** @description Empty title or invalid recurrence cron. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Unknown reminder. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    calendarStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Connection status. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CalendarStatusResponse"];
-                };
-            };
-        };
-    };
-    calendarConnect: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Consent URL to open. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CalendarConnectStartResponse"];
-                };
-            };
-            /** @description Google Calendar not configured on this server. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    calendarDisconnect: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Disconnected and purged. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    calendarEvents: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Upcoming events. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CalendarEventsResponse"];
-                };
-            };
-        };
-    };
-    calendarCreateEvent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CalendarCreateEventRequest"];
-            };
-        };
-        responses: {
-            /** @description Created event. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CalendarEventDTO"];
-                };
-            };
-            /** @description Missing title or end not after start. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Google Calendar not connected. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    calendarOAuthCallback: {
-        parameters: {
-            query: {
-                state: string;
-                code?: string;
-                error?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Redirect back to the app via the luminavault:// scheme. */
-            303: {
-                headers: {
-                    Location?: string;
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    projectsList: {
-        parameters: {
-            query?: {
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Project list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectListResponse"];
-                };
-            };
-        };
-    };
-    projectsCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProjectCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Created project. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectDTO"];
-                };
-            };
-            /** @description Missing name. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    projectsDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Row deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unknown project. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    projectsPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProjectPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated project. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProjectDTO"];
-                };
-            };
-            /** @description Unknown project. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    todosList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Todo list. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoListResponse"];
-                };
-            };
-        };
-    };
-    todosCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TodoCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Created todo. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoDTO"];
-                };
-            };
-            /** @description Missing title. */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    todosDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Row deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unknown todo. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    todosPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TodoPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated todo. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoDTO"];
-                };
-            };
-            /** @description Unknown todo. */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    profilesList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Persona list + active slug. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesProfilesListResponse"];
-                };
-            };
-        };
-    };
-    profilesCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HermesProfileCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Created persona. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesProfileDTO"];
-                };
-            };
-            /**
-             * @description Stable codes in `message`:
-             *     `invalid_slug`, `invalid_label`, `system_prompt_too_long`,
-             *     `template_not_found`.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Slug already exists for this tenant (`slug_already_exists`). */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    profilesGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Persona detail. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesProfileDTO"];
-                };
-            };
-            /** @description Unknown persona (`profile_not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    profilesDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Row deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Unknown persona (`profile_not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Cannot delete the default persona (`cannot_delete_default`). */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    profilesPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["HermesProfilePatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated persona. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesProfileDTO"];
-                };
-            };
-            /**
-             * @description Stable codes in `message`:
-             *     `invalid_label`, `system_prompt_too_long`.
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description Unknown persona (`profile_not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    profilesActivate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                slug: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Activation acknowledged. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HermesProfileActivateResponse"];
-                };
-            };
-            /** @description Unknown persona (`profile_not_found`). */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    systemHermesVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Version info. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        info: components["schemas"]["HermesVersionInfo"];
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    systemHermesUpdateStart: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["StartHermesUpdateRequest"];
-            };
-        };
-        responses: {
-            /** @description Job accepted. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartHermesUpdateResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description An update is already in progress. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    systemHermesUpdateCurrent: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Job snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        status: components["schemas"]["HermesUpdateJobStatus"];
-                    };
-                };
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    systemHermesUpdateStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                jobID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Job snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        status: components["schemas"]["HermesUpdateJobStatus"];
-                    };
-                };
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    systemHermesUpdateStream: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                jobID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Event stream. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "text/event-stream": string;
-                };
-            };
-            404: components["responses"]["NotFound"];
-        };
-    };
-    systemHermesUpdateRollback: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                jobID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Rollback job accepted. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartHermesUpdateResponse"];
-                };
-            };
-            /** @description Rollback unavailable (no recorded previous version). */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-            /** @description An update is already in progress. */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    systemHermesReprovision: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Reprovision complete. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        /** @description Number of tenant containers reprovisioned. */
-                        reprovisioned: number;
-                    };
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            /** @description Per-tenant containers are disabled on this server. */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorEnvelope"];
-                };
-            };
-        };
-    };
-    boardsList: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Array of board summaries. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanBoardSummary"][];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    boardsCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BoardCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description The created board. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanBoard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-        };
-    };
-    boardsGet: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Full board snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanBoard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    boardsDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Board deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    boardsPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BoardPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated board snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanBoard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    boardsVersion: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Current board version. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BoardVersionResponse"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    columnsCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ColumnCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated board snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanBoard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    columnsDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-                columnID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Updated board snapshot (column removed). */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanBoard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    columnsPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-                columnID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ColumnPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated board snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanBoard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    columnsReorder: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ColumnReorderRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated board snapshot with new column order. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanBoard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    cardsCreate: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                boardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CardCreateRequest"];
-            };
-        };
-        responses: {
-            /** @description The created card. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanCard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    cardsDelete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                cardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Card deleted. */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    cardsPatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                cardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CardPatchRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated card snapshot. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanCard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
-    cardsMove: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                cardID: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CardMoveRequest"];
-            };
-        };
-        responses: {
-            /** @description Updated card snapshot at its new position. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["KanbanCard"];
-                };
-            };
-            401: components["responses"]["Unauthorized"];
-            404: components["responses"]["NotFound"];
-        };
-    };
+	getHello: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Plaintext greeting. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/plain': string;
+				};
+			};
+		};
+	};
+	getRootHealth: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description ok */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/plain': string;
+				};
+			};
+		};
+	};
+	authRegister: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RegisterRequest'];
+			};
+		};
+		responses: {
+			/** @description Account created, session token issued. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+			409: components['responses']['Conflict'];
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authLogin: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['LoginRequest'];
+			};
+		};
+		responses: {
+			/** @description Session token issued. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authRefresh: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RefreshRequest'];
+			};
+		};
+		responses: {
+			/** @description New access + refresh token pair. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	authLogout: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Logged out. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	authMfaVerify: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MFAVerifyRequest'];
+			};
+		};
+		responses: {
+			/** @description Session token issued after second factor. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authMfaResend: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MFAResendRequest'];
+			};
+		};
+		responses: {
+			/** @description Challenge re-sent. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authForgotPassword: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['EmailOnlyRequest'];
+			};
+		};
+		responses: {
+			/** @description Reset email sent (idempotent). */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authResendReset: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['EmailOnlyRequest'];
+			};
+		};
+		responses: {
+			/** @description Reset OTP re-sent. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authResetPassword: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ResetPasswordRequest'];
+			};
+		};
+		responses: {
+			/** @description Password reset. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	authEmailSendVerify: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Verification OTP sent. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	authEmailConfirm: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['EmailConfirmRequest'];
+			};
+		};
+		responses: {
+			/** @description Email confirmed. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	authOAuthAppleExchange: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['OAuthIDTokenRequest'];
+			};
+		};
+		responses: {
+			/** @description Session issued. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	authOAuthGoogleExchange: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['OAuthIDTokenRequest'];
+			};
+		};
+		responses: {
+			/** @description Session issued. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	authOAuthXExchange: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['OAuthAccessTokenRequest'];
+			};
+		};
+		responses: {
+			/** @description Session issued. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+		};
+	};
+	authPhoneStart: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PhoneStartRequest'];
+			};
+		};
+		responses: {
+			/** @description SMS sent. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authPhoneVerify: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PhoneVerifyRequest'];
+			};
+		};
+		responses: {
+			/** @description Session issued. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+		};
+	};
+	authEmailStart: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['EmailOnlyRequest'];
+			};
+		};
+		responses: {
+			/** @description Magic link sent. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authEmailVerify: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['EmailMagicVerifyRequest'];
+			};
+		};
+		responses: {
+			/** @description Session issued. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+		};
+	};
+	authWebAuthnRegisterBegin: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WebAuthnBeginRegistrationRequest'];
+			};
+		};
+		responses: {
+			/** @description PublicKeyCredentialCreationOptions JSON. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WebAuthnOptions'];
+				};
+			};
+			/** @description WebAuthn disabled (WEBAUTHN_ENABLED=false). */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	authWebAuthnRegisterFinish: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WebAuthnFinish'];
+			};
+		};
+		responses: {
+			/** @description Credential registered. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WebAuthnFinishRegistrationResponse'];
+				};
+			};
+		};
+	};
+	authWebAuthnAuthenticateBegin: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WebAuthnAuthOptionsRequest'];
+			};
+		};
+		responses: {
+			/** @description PublicKeyCredentialRequestOptions JSON. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WebAuthnOptions'];
+				};
+			};
+		};
+	};
+	authWebAuthnAuthenticateFinish: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WebAuthnFinish'];
+			};
+		};
+		responses: {
+			/** @description Session issued. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+		};
+	};
+	authWebAuthnListCredentials: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Credential summaries. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WebAuthnCredentialListResponse'];
+				};
+			};
+			/** @description Not authenticated. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	authWebAuthnDeleteCredential: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description Base64url credential ID. */
+				credentialId: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Credential revoked. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Credential not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	meGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description User profile. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MeResponse'];
+				};
+			};
+		};
+	};
+	mePrivacyUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['UpdatePrivacyRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated profile. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MeResponse'];
+				};
+			};
+		};
+	};
+	meBilling: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Billing snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MeBillingResponse'];
+				};
+			};
+		};
+	};
+	meToday: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Today snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MeTodayResponse'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meSuggestions: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Suggestions list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SuggestionsResponse'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	skillsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Skill list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SkillListResponse'];
+				};
+			};
+		};
+	};
+	appleConsentGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Consent snapshot (every domain; absent = not allowed). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AppleConsentResponse'];
+				};
+			};
+		};
+	};
+	appleConsentPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AppleConsentUpdateRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AppleConsentResponse'];
+				};
+			};
+		};
+	};
+	photosIndex: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PhotoIndexSyncRequest'];
+			};
+		};
+		responses: {
+			/** @description Per-batch insert/update/skip counts. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AppleSyncResponse'];
+				};
+			};
+			/** @description Photos access not allowed by the user. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	appleCalendarSync: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AppleCalendarSyncRequest'];
+			};
+		};
+		responses: {
+			/** @description Sync result counts. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AppleSyncResponse'];
+				};
+			};
+			/** @description Calendar access not allowed by the user. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	jobsDetect: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': {
+					text: string;
+				};
+			};
+		};
+		responses: {
+			/** @description Job proposal (isJob=false when not a recurring job). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['JobProposalDTO'];
+				};
+			};
+		};
+	};
+	jobsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['JobCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description The created job, as a SkillDTO. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SkillDTO'];
+				};
+			};
+		};
+	};
+	workflowsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Workflow summaries. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowListResponse'];
+				};
+			};
+		};
+	};
+	workflowsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WorkflowCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created workflow. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowDetailDTO'];
+				};
+			};
+			/** @description Workflow creation requires Pro or Ultimate. */
+			402: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	workflowsGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Workflow draft. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowDetailDTO'];
+				};
+			};
+		};
+	};
+	workflowsUpdateDraft: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WorkflowDraftUpdateRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated draft. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowDetailDTO'];
+				};
+			};
+			/** @description Draft revision conflict. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	workflowsPublish: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Published immutable version. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowDetailDTO'];
+				};
+			};
+		};
+	};
+	workflowWebhookRotate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description New write-only webhook credential. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowWebhookCredentialDTO'];
+				};
+			};
+		};
+	};
+	workflowWebhookIngest: {
+		parameters: {
+			query?: never;
+			header: {
+				'X-Lumina-Timestamp': string;
+				'X-Lumina-Signature': string;
+				'Idempotency-Key': string;
+			};
+			path: {
+				hookID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': {
+					[key: string]: unknown;
+				};
+			};
+		};
+		responses: {
+			/** @description Queued or previously queued run. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowRunDTO'];
+				};
+			};
+			/** @description Invalid signature or replay window. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	workflowRunsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Workflow run history. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowRunsResponse'];
+				};
+			};
+		};
+	};
+	workflowRunCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WorkflowRunRequest'];
+			};
+		};
+		responses: {
+			/** @description Queued run. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowRunDTO'];
+				};
+			};
+		};
+	};
+	workflowRunsAll: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Tenant run history. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowRunsResponse'];
+				};
+			};
+		};
+	};
+	workflowRunCancel: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				runID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Run cancelled or already terminal. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Workflow run not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	workflowApprovalsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pending approvals. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WorkflowApprovalsResponse'];
+				};
+			};
+		};
+	};
+	workflowApprovalDecide: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				approvalID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WorkflowApprovalDecisionRequest'];
+			};
+		};
+		responses: {
+			/** @description Decision accepted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	skillPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				name: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SkillPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated skill snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SkillDTO'];
+				};
+			};
+			/** @description Invalid cron expression or category. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Skill not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	skillRuns: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				name: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Run history + sparkline. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SkillRunsResponse'];
+				};
+			};
+		};
+	};
+	skillOutputs: {
+		parameters: {
+			query?: {
+				since?: string;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Outputs feed + streak + active-run flag. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SkillOutputListResponse'];
+				};
+			};
+		};
+	};
+	apnsPrefsGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Current preferences. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['APNSCategoryPrefsResponse'];
+				};
+			};
+		};
+	};
+	apnsPrefsPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['APNSCategoryPrefsPutRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated preferences. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['APNSCategoryPrefsResponse'];
+				};
+			};
+		};
+	};
+	sessionsList: {
+		parameters: {
+			query?: {
+				limit?: number;
+				/** @description HER-261 — scope to a single Workspace (Space) ID. */
+				workspace?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Session list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SessionListResponse'];
+				};
+			};
+		};
+	};
+	dashboardStats: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Dashboard stats snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DashboardStatsResponse'];
+				};
+			};
+		};
+	};
+	dashboardProfile: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Dashboard profile snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DashboardProfileResponse'];
+				};
+			};
+		};
+	};
+	dashboardHome: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Home summary snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HomeSummaryResponse'];
+				};
+			};
+		};
+	};
+	analyticsUsageSummary: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Usage summary for the current period. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['UsageSummaryResponse'];
+				};
+			};
+		};
+	};
+	analyticsOverview: {
+		parameters: {
+			query?: {
+				range?: components['schemas']['AnalyticsRange'];
+				scope?: components['schemas']['AnalyticsScope'];
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Analytics overview. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AnalyticsOverviewResponse'];
+				};
+			};
+		};
+	};
+	analyticsModels: {
+		parameters: {
+			query?: {
+				range?: components['schemas']['AnalyticsRange'];
+				scope?: components['schemas']['AnalyticsScope'];
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Model effectiveness analytics. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ModelEffectivenessResponse'];
+				};
+			};
+		};
+	};
+	analyticsTeam: {
+		parameters: {
+			query?: {
+				range?: components['schemas']['AnalyticsRange'];
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Team-vault aggregate with admin-only member detail. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamAnalyticsResponse'];
+				};
+			};
+		};
+	};
+	analyticsEventCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AnalyticsEventRequest'];
+			};
+		};
+		responses: {
+			/** @description Event accepted. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AnalyticsMutationResponse'];
+				};
+			};
+		};
+	};
+	analyticsModelFeedbackCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ModelFeedbackRequest'];
+			};
+		};
+		responses: {
+			/** @description Feedback accepted. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AnalyticsMutationResponse'];
+				};
+			};
+		};
+	};
+	analyticsRecommendationUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AnalyticsRecommendationStateRequest'];
+			};
+		};
+		responses: {
+			/** @description Recommendation state updated. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AnalyticsMutationResponse'];
+				};
+			};
+		};
+	};
+	tasksList: {
+		parameters: {
+			query?: {
+				state?: 'running' | 'queued' | 'completed' | 'failed';
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Task list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TaskListResponse'];
+				};
+			};
+		};
+	};
+	insightsList: {
+		parameters: {
+			query?: {
+				section?: 'this_week' | 'this_month' | 'patterns' | 'contradictions' | 'connections';
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Insight list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['InsightListResponse'];
+				};
+			};
+		};
+	};
+	insightsLatestSynthesis: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Latest synthesis insight. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['InsightDTO'];
+				};
+			};
+			/** @description No synthesis available yet. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	insightsDismiss: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Insight dismissed. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Insight not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesConfigGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Override config. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesConfigGetResponse'];
+				};
+			};
+			/** @description No row — falling back to managed default. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesConfigPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesConfigPutRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated config (verifiedAt reset to null). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesConfigGetResponse'];
+				};
+			};
+			/** @description SSRFGuard rejection (invalid_base_url:<reason>). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesConfigDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Row deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesConfigTest: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Verified. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesConfigTestResponse'];
+				};
+			};
+			/** @description No config to test. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/**
+			 * @description Probe failed. `message` is a stable TestError code:
+			 *     `timeout` / `tls_error` / `http_4xx` / `http_5xx` /
+			 *     `ssrf_rejected` / `decrypt_failed` / `unreachable`.
+			 */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesCapabilitiesGet: {
+		parameters: {
+			query?: {
+				refresh?: boolean;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Capabilities view. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesCapabilitiesResponse'];
+				};
+			};
+		};
+	};
+	providersList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description List of provider credential records. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProviderCredentialsListResponse'];
+				};
+			};
+		};
+	};
+	providerCredentialPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ProviderCredentialPutRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated record (verifiedAt + lastFailure* reset). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProviderCredentialDTO'];
+				};
+			};
+			/** @description Validation error (api_key_required / base_url_required / invalid_base_url). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	providerCredentialDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Row deleted (idempotent — 204 even if absent). */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	providerCredentialTest: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Verified. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProviderTestResponse'];
+				};
+			};
+			/**
+			 * @description Stable code in `message`:
+			 *     `no_credential` (no stored row) /
+			 *     `unsupported_provider` (unknown path param).
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/**
+			 * @description Probe failed. Stable code in `message`:
+			 *     `credit_exhausted` / `rate_limit` / `upstream_error` /
+			 *     `upstream_rejected` / `network` / `tls_error` / `timeout`.
+			 */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	providerModelsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Model list (live or fallback). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProviderModelsResponse'];
+				};
+			};
+			/** @description `unsupported_provider` — unknown path param. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesGatewaysList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description List of gateway catalog entries with status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesGatewaysListResponse'];
+				};
+			};
+		};
+	};
+	hermesGatewayGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['schemas']['HermesGatewayID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Gateway catalog entry. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesGatewayCatalogEntry'];
+				};
+			};
+			/** @description Unsupported gateway id (`unsupported_gateway`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesGatewayPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['schemas']['HermesGatewayID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesGatewayPutRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated catalog entry. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesGatewayCatalogEntry'];
+				};
+			};
+			/**
+			 * @description Stable code in `message`:
+			 *     `missing_field:<key>` (required field empty).
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesGatewayDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['schemas']['HermesGatewayID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Row deleted (idempotent — 204 even if absent). */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesGatewayTest: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['schemas']['HermesGatewayID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Probe result (200 even on failure — see `ok`). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesGatewayTestResponse'];
+				};
+			};
+			/**
+			 * @description Stable code in `message`:
+			 *     `hermes_not_configured` (user has no resolved Hermes endpoint).
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesGatewaysApply: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Apply job accepted. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StartHermesGatewayApplyResponse'];
+				};
+			};
+			/** @description `apply_unavailable` — per-tenant containers are disabled. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description An apply is already in progress for this tenant. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesGatewaysApplyCurrent: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Job snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesGatewayApplyJobStatus'];
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	hermesGatewaysApplyStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				jobID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Job snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesGatewayApplyJobStatus'];
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	hermesGatewaysApplyStream: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				jobID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Event stream. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': string;
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	hermesGatewaysWhatsAppPair: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pairing session started. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StartWhatsAppPairResponse'];
+				};
+			};
+			/** @description `whatsapp_pairing_unavailable` — per-tenant containers are disabled. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesGatewaysWhatsAppPairStream: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				sessionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Event stream. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': string;
+				};
+			};
+			/** @description `invalid_session_id`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesGatewaysWhatsAppUnlink: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Updated WhatsApp gateway entry. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesGatewayCatalogEntry'];
+				};
+			};
+			/** @description `whatsapp_pairing_unavailable` — per-tenant containers are disabled. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	llmPreferencesGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Preference snapshot (real or default). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LLMPreferencesGetResponse'];
+				};
+			};
+		};
+	};
+	llmPreferencesPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['LLMPreferencesPutRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LLMPreferencesGetResponse'];
+				};
+			};
+			/**
+			 * @description Validation error in `message`:
+			 *     `primary_model_required` / `fallback_model_required`.
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	routerProfilesList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Router profiles. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RouterProfilesResponse'];
+				};
+			};
+		};
+	};
+	routerProfilesCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RouterProfileWriteRequest'];
+			};
+		};
+		responses: {
+			/** @description Created profile. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RouterProfileDTO'];
+				};
+			};
+		};
+	};
+	routerProfilesUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RouterProfileWriteRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated profile. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RouterProfileDTO'];
+				};
+			};
+			/** @description Revision conflict or attempt to delete the default profile. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	routerProfilesDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	routerCatalog: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Router catalog. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RouterCatalogResponse'];
+				};
+			};
+		};
+	};
+	routerBindingsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Bindings. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RouterBindingsResponse'];
+				};
+			};
+		};
+	};
+	routerBindingPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				scope: components['schemas']['RouterBindingScope'];
+				scopeID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RouterBindingPutRequest'];
+			};
+		};
+		responses: {
+			/** @description Binding. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RouterBindingDTO'];
+				};
+			};
+		};
+	};
+	routerBindingDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				scope: components['schemas']['RouterBindingScope'];
+				scopeID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Removed. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	routerDashboard: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Router analytics. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['RouterDashboardResponse'];
+				};
+			};
+		};
+	};
+	parallelExecutionStream: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ParallelExecutionRequestDTO'];
+			};
+		};
+		responses: {
+			/** @description Server-Sent Events stream of `QueryStreamEvent`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': components['schemas']['QueryStreamEvent'];
+				};
+			};
+		};
+	};
+	parallelExecutionsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Execution history. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ParallelExecutionsResponse'];
+				};
+			};
+		};
+	};
+	parallelExecutionDetail: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				executionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Execution detail. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ParallelExecutionDetailDTO'];
+				};
+			};
+		};
+	};
+	parallelExecutionDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				executionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	synthesisPresetsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Saved synthesis prompts. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SynthesisPresetsResponse'];
+				};
+			};
+		};
+	};
+	synthesisPresetCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SynthesisPresetWriteRequest'];
+			};
+		};
+		responses: {
+			/** @description Created preset. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SynthesisPresetDTO'];
+				};
+			};
+		};
+	};
+	synthesisPresetUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				presetID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SynthesisPresetWriteRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated preset. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SynthesisPresetDTO'];
+				};
+			};
+		};
+	};
+	synthesisPresetDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				presetID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	chatPreferencesGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Chat preference snapshot, defaulted when no row exists. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ChatPreferencesGetResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	chatPreferencesPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ChatPreferencesPutRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated chat preference snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ChatPreferencesGetResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	hybridExecutionPreferencesGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Hybrid execution preferences. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HybridRoutingPreferencesDTO'];
+				};
+			};
+		};
+	};
+	hybridExecutionPreferencesPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HybridRoutingPreferencesDTO'];
+			};
+		};
+		responses: {
+			/** @description Updated hybrid execution preferences. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HybridRoutingPreferencesDTO'];
+				};
+			};
+		};
+	};
+	connectionsSummary: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Provider, gateway, linked-account, calendar, plugin, and server connection statuses. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionsSummaryResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	connectionsTestAll: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Per-connection test/status results. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionsTestAllResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	connectionDiagnosticEvents: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Recent diagnostic events, newest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionDiagnosticEventsResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	onboardingGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Onboarding state. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OnboardingStateDTO'];
+				};
+			};
+		};
+	};
+	onboardingPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['OnboardingPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated state. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OnboardingStateDTO'];
+				};
+			};
+			/** @description Attempted to set a flag to false (latches are one-way). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	deviceRegister: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['DeviceRegistrationRequest'];
+			};
+		};
+		responses: {
+			/** @description Registered. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DeviceRegistrationResponse'];
+				};
+			};
+		};
+	};
+	deviceCommandResult: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['DeviceCommandResult'];
+			};
+		};
+		responses: {
+			/** @description Result accepted. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	deviceUnregister: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				token: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Unregistered. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	accountDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['AccountDeleteRequest'];
+			};
+		};
+		responses: {
+			/** @description Account wiped. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	billingRevenueCatWebhook: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['RevenueCatWebhookBody'];
+			};
+		};
+		responses: {
+			/** @description Event ingested. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Bad webhook secret. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Webhook disabled (revenuecat.webhookSecret empty). */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	llmChat: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ChatRequest'];
+			};
+		};
+		responses: {
+			/** @description OpenAI-compatible chat-completions response. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ChatResponse'];
+				};
+			};
+			/** @description Entitlement / billing block. */
+			402: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+			/** @description LLM upstream rejected, was unreachable, or all providers exhausted. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['UpstreamError'];
+				};
+			};
+			/** @description LLM upstream timed out. Safe to retry once after retry_after_ms. */
+			504: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['UpstreamError'];
+				};
+			};
+		};
+	};
+	llmTranscribe: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'multipart/form-data': components['schemas']['TranscribeMultipartRequest'];
+			};
+		};
+		responses: {
+			/** @description Transcription result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TranscribeResponse'];
+				};
+			};
+		};
+	};
+	llmTTS: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['TTSRequest'];
+			};
+		};
+		responses: {
+			/** @description MP3 audio stream. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'audio/mpeg': string;
+				};
+			};
+		};
+	};
+	llmVisionEmbed: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VisionEmbedRequest'];
+			};
+		};
+		responses: {
+			/** @description Embedding vector. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VisionEmbedResponse'];
+				};
+			};
+		};
+	};
+	memoryList: {
+		parameters: {
+			query?: {
+				limit?: number;
+				offset?: number;
+				/** @description HER-18 — filter to memories carrying this tag. */
+				tag?: string;
+				/**
+				 * @description HER-290 — comma-separated subset of `auto | pending | approved | rejected`
+				 *     (e.g. `pending` or `pending,approved`). When omitted, the default
+				 *     returns all states except `rejected`.
+				 */
+				reviewState?: string;
+				/** @description Actionable memory-health queue used by analytics recommendations. */
+				healthFilter?: 'review-overdue' | 'pending' | 'unorganized' | 'unused';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Memory page. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryListResponse'];
+				};
+			};
+		};
+	};
+	memoryUpsert: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MemoryUpsertRequest'];
+			};
+		};
+		responses: {
+			/** @description Stored memory. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryDTO'];
+				};
+			};
+		};
+	};
+	memorySearch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MemorySearchRequest'];
+			};
+		};
+		responses: {
+			/** @description Ranked results. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemorySearchResponse'];
+				};
+			};
+		};
+	};
+	memoryGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Memory. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryDTO'];
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	memoryDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	memoryPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MemoryPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated memory. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryDTO'];
+				};
+			};
+		};
+	};
+	memoryLineage: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Lineage tree. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryLineageResponse'];
+				};
+			};
+		};
+	};
+	memoryProvenance: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Contribution timeline. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryProvenanceResponse'];
+				};
+			};
+		};
+	};
+	memoryReview: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Updated review metadata. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryReviewResponse'];
+				};
+			};
+		};
+	};
+	memoryFacets: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Available memory facets for the current tenant. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryFacetsResponse'];
+				};
+			};
+		};
+	};
+	memoryGraph: {
+		parameters: {
+			query?: {
+				/** @description Max number of nodes returned per source (memories, and wiki pages). */
+				limit?: number;
+				/**
+				 * @description Minimum cosine similarity (1 - pgvector distance) required for a
+				 *     semantic edge. Values in [0, 1]; 0 keeps every comparable pair.
+				 */
+				similarityThreshold?: number;
+				/**
+				 * @description After all edge kinds are merged, each node is pruned to its top-K
+				 *     strongest edges (undirected); explicit links win over inferred.
+				 */
+				maxEdgesPerNode?: number;
+				/** @description When true (default), text-like vault files are added as wiki-page nodes. */
+				includeWikiPages?: boolean;
+				/**
+				 * @description CSV of edge kinds to compute (wikilink,tag,space,semantic,temporal).
+				 *     Absent or empty computes every kind.
+				 * @example wikilink,space,semantic
+				 */
+				kinds?: string;
+				/** @description CSV provider identifiers. */
+				providers?: string;
+				/** @description CSV model identifiers. */
+				models?: string;
+				/** @description CSV memory source kinds. */
+				sources?: string;
+				createdAfter?: string;
+				createdBefore?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Derived graph for the current tenant. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryGraphResponse'];
+				};
+			};
+		};
+	};
+	knowledgeGraph: {
+		parameters: {
+			query?: {
+				limit?: number;
+				/** @description CSV node kinds. */
+				kinds?: string;
+				/** @description CSV edge predicates. */
+				predicates?: string;
+				/** @description CSV edge review states. */
+				states?: string;
+				minimumConfidence?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Tenant-scoped reasoning graph. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KnowledgeGraphResponse'];
+				};
+			};
+		};
+	};
+	knowledgeReason: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ReasoningQueryRequest'];
+			};
+		};
+		responses: {
+			/** @description Grounded reasoning result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ReasoningQueryResponse'];
+				};
+			};
+		};
+	};
+	knowledgeReasonStream: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ReasoningQueryRequest'];
+			};
+		};
+		responses: {
+			/** @description SSE stream of ReasoningStreamEventDTO objects. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': string;
+				};
+			};
+		};
+	};
+	explainKnowledgeConnection: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ConnectionExplanationRequest'];
+			};
+		};
+		responses: {
+			/** @description Ranked paths, evidence, confidence, and caveats. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConnectionExplanationResponse'];
+				};
+			};
+		};
+	};
+	confirmKnowledgeEdge: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['InferenceReviewRequest'];
+			};
+		};
+		responses: {
+			/** @description Confirmed edge. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KnowledgeEdgeDTO'];
+				};
+			};
+		};
+	};
+	dismissKnowledgeEdge: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['InferenceReviewRequest'];
+			};
+		};
+		responses: {
+			/** @description Dismissed edge. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KnowledgeEdgeDTO'];
+				};
+			};
+		};
+	};
+	captureSafari: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CaptureSafariRequest'];
+			};
+		};
+		responses: {
+			/** @description Capture queued; vault file id returned. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CaptureSafariResponse'];
+				};
+			};
+		};
+	};
+	query: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['QueryRequest'];
+			};
+		};
+		responses: {
+			/** @description Query result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['QueryResponse'];
+				};
+			};
+		};
+	};
+	queryStream: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['QueryRequest'];
+			};
+		};
+		responses: {
+			/** @description Server-Sent Events stream of `QueryStreamEvent`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': components['schemas']['QueryStreamEvent'];
+				};
+			};
+		};
+	};
+	chatInbox: {
+		parameters: {
+			query?: {
+				limit?: number;
+				workspace?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Chat inbox items with preview, count, source, and recency metadata. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ChatInboxResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	conversationList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Conversation list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConversationListResponse'];
+				};
+			};
+		};
+	};
+	conversationCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ConversationCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created conversation. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConversationDTO'];
+				};
+			};
+		};
+	};
+	conversationGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Conversation + ordered messages. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConversationDetailResponse'];
+				};
+			};
+			/** @description Conversation not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	conversationDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Conversation deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Conversation not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	conversationStreamReply: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MessageStreamRequest'];
+			};
+		};
+		responses: {
+			/** @description Server-Sent Events stream of `QueryStreamEvent`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': components['schemas']['QueryStreamEvent'];
+				};
+			};
+			/** @description Conversation not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	conversationPrepareLocalReply: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ConversationPrepareRequest'];
+			};
+		};
+		responses: {
+			/** @description Expiring local-execution context. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConversationPrepareResponse'];
+				};
+			};
+		};
+	};
+	conversationCommitLocalReply: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ConversationCommitRequest'];
+			};
+		};
+		responses: {
+			/** @description Persisted assistant turn and follow-up suggestions. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ConversationCommitResponse'];
+				};
+			};
+		};
+	};
+	conversationCancelLocalReply: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+				executionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Cancelled. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Execution was already committed. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	localExecutionToolInvoke: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+				executionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['LocalToolInvokeRequest'];
+			};
+		};
+		responses: {
+			/** @description Read-only tool result and cited memory sources. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LocalToolInvokeResponse'];
+				};
+			};
+			/** @description Tool broker disabled or execution not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Execution was already committed. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Execution expired. */
+			410: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	localMemorySync: {
+		parameters: {
+			query?: {
+				/** @description Opaque stable pagination cursor. Legacy ISO-8601 cursors remain accepted. */
+				cursor?: string;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Updated memories and the next synchronization cursor. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LocalMemorySyncResponse'];
+				};
+			};
+		};
+	};
+	memoList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Memo list (most-recent first, max 200). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoListResponse'];
+				};
+			};
+		};
+	};
+	memoGenerate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MemoGenerateRequest'];
+			};
+		};
+		responses: {
+			/** @description Memo generated. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoGenerateResponse'];
+				};
+			};
+		};
+	};
+	vaultList: {
+		parameters: {
+			query?: {
+				/** @description Filter by Space slug (HER-9 binding). The reserved value `inbox` returns unfiled notes (space_id IS NULL) instead of resolving a Space row. */
+				space?: string;
+				/** @description When `true`, returns only unfiled notes (space_id IS NULL). Alias for `space=inbox`. The Inbox bucket uses this. */
+				unfiled?: boolean;
+				/** @description Case-insensitive substring match on file path (HER-105). */
+				q?: string;
+				/** @description Cursor — ISO-8601 createdAt; returns rows older than this. */
+				before?: string;
+				/** @description Cursor — ISO-8601 createdAt; returns rows newer than this. */
+				after?: string;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Vault file index. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultListResponse'];
+				};
+			};
+		};
+	};
+	vaultUpload: {
+		parameters: {
+			query: {
+				/** @description Tenant-relative file path (e.g. `notes/today.md`). */
+				path: string;
+				/**
+				 * @description Optional Space association (HER-CaptureTab). Must belong to the
+				 *     caller's tenant; cross-tenant UUIDs and malformed UUIDs both
+				 *     return 400. Omit to leave the file unfiled. On re-upload to an
+				 *     existing path, a provided value overwrites the prior link; an
+				 *     omitted value leaves the existing link intact.
+				 */
+				space_id?: string;
+			};
+			header?: {
+				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/octet-stream': string;
+			};
+		};
+		responses: {
+			/** @description File stored. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultUploadResponse'];
+				};
+			};
+			/** @description Malformed `path`, malformed `space_id`, cross-tenant space, empty body, or content-type mismatch. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	vaultMove: {
+		parameters: {
+			query?: never;
+			header?: {
+				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultMoveRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated file. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+		};
+	};
+	vaultRead: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				path: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description File body with the stored `Content-Type`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/octet-stream': string;
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultDelete: {
+		parameters: {
+			query?: never;
+			header?: {
+				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+			};
+			path: {
+				path: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultExport: {
+		parameters: {
+			query?: {
+				/** @description Optional incremental cutoff. */
+				since?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description ZIP stream. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/zip': string;
+				};
+			};
+		};
+	};
+	vaultCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['VaultCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Vault status after create. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultStatusResponse'];
+				};
+			};
+		};
+	};
+	vaultStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Vault status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultStatusResponse'];
+				};
+			};
+		};
+	};
+	memoryCompile: {
+		parameters: {
+			query?: never;
+			header?: {
+				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['KBCompileRequest'];
+			};
+		};
+		responses: {
+			/** @description Compile result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KBCompileResponse'];
+				};
+			};
+		};
+	};
+	memoryCompilePending: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pending count. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KBCompilePendingResponse'];
+				};
+			};
+		};
+	};
+	importLinks: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ImportCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Import session created. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ImportCreateResponse'];
+				};
+			};
+		};
+	};
+	importBookmarks: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'text/html': string;
+			};
+		};
+		responses: {
+			/** @description Import session created. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ImportCreateResponse'];
+				};
+			};
+		};
+	};
+	importFiles: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ImportFilesRequest'];
+			};
+		};
+		responses: {
+			/** @description Import session created. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ImportCreateResponse'];
+				};
+			};
+		};
+	};
+	importStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Session status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ImportStatusResponse'];
+				};
+			};
+		};
+	};
+	importCategorize: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Updated session with proposed Spaces per item. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ImportStatusResponse'];
+				};
+			};
+		};
+	};
+	importApprove: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['ImportApproveRequest'];
+			};
+		};
+		responses: {
+			/** @description Import filed and compiled. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ImportApproveResponse'];
+				};
+			};
+		};
+	};
+	ingestionList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Recent batches. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IngestionBatchListDTO'];
+				};
+			};
+		};
+	};
+	ingestionCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['IngestionCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Batch created; URL items may already be processing. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IngestionBatchDTO'];
+				};
+			};
+		};
+	};
+	ingestionSourceDownload: {
+		parameters: {
+			query?: never;
+			header?: {
+				Range?: string;
+			};
+			path: {
+				token: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Complete source stream. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/octet-stream': string;
+				};
+			};
+			/** @description Requested byte range. */
+			206: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/octet-stream': string;
+				};
+			};
+			404: components['responses']['NotFound'];
+			/** @description Requested range is outside the source. */
+			416: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	ingestionSourceHead: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				token: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Source metadata headers. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	ingestionDetail: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				batchID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Batch detail. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IngestionBatchDTO'];
+				};
+			};
+		};
+	};
+	ingestionEvents: {
+		parameters: {
+			query?: {
+				after?: number;
+			};
+			header?: {
+				'Last-Event-ID'?: number;
+			};
+			path: {
+				batchID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Server-sent event stream; each ingestion event is durable and resumable by ID. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': string;
+				};
+			};
+		};
+	};
+	ingestionUploadChunk: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				batchID: string;
+				itemID: string;
+				index: number;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/octet-stream': string;
+			};
+		};
+		responses: {
+			/** @description Chunk accepted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	ingestionCompleteUpload: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				batchID: string;
+				itemID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Updated batch. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IngestionBatchDTO'];
+				};
+			};
+		};
+	};
+	ingestionRetry: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				batchID: string;
+				itemID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Updated batch. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IngestionBatchDTO'];
+				};
+			};
+		};
+	};
+	ingestionCancelItem: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				batchID: string;
+				itemID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Updated batch. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['IngestionBatchDTO'];
+				};
+			};
+		};
+	};
+	pluginCatalog: {
+		parameters: {
+			query?: {
+				category?: 'connector' | 'skill' | 'memory' | 'export' | 'ui' | 'theme';
+				/** @description When true, returns only Featured marketplace entries. */
+				featured?: boolean;
+				/** @description When true, returns only premium (paid-tier) entries. */
+				premium?: boolean;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Catalog entries (connectors + LV predefined skills). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginCatalogListResponse'];
+				};
+			};
+		};
+	};
+	pluginHermesSkills: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Hermes-installed skills as read-only catalog entries. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginCatalogListResponse'];
+				};
+			};
+		};
+	};
+	pluginHermesSkillInstall: {
+		parameters: {
+			query: {
+				/** @description Hub skill id or URL (`hermes skills install` argument). */
+				id: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Installed; refreshed Hermes-installed skills list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginCatalogListResponse'];
+				};
+			};
+		};
+	};
+	pluginHermesSkillUninstall: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				name: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Uninstalled; refreshed Hermes-installed skills list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginCatalogListResponse'];
+				};
+			};
+		};
+	};
+	pluginInstalls: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Installs. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginInstallsListResponse'];
+				};
+			};
+		};
+	};
+	pluginInstall: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['InstallPluginRequest'];
+			};
+		};
+		responses: {
+			/** @description Install created or updated. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginInstallDTO'];
+				};
+			};
+			/** @description Premium plugin requires a paid subscription (premium_required). */
+			402: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	pluginUninstall: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Uninstalled. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	pluginUpdateInstall: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['UpdatePluginInstallRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated install. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginInstallDTO'];
+				};
+			};
+		};
+	};
+	pluginSync: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Sync staged items into a new import session. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginSyncResponse'];
+				};
+			};
+		};
+	};
+	marketplaceList: {
+		parameters: {
+			query?: {
+				query?: string;
+				category?: components['schemas']['PluginCategory'];
+				featured?: boolean;
+				cursor?: string;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Published plugins. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceListResponse'];
+				};
+			};
+		};
+	};
+	marketplaceDetail: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Marketplace plugin. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplacePluginDTO'];
+				};
+			};
+			/** @description Listing or approved version not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	marketplaceReviews: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Published reviews. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceReviewsResponse'];
+				};
+			};
+		};
+	};
+	marketplaceRate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceRatingRequest'];
+			};
+		};
+		responses: {
+			/** @description Saved review. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceReviewDTO'];
+				};
+			};
+			/** @description A verified install is required; publishers cannot rate their own plugin. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	marketplaceInstall: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceInstallRequest'];
+			};
+		};
+		responses: {
+			/** @description Installed. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginInstallDTO'];
+				};
+			};
+		};
+	};
+	marketplaceUpgrade: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceUpgradeRequest'];
+			};
+		};
+		responses: {
+			/** @description Upgraded. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginInstallDTO'];
+				};
+			};
+			/** @description The installed version changed or is already current. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	marketplaceRunTool: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+				toolName: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PluginToolRunRequest'];
+			};
+		};
+		responses: {
+			/** @description Sandboxed tool output. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PluginToolRunResponse'];
+				};
+			};
+		};
+	};
+	marketplacePublisherApply: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PublisherApplicationRequest'];
+			};
+		};
+		responses: {
+			/** @description Publisher application. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplacePublisherDTO'];
+				};
+			};
+		};
+	};
+	marketplacePublisherGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Caller publisher profile. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplacePublisherDTO'];
+				};
+			};
+		};
+	};
+	marketplacePublisherCreatePlugin: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceListingCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Draft listing. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplacePluginDTO'];
+				};
+			};
+		};
+	};
+	marketplacePublisherCreateVersion: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceVersionCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Draft immutable version. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceVersionDTO'];
+				};
+			};
+		};
+	};
+	marketplacePublisherUploadArtifact: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceArtifactUploadRequest'];
+			};
+		};
+		responses: {
+			/** @description Stored artifact reference. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceArtifactUploadResponse'];
+				};
+			};
+		};
+	};
+	marketplacePublisherSubmitVersion: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+				versionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Validation/submission result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceSubmissionDTO'];
+				};
+			};
+		};
+	};
+	marketplacePublisherSubmissions: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Caller submissions. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceSubmissionsResponse'];
+				};
+			};
+		};
+	};
+	marketplaceAdminSubmissions: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Moderation queue. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceSubmissionsResponse'];
+				};
+			};
+			/** @description Admin required. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	marketplaceAdminPublishers: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pending publisher applications. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplacePublishersResponse'];
+				};
+			};
+			/** @description Admin required. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	marketplaceAdminDecision: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				submissionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceModerationRequest'];
+			};
+		};
+		responses: {
+			/** @description Reviewed submission. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceSubmissionDTO'];
+				};
+			};
+		};
+	};
+	marketplaceAdminPublisherDecision: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				publisherID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceModerationRequest'];
+			};
+		};
+		responses: {
+			/** @description Reviewed publisher. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplacePublisherDTO'];
+				};
+			};
+		};
+	};
+	marketplaceAdminRevokeVersion: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				versionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['MarketplaceRevokeVersionRequest'];
+			};
+		};
+		responses: {
+			/** @description Revoked version. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MarketplaceVersionDTO'];
+				};
+			};
+		};
+	};
+	kbCompileLegacy: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Permanent redirect to the canonical path. */
+			308: {
+				headers: {
+					/** @description Always `/v1/memory-compile`. */
+					Location?: string;
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	kbCompilePendingLegacy: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Permanent redirect to the canonical path. */
+			308: {
+				headers: {
+					/** @description Always `/v1/memory-compile/pending`. */
+					Location?: string;
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	spacesList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Spaces. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SpaceListResponse'];
+				};
+			};
+		};
+	};
+	spacesCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SpaceCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created space. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SpaceDTO'];
+				};
+			};
+		};
+	};
+	spacesGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Space. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SpaceDTO'];
+				};
+			};
+		};
+	};
+	spacesUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SpaceUpdateRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated space. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SpaceDTO'];
+				};
+			};
+		};
+	};
+	spacesDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	soulGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description SOUL.md. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SoulResponse'];
+				};
+			};
+		};
+	};
+	soulPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SoulPutRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated SOUL.md. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SoulResponse'];
+				};
+			};
+		};
+	};
+	soulDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Reset. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	composeSoul: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SoulComposeRequest'];
+			};
+		};
+		responses: {
+			/** @description Composed SOUL.md. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SoulResponse'];
+				};
+			};
+			/** @description Composed document exceeds the maximum allowed size. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	achievementsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Achievements catalog. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AchievementsListResponse'];
+				};
+			};
+		};
+	};
+	achievementsRecent: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Recent unlocks. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AchievementsRecentResponse'];
+				};
+			};
+		};
+	};
+	healthRead: {
+		parameters: {
+			query?: {
+				type?: string;
+				from?: string;
+				to?: string;
+				limit?: number;
+				offset?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Health events page. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HealthListResponse'];
+				};
+			};
+		};
+	};
+	healthIngest: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HealthIngestRequest'];
+			};
+		};
+		responses: {
+			/** @description Ingested. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HealthIngestResponse'];
+				};
+			};
+		};
+	};
+	healthDaily: {
+		parameters: {
+			query: {
+				/** @description Lowercased event type identifier. */
+				type: string;
+				days?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Daily aggregation window. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HealthDailyResponse'];
+				};
+			};
+		};
+	};
+	skillsSlash: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SkillSlashCommandRequest'];
+			};
+		};
+		responses: {
+			/** @description Slash command completed. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SkillRunResponse'];
+				};
+			};
+			/** @description Not a slash command. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Tier entitlement or daily-cap exhaustion. */
+			402: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unknown skill. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	skillsRun: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				name: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['SkillRunRequest'];
+			};
+		};
+		responses: {
+			/** @description Skill dispatched. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SkillRunResponse'];
+				};
+			};
+			/** @description Tier entitlement or daily-cap exhaustion. */
+			402: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unknown skill. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	wsUpgrade: {
+		parameters: {
+			query?: never;
+			header: {
+				Upgrade: 'websocket';
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Switching Protocols. */
+			101: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Missing / invalid JWT. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	adminHermesProfilesHealth: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminHermesProfilesHealth'];
+				};
+			};
+		};
+	};
+	adminHermesProfilesReconcile: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Reconcile result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminReconcileResponse'];
+				};
+			};
+		};
+	};
+	adminHermesProfilesReap: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Reap result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminReapResponse'];
+				};
+			};
+		};
+	};
+	adminLLMHealth: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Provider health table. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminLLMHealthResponse'];
+				};
+			};
+		};
+	};
+	adminHealthCorrelateAll: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Correlation summary. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminCorrelateResponse'];
+				};
+			};
+		};
+	};
+	adminHealthCorrelateOne: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				userID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Correlation summary. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminCorrelateResponse'];
+				};
+			};
+		};
+	};
+	adminMemoryRecomputeAll: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Recompute summary. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminMemoryScoreResponse'];
+				};
+			};
+		};
+	};
+	adminMemoryRecomputeOne: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				userID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Recompute summary. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminMemoryScoreResponse'];
+				};
+			};
+		};
+	};
+	adminMemoryPruneAll: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Prune summary. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminMemoryPruneResponse'];
+				};
+			};
+		};
+	};
+	adminMemoryPruneOne: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				userID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Prune summary. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminMemoryPruneResponse'];
+				};
+			};
+		};
+	};
+	adminTierOverride: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				userID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['TierOverrideRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated user. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TierOverrideResponse'];
+				};
+			};
+		};
+	};
+	remindersList: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Reminder list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ReminderListResponse'];
+				};
+			};
+		};
+	};
+	remindersCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ReminderCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created reminder. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ReminderDTO'];
+				};
+			};
+			/** @description Missing title or invalid recurrence cron. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	remindersDetect: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': {
+					text: string;
+				};
+			};
+		};
+		responses: {
+			/** @description Reminder proposal (isReminder=false when not a reminder request). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ReminderProposalDTO'];
+				};
+			};
+		};
+	};
+	appleRemindersSync: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AppleRemindersSyncRequest'];
+			};
+		};
+		responses: {
+			/** @description Sync result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AppleSyncResponse'];
+				};
+			};
+			/** @description Empty reminders array. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description Reminders access not allowed by the user. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	remindersDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Row deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unknown reminder. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	remindersPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ReminderPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated reminder. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ReminderDTO'];
+				};
+			};
+			/** @description Empty title or invalid recurrence cron. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description Unknown reminder. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	calendarStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Connection status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CalendarStatusResponse'];
+				};
+			};
+		};
+	};
+	calendarConnect: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Consent URL to open. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CalendarConnectStartResponse'];
+				};
+			};
+			/** @description Google Calendar not configured on this server. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	calendarDisconnect: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Disconnected and purged. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	calendarEvents: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Upcoming events. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CalendarEventsResponse'];
+				};
+			};
+		};
+	};
+	calendarCreateEvent: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CalendarCreateEventRequest'];
+			};
+		};
+		responses: {
+			/** @description Created event. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CalendarEventDTO'];
+				};
+			};
+			/** @description Missing title or end not after start. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description Google Calendar not connected. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	calendarOAuthCallback: {
+		parameters: {
+			query: {
+				state: string;
+				code?: string;
+				error?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Redirect back to the app via the luminavault:// scheme. */
+			303: {
+				headers: {
+					Location?: string;
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	projectsList: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Project list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProjectListResponse'];
+				};
+			};
+		};
+	};
+	projectsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ProjectCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created project. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProjectDTO'];
+				};
+			};
+			/** @description Missing name. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	projectsDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Row deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unknown project. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	projectsPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ProjectPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated project. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProjectDTO'];
+				};
+			};
+			/** @description Unknown project. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	todosList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Todo list. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TodoListResponse'];
+				};
+			};
+		};
+	};
+	todosCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['TodoCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created todo. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TodoDTO'];
+				};
+			};
+			/** @description Missing title. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	todosDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Row deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unknown todo. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	todosPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['TodoPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated todo. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TodoDTO'];
+				};
+			};
+			/** @description Unknown todo. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	profilesList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Persona list + active slug. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesProfilesListResponse'];
+				};
+			};
+		};
+	};
+	profilesCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesProfileCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created persona. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesProfileDTO'];
+				};
+			};
+			/**
+			 * @description Stable codes in `message`:
+			 *     `invalid_slug`, `invalid_label`, `system_prompt_too_long`,
+			 *     `template_not_found`.
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description Slug already exists for this tenant (`slug_already_exists`). */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	profilesGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Persona detail. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesProfileDTO'];
+				};
+			};
+			/** @description Unknown persona (`profile_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	profilesDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Row deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unknown persona (`profile_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description Cannot delete the default persona (`cannot_delete_default`). */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	profilesPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesProfilePatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated persona. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesProfileDTO'];
+				};
+			};
+			/**
+			 * @description Stable codes in `message`:
+			 *     `invalid_label`, `system_prompt_too_long`.
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description Unknown persona (`profile_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	profilesActivate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				slug: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Activation acknowledged. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesProfileActivateResponse'];
+				};
+			};
+			/** @description Unknown persona (`profile_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	systemHermesVersion: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Version info. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						info: components['schemas']['HermesVersionInfo'];
+					};
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	systemHermesUpdateStart: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['StartHermesUpdateRequest'];
+			};
+		};
+		responses: {
+			/** @description Job accepted. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StartHermesUpdateResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			/** @description An update is already in progress. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	systemHermesUpdateCurrent: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Job snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						status: components['schemas']['HermesUpdateJobStatus'];
+					};
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	systemHermesUpdateStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				jobID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Job snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						status: components['schemas']['HermesUpdateJobStatus'];
+					};
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	systemHermesUpdateStream: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				jobID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Event stream. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': string;
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	systemHermesUpdateRollback: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				jobID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Rollback job accepted. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StartHermesUpdateResponse'];
+				};
+			};
+			/** @description Rollback unavailable (no recorded previous version). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description An update is already in progress. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	systemHermesReprovision: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Reprovision complete. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						/** @description Number of tenant containers reprovisioned. */
+						reprovisioned: number;
+					};
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			/** @description Per-tenant containers are disabled on this server. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	boardsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Array of board summaries. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanBoardSummary'][];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	boardsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['BoardCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description The created board. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanBoard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	boardsGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Full board snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanBoard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	boardsDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Board deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	boardsPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['BoardPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated board snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanBoard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	boardsVersion: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Current board version. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['BoardVersionResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	columnsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ColumnCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated board snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanBoard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	columnsDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+				columnID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Updated board snapshot (column removed). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanBoard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	columnsPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+				columnID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ColumnPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated board snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanBoard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	columnsReorder: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ColumnReorderRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated board snapshot with new column order. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanBoard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	cardsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				boardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CardCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description The created card. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanCard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	cardsDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Card deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	cardsPatch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CardPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated card snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanCard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	cardsMove: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				cardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CardMoveRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated card snapshot at its new position. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['KanbanCard'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	teamsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Teams visible to the current user. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamSummary'][];
+				};
+			};
+		};
+	};
+	teamsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['TeamCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created team */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamSummary'];
+				};
+			};
+		};
+	};
+	teamVaultsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Team vaults */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultSummary'][];
+				};
+			};
+		};
+	};
+	teamVaultsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['SharedVaultCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description Created vault */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultSummary'];
+				};
+			};
+		};
+	};
+	teamInvitationsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pending invitations */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamInvitation'][];
+				};
+			};
+		};
+	};
+	teamInvitationsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['TeamInviteRequest'];
+			};
+		};
+		responses: {
+			/** @description Invitation created */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamInvitation'];
+				};
+			};
+			/** @description An active invitation already exists. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	teamInvitationsRevoke: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+				invitationID: components['parameters']['InvitationID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Invitation revoked. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	teamInvitationsResend: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+				invitationID: components['parameters']['InvitationID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Invitation token rotated and resent */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamInvitation'];
+				};
+			};
+		};
+	};
+	teamsTransferOwner: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['OwnershipTransferRequest'];
+			};
+		};
+		responses: {
+			/** @description Ownership transferred */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamSummary'];
+				};
+			};
+		};
+	};
+	teamsArchive: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Team archived */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamSummary'];
+				};
+			};
+		};
+	};
+	teamsRestore: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Team restored */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamSummary'];
+				};
+			};
+		};
+	};
+	teamsLeave: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				teamID: components['parameters']['TeamID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Current user left the team. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	vaultsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Personal and shared vaults */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultSummary'][];
+				};
+			};
+		};
+	};
+	vaultMembersList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Vault members */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultMember'][];
+				};
+			};
+		};
+	};
+	vaultMembersUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+				userID: components['parameters']['UserID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultMembershipUpdateRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated member */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultMember'];
+				};
+			};
+		};
+	};
+	vaultMembersRemove: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+				userID: components['parameters']['UserID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Member removed. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	vaultActivityList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Recent vault activity */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultActivity'][];
+				};
+			};
+		};
+	};
+	vaultActivityStream: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				vaultID: components['parameters']['VaultID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Server-sent vault activity events */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': string;
+				};
+			};
+		};
+	};
+	teamInvitationsAccept: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				token: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Invitation accepted */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['TeamSummary'];
+				};
+			};
+		};
+	};
 }
