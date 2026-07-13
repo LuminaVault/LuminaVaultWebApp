@@ -3197,6 +3197,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/marketplace/plugins/{slug}/upgrade": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upgrade an installed plugin with an optimistic version lock and renewed permission consent. */
+        post: operations["marketplaceUpgrade"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/marketplace/plugins/{slug}/tools/{toolName}/run": {
         parameters: {
             query?: never;
@@ -7146,6 +7163,16 @@ export interface components {
                 [key: string]: string;
             };
         };
+        MarketplaceUpgradeRequest: {
+            /** Format: uuid */
+            fromVersionId: string;
+            /** Format: uuid */
+            toVersionId: string;
+            grantedPermissions: components["schemas"]["PluginPermission"][];
+            config: {
+                [key: string]: string;
+            };
+        };
         PublisherApplicationRequest: {
             handle: string;
             displayName: string;
@@ -7172,6 +7199,7 @@ export interface components {
             changelog?: string;
             artifactKey?: string;
             artifactSHA256?: string;
+            artifactSignature?: string;
             manifestJSON?: string;
         };
         MarketplaceSubmissionDTO: {
@@ -7220,6 +7248,7 @@ export interface components {
             artifactKey: string;
             sha256: string;
             sizeBytes: number;
+            signature: string;
         };
         KBCompileStartedDTO: {
             /** Format: uuid */
@@ -12667,6 +12696,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PluginInstallDTO"];
                 };
+            };
+        };
+    };
+    marketplaceUpgrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarketplaceUpgradeRequest"];
+            };
+        };
+        responses: {
+            /** @description Upgraded. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PluginInstallDTO"];
+                };
+            };
+            /** @description The installed version changed or is already current. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

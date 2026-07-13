@@ -35,6 +35,18 @@
 			selectedPermissions.includes(permission)
 		) ?? false
 	);
+	let currentInstall = $derived(
+		plugin ? marketplaceStore.installsBySlug.get(plugin.slug) : undefined
+	);
+	let isUpgrade = $derived(
+		currentInstall?.marketplaceVersionId !== undefined &&
+			currentInstall.marketplaceVersionId !== plugin?.latestVersion.id
+	);
+	let addedPermissions = $derived(
+		plugin?.latestVersion.permissions.filter(
+			(permission) => !currentInstall?.grantedPermissions.includes(permission)
+		) ?? []
+	);
 
 	onMount(() => {
 		void load();
@@ -46,10 +58,19 @@
 		try {
 			const slug = page.params.slug;
 			if (!slug) throw new Error('Missing marketplace slug');
-			[plugin, reviews] = await Promise.all([
+			const [loadedPlugin, loadedReviews] = await Promise.all([
 				marketplaceStore.detail(slug),
-				marketplaceStore.reviews(slug)
+				marketplaceStore.reviews(slug),
+				marketplaceStore.refreshInstalls()
 			]);
+			plugin = loadedPlugin;
+			reviews = loadedReviews;
+			selectedPermissions =
+				marketplaceStore.installsBySlug
+					.get(slug)
+					?.grantedPermissions.filter((permission) =>
+						loadedPlugin.latestVersion.permissions.includes(permission)
+					) ?? [];
 		} catch {
 			error = 'This marketplace listing could not be loaded.';
 		} finally {
@@ -68,8 +89,9 @@
 		installing = true;
 		installMessage = null;
 		try {
+			const upgrading = isUpgrade;
 			await marketplaceStore.install(plugin, selectedPermissions, config);
-			installMessage = 'Installed and ready to use.';
+			installMessage = upgrading ? 'Upgrade installed.' : 'Installed and ready to use.';
 		} catch {
 			installMessage = 'Installation failed. Check the required configuration and try again.';
 		} finally {
@@ -219,6 +241,16 @@
 				</p>
 				<div class="mt-5">
 					<p class="text-sm font-medium">Requested permissions</p>
+					{#if isUpgrade && addedPermissions.length > 0}
+						<p
+							class="border-warning/40 bg-warning/10 mt-2 rounded-lg border p-2 text-xs"
+							role="alert"
+						>
+							This upgrade adds {addedPermissions.length} permission{addedPermissions.length === 1
+								? ''
+								: 's'}. Review and approve each new capability before continuing.
+						</p>
+					{/if}
 					{#if plugin.latestVersion.permissions.length === 0}
 						<p class="text-muted-foreground mt-2 text-xs">No data permissions requested.</p>
 					{:else}
@@ -265,11 +297,11 @@
 					disabled={!hasAllPermissions || installing}
 					onclick={() => void install()}
 				>
-					{#if marketplaceStore.installsBySlug.has(plugin.slug)}<Check
-							class="size-4"
-						/>Update{:else}<LockKeyhole class="size-4" />Install{/if}
+					{#if currentInstall}<Check class="size-4" />{isUpgrade
+							? 'Upgrade'
+							: 'Save settings'}{:else}<LockKeyhole class="size-4" />Install{/if}
 				</Button>
-				{#if marketplaceStore.installsBySlug.has(plugin.slug)}
+				{#if currentInstall}
 					<Button
 						class="mt-2 w-full"
 						variant="destructive"

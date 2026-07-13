@@ -29,6 +29,7 @@
 	let runtimeKind = $state<'declarative' | 'wasm'>('declarative');
 	let artifactKey = $state('');
 	let artifactSHA256 = $state('');
+	let artifactSignature = $state('');
 	let wasmFile = $state<File | null>(null);
 	let permissions = $state<PluginPermission[]>([]);
 	let toolName = $state('run');
@@ -94,15 +95,17 @@
 			if (runtimeKind === 'wasm') {
 				if (!wasmFile) throw new Error('WASM file required');
 				const bytesBase64 = await readBase64(wasmFile);
-				const artifact = await session.api.request<{ artifactKey: string; sha256: string }>(
-					`/v1/marketplace/publisher/plugins/${encodeURIComponent(slug)}/artifacts`,
-					{
-						method: 'POST',
-						body: { fileName: wasmFile.name, bytesBase64 }
-					}
-				);
+				const artifact = await session.api.request<{
+					artifactKey: string;
+					sha256: string;
+					signature: string;
+				}>(`/v1/marketplace/publisher/plugins/${encodeURIComponent(slug)}/artifacts`, {
+					method: 'POST',
+					body: { fileName: wasmFile.name, bytesBase64 }
+				});
 				artifactKey = artifact.artifactKey;
 				artifactSHA256 = artifact.sha256;
+				artifactSignature = artifact.signature;
 			}
 			const created = await session.api.request<MarketplaceVersion>(
 				`/v1/marketplace/publisher/plugins/${encodeURIComponent(slug)}/versions`,
@@ -116,6 +119,7 @@
 						configFields: [],
 						artifactKey: runtimeKind === 'wasm' ? artifactKey : null,
 						artifactSHA256: runtimeKind === 'wasm' ? artifactSHA256 : null,
+						artifactSignature: runtimeKind === 'wasm' ? artifactSignature : null,
 						manifestJSON:
 							runtimeKind === 'wasm'
 								? JSON.stringify({

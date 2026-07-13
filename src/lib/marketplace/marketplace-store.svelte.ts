@@ -47,6 +47,11 @@ class MarketplaceStore {
 		);
 	}
 
+	async refreshInstalls(): Promise<void> {
+		const response = await session.api.request<{ items: PluginInstall[] }>('/v1/plugins/installs');
+		this.installs = response.items;
+	}
+
 	async reviews(slug: string): Promise<MarketplaceReview[]> {
 		const response = await session.api.request<{ items: MarketplaceReview[] }>(
 			`/v1/marketplace/plugins/${encodeURIComponent(slug)}/reviews`
@@ -59,15 +64,26 @@ class MarketplaceStore {
 		permissions: PluginPermission[],
 		config: Record<string, string>
 	): Promise<void> {
+		const current = this.installsBySlug.get(plugin.slug);
+		const upgrading =
+			current?.marketplaceVersionId !== undefined &&
+			current.marketplaceVersionId !== plugin.latestVersion.id;
 		const install = await session.api.request<PluginInstall>(
-			`/v1/marketplace/plugins/${encodeURIComponent(plugin.slug)}/install`,
+			`/v1/marketplace/plugins/${encodeURIComponent(plugin.slug)}/${upgrading ? 'upgrade' : 'install'}`,
 			{
 				method: 'POST',
-				body: {
-					versionId: plugin.latestVersion.id,
-					grantedPermissions: permissions,
-					config
-				}
+				body: upgrading
+					? {
+							fromVersionId: current.marketplaceVersionId,
+							toVersionId: plugin.latestVersion.id,
+							grantedPermissions: permissions,
+							config
+						}
+					: {
+							versionId: plugin.latestVersion.id,
+							grantedPermissions: permissions,
+							config
+						}
 			}
 		);
 		this.installs = [
