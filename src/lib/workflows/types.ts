@@ -8,7 +8,16 @@ export type WorkflowNodeKind =
 	| 'template'
 	| 'condition'
 	| 'approval'
+	| 'parallel'
+	| 'forEach'
+	| 'whileLoop'
 	| 'output';
+
+export interface WorkflowWebhookCredentialDTO {
+	hookID: string;
+	path: string;
+	secret: string;
+}
 export type WorkflowRunStatus =
 	| 'queued'
 	| 'running'

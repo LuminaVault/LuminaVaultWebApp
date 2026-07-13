@@ -6,7 +6,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { labels, WorkflowEditor } from '$lib/workflows/workflow-editor.svelte';
 	import type { WorkflowNodeKind } from '$lib/workflows/types';
-	import { ArrowLeft, Play, Save, Send, Trash2 } from '@lucide/svelte';
+	import { ArrowLeft, Copy, KeyRound, Play, Save, Send, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
 	const editor = new WorkflowEditor(page.params.id ?? '');
@@ -18,22 +18,24 @@
 		'template',
 		'condition',
 		'approval',
+		'parallel',
+		'forEach',
+		'whileLoop',
 		'output'
 	];
+	let webhookCredential = $state<{ path: string; secret: string } | null>(null);
 	onMount(() => void editor.load());
 
 	function connectInOrder() {
 		if (!editor.detail) return;
 		const nodes = editor.detail.definition.nodes;
-		editor.detail.definition.edges = nodes
-			.slice(1)
-			.map((node, index) => ({
-				id: crypto.randomUUID(),
-				sourceNodeID: nodes[index].id,
-				sourcePort: 'output',
-				targetNodeID: node.id,
-				targetPort: 'input'
-			}));
+		editor.detail.definition.edges = nodes.slice(1).map((node, index) => ({
+			id: crypto.randomUUID(),
+			sourceNodeID: nodes[index].id,
+			sourcePort: 'output',
+			targetNodeID: node.id,
+			targetPort: 'input'
+		}));
 		toast.success('Nodes connected in outline order.');
 	}
 	async function save() {
@@ -59,6 +61,18 @@
 		} catch {
 			toast.error('Publish the workflow before running it.');
 		}
+	}
+	async function rotateWebhook() {
+		try {
+			webhookCredential = await editor.rotateWebhook();
+			toast.success('Webhook secret rotated. Copy it now; it will not be shown again.');
+		} catch {
+			toast.error('Publish a webhook-triggered workflow first.');
+		}
+	}
+	async function copy(value: string) {
+		await navigator.clipboard.writeText(value);
+		toast.success('Copied.');
 	}
 </script>
 
@@ -99,6 +113,30 @@
 				>
 			</div>
 		</header>
+		{#if editor.detail.definition.trigger === 'webhook'}
+			<section
+				class="border-border bg-card/50 flex flex-wrap items-center gap-3 rounded-xl border p-3"
+			>
+				<Button variant="outline" class="gap-1" onclick={() => void rotateWebhook()}>
+					<KeyRound class="size-4" />Rotate webhook secret
+				</Button>
+				{#if webhookCredential}
+					<code class="bg-muted max-w-full overflow-x-auto rounded px-2 py-1 text-xs"
+						>{webhookCredential.path}</code
+					>
+					<code class="bg-muted max-w-full overflow-x-auto rounded px-2 py-1 text-xs"
+						>{webhookCredential.secret}</code
+					>
+					<Button
+						variant="ghost"
+						size="icon"
+						aria-label="Copy webhook secret"
+						onclick={() => void copy(webhookCredential?.secret ?? '')}
+						><Copy class="size-4" /></Button
+					>
+				{/if}
+			</section>
+		{/if}
 
 		<div class="grid flex-1 gap-3 lg:grid-cols-[15rem_minmax(0,1fr)_19rem]">
 			<aside class="border-border bg-card/50 rounded-2xl border p-3">
@@ -179,6 +217,74 @@
 									if (editor.selectedNode)
 										editor.selectedNode.configuration.message = event.currentTarget.value;
 								}}></textarea></label
+						>{:else if editor.selectedNode.kind === 'forEach'}<label class="mt-4 block text-sm"
+							>Items (JSON array, CSV, or lines)<textarea
+								class="border-input bg-background mt-2 min-h-24 w-full rounded-lg border p-3 text-sm"
+								value={editor.selectedNode.configuration.items ?? ''}
+								oninput={(event) => {
+									if (editor.selectedNode)
+										editor.selectedNode.configuration.items = event.currentTarget.value;
+								}}></textarea></label
+						><label class="mt-3 block text-sm"
+							>Template<Input
+								class="mt-2"
+								value={editor.selectedNode.configuration.template ?? '{{item}}'}
+								oninput={(event) => {
+									if (editor.selectedNode)
+										editor.selectedNode.configuration.template = event.currentTarget.value;
+								}}
+							/></label
+						><label class="mt-3 block text-sm"
+							>Maximum iterations (1–20)<Input
+								class="mt-2"
+								type="number"
+								min="1"
+								max="20"
+								value={editor.selectedNode.configuration.maxIterations ?? '20'}
+								oninput={(event) => {
+									if (editor.selectedNode)
+										editor.selectedNode.configuration.maxIterations = event.currentTarget.value;
+								}}
+							/></label
+						>{:else if editor.selectedNode.kind === 'whileLoop'}<label class="mt-4 block text-sm"
+							>Condition<Input
+								class="mt-2"
+								value={editor.selectedNode.configuration.condition ?? 'false'}
+								oninput={(event) => {
+									if (editor.selectedNode)
+										editor.selectedNode.configuration.condition = event.currentTarget.value;
+								}}
+							/></label
+						><label class="mt-3 block text-sm"
+							>Continue while equal to<Input
+								class="mt-2"
+								value={editor.selectedNode.configuration.equals ?? 'true'}
+								oninput={(event) => {
+									if (editor.selectedNode)
+										editor.selectedNode.configuration.equals = event.currentTarget.value;
+								}}
+							/></label
+						><label class="mt-3 block text-sm"
+							>Iteration template<Input
+								class="mt-2"
+								value={editor.selectedNode.configuration.template ?? '{{previous}}'}
+								oninput={(event) => {
+									if (editor.selectedNode)
+										editor.selectedNode.configuration.template = event.currentTarget.value;
+								}}
+							/></label
+						><label class="mt-3 block text-sm"
+							>Maximum iterations (1–20)<Input
+								class="mt-2"
+								type="number"
+								min="1"
+								max="20"
+								value={editor.selectedNode.configuration.maxIterations ?? '20'}
+								oninput={(event) => {
+									if (editor.selectedNode)
+										editor.selectedNode.configuration.maxIterations = event.currentTarget.value;
+								}}
+							/></label
 						>{:else}<label class="mt-4 block text-sm"
 							>Value or mapping<Input
 								class="mt-2"

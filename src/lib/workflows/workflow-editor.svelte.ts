@@ -1,5 +1,10 @@
 import { session } from '$lib/stores/session.svelte';
-import type { WorkflowDefinitionDTO, WorkflowDetailDTO, WorkflowNodeKind } from './types';
+import type {
+	WorkflowDefinitionDTO,
+	WorkflowDetailDTO,
+	WorkflowNodeKind,
+	WorkflowWebhookCredentialDTO
+} from './types';
 
 export class WorkflowEditor {
 	detail = $state<WorkflowDetailDTO | null>(null);
@@ -74,6 +79,12 @@ export class WorkflowEditor {
 			body: { input: {} }
 		});
 	}
+	async rotateWebhook() {
+		return session.api.request<WorkflowWebhookCredentialDTO>(
+			`/v1/workflows/${this.id}/webhook/rotate`,
+			{ method: 'POST' }
+		);
+	}
 }
 
 export const labels: Record<WorkflowNodeKind, string> = {
@@ -85,5 +96,8 @@ export const labels: Record<WorkflowNodeKind, string> = {
 	template: 'Compose text',
 	condition: 'Condition',
 	approval: 'Ask for approval',
+	parallel: 'Run in parallel',
+	forEach: 'For each item',
+	whileLoop: 'While condition',
 	output: 'Output'
 };
