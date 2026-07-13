@@ -14,9 +14,9 @@ describe('parityEndpoints', () => {
 	});
 
 	it('escapes vault paths and file list filters', () => {
-		expect(parityEndpoints.vault.files({ space: 'work notes', q: 'meeting notes', limit: 50 })).toBe(
-			'/v1/vault/files?space=work+notes&q=meeting+notes&limit=50'
-		);
+		expect(
+			parityEndpoints.vault.files({ space: 'work notes', q: 'meeting notes', limit: 50 })
+		).toBe('/v1/vault/files?space=work+notes&q=meeting+notes&limit=50');
 		expect(parityEndpoints.vault.file('notes/today + tomorrow.md')).toBe(
 			'/v1/vault/files/notes%2Ftoday%20%2B%20tomorrow.md'
 		);
@@ -28,6 +28,12 @@ describe('parityEndpoints', () => {
 		);
 		expect(parityEndpoints.memories.detail('abc-123')).toBe('/v1/memory/abc-123');
 		expect(parityEndpoints.memories.lineage('abc-123')).toBe('/v1/memory/abc-123/lineage');
+		expect(
+			parityEndpoints.memories.list({
+				limit: 50,
+				healthFilter: 'review-overdue'
+			})
+		).toBe('/v1/memory?limit=50&healthFilter=review-overdue');
 	});
 
 	it('builds daily and work-management paths', () => {

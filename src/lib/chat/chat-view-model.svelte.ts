@@ -52,7 +52,10 @@ export class ChatViewModel {
 	error = $state<string | null>(null);
 	conversationId = $state<string | null>(null);
 	isLoading = $state(false);
-	hybridProfile = $state<HybridExecutionProfile>('quality');
+	hybridProfile = $state<HybridExecutionProfile>('balanced');
+	hybridLocalFallbackEnabled = $state(true);
+	hybridCloudFallbackEnabled = $state(true);
+	syncLocalConversations = $state(true);
 	localEndpoint = $state<LocalEndpointConfiguration | null>(null);
 	executionLabel = $state<string | null>(null);
 
@@ -166,10 +169,15 @@ export class ChatViewModel {
 			this.hybridProfile,
 			localAvailable,
 			navigator.onLine,
-			this.multiModelEnabled
+			this.multiModelEnabled,
+			this.messages.reduce((length, message) => length + message.content.length, 0) < 32_000,
+			this.hybridLocalFallbackEnabled,
+			this.hybridCloudFallbackEnabled
 		);
 		if (execution === 'unavailable') {
-			this.phase = { failed: 'Private mode needs a running local model and cannot use cloud-only tools.' };
+			this.phase = {
+				failed: 'Private mode needs a running local model and cannot use cloud-only tools.'
+			};
 			return;
 		}
 		if (execution === 'local' && this.localEndpoint) {
@@ -217,12 +225,24 @@ export class ChatViewModel {
 
 	async setHybridConfiguration(
 		profile: HybridExecutionProfile,
-		endpoint: LocalEndpointConfiguration | null
+		endpoint: LocalEndpointConfiguration | null,
+		localFallbackEnabled = true,
+		cloudFallbackEnabled = true,
+		syncLocalConversations = true
 	): Promise<void> {
 		this.hybridProfile = profile;
 		this.localEndpoint = endpoint;
+		this.hybridLocalFallbackEnabled = localFallbackEnabled;
+		this.hybridCloudFallbackEnabled = cloudFallbackEnabled;
+		this.syncLocalConversations = syncLocalConversations;
 		this.hybridConfigurationLoaded = true;
-		await this.localStore()?.put('hybrid-configuration', { profile, endpoint });
+		await this.localStore()?.put('hybrid-configuration', {
+			profile,
+			endpoint,
+			localFallbackEnabled,
+			cloudFallbackEnabled,
+			syncLocalConversations
+		});
 	}
 
 	private async restoreHybridConfiguration(): Promise<void> {
@@ -231,10 +251,31 @@ export class ChatViewModel {
 		const saved = await this.localStore()?.get<{
 			profile: HybridExecutionProfile;
 			endpoint: LocalEndpointConfiguration | null;
+			localFallbackEnabled?: boolean;
+			cloudFallbackEnabled?: boolean;
+			syncLocalConversations?: boolean;
 		}>('hybrid-configuration');
-		if (!saved) return;
-		this.hybridProfile = saved.profile;
-		this.localEndpoint = saved.endpoint;
+		if (saved) {
+			this.hybridProfile = saved.profile;
+			this.localEndpoint = saved.endpoint;
+			this.hybridLocalFallbackEnabled = saved.localFallbackEnabled ?? true;
+			this.hybridCloudFallbackEnabled = saved.cloudFallbackEnabled ?? true;
+			this.syncLocalConversations = saved.syncLocalConversations ?? true;
+		}
+		try {
+			const preferences = await session.api.request<{
+				profile: HybridExecutionProfile;
+				localFallbackEnabled: boolean;
+				cloudFallbackEnabled: boolean;
+				syncLocalConversations: boolean;
+			}>('/v1/me/preferences/hybrid-execution');
+			this.hybridProfile = preferences.profile;
+			this.hybridLocalFallbackEnabled = preferences.localFallbackEnabled;
+			this.hybridCloudFallbackEnabled = preferences.cloudFallbackEnabled;
+			this.syncLocalConversations = preferences.syncLocalConversations;
+		} catch {
+			// Device settings remain authoritative while offline.
+		}
 	}
 
 	private localStore(): EncryptedLocalStore | null {
@@ -245,15 +286,22 @@ export class ChatViewModel {
 
 	private async sendLocal(content: string, endpoint: LocalEndpointConfiguration): Promise<void> {
 		let prepared:
-			| { executionID: string; messages: Array<{ role: ChatMessage['role']; content: string }>; sources: QueryHitDTO[] }
+			| {
+					executionID: string;
+					messages: Array<{ role: ChatMessage['role']; content: string }>;
+					sources: QueryHitDTO[];
+			  }
 			| undefined;
 		try {
 			if (this.hybridProfile !== 'private') await this.synchronizeLocalMemories();
 			this.phase = 'streaming';
 			this.abortController = new AbortController();
-			let prompt = this.messages.map(({ role, content: messageContent }) => ({ role, content: messageContent }));
+			let prompt = this.messages.map(({ role, content: messageContent }) => ({
+				role,
+				content: messageContent
+			}));
 			let degradedContext = false;
-			if (this.hybridProfile !== 'private') {
+			if (this.hybridProfile !== 'private' && this.syncLocalConversations) {
 				try {
 					const id = await this.ensureConversation();
 					const response = await session.api.request<{
@@ -272,10 +320,15 @@ export class ChatViewModel {
 					const cached = await this.localMemoryContext(content);
 					if (cached) prompt = [{ role: 'system', content: cached }, ...prompt];
 				}
+			} else if (this.hybridProfile !== 'private') {
+				const cached = await this.localMemoryContext(content);
+				if (cached) prompt = [{ role: 'system', content: cached }, ...prompt];
 			}
 			this.executionLabel = degradedContext
 				? `Offline local · ${endpoint.model}`
-				: `${this.hybridProfile === 'private' ? 'Private' : 'Local'} · ${endpoint.model}`;
+				: !this.syncLocalConversations
+					? `Device-only · ${endpoint.model}`
+					: `${this.hybridProfile === 'private' ? 'Private' : 'Local'} · ${endpoint.model}`;
 			await streamLocalChat(
 				endpoint,
 				prompt,
@@ -325,9 +378,10 @@ export class ChatViewModel {
 				deletedIDs: string[];
 				nextCursor?: string;
 			}>(`/v1/memory/local-sync?${query}`);
-			const existing = (await store.get<Array<{ id: string; content: string; updatedAt: string }>>(
-				'hybrid-memories'
-			)) ?? [];
+			const existing =
+				(await store.get<Array<{ id: string; content: string; updatedAt: string }>>(
+					'hybrid-memories'
+				)) ?? [];
 			const values = new SvelteMap(existing.map((memory) => [memory.id, memory]));
 			for (const id of response.deletedIDs) values.delete(id);
 			for (const memory of response.memories) values.set(memory.id, memory);
@@ -357,7 +411,10 @@ export class ChatViewModel {
 		return ranked.length ? `Relevant local memories:\n\n${ranked.join('\n\n')}` : null;
 	}
 
-	private async cancelPreparedExecution(conversationId: string, executionId: string): Promise<void> {
+	private async cancelPreparedExecution(
+		conversationId: string,
+		executionId: string
+	): Promise<void> {
 		try {
 			await session.api.request(
 				`/v1/conversations/${conversationId}/local-executions/${executionId}`,

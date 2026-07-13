@@ -41,7 +41,14 @@ export const parityEndpoints = {
 		}
 	},
 	memories: {
-		list(options: { limit?: number; offset?: number } = {}) {
+		list(
+			options: {
+				limit?: number;
+				offset?: number;
+				reviewState?: string;
+				healthFilter?: 'review-overdue' | 'pending' | 'unorganized' | 'unused';
+			} = {}
+		) {
 			return withQuery('/v1/memory', options);
 		},
 		detail(id: string) {

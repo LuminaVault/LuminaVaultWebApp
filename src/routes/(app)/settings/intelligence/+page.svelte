@@ -35,7 +35,9 @@
 		</Button>
 		<div>
 			<h1 class="text-2xl font-semibold tracking-tight">Intelligence</h1>
-			<p class="text-muted-foreground mt-1 text-sm">Choose managed LuminaVault brain or BYOK routing.</p>
+			<p class="text-muted-foreground mt-1 text-sm">
+				Choose managed LuminaVault brain or BYOK routing.
+			</p>
 		</div>
 	</header>
 
@@ -76,6 +78,51 @@
 					<option value="balanced">Balanced — local preferred</option>
 					<option value="quality">Quality — cloud preferred</option>
 				</select>
+
+				<label class="flex items-start gap-3 text-sm">
+					<input
+						type="checkbox"
+						class="mt-0.5 size-4"
+						bind:checked={hybrid.localFallbackEnabled}
+						disabled={hybrid.profile !== 'quality'}
+					/>
+					<span>
+						<span class="font-medium">Allow local fallback</span>
+						<span class="text-muted-foreground block"
+							>Use the local model when Quality mode cannot reach cloud.</span
+						>
+					</span>
+				</label>
+
+				<label class="flex items-start gap-3 text-sm">
+					<input
+						type="checkbox"
+						class="mt-0.5 size-4"
+						bind:checked={hybrid.cloudFallbackEnabled}
+						disabled={hybrid.profile !== 'balanced'}
+					/>
+					<span>
+						<span class="font-medium">Allow cloud fallback</span>
+						<span class="text-muted-foreground block"
+							>Use cloud when Balanced mode cannot complete the turn locally.</span
+						>
+					</span>
+				</label>
+
+				<label class="flex items-start gap-3 text-sm">
+					<input
+						type="checkbox"
+						class="mt-0.5 size-4"
+						bind:checked={hybrid.syncLocalConversations}
+						disabled={hybrid.profile === 'private'}
+					/>
+					<span>
+						<span class="font-medium">Sync local conversations</span>
+						<span class="text-muted-foreground block"
+							>Disable to keep locally generated turns only in this browser.</span
+						>
+					</span>
+				</label>
 
 				<label class="text-sm font-medium" for="local-kind">Local server</label>
 				<select
@@ -165,7 +212,11 @@
 					/>
 
 					<div class="flex gap-2">
-						<Button variant="outline" disabled={vm.isTesting} onclick={() => void vm.testConnection()}>
+						<Button
+							variant="outline"
+							disabled={vm.isTesting}
+							onclick={() => void vm.testConnection()}
+						>
 							{vm.isTesting ? 'Testing…' : 'Test connection'}
 						</Button>
 					</div>
@@ -175,7 +226,10 @@
 				</div>
 			</SettingsSection>
 
-			<SettingsSection title="Fallback chain" description="Optional backup routes if the primary fails.">
+			<SettingsSection
+				title="Fallback chain"
+				description="Optional backup routes if the primary fails."
+			>
 				<div class="flex flex-col gap-3">
 					{#each vm.fallbackChain as row, index (index)}
 						<div class="flex flex-wrap items-end gap-2">
@@ -197,7 +251,9 @@
 								oninput={(e) => vm.updateFallback(index, { model: e.currentTarget.value })}
 								placeholder="fallback model"
 							/>
-							<Button variant="ghost" size="sm" onclick={() => vm.removeFallback(index)}>Remove</Button>
+							<Button variant="ghost" size="sm" onclick={() => vm.removeFallback(index)}
+								>Remove</Button
+							>
 						</div>
 					{/each}
 					<Button variant="outline" size="sm" class="w-fit" onclick={() => vm.addFallback()}>

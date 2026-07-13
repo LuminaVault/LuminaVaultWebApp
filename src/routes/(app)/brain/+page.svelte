@@ -14,8 +14,21 @@
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
 	import {
 		KnowledgeWorkbenchViewModel,
-		type KnowledgeEdge
+		type KnowledgeEdge,
+		type KnowledgeNode
 	} from '$lib/brain/knowledge-view-model.svelte';
+
+	type GraphMode = 'memory' | 'knowledge';
+	type KnowledgeRenderNode = KnowledgeNode & {
+		title: string;
+		score: number;
+		graphKind: 'knowledge';
+	};
+	type KnowledgeRenderLink = KnowledgeEdge & {
+		source: string | KnowledgeRenderNode;
+		target: string | KnowledgeRenderNode;
+		weight: number;
+	};
 
 	const vm = new BrainGraphViewModel();
 	const knowledge = new KnowledgeWorkbenchViewModel();
@@ -26,6 +39,7 @@
 	let model = $state('');
 	let source = $state('');
 	let dateRange = $state('');
+	let graphMode = $state<GraphMode>('knowledge');
 	let refreshGraph: (() => void) | null = null;
 
 	onMount(() => {
@@ -40,12 +54,14 @@
 			model = query.get('model') ?? '';
 			source = query.get('source') ?? '';
 			dateRange = query.get('dateRange') ?? '';
+			graphMode = query.get('graph') === 'memory' ? 'memory' : 'knowledge';
 			await Promise.all([
 				vm.load({ filters: filtersFromQuery(query) }),
 				vm.loadFacets(),
 				knowledge.load()
 			]);
 			if (disposed || vm.graph.status !== 'loaded' || !container) return;
+			if (graphMode === 'knowledge' && !knowledge.graph?.nodes.length) graphMode = 'memory';
 
 			// Dynamic imports keep three.js out of the SSR/Workers bundle and
 			// code-split it into its own chunk (loaded only when /brain opens).
@@ -55,30 +71,55 @@
 				await import('three/examples/jsm/postprocessing/UnrealBloomPass.js');
 
 			const palette = brainPalette();
-			const data = vm.graph.value;
-			nodeCount = data.nodes.length;
+			const memoryData = vm.graph.value;
+			const knowledgeNodes: KnowledgeRenderNode[] = (knowledge.graph?.nodes ?? []).map((node) => ({
+				...node,
+				title: node.label,
+				score: Math.max(1, node.confidence * 100),
+				graphKind: 'knowledge'
+			}));
+			const knowledgeLinks: KnowledgeRenderLink[] = (knowledge.graph?.edges ?? []).map((edge) => ({
+				...edge,
+				source: edge.from,
+				target: edge.to,
+				weight: edge.confidence
+			}));
+			nodeCount = graphMode === 'knowledge' ? knowledgeNodes.length : memoryData.nodes.length;
 
 			// Fix nodes at the server's precomputed PCA positions (jitter-free,
 			// embedding-meaningful). Nodes without a position force-settle.
-			const nodes = data.nodes.map((n) => ({
-				...n,
-				fx: n.position?.x,
-				fy: n.position?.y,
-				fz: n.position?.z
-			}));
-			const links = data.edges.map((e) => ({ source: e.from, target: e.to, weight: e.weight }));
+			const nodes =
+				graphMode === 'knowledge'
+					? knowledgeNodes
+					: memoryData.nodes.map((n) => ({
+							...n,
+							fx: n.position?.x,
+							fy: n.position?.y,
+							fz: n.position?.z
+						}));
+			const links =
+				graphMode === 'knowledge'
+					? knowledgeLinks
+					: memoryData.edges.map((e) => ({ source: e.from, target: e.to, weight: e.weight }));
 
 			const sphere = new THREE.SphereGeometry(1, 12, 12);
-			const asNode = (o: unknown) => o as MemoryGraphNode & { x?: number; y?: number; z?: number };
+			const asNode = (o: unknown) =>
+				o as (MemoryGraphNode | KnowledgeRenderNode) & { x?: number; y?: number; z?: number };
+			const asKnowledgeLink = (o: unknown) => o as KnowledgeRenderLink;
 
 			const g = new ForceGraph3D(container, { controlType: 'orbit' })
 				.backgroundColor(palette.void)
 				.graphData({ nodes, links })
-				.nodeLabel((n) => nodeLabel(asNode(n)))
+				.nodeLabel((n) => renderNodeLabel(asNode(n)))
 				.nodeThreeObject((n) => {
 					const node = asNode(n);
-					const highlighted = knowledge.highlightedMemoryIDs.has(node.id);
-					const activity = node.activity ?? activityFromCreatedAt(node.createdAt);
+					const isKnowledge = 'graphKind' in node;
+					const highlighted = isKnowledge
+						? knowledge.highlightedKnowledgeNodeIDs.has(node.id)
+						: knowledge.highlightedMemoryIDs.has(node.id);
+					const activity = isKnowledge
+						? nodeKindActivity(node.kind)
+						: (node.activity ?? activityFromCreatedAt(node.createdAt));
 					const mat = new THREE.MeshBasicMaterial({
 						color: highlighted ? 0xfbbf24 : activityColor(activity, palette),
 						transparent: true,
@@ -86,6 +127,7 @@
 					});
 					const mesh = new THREE.Mesh(sphere, mat);
 					mesh.scale.setScalar(radiusForScore(node.score) * (highlighted ? 1.65 : 1));
+					if (isKnowledge) return mesh;
 					const provenance = node.provenance?.createdBy?.model;
 					if (!provenance) return mesh;
 					const group = new THREE.Group();
@@ -104,14 +146,23 @@
 					return group;
 				})
 				.linkColor((link) =>
-					linkIsHighlighted(link, knowledge.highlightedMemoryIDs)
+					graphMode === 'knowledge' &&
+					knowledge.highlightedKnowledgeEdgeIDs.has(asKnowledgeLink(link).id)
 						? 'rgba(251,191,36,0.92)'
-						: palette.cold
-							? `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.28)`
-							: 'rgba(0,212,255,0.28)'
+						: graphMode === 'memory' && linkIsHighlighted(link, knowledge.highlightedMemoryIDs)
+							? 'rgba(251,191,36,0.92)'
+							: graphMode === 'knowledge'
+								? predicateColor(asKnowledgeLink(link).predicate)
+								: palette.cold
+									? `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.28)`
+									: 'rgba(0,212,255,0.28)'
 				)
 				.linkWidth((l) =>
-					linkIsHighlighted(l, knowledge.highlightedMemoryIDs)
+					(
+						graphMode === 'knowledge'
+							? knowledge.highlightedKnowledgeEdgeIDs.has(asKnowledgeLink(l).id)
+							: linkIsHighlighted(l, knowledge.highlightedMemoryIDs)
+					)
 						? 2.2
 						: 0.3 + ((l as { weight?: number }).weight ?? 0.5) * 0.8
 				)
@@ -123,13 +174,25 @@
 				.onNodeClick((n) => {
 					const node = asNode(n);
 					flyTo(g, node);
+					if ('graphKind' in node) {
+						void knowledge.selectNode(node.id).finally(() => g.refresh());
+						return;
+					}
 					if (node.kind === 'space') {
 						void goto(`/spaces/${node.spaceID ?? node.id}`);
 						return;
 					}
 					void vm.openNode(node);
 				})
-				.onBackgroundClick(() => vm.closeDetail());
+				.onLinkClick((link) => {
+					if (graphMode !== 'knowledge') return;
+					void knowledge.explain(asKnowledgeLink(link)).finally(() => g.refresh());
+				})
+				.onBackgroundClick(() => {
+					vm.closeDetail();
+					if (graphMode === 'knowledge') knowledge.clearNodeSelection();
+					g.refresh();
+				});
 
 			// ── Universe atmosphere ──────────────────────────────────────────
 			const scene = g.scene();
@@ -232,6 +295,7 @@
 
 	function applyFilters(): void {
 		const query = new URLSearchParams();
+		query.set('graph', graphMode);
 		if (provider) query.set('provider', provider);
 		if (model) query.set('model', model);
 		if (source) query.set('source', source);
@@ -239,9 +303,42 @@
 		window.location.search = query.toString();
 	}
 
+	function setGraphMode(mode: GraphMode): void {
+		const query = new URLSearchParams(window.location.search);
+		query.set('graph', mode);
+		window.location.search = query.toString();
+	}
+
 	function nodeLabel(node: MemoryGraphNode): string {
 		const model = node.provenance?.createdBy?.model;
 		return model ? `${node.title} · ${model.provider}/${model.model}` : node.title;
+	}
+
+	function renderNodeLabel(node: MemoryGraphNode | KnowledgeRenderNode): string {
+		if ('graphKind' in node) {
+			return `${node.label} · ${node.kind} · ${Math.round(node.confidence * 100)}%`;
+		}
+		return nodeLabel(node);
+	}
+
+	function nodeKindActivity(kind: KnowledgeNode['kind']): number {
+		if (kind === 'claim') return 0.9;
+		if (kind === 'event') return 0.6;
+		return 0.25;
+	}
+
+	function predicateColor(predicate: KnowledgeEdge['predicate']): string {
+		switch (predicate) {
+			case 'contradicts':
+				return 'rgba(251,113,133,0.82)';
+			case 'causes':
+			case 'precedes':
+				return 'rgba(251,191,36,0.76)';
+			case 'supports':
+				return 'rgba(52,211,153,0.72)';
+			default:
+				return 'rgba(103,232,249,0.42)';
+		}
 	}
 
 	function providerColor(value: string): number {
@@ -258,6 +355,18 @@
 
 	function selectPath(pathID: string): void {
 		knowledge.selectPath(knowledge.selectedPathID === pathID ? null : pathID);
+		refreshGraph?.();
+	}
+
+	function clearKnowledgeSelection(): void {
+		knowledge.clearNodeSelection();
+		refreshGraph?.();
+	}
+
+	async function explainSelectedKnowledgeNodes(): Promise<void> {
+		const [from, to] = knowledge.selectedNodeIDs;
+		if (!from || !to) return;
+		await knowledge.explainNodes(from, to);
 		refreshGraph?.();
 	}
 
@@ -293,12 +402,27 @@
 	<div class="brain-canvas" bind:this={container}></div>
 
 	<div class="brain-hud">
-		<span class="brain-title">Your Brain</span>
-		{#if nodeCount > 0}<span class="brain-sub">{nodeCount} nodes · drag to orbit · tap to open</span
+		<span class="brain-title">{graphMode === 'knowledge' ? 'Reasoning Graph' : 'Your Brain'}</span>
+		{#if nodeCount > 0}<span class="brain-sub"
+				>{nodeCount} nodes · drag to orbit · {graphMode === 'knowledge'
+					? 'select two nodes or an edge to explain'
+					: 'tap to open'}</span
 			>{/if}
+		<div class="brain-mode" aria-label="Graph layer">
+			<button
+				type="button"
+				class:active={graphMode === 'knowledge'}
+				onclick={() => setGraphMode('knowledge')}>Knowledge</button
+			>
+			<button
+				type="button"
+				class:active={graphMode === 'memory'}
+				onclick={() => setGraphMode('memory')}>Memories</button
+			>
+		</div>
 	</div>
 
-	<div class="brain-filters">
+	<div class="brain-filters" class:hidden={graphMode === 'knowledge'}>
 		<select bind:value={provider} aria-label="Filter by provider">
 			<option value="">All providers</option>
 			{#if vm.facets.status === 'loaded'}
@@ -338,6 +462,30 @@
 				<span>{knowledge.graph?.nodes.length ?? 0} knowledge nodes</span>
 			</div>
 		</div>
+		{#if graphMode === 'knowledge'}
+			<div class="connection-picker" aria-live="polite">
+				{#if knowledge.selectedNodes.length === 0}
+					<span>Select a claim, entity, or event to start a connection trace.</span>
+				{:else if knowledge.selectedNodes.length === 1}
+					<span
+						><strong>{knowledge.selectedNodes[0].label}</strong> selected. Choose another node.</span
+					>
+				{:else}
+					<div>
+						<span
+							><strong>{knowledge.selectedNodes[0].label}</strong> ↔
+							<strong>{knowledge.selectedNodes[1].label}</strong></span
+						>
+						<button type="button" onclick={explainSelectedKnowledgeNodes}
+							>Explain this connection</button
+						>
+					</div>
+				{/if}
+				{#if knowledge.selectedNodes.length}
+					<button type="button" onclick={clearKnowledgeSelection}>Clear</button>
+				{/if}
+			</div>
+		{/if}
 		<form onsubmit={runReasoning}>
 			<label class="sr-only" for="reasoning-query">Ask a reasoning question</label>
 			<input
@@ -393,6 +541,17 @@
 				<strong>Why this connects</strong>
 				<p>{knowledge.explanation.explanation}</p>
 				<span>{Math.round(knowledge.explanation.confidence * 100)}% path confidence</span>
+				{#each knowledge.explanation.paths as path (path.id)}
+					<button
+						class="reasoning-path"
+						class:active-path={knowledge.selectedPathID === path.id}
+						type="button"
+						onclick={() => selectPath(path.id)}
+					>
+						<strong>{path.nodes.map((node) => node.label).join(' → ')}</strong>
+						<small>{Math.round(path.confidence * 100)}% path confidence</small>
+					</button>
+				{/each}
 			</div>
 		{/if}
 		{#if knowledge.result?.suggestions.length}
@@ -504,6 +663,29 @@
 		color: rgb(203 213 225);
 		font-size: 0.75rem;
 	}
+	.connection-picker {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		padding: 0.65rem;
+		border: 1px solid rgb(103 232 249 / 0.24);
+		border-radius: 0.7rem;
+		background: rgb(8 47 73 / 0.32);
+		font-size: 0.78rem;
+		line-height: 1.4;
+	}
+	.connection-picker button {
+		padding: 0.35rem 0.5rem;
+	}
+	.connection-picker > div {
+		display: grid;
+		gap: 0.45rem;
+	}
+	.connection-picker > div button {
+		justify-self: start;
+		color: #67e8f9;
+	}
 	.reasoning-workbench form {
 		display: grid;
 		grid-template-columns: 1fr auto;
@@ -605,6 +787,31 @@
 		gap: 0.15rem;
 		pointer-events: none;
 	}
+	.brain-mode {
+		display: flex;
+		gap: 0.25rem;
+		margin-top: 0.55rem;
+		padding: 0.2rem;
+		width: fit-content;
+		border: 1px solid rgb(255 255 255 / 0.14);
+		border-radius: 0.65rem;
+		background: rgb(7 13 30 / 0.78);
+		backdrop-filter: blur(12px);
+		pointer-events: auto;
+	}
+	.brain-mode button {
+		border: 0;
+		border-radius: 0.45rem;
+		background: transparent;
+		padding: 0.35rem 0.55rem;
+		color: rgb(203 213 225);
+		font-size: 0.72rem;
+		cursor: pointer;
+	}
+	.brain-mode button.active {
+		background: rgb(14 116 144 / 0.62);
+		color: white;
+	}
 	.brain-title {
 		font-size: 1.1rem;
 		font-weight: 600;
@@ -634,6 +841,9 @@
 		font-size: 0.75rem;
 		color: white;
 		backdrop-filter: blur(12px);
+	}
+	.brain-filters.hidden {
+		display: none;
 	}
 	.brain-filters button {
 		cursor: pointer;
