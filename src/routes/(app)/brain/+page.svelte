@@ -26,6 +26,7 @@
 	let model = $state('');
 	let source = $state('');
 	let dateRange = $state('');
+	let refreshGraph: (() => void) | null = null;
 
 	onMount(() => {
 		if (!browser) return;
@@ -76,14 +77,15 @@
 				.nodeLabel((n) => nodeLabel(asNode(n)))
 				.nodeThreeObject((n) => {
 					const node = asNode(n);
+					const highlighted = knowledge.highlightedMemoryIDs.has(node.id);
 					const activity = node.activity ?? activityFromCreatedAt(node.createdAt);
 					const mat = new THREE.MeshBasicMaterial({
-						color: activityColor(activity, palette),
+						color: highlighted ? 0xfbbf24 : activityColor(activity, palette),
 						transparent: true,
 						opacity: 0.95
 					});
 					const mesh = new THREE.Mesh(sphere, mat);
-					mesh.scale.setScalar(radiusForScore(node.score));
+					mesh.scale.setScalar(radiusForScore(node.score) * (highlighted ? 1.65 : 1));
 					const provenance = node.provenance?.createdBy?.model;
 					if (!provenance) return mesh;
 					const group = new THREE.Group();
@@ -101,12 +103,18 @@
 					group.add(halo);
 					return group;
 				})
-				.linkColor(() =>
-					palette.cold
-						? `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.28)`
-						: 'rgba(0,212,255,0.28)'
+				.linkColor((link) =>
+					linkIsHighlighted(link, knowledge.highlightedMemoryIDs)
+						? 'rgba(251,191,36,0.92)'
+						: palette.cold
+							? `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.28)`
+							: 'rgba(0,212,255,0.28)'
 				)
-				.linkWidth((l) => 0.3 + ((l as { weight?: number }).weight ?? 0.5) * 0.8)
+				.linkWidth((l) =>
+					linkIsHighlighted(l, knowledge.highlightedMemoryIDs)
+						? 2.2
+						: 0.3 + ((l as { weight?: number }).weight ?? 0.5) * 0.8
+				)
 				.linkOpacity(0.4)
 				// Synapse-like signal flow along the stronger edges.
 				.linkDirectionalParticles((l) => (((l as { weight?: number }).weight ?? 0) > 0.6 ? 2 : 0))
@@ -155,12 +163,14 @@
 			}
 
 			graph = g as unknown as { _destructor?: () => void };
+			refreshGraph = () => g.refresh();
 		})();
 
 		return () => {
 			disposed = true;
 			cleanupInteract?.();
 			graph?._destructor?.();
+			refreshGraph = null;
 		};
 	});
 
@@ -240,9 +250,26 @@
 		return [0x00d4ff, 0xa78bfa, 0x34d399, 0xf59e0b, 0xfb7185][hash % 5];
 	}
 
-	function runReasoning(event: SubmitEvent): void {
+	async function runReasoning(event: SubmitEvent): Promise<void> {
 		event.preventDefault();
-		void knowledge.reason();
+		await knowledge.reason();
+		refreshGraph?.();
+	}
+
+	function selectPath(pathID: string): void {
+		knowledge.selectPath(knowledge.selectedPathID === pathID ? null : pathID);
+		refreshGraph?.();
+	}
+
+	function evidenceMemory(evidence: { memoryID: string }): void {
+		void goto(`/memories?memory=${encodeURIComponent(evidence.memoryID)}`);
+	}
+
+	function linkIsHighlighted(link: unknown, highlighted: Set<string>): boolean {
+		const value = link as { source?: string | { id?: string }; target?: string | { id?: string } };
+		const source = typeof value.source === 'string' ? value.source : value.source?.id;
+		const target = typeof value.target === 'string' ? value.target : value.target?.id;
+		return Boolean(source && target && highlighted.has(source) && highlighted.has(target));
 	}
 
 	function explain(edge: KnowledgeEdge): void {
@@ -336,7 +363,10 @@
 					<details>
 						<summary>{knowledge.result.evidence.length} evidence sources</summary>
 						{#each knowledge.result.evidence as evidence (evidence.id)}
-							<blockquote>{evidence.quote}</blockquote>
+							<button class="evidence-link" type="button" onclick={() => evidenceMemory(evidence)}>
+								<blockquote>{evidence.quote}</blockquote>
+								<small>Open source memory</small>
+							</button>
 						{/each}
 					</details>
 				{/if}
@@ -344,10 +374,15 @@
 					<details>
 						<summary>{knowledge.result.paths.length} reasoning paths</summary>
 						{#each knowledge.result.paths as path (path.id)}
-							<div class="reasoning-path">
+							<button
+								class:active-path={knowledge.selectedPathID === path.id}
+								class="reasoning-path"
+								type="button"
+								onclick={() => selectPath(path.id)}
+							>
 								<strong>{path.nodes.map((node) => node.label).join(' → ')}</strong>
 								<small>{Math.round(path.confidence * 100)}% path confidence</small>
-							</div>
+							</button>
 						{/each}
 					</details>
 				{/if}
@@ -503,6 +538,21 @@
 		padding-left: 0.75rem;
 		border-left: 2px solid #22d3ee;
 		color: rgb(226 232 240);
+	}
+	.evidence-link,
+	.reasoning-path {
+		display: grid;
+		width: 100%;
+		gap: 0.3rem;
+		margin-top: 0.45rem;
+		text-align: left;
+	}
+	.evidence-link small {
+		color: #67e8f9;
+	}
+	.reasoning-path.active-path {
+		border-color: #fbbf24;
+		box-shadow: 0 0 0 1px rgb(251 191 36 / 0.35);
 	}
 	.suggestion {
 		display: grid;

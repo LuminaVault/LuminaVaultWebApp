@@ -14,6 +14,7 @@ export class KnowledgeWorkbenchViewModel {
 	query = $state('');
 	result = $state<ReasoningResult | null>(null);
 	explanation = $state<ConnectionExplanation | null>(null);
+	selectedPathID = $state<string | null>(null);
 	loading = $state(false);
 	error = $state<string | null>(null);
 
@@ -35,6 +36,7 @@ export class KnowledgeWorkbenchViewModel {
 		this.error = null;
 		this.explanation = null;
 		this.result = null;
+		this.selectedPathID = null;
 		try {
 			await session.api.requestStream('/v1/knowledge/reason/stream', {
 				method: 'POST',
@@ -46,6 +48,28 @@ export class KnowledgeWorkbenchViewModel {
 		} finally {
 			this.loading = false;
 		}
+	}
+
+	selectPath(pathID: string | null): void {
+		this.selectedPathID = pathID;
+	}
+
+	get highlightedMemoryIDs(): Set<string> {
+		const result = this.result;
+		if (!result) return new Set();
+		const selectedPaths = this.selectedPathID
+			? result.paths.filter((path) => path.id === this.selectedPathID)
+			: result.paths;
+		const ids = new Set(result.evidence.map((evidence) => evidence.memoryID));
+		for (const path of selectedPaths) {
+			for (const node of path.nodes) {
+				for (const evidence of node.evidence ?? []) ids.add(evidence.memoryID);
+			}
+			for (const edge of path.edges) {
+				for (const evidence of edge.evidence ?? []) ids.add(evidence.memoryID);
+			}
+		}
+		return ids;
 	}
 
 	private consumeReasoningEvent(data: Uint8Array): void {

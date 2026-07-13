@@ -9,7 +9,12 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import { formatDateTime } from '$lib/parity/format';
-	import type { Memory, MemoryLineageResponse, MemoryListResponse, MemorySearchResponse } from '$lib/parity/types';
+	import type {
+		Memory,
+		MemoryLineageResponse,
+		MemoryListResponse,
+		MemorySearchResponse
+	} from '$lib/parity/types';
 	import { session } from '$lib/stores/session.svelte';
 	import { RefreshCw, Search } from '@lucide/svelte';
 
@@ -24,7 +29,9 @@
 	let error = $state<string | null>(null);
 	let lineageError = $state<string | null>(null);
 
-	const pendingCount = $derived(memories.filter((memory) => memory.reviewState === 'pending').length);
+	const pendingCount = $derived(
+		memories.filter((memory) => memory.reviewState === 'pending').length
+	);
 	const tagCount = $derived(new Set(memories.flatMap((memory) => memory.tags ?? [])).size);
 
 	async function loadPage(nextOffset = 0) {
@@ -36,7 +43,17 @@
 			);
 			memories = response.memories ?? [];
 			offset = response.offset ?? nextOffset;
-			if (!selected && memories.length > 0) void selectMemory(memories[0]);
+			const targetID = new URLSearchParams(window.location.search).get('memory');
+			if (targetID) {
+				let target = memories.find((memory) => memory.id === targetID);
+				if (!target) {
+					target = await session.api.request<Memory>(`/v1/memory/${encodeURIComponent(targetID)}`);
+					memories = [target, ...memories];
+				}
+				await selectMemory(target);
+			} else if (!selected && memories.length > 0) {
+				void selectMemory(memories[0]);
+			}
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Could not load memories.';
 		} finally {
@@ -52,10 +69,13 @@
 		searching = true;
 		error = null;
 		try {
-			const response = await session.api.request<MemorySearchResponse>(parityEndpoints.memories.search(), {
-				method: 'POST',
-				body: { query: query.trim(), limit: 50 }
-			});
+			const response = await session.api.request<MemorySearchResponse>(
+				parityEndpoints.memories.search(),
+				{
+					method: 'POST',
+					body: { query: query.trim(), limit: 50 }
+				}
+			);
 			memories = (response.results ?? []).map((result) => result.memory);
 			selected = memories[0] ?? null;
 			if (selected) void selectMemory(selected);
@@ -72,7 +92,9 @@
 		lineageError = null;
 		loadingLineage = true;
 		try {
-			lineage = await session.api.request<MemoryLineageResponse>(parityEndpoints.memories.lineage(memory.id));
+			lineage = await session.api.request<MemoryLineageResponse>(
+				parityEndpoints.memories.lineage(memory.id)
+			);
 		} catch (err) {
 			lineageError = err instanceof Error ? err.message : 'Could not load lineage.';
 		} finally {
@@ -91,7 +113,13 @@
 		description="Browse and search the same persisted memory layer used by iOS settings, Brain, and memory-grounded chat."
 		endpoints={['GET /v1/memory', 'POST /v1/memory/search', 'GET /v1/memory/{id}/lineage']}
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void loadPage(offset)} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void loadPage(offset)}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
@@ -103,22 +131,41 @@
 		<MetricTile label="Visible tags" value={tagCount} />
 	</div>
 
-	<form class="flex max-w-2xl gap-2" onsubmit={(event) => { event.preventDefault(); void searchMemories(); }}>
+	<form
+		class="flex max-w-2xl gap-2"
+		onsubmit={(event) => {
+			event.preventDefault();
+			void searchMemories();
+		}}
+	>
 		<Input placeholder="Semantic search" bind:value={query} />
 		<Button type="submit" class="gap-1" disabled={searching}>
 			<Search class="size-3.5" />
 			{searching ? 'Searching…' : 'Search'}
 		</Button>
-		<Button variant="outline" onclick={() => { query = ''; void loadPage(0); }}>Clear</Button>
+		<Button
+			variant="outline"
+			onclick={() => {
+				query = '';
+				void loadPage(0);
+			}}>Clear</Button
+		>
 	</form>
 
-	<StatePanel {loading} {error} empty={memories.length === 0} emptyTitle="No memories found" onRetry={() => void loadPage(offset)}>
+	<StatePanel
+		{loading}
+		{error}
+		empty={memories.length === 0}
+		emptyTitle="No memories found"
+		onRetry={() => void loadPage(offset)}
+	>
 		<div class="grid min-h-[34rem] gap-4 lg:grid-cols-[minmax(18rem,28rem)_1fr]">
 			<div class="border-border/70 bg-card/30 max-h-[40rem] overflow-auto rounded-lg border">
 				{#each memories as memory (memory.id)}
 					<button
 						type="button"
-						class="hover:bg-muted/40 flex w-full flex-col gap-2 border-b border-border/40 px-3 py-3 text-left {selected?.id === memory.id
+						class="hover:bg-muted/40 flex w-full flex-col gap-2 border-b border-border/40 px-3 py-3 text-left {selected?.id ===
+						memory.id
 							? 'bg-primary/10 text-primary'
 							: ''}"
 						onclick={() => void selectMemory(memory)}
@@ -157,7 +204,9 @@
 								<div class="grid gap-3 text-sm">
 									<div class="rounded-lg border border-border/70 p-3">
 										<p class="text-muted-foreground text-xs">Source file</p>
-										<p class="mt-1 font-mono">{lineage.vaultFile?.path ?? 'No linked vault file'}</p>
+										<p class="mt-1 font-mono">
+											{lineage.vaultFile?.path ?? 'No linked vault file'}
+										</p>
 									</div>
 									<div class="rounded-lg border border-border/70 p-3">
 										<p class="text-muted-foreground text-xs">Ancestors</p>
