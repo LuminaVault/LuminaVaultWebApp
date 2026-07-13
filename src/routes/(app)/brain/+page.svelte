@@ -403,6 +403,10 @@
 						<button class="explain" type="button" onclick={() => explain(edge)}>
 							{edge.predicate.replaceAll('_', ' ')} · {Math.round(edge.confidence * 100)}%
 						</button>
+						{#if edge.rationale}<p>{edge.rationale}</p>{/if}
+						{#if edge.counterEvidence}
+							<small class="counter-evidence">△ {edge.counterEvidence}</small>
+						{/if}
 						<div>
 							<button type="button" onclick={() => review(edge, 'confirm')}>Confirm</button>
 							<button type="button" onclick={() => review(edge, 'dismiss')}>Dismiss</button>
@@ -568,6 +572,16 @@
 	.suggestion .explain {
 		text-align: left;
 		color: #67e8f9;
+	}
+	.suggestion p,
+	.suggestion .counter-evidence {
+		margin: 0;
+		font-size: 0.75rem;
+		line-height: 1.4;
+		color: rgb(203 213 225 / 0.78);
+	}
+	.suggestion .counter-evidence {
+		color: #fbbf24;
 	}
 	.workbench-error {
 		margin: 0;
