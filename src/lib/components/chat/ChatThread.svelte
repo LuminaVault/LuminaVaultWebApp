@@ -8,8 +8,8 @@
 
 	let {
 		vm,
-		emptyHeadline = 'What would you like to explore today?',
-		emptySupporting = 'Ask anything. Lumina pulls from your vault and recent learnings.',
+		emptyHeadline = 'Your brain is listening.',
+		emptySupporting = 'Ask anything you have ever captured — recall pulls from your vault with sources.',
 		suggestions = [] as string[]
 	}: {
 		vm: ChatViewModel;

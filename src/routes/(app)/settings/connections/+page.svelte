@@ -6,6 +6,7 @@
 	import {
 		connectionHealthClass,
 		connectionHealthLabel,
+		connectionHealthTone,
 		type ConnectionSummaryDTO
 	} from '$lib/settings/types';
 	import { ArrowLeft, RefreshCcw } from '@lucide/svelte';
@@ -42,7 +43,8 @@
 		</Button>
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<h1 class="text-2xl font-semibold tracking-tight">Connections</h1>
+				<p class="lv-kicker mb-2">Vault / Connections</p>
+				<h1 class="lv-display text-2xl font-semibold tracking-tight">Connections</h1>
 				<p class="text-muted-foreground mt-1 text-sm">All account, provider, gateway, and server links.</p>
 			</div>
 			<Button variant="outline" size="sm" class="gap-2" disabled={vm.isTesting} onclick={() => void vm.testAll()}>
@@ -61,7 +63,7 @@
 					{@const href = hrefFor(connection)}
 					{#if href}
 						<a href={href} class="flex items-start gap-3 py-3 transition-colors hover:text-primary">
-							<span class="mt-1 size-2.5 rounded-full {connectionHealthClass(connection.health)}"></span>
+							<span class="lv-status-lumen mt-1 {connectionHealthTone(connection.health)}"></span>
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center justify-between gap-3">
 									<p class="truncate text-sm font-medium">{connection.title}</p>
@@ -79,7 +81,7 @@
 						</a>
 					{:else}
 						<div class="flex items-start gap-3 py-3">
-							<span class="mt-1 size-2.5 rounded-full {connectionHealthClass(connection.health)}"></span>
+							<span class="lv-status-lumen mt-1 {connectionHealthTone(connection.health)}"></span>
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center justify-between gap-3">
 									<p class="truncate text-sm font-medium">{connection.title}</p>

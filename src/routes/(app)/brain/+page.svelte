@@ -402,6 +402,7 @@
 	<div class="brain-canvas" bind:this={container}></div>
 
 	<div class="brain-hud">
+		<span class="lv-kicker">Constellation / Live</span>
 		<span class="brain-title">{graphMode === 'knowledge' ? 'Reasoning Graph' : 'Your Brain'}</span>
 		{#if nodeCount > 0}<span class="brain-sub"
 				>{nodeCount} nodes · drag to orbit · {graphMode === 'knowledge'

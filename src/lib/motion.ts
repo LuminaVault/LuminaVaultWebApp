@@ -15,7 +15,11 @@ export const MOTION = {
 	fast: 120,
 	base: 220,
 	slow: 380,
-	staggerStep: 55
+	staggerStep: 55,
+	/** Ambient aurora/constellation drift loop (ms). Matches --lv-motion-drift. */
+	drift: 28000,
+	/** Capture-lifecycle node pulse (ms). Matches --lv-motion-pulse. */
+	pulse: 2400
 } as const;
 
 /** Respect OS setting centrally. Use in transition params. */
