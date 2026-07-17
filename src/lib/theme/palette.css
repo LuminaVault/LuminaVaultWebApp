@@ -23,6 +23,14 @@
 	--lv-motion-base: 220ms;
 	--lv-motion-slow: 380ms;
 	--lv-motion-stagger: 55ms;
+	--lv-motion-drift: 28s;
+	--lv-motion-pulse: 2.4s;
+	--lv-ease-lumen: cubic-bezier(0.2, 0, 0, 1);
+
+	/* Motif-kit tokens (constellation dots, starfield, seams) */
+	--lv-node-dot: rgb(0 212 255 / 0.14);
+	--lv-star: rgb(255 255 255 / 0.5);
+	--lv-seam-hot: rgb(245 158 11 / 0.35);
 
 	/* Distinctive typography — vault / luminous knowledge character.
 	   Headings lean refined serif (bookish, archival) rather than generic Inter/sans.
@@ -34,6 +42,7 @@
 	--lv-font-body:
 		ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue',
 		Arial, sans-serif;
+	--lv-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Menlo, monospace;
 
 	/* shadcn semantic tokens mapped to Lumina palette */
 	--background: var(--lv-background-base);
@@ -79,6 +88,9 @@
 	--lv-text-primary: #0a1020;
 	--lv-text-secondary: #4e586b;
 	--lv-grid-line: rgb(10 16 32 / 0.025);
+	--lv-node-dot: rgb(0 111 134 / 0.16);
+	--lv-star: transparent; /* starfield is a dark-mode-only motif */
+	--lv-seam-hot: rgb(138 82 0 / 0.3);
 
 	--background: var(--lv-background-base);
 	--foreground: var(--lv-text-primary);
@@ -188,12 +200,190 @@
 	}
 }
 
+/* Pair with .lv-aurora-bg (the drift animates its background layers).
+   Applied alone it does nothing — it only animates background-position. */
 .lv-aurora-animated {
-	background-image: inherit;
-	animation: lv-aurora-drift 28s ease-in-out infinite;
+	animation: lv-aurora-drift var(--lv-motion-drift) ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
 	.lv-aurora-animated {
 		animation: none;
+	}
+}
+
+/* ---------------------------------------------------------------------------
+   Motif kit — the LuminaVault identity layer.
+   Small, domain-named utilities reused everywhere. All values flow from the
+   --lv-* tokens above so light mode and future themes inherit automatically.
+--------------------------------------------------------------------------- */
+
+/* Kicker — the signature microcopy treatment. Mono, tracked-out small caps
+   with a leading amber tick. Use for section eyebrows and system labels:
+   "VAULT / CONNECTIONS", "RECALL / READY", "1,204 LUMENS". */
+.lv-kicker {
+	font-family: var(--lv-font-mono);
+	font-size: 0.6875rem;
+	font-weight: 600;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--lv-primary);
+}
+.lv-kicker::before {
+	content: '';
+	display: inline-block;
+	width: 1.25ch;
+	height: 1px;
+	background: var(--lv-accent);
+	vertical-align: middle;
+	margin-right: 0.75ch;
+}
+
+/* Constellation — product-true dot grid echoing the brain graph. */
+.lv-constellation {
+	background-image: radial-gradient(circle at 1px 1px, var(--lv-node-dot) 1px, transparent 1.6px);
+	background-size: 34px 34px;
+}
+
+/* Glass card — web counterpart of iOS lvGlassCard. */
+.lv-glass-card {
+	background: var(--lv-surface);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	border: 1px solid var(--lv-surface-stroke);
+	border-radius: calc(var(--radius) + 6px);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.06),
+		0 8px 28px -12px rgb(0 0 0 / 0.5);
+}
+
+/* Vault seam — hairline divider that warms at its center. Replaces divide-y
+   on featured lists. Use on an <hr> or a dedicated element. */
+.lv-vault-seam {
+	height: 1px;
+	border: 0;
+	background: linear-gradient(
+		90deg,
+		transparent,
+		var(--lv-surface-stroke) 18%,
+		var(--lv-seam-hot) 50%,
+		var(--lv-surface-stroke) 82%,
+		transparent
+	);
+}
+
+/* Sigil frame — "sealed card" corner ticks for integration/gateway/skill
+   cards. Needs position context; the class provides it. */
+.lv-sigil-frame {
+	position: relative;
+	border: 1px solid var(--lv-surface-stroke);
+	border-radius: calc(var(--radius) + 2px);
+}
+.lv-sigil-frame::before,
+.lv-sigil-frame::after {
+	content: '';
+	position: absolute;
+	width: 0.625rem;
+	height: 0.625rem;
+	border-color: var(--lv-glow-primary);
+	border-style: solid;
+	opacity: 0.45;
+	pointer-events: none;
+}
+.lv-sigil-frame::before {
+	top: -1px;
+	left: -1px;
+	border-width: 1.5px 0 0 1.5px;
+	border-top-left-radius: calc(var(--radius) + 2px);
+}
+.lv-sigil-frame::after {
+	bottom: -1px;
+	right: -1px;
+	border-width: 0 1.5px 1.5px 0;
+	border-bottom-right-radius: calc(var(--radius) + 2px);
+}
+
+/* Lumen ring — headline/premium CTA halo (web lvAuroraGoldRing). Reserve for
+   ONE element per view; amber stays a premium signal. */
+.lv-lumen-ring {
+	border: 1.5px solid transparent;
+	background:
+		linear-gradient(var(--lv-background-base), var(--lv-background-base)) padding-box,
+		linear-gradient(120deg, var(--lv-accent), var(--lv-primary)) border-box;
+	box-shadow:
+		0 0 12px rgb(245 158 11 / 0.4),
+		0 0 28px rgb(0 212 255 / 0.18);
+}
+
+/* Status lumen — connection status as a glowing constellation node. Color via
+   text color utilities (e.g. text-primary, text-destructive). */
+.lv-status-lumen {
+	display: inline-block;
+	width: 0.625rem;
+	height: 0.625rem;
+	border-radius: 9999px;
+	background: currentColor;
+	box-shadow:
+		0 0 8px currentColor,
+		0 0 2px currentColor;
+}
+
+/* Starfield — dark-only ambient layer for hero surfaces. --lv-star is
+   transparent in light mode, so this vanishes there by design. */
+.lv-starfield {
+	background-image:
+		radial-gradient(1px 1px at 25% 15%, var(--lv-star), transparent),
+		radial-gradient(1px 1px at 60% 70%, var(--lv-star), transparent),
+		radial-gradient(1.5px 1.5px at 80% 30%, var(--lv-star), transparent),
+		radial-gradient(1px 1px at 40% 90%, var(--lv-star), transparent),
+		radial-gradient(1px 1px at 10% 55%, var(--lv-star), transparent);
+	background-size:
+		220px 220px,
+		260px 260px,
+		320px 320px,
+		240px 240px,
+		280px 280px;
+}
+
+/* Node pulse — product-true capture lifecycle: bright cyan pulse settling to
+   a steady glow (capture -> embed -> recalled). */
+@keyframes lv-node-pulse {
+	0% {
+		box-shadow: 0 0 0 0 rgb(0 212 255 / 0.5);
+	}
+	60% {
+		box-shadow: 0 0 12px 6px rgb(0 212 255 / 0.12);
+	}
+	100% {
+		box-shadow: 0 0 6px 1px rgb(245 158 11 / 0.25);
+	}
+}
+.lv-node-pulse {
+	animation: lv-node-pulse var(--lv-motion-pulse) var(--lv-ease-lumen) 1 both;
+}
+
+/* Draw-in — SVG stroke reveal for constellation edges. Set stroke-dasharray
+   to path length (or a safe upper bound) on the path itself. */
+@keyframes lv-draw-in {
+	from {
+		stroke-dashoffset: var(--lv-draw-length, 600);
+	}
+	to {
+		stroke-dashoffset: 0;
+	}
+}
+.lv-draw-in {
+	stroke-dasharray: var(--lv-draw-length, 600);
+	animation: lv-draw-in 900ms var(--lv-ease-lumen) both;
+	animation-delay: calc(var(--i, 0) * var(--lv-motion-stagger));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lv-node-pulse,
+	.lv-draw-in {
+		animation: none;
+	}
+	.lv-draw-in {
+		stroke-dasharray: none;
+		stroke-dashoffset: 0;
 	}
 }

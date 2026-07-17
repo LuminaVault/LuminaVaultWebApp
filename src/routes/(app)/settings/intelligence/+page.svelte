@@ -34,7 +34,8 @@
 			Settings
 		</Button>
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight">Intelligence</h1>
+			<p class="lv-kicker mb-2">Your keys / Your models</p>
+			<h1 class="lv-display text-2xl font-semibold tracking-tight">Intelligence</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
 				Choose managed LuminaVault brain or BYOK routing.
 			</p>

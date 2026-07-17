@@ -21,7 +21,8 @@
 		</Button>
 		<div class="flex flex-wrap items-end justify-between gap-3">
 			<div>
-				<h1 class="text-2xl font-semibold tracking-tight">Messaging Gateways</h1>
+				<p class="lv-kicker mb-2">Gateways / Everywhere you talk</p>
+				<h1 class="lv-display text-2xl font-semibold tracking-tight">Messaging Gateways</h1>
 				<p class="text-muted-foreground mt-1 text-sm">
 					Telegram, Discord, Slack, WhatsApp, and more.
 				</p>
@@ -38,15 +39,22 @@
 		<SettingsSection title="Status">
 			<div class="grid grid-cols-4 gap-2 text-center text-sm">
 				<div>
-					<p class="text-lg font-semibold text-green-300">{vm.summary.verified}</p>
+					<p class="flex items-center justify-center gap-2 text-lg font-semibold text-primary">
+						<span class="lv-status-lumen scale-75" aria-hidden="true"></span>{vm.summary.verified}
+					</p>
 					<p class="text-muted-foreground text-xs">Verified</p>
 				</div>
 				<div>
-					<p class="text-lg font-semibold text-blue-300">{vm.summary.configured}</p>
+					<p class="flex items-center justify-center gap-2 text-lg font-semibold">
+						<span class="lv-status-lumen text-muted-foreground scale-75" aria-hidden="true"
+						></span>{vm.summary.configured}
+					</p>
 					<p class="text-muted-foreground text-xs">Configured</p>
 				</div>
 				<div>
-					<p class="text-lg font-semibold text-red-300">{vm.summary.errored}</p>
+					<p class="flex items-center justify-center gap-2 text-lg font-semibold text-destructive">
+						<span class="lv-status-lumen scale-75" aria-hidden="true"></span>{vm.summary.errored}
+					</p>
 					<p class="text-muted-foreground text-xs">Error</p>
 				</div>
 				<div>
@@ -62,7 +70,7 @@
 					href={entry.id === 'whatsapp' && entry.pairingKind === 'whatsappQR'
 						? '/settings/gateways/whatsapp'
 						: `/settings/gateways/${entry.id}`}
-					class="border-border/70 bg-card/40 hover:border-primary/30 flex items-center gap-3 rounded-xl border px-4 py-3 transition-colors"
+					class="lv-sigil-frame bg-card/40 hover:border-primary/30 flex items-center gap-3 px-4 py-3 transition-colors"
 				>
 					<div class="min-w-0 flex-1">
 						<p class="font-medium">{entry.displayName}</p>

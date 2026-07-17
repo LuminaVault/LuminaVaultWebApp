@@ -1,0 +1,42 @@
+<script lang="ts">
+	import { BRAND, KICKERS } from '$lib/brand/copy';
+
+	const year = new Date().getFullYear();
+</script>
+
+<section class="relative overflow-hidden text-center">
+	<div class="lv-starfield pointer-events-none absolute inset-0" aria-hidden="true"></div>
+	<div class="relative mx-auto max-w-3xl px-4 py-24 sm:px-6">
+		<p class="lv-kicker">{KICKERS.cta}</p>
+		<h2 class="lv-display mt-5 text-3xl font-semibold text-balance sm:text-5xl">
+			Start sealing lumens tonight.
+		</h2>
+		<p class="mt-5 text-muted-foreground">
+			Free to start. Your vault, your keys, your infra — from the first capture.
+		</p>
+		<a
+			href="/login"
+			class="lv-lumen-ring mt-9 inline-block rounded-full px-8 py-3.5 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5"
+		>
+			Open your vault
+		</a>
+	</div>
+</section>
+
+<footer class="pb-10">
+	<hr class="lv-vault-seam mx-auto max-w-6xl" />
+	<div
+		class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 pt-8 sm:flex-row sm:px-6"
+	>
+		<div class="flex items-center gap-2.5">
+			<img src="/brand/winged-scroll-vault.webp" alt="" class="h-5 w-5" />
+			<span class="text-sm text-muted-foreground">{BRAND.name} — {BRAND.motto}</span>
+		</div>
+		<div class="flex items-center gap-6">
+			<a href="/login" class="text-sm text-muted-foreground transition-colors hover:text-foreground">
+				Sign in
+			</a>
+			<span class="text-sm text-muted-foreground">© {year}</span>
+		</div>
+	</div>
+</footer>

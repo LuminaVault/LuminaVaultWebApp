@@ -1,0 +1,66 @@
+/**
+ * LuminaVault domain language — single source for brand copy and the
+ * terminology glossary. Route new marketing/empty-state strings through here
+ * so a later Paraglide (i18n) migration touches one file.
+ *
+ * Glossary (apply in eyebrows, empty states, onboarding — never nav labels):
+ * - Vault: the encrypted store ("Unseal your vault")
+ * - Lumen: one captured memory fragment / graph node ("1,204 lumens")
+ * - Recall: retrieval/search ("Recall anything")
+ * - Constellation: the brain graph / connected knowledge
+ * - Gateway: a messaging bridge (WhatsApp, Telegram, Matrix, ...)
+ * - Keys: BYOK provider credentials ("Your keys, your models")
+ */
+
+export const BRAND = {
+	name: 'LuminaVault',
+	motto: 'Infra brain for AI agents',
+	tagline: 'A vault that remembers. Agents that act.',
+	subline:
+		'LuminaVault is the infrastructure layer between your knowledge and your agents — capture anything, recall it anywhere, and let your AI act on it.'
+} as const;
+
+export const KICKERS = {
+	hero: 'Infra brain / for AI agents',
+	pipeline: 'Capture / Recall / Act',
+	gateways: 'Gateways / Everywhere you talk',
+	constellation: 'Constellation / Live',
+	skills: 'Skills / Teach your brain',
+	byo: 'Your keys / Your infra',
+	connections: 'Vault / Connections',
+	cta: 'The vault is open'
+} as const;
+
+export const LANDING = {
+	pipeline: [
+		{
+			title: 'Capture',
+			body: 'Text, links, photos, voice — from the app, the share sheet, or any chat gateway. Every fragment is sealed into your vault as a lumen.'
+		},
+		{
+			title: 'Recall',
+			body: 'Lumens are embedded and linked into your constellation. Ask in plain language; your brain answers with sources.'
+		},
+		{
+			title: 'Act',
+			body: 'Hermes agents work on top of your vault — reminders, jobs, insights, and skills that run on schedule or on demand.'
+		}
+	],
+	gateways: ['WhatsApp', 'Telegram', 'Matrix', 'Slack', 'Discord', 'ntfy', 'Mattermost', 'Email'],
+	providers: [
+		'Anthropic',
+		'OpenAI',
+		'Gemini',
+		'xAI',
+		'NVIDIA',
+		'Nous',
+		'OpenRouter',
+		'Ollama'
+	]
+} as const;
+
+export const EMPTY_STATES = {
+	chat: 'Your brain is listening. Ask anything you have ever captured.',
+	vault: 'Seal your first lumen — capture a note, a link, or a photo.',
+	connections: 'Nothing linked yet. Open a gateway and your agents follow you everywhere.'
+} as const;

@@ -1,0 +1,34 @@
+<script lang="ts">
+	import { KICKERS } from '$lib/brand/copy';
+</script>
+
+<section id="brain" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
+	<div class="grid items-center gap-12 lg:grid-cols-2">
+		<div class="lv-glass-card overflow-hidden p-2">
+			<img
+				src="/brand/neural-network.webp"
+				alt="The constellation view — captured memories rendered as a connected 3D graph"
+				class="w-full rounded-lg"
+				loading="lazy"
+			/>
+		</div>
+		<div>
+			<p class="lv-kicker">{KICKERS.constellation}</p>
+			<h2 class="lv-display mt-4 text-3xl font-semibold text-balance sm:text-4xl">
+				Every lumen becomes a node you can fly through.
+			</h2>
+			<p class="mt-5 max-w-xl leading-relaxed text-muted-foreground">
+				The constellation is your vault made visible: memories, notes, and links arranged by what
+				they mean, not where you filed them. Open a node to read its source, follow an edge to see
+				why two thoughts touch.
+			</p>
+			<p class="mt-4 max-w-xl leading-relaxed text-muted-foreground">
+				On iPhone it renders in RealityKit; on the web it is a live 3D graph. Same brain, every
+				screen.
+			</p>
+			<a href="/login" class="lv-kicker mt-8 inline-block transition-opacity hover:opacity-70">
+				Open the constellation
+			</a>
+		</div>
+	</div>
+</section>
