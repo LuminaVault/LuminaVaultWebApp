@@ -706,6 +706,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workflows/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowValidate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/limits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowLimits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workflows/{id}/webhook/rotate": {
         parameters: {
             query?: never;
@@ -770,6 +802,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workflows/runs/{runID}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowRunGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/runs/{runID}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowRunEvents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/runs/{runID}/events/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowRunEventsStream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workflows/runs/{runID}/cancel": {
         parameters: {
             query?: never;
@@ -780,6 +860,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["workflowRunCancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/runs/{runID}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowRunRetry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/runs/{runID}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowRunResume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowVersionsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflows/{id}/versions/{version}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowVersionRestore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflow-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["workflowTemplatesList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflow-templates/{templateID}/instantiate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowTemplateInstantiate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/workflow-templates/{templateID}/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["workflowTemplateRun"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5310,7 +5502,7 @@ export interface components {
         /** @enum {string} */
         WorkflowNodeKind: "trigger" | "llm" | "skill" | "memorySearch" | "memoryWrite" | "template" | "condition" | "approval" | "parallel" | "forEach" | "whileLoop" | "output";
         /** @enum {string} */
-        WorkflowRunStatus: "queued" | "running" | "waitingForApproval" | "succeeded" | "failed" | "cancelled" | "timedOut";
+        WorkflowRunStatus: "queued" | "running" | "waitingForApproval" | "paused" | "succeeded" | "failed" | "cancelled" | "timedOut";
         /** @enum {string} */
         WorkflowNodeRunStatus: "pending" | "running" | "waitingForApproval" | "succeeded" | "failed" | "skipped" | "cancelled";
         StringMap: {
@@ -5338,6 +5530,8 @@ export interface components {
             targetPort: string;
         };
         WorkflowDefinitionDTO: {
+            /** @default 1 */
+            schemaVersion: number;
             trigger: components["schemas"]["WorkflowTriggerKind"];
             triggerConfiguration: components["schemas"]["StringMap"];
             nodes: components["schemas"]["WorkflowNodeDTO"][];
@@ -5400,6 +5594,12 @@ export interface components {
             endedAt?: string;
             outputPreview?: string;
             error?: string;
+            provider?: string;
+            model?: string;
+            tokensIn?: number;
+            tokensOut?: number;
+            /** Format: int64 */
+            managedCostUsdMicros?: number;
         };
         WorkflowRunDTO: {
             /** Format: uuid */
@@ -5417,6 +5617,11 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             error?: string;
+            pauseReason?: components["schemas"]["WorkflowPauseReason"];
+            /** Format: int64 */
+            managedSpendUsdMicros?: number;
+            /** Format: int64 */
+            managedSpendLimitUsdMicros?: number;
             nodeRuns: components["schemas"]["WorkflowNodeRunDTO"][];
         };
         WorkflowRunsResponse: {
@@ -5445,6 +5650,85 @@ export interface components {
         WorkflowApprovalDecisionRequest: {
             approved: boolean;
             note?: string;
+            memoryIDs?: string[];
+        };
+        /** @enum {string} */
+        WorkflowPauseReason: "runSpendLimit" | "dailySpendLimit" | "monthlySpendLimit" | "globalSpendLimit" | "providerUnavailable";
+        /** @enum {string} */
+        WorkflowRunEventKind: "runQueued" | "runStarted" | "nodeStarted" | "nodeOutput" | "nodeCompleted" | "approvalRequired" | "runPaused" | "runCompleted" | "runFailed" | "runCancelled";
+        WorkflowRunEventDTO: {
+            /** Format: int64 */
+            id: number;
+            /** Format: uuid */
+            runID: string;
+            kind: components["schemas"]["WorkflowRunEventKind"];
+            /** Format: uuid */
+            nodeID?: string;
+            message?: string;
+            data: components["schemas"]["StringMap"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        WorkflowRunEventsResponse: {
+            events: components["schemas"]["WorkflowRunEventDTO"][];
+        };
+        WorkflowVersionDTO: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            workflowID: string;
+            version: number;
+            definition: components["schemas"]["WorkflowDefinitionDTO"];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        WorkflowVersionsResponse: {
+            versions: components["schemas"]["WorkflowVersionDTO"][];
+        };
+        WorkflowValidationIssueDTO: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            message: string;
+            /** Format: uuid */
+            nodeID?: string;
+        };
+        WorkflowValidationResponse: {
+            valid: boolean;
+            issues: components["schemas"]["WorkflowValidationIssueDTO"][];
+        };
+        WorkflowTemplateDTO: {
+            id: string;
+            name: string;
+            descriptionText: string;
+            category: string;
+            definition: components["schemas"]["WorkflowDefinitionDTO"];
+        };
+        WorkflowTemplatesResponse: {
+            templates: components["schemas"]["WorkflowTemplateDTO"][];
+        };
+        WorkflowTemplateInstantiateRequest: {
+            name?: string;
+        };
+        WorkflowLimitsDTO: {
+            /** @enum {string} */
+            tier: "trial" | "pro" | "ultimate" | "lapsed" | "archived";
+            canAuthor: boolean;
+            activeRuns: number;
+            activeRunLimit: number;
+            minimumScheduleMinutes: number;
+            /** Format: int64 */
+            perRunLimitUsdMicros: number;
+            /** Format: int64 */
+            dailyLimitUsdMicros: number;
+            /** Format: int64 */
+            dailySpentUsdMicros: number;
+            /** Format: int64 */
+            monthlyLimitUsdMicros: number;
+            /** Format: int64 */
+            monthlySpentUsdMicros: number;
+            managedInferenceAvailable: boolean;
+            freeFallbackActive: boolean;
         };
         WorkflowWebhookCredentialDTO: {
             /** Format: uuid */
@@ -6229,7 +6513,7 @@ export interface components {
         /** @enum {string} */
         RouterTaskType: "general" | "reasoning" | "coding" | "search" | "summarization" | "extraction" | "creative" | "automation";
         /** @enum {string} */
-        RouterSurface: "chat" | "query" | "knowledgeCompile" | "job" | "skill" | "memo" | "system";
+        RouterSurface: "chat" | "query" | "knowledgeCompile" | "job" | "workflow" | "skill" | "memo" | "system";
         /** @enum {string} */
         RouterActionKind: "sequential" | "ensemble";
         /** @enum {string} */
@@ -6410,7 +6694,7 @@ export interface components {
             defaultProfileID: string;
         };
         /** @enum {string} */
-        RouterBindingScope: "user" | "space" | "job";
+        RouterBindingScope: "user" | "space" | "job" | "workflow";
         RouterBindingDTO: {
             /** Format: uuid */
             id: string;
@@ -9164,6 +9448,50 @@ export interface operations {
             };
         };
     };
+    workflowValidate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowDefinitionDTO"];
+            };
+        };
+        responses: {
+            /** @description Validation result. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowValidationResponse"];
+                };
+            };
+        };
+    };
+    workflowLimits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Tier capacity and managed-inference allowance. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowLimitsDTO"];
+                };
+            };
+        };
+    };
     workflowWebhookRotate: {
         parameters: {
             query?: never;
@@ -9293,6 +9621,78 @@ export interface operations {
             };
         };
     };
+    workflowRunGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Run detail. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRunDTO"];
+                };
+            };
+        };
+    };
+    workflowRunEvents: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: never;
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Persisted replayable run events. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRunEventsResponse"];
+                };
+            };
+        };
+    };
+    workflowRunEventsStream: {
+        parameters: {
+            query?: {
+                after?: number;
+            };
+            header?: {
+                "Last-Event-ID"?: number;
+            };
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Replay followed by live Server-Sent Events. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+        };
+    };
     workflowRunCancel: {
         parameters: {
             query?: never;
@@ -9317,6 +9717,167 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    workflowRunRetry: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description New queued run. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRunDTO"];
+                };
+            };
+        };
+    };
+    workflowRunResume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                runID: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Paused run re-queued. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRunDTO"];
+                };
+            };
+        };
+    };
+    workflowVersionsList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Immutable published versions. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowVersionsResponse"];
+                };
+            };
+        };
+    };
+    workflowVersionRestore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Version copied into a new draft revision. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailDTO"];
+                };
+            };
+        };
+    };
+    workflowTemplatesList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Curated first-party templates. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowTemplatesResponse"];
+                };
+            };
+        };
+    };
+    workflowTemplateInstantiate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowTemplateInstantiateRequest"];
+            };
+        };
+        responses: {
+            /** @description Workflow draft created from template. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailDTO"];
+                };
+            };
+        };
+    };
+    workflowTemplateRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                templateID: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Template instantiated, published, and queued. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowRunDTO"];
+                };
             };
         };
     };

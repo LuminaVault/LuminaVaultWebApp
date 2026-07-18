@@ -22,6 +22,7 @@ export type WorkflowRunStatus =
 	| 'queued'
 	| 'running'
 	| 'waitingForApproval'
+	| 'paused'
 	| 'succeeded'
 	| 'failed'
 	| 'cancelled'
@@ -43,6 +44,7 @@ export interface WorkflowEdgeDTO {
 	targetPort: string;
 }
 export interface WorkflowDefinitionDTO {
+	schemaVersion: number;
 	trigger: WorkflowTriggerKind;
 	triggerConfiguration: Record<string, string>;
 	nodes: WorkflowNodeDTO[];
@@ -75,7 +77,44 @@ export interface WorkflowRunDTO {
 	status: WorkflowRunStatus;
 	trigger: WorkflowTriggerKind;
 	createdAt: string;
+	startedAt?: string;
+	endedAt?: string;
 	error?: string;
+	pauseReason?: WorkflowPauseReason;
+	managedSpendUsdMicros?: number;
+	managedSpendLimitUsdMicros?: number;
+	nodeRuns: WorkflowNodeRunDTO[];
+}
+
+export type WorkflowNodeRunStatus =
+	| 'pending'
+	| 'running'
+	| 'waitingForApproval'
+	| 'succeeded'
+	| 'failed'
+	| 'skipped'
+	| 'cancelled';
+export type WorkflowPauseReason =
+	| 'runSpendLimit'
+	| 'dailySpendLimit'
+	| 'monthlySpendLimit'
+	| 'globalSpendLimit'
+	| 'providerUnavailable';
+export interface WorkflowNodeRunDTO {
+	id: string;
+	nodeID: string;
+	nodeName: string;
+	status: WorkflowNodeRunStatus;
+	attempt: number;
+	startedAt?: string;
+	endedAt?: string;
+	outputPreview?: string;
+	error?: string;
+	provider?: string;
+	model?: string;
+	tokensIn?: number;
+	tokensOut?: number;
+	managedCostUsdMicros?: number;
 }
 export interface WorkflowApprovalDTO {
 	id: string;
@@ -87,4 +126,59 @@ export interface WorkflowApprovalDTO {
 	message?: string;
 	expiresAt: string;
 	createdAt: string;
+}
+
+export type WorkflowRunEventKind =
+	| 'runQueued'
+	| 'runStarted'
+	| 'nodeStarted'
+	| 'nodeOutput'
+	| 'nodeCompleted'
+	| 'approvalRequired'
+	| 'runPaused'
+	| 'runCompleted'
+	| 'runFailed'
+	| 'runCancelled';
+export interface WorkflowRunEventDTO {
+	id: number;
+	runID: string;
+	kind: WorkflowRunEventKind;
+	nodeID?: string;
+	message?: string;
+	data: Record<string, string>;
+	createdAt: string;
+}
+export interface WorkflowVersionDTO {
+	id: string;
+	workflowID: string;
+	version: number;
+	definition: WorkflowDefinitionDTO;
+	createdAt: string;
+}
+export interface WorkflowValidationIssueDTO {
+	id: string;
+	code: string;
+	message: string;
+	nodeID?: string;
+}
+export interface WorkflowTemplateDTO {
+	id: string;
+	name: string;
+	descriptionText: string;
+	category: string;
+	definition: WorkflowDefinitionDTO;
+}
+export interface WorkflowLimitsDTO {
+	tier: 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
+	canAuthor: boolean;
+	activeRuns: number;
+	activeRunLimit: number;
+	minimumScheduleMinutes: number;
+	perRunLimitUsdMicros: number;
+	dailyLimitUsdMicros: number;
+	dailySpentUsdMicros: number;
+	monthlyLimitUsdMicros: number;
+	monthlySpentUsdMicros: number;
+	managedInferenceAvailable: boolean;
+	freeFallbackActive: boolean;
 }
