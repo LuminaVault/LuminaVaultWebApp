@@ -21,7 +21,7 @@
 		{ href: '/boards', label: 'Boards', icon: '/icons/tab/think.webp' },
 		{ href: '/brain', label: 'Brain', icon: '/icons/tab/brain.svg' },
 		{ href: '/chat', label: 'Chats', icon: '/icons/tab/think.webp' },
-		{ href: '/workflows', label: 'Workflows', icon: '/icons/tab/settings.webp' },
+		{ href: '/studio', label: 'Studio', icon: '/icons/tab/settings.webp' },
 		{ href: '/marketplace', label: 'Marketplace', icon: '/icons/tab/settings.webp' },
 		{ href: '/router', label: 'Router', icon: '/icons/tab/brain.svg' },
 		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp' }

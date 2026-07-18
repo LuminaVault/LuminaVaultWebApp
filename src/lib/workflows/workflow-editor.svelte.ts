@@ -3,6 +3,9 @@ import type {
 	WorkflowDefinitionDTO,
 	WorkflowDetailDTO,
 	WorkflowNodeKind,
+	WorkflowRunDTO,
+	WorkflowValidationIssueDTO,
+	WorkflowVersionDTO,
 	WorkflowWebhookCredentialDTO
 } from './types';
 
@@ -12,6 +15,8 @@ export class WorkflowEditor {
 	loading = $state(false);
 	saving = $state(false);
 	error = $state<string | null>(null);
+	validationIssues = $state<WorkflowValidationIssueDTO[]>([]);
+	versions = $state<WorkflowVersionDTO[]>([]);
 
 	constructor(readonly id: string) {}
 	get selectedNode() {
@@ -73,11 +78,32 @@ export class WorkflowEditor {
 		await this.save();
 		this.detail = await session.api.request(`/v1/workflows/${this.id}/publish`, { method: 'POST' });
 	}
-	async run() {
-		await session.api.request(`/v1/workflows/${this.id}/runs`, {
+	async run(): Promise<WorkflowRunDTO> {
+		return session.api.request<WorkflowRunDTO>(`/v1/workflows/${this.id}/runs`, {
 			method: 'POST',
 			body: { input: {} }
 		});
+	}
+	async validate() {
+		if (!this.detail) return false;
+		const result = await session.api.request<{
+			valid: boolean;
+			issues: WorkflowValidationIssueDTO[];
+		}>('/v1/workflows/validate', { method: 'POST', body: this.detail.definition });
+		this.validationIssues = result.issues;
+		return result.valid;
+	}
+	async loadVersions() {
+		const response = await session.api.request<{ versions: WorkflowVersionDTO[] }>(
+			`/v1/workflows/${this.id}/versions`
+		);
+		this.versions = response.versions;
+	}
+	async restore(version: number) {
+		this.detail = await session.api.request<WorkflowDetailDTO>(
+			`/v1/workflows/${this.id}/versions/${version}/restore`,
+			{ method: 'POST' }
+		);
 	}
 	async rotateWebhook() {
 		return session.api.request<WorkflowWebhookCredentialDTO>(

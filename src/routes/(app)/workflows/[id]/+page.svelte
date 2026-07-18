@@ -1,11 +1,13 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import WorkflowCanvas from '$lib/components/workflows/WorkflowCanvas.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
+	import { session } from '$lib/stores/session.svelte';
 	import { labels, WorkflowEditor } from '$lib/workflows/workflow-editor.svelte';
-	import type { WorkflowNodeKind } from '$lib/workflows/types';
+	import type { WorkflowLimitsDTO, WorkflowNodeKind } from '$lib/workflows/types';
 	import { ArrowLeft, Copy, KeyRound, Play, Save, Send, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -18,13 +20,23 @@
 		'template',
 		'condition',
 		'approval',
-		'parallel',
-		'forEach',
-		'whileLoop',
 		'output'
 	];
 	let webhookCredential = $state<{ path: string; secret: string } | null>(null);
-	onMount(() => void editor.load());
+	let canAuthor = $state(false);
+	onMount(() => {
+		void editor.load();
+		void editor.loadVersions();
+		void loadAccess();
+	});
+
+	async function loadAccess() {
+		try {
+			canAuthor = (await session.api.request<WorkflowLimitsDTO>('/v1/workflows/limits')).canAuthor;
+		} catch {
+			canAuthor = false;
+		}
+	}
 
 	function connectInOrder() {
 		if (!editor.detail) return;
@@ -48,7 +60,14 @@
 	}
 	async function publish() {
 		try {
+			if (!(await editor.validate())) {
+				toast.error(
+					editor.validationIssues[0]?.message ?? 'Fix validation errors before publishing.'
+				);
+				return;
+			}
 			await editor.publish();
+			await editor.loadVersions();
 			toast.success('Workflow published.');
 		} catch {
 			toast.error('Fix validation errors before publishing.');
@@ -56,8 +75,8 @@
 	}
 	async function run() {
 		try {
-			await editor.run();
-			toast.success('Workflow queued.');
+			const queued = await editor.run();
+			await goto(`/studio/runs/${queued.id}`);
 		} catch {
 			toast.error('Publish the workflow before running it.');
 		}
@@ -82,13 +101,14 @@
 	<div class="flex min-h-[calc(100dvh-7rem)] flex-col gap-4">
 		<header class="flex flex-wrap items-center justify-between gap-3">
 			<div class="flex min-w-0 items-center gap-3">
-				<a href="/workflows" aria-label="Back to workflows" class="hover:bg-muted rounded-lg p-2"
+				<a href="/studio" aria-label="Back to Studio" class="hover:bg-muted rounded-lg p-2"
 					><ArrowLeft class="size-4" /></a
 				>
 				<div class="min-w-0">
 					<Input
 						aria-label="Workflow name"
 						class="h-9 max-w-md border-0 bg-transparent px-0 text-lg font-semibold"
+						disabled={!canAuthor}
 						value={editor.detail.workflow.name}
 						oninput={(event) =>
 							editor.detail && (editor.detail.workflow.name = event.currentTarget.value)}
@@ -102,22 +122,35 @@
 				</div>
 			</div>
 			<div class="flex gap-2">
-				<Button variant="outline" class="gap-1" onclick={() => void run()}
+				<Button variant="outline" class="gap-1" disabled={!canAuthor} onclick={() => void run()}
 					><Play class="size-4" />Run</Button
 				><Button
 					variant="outline"
 					class="gap-1"
 					onclick={() => void save()}
-					disabled={editor.saving}><Save class="size-4" />Save</Button
-				><Button class="gap-1" onclick={() => void publish()}><Send class="size-4" />Publish</Button
+					disabled={!canAuthor || editor.saving}><Save class="size-4" />Save</Button
+				><Button class="gap-1" disabled={!canAuthor} onclick={() => void publish()}
+					><Send class="size-4" />Publish</Button
 				>
 			</div>
 		</header>
+		{#if !canAuthor}
+			<p
+				class="rounded-xl border border-border bg-muted/35 px-4 py-3 text-sm text-muted-foreground"
+			>
+				This workflow is read-only on your current plan.
+			</p>
+		{/if}
 		{#if editor.detail.definition.trigger === 'webhook'}
 			<section
 				class="border-border bg-card/50 flex flex-wrap items-center gap-3 rounded-xl border p-3"
 			>
-				<Button variant="outline" class="gap-1" onclick={() => void rotateWebhook()}>
+				<Button
+					variant="outline"
+					class="gap-1"
+					disabled={!canAuthor}
+					onclick={() => void rotateWebhook()}
+				>
 					<KeyRound class="size-4" />Rotate webhook secret
 				</Button>
 				{#if webhookCredential}
@@ -137,19 +170,53 @@
 				{/if}
 			</section>
 		{/if}
+		{#if editor.validationIssues.length}
+			<section class="rounded-xl border border-destructive/35 bg-destructive/5 p-3" role="alert">
+				<p class="text-sm font-medium">This draft needs attention</p>
+				<ul class="mt-2 list-disc space-y-1 pl-5 text-xs text-muted-foreground">
+					{#each editor.validationIssues as issue (issue.id)}<li>{issue.message}</li>{/each}
+				</ul>
+			</section>
+		{/if}
 
 		<div class="grid flex-1 gap-3 lg:grid-cols-[15rem_minmax(0,1fr)_19rem]">
 			<aside class="border-border bg-card/50 rounded-2xl border p-3">
+				<label
+					class="block px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+				>
+					Trigger
+					<select
+						class="mt-2 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground"
+						disabled={!canAuthor}
+						value={editor.detail.definition.trigger}
+						onchange={(event) => {
+							if (!editor.detail) return;
+							editor.detail.definition.trigger = event.currentTarget
+								.value as typeof editor.detail.definition.trigger;
+							editor.detail.definition.triggerConfiguration = {};
+						}}
+					>
+						<option value="manual">Manual</option>
+						<option value="chat">From chat</option>
+						<option value="schedule">Schedule</option>
+						<option value="webhook">Webhook</option>
+					</select>
+				</label>
 				<h2 class="px-2 text-sm font-semibold">Node library</h2>
 				<div class="mt-3 grid gap-1">
 					{#each nodeKinds as kind}<Button
 							variant="ghost"
 							class="justify-start"
+							disabled={!canAuthor}
 							onclick={() => editor.addNode(kind)}>{labels[kind]}</Button
 						>{/each}
 				</div>
-				<Button variant="outline" size="sm" class="mt-4 w-full" onclick={connectInOrder}
-					>Connect in outline order</Button
+				<Button
+					variant="outline"
+					size="sm"
+					class="mt-4 w-full"
+					disabled={!canAuthor}
+					onclick={connectInOrder}>Connect in outline order</Button
 				>
 				<h3 class="mt-6 px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
 					Accessible outline
@@ -166,13 +233,37 @@
 							>
 						</li>{/each}
 				</ol>
+				{#if editor.versions.length}
+					<h3 class="mt-6 px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+						Published history
+					</h3>
+					<div class="mt-2 space-y-1">
+						{#each editor.versions as version (version.id)}
+							<button
+								type="button"
+								class="w-full rounded-lg px-2 py-2 text-left text-xs hover:bg-muted"
+								disabled={!canAuthor}
+								onclick={() => void editor.restore(version.version)}
+							>
+								Version {version.version} · {new Date(version.createdAt).toLocaleDateString()}
+							</button>
+						{/each}
+					</div>
+				{/if}
 			</aside>
 
-			<main class="border-border bg-card/35 min-w-0 rounded-2xl border p-2">
+			<main
+				class:pointer-events-none={!canAuthor}
+				class="border-border bg-card/35 min-w-0 rounded-2xl border p-2"
+			>
 				<WorkflowCanvas {editor} />
 			</main>
 
-			<aside class="border-border bg-card/50 rounded-2xl border p-4">
+			<aside
+				class:pointer-events-none={!canAuthor}
+				class:opacity-70={!canAuthor}
+				class="border-border bg-card/50 rounded-2xl border p-4"
+			>
 				{#if editor.selectedNode}<div class="flex items-center justify-between">
 						<h2 class="font-semibold">Configure node</h2>
 						{#if editor.selectedNode.kind !== 'trigger'}<Button
@@ -192,7 +283,41 @@
 						/></label
 					>
 					<p class="text-muted-foreground mt-2 text-xs capitalize">{editor.selectedNode.kind}</p>
-					{#if editor.selectedNode.kind === 'llm'}<label class="mt-4 block text-sm"
+					{#if editor.selectedNode.kind === 'trigger'}
+						{#if editor.detail.definition.trigger === 'schedule'}
+							<label class="mt-4 block text-sm"
+								>Cron expression<Input
+									class="mt-2"
+									placeholder="0 * * * *"
+									value={editor.detail.definition.triggerConfiguration.cron ?? ''}
+									oninput={(event) => {
+										if (editor.detail)
+											editor.detail.definition.triggerConfiguration.cron =
+												event.currentTarget.value;
+									}}
+								/></label
+							>
+							<label class="mt-3 block text-sm"
+								>Timezone<Input
+									class="mt-2"
+									placeholder="UTC"
+									value={editor.detail.definition.triggerConfiguration.timezone ?? 'UTC'}
+									oninput={(event) => {
+										if (editor.detail)
+											editor.detail.definition.triggerConfiguration.timezone =
+												event.currentTarget.value;
+									}}
+								/></label
+							>
+							<p class="mt-3 text-xs text-muted-foreground">
+								Your plan requires at least {editor.detail.workflow.publishedVersion
+									? 'the configured'
+									: 'the allowed'} schedule interval.
+							</p>
+						{:else}<p class="mt-4 text-sm text-muted-foreground">
+								This node receives the {editor.detail.definition.trigger} trigger payload.
+							</p>{/if}
+					{:else if editor.selectedNode.kind === 'llm'}<label class="mt-4 block text-sm"
 							>Prompt<textarea
 								class="border-input bg-background mt-2 min-h-32 w-full rounded-lg border p-3 text-sm"
 								value={editor.selectedNode.configuration.prompt ?? ''}
