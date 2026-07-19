@@ -12,29 +12,31 @@
 	} from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
 	import type { WorkflowEditor } from '$lib/workflows/workflow-editor.svelte';
+	import {
+		applyCanvasToWorkflowDefinition,
+		workflowCanvasSignature,
+		workflowEdgesFromDefinition,
+		workflowNodesFromDefinition
+	} from '$lib/workflows/workflow-canvas-state';
 
 	let { editor }: { editor: WorkflowEditor } = $props();
-	let loadedID = $state<string | null>(null);
+	let loadedSignature = $state<string | null>(null);
 	let nodes = $state.raw<Node[]>([]);
 	let edges = $state.raw<Edge[]>([]);
 
 	$effect(() => {
 		const detail = editor.detail;
-		if (!detail || loadedID === detail.workflow.id) return;
-		loadedID = detail.workflow.id;
-		nodes = detail.definition.nodes.map((node) => ({
-			id: node.id,
-			position: { x: node.x, y: node.y },
-			data: { label: node.name, kind: node.kind },
-			type: node.kind === 'trigger' ? 'input' : node.kind === 'output' ? 'output' : 'default'
-		}));
-		edges = detail.definition.edges.map((edge) => ({
-			id: edge.id,
-			source: edge.sourceNodeID,
-			target: edge.targetNodeID,
-			sourceHandle: edge.sourcePort === 'output' ? undefined : edge.sourcePort,
-			targetHandle: edge.targetPort === 'input' ? undefined : edge.targetPort
-		}));
+		if (!detail) {
+			loadedSignature = null;
+			nodes = [];
+			edges = [];
+			return;
+		}
+		const signature = workflowCanvasSignature(detail.definition);
+		if (loadedSignature === signature) return;
+		loadedSignature = signature;
+		nodes = workflowNodesFromDefinition(detail.definition);
+		edges = workflowEdgesFromDefinition(detail.definition);
 	});
 
 	function connect(connection: Connection) {
@@ -43,20 +45,8 @@
 	}
 	function sync() {
 		if (!editor.detail) return;
-		for (const canvasNode of nodes) {
-			const node = editor.detail.definition.nodes.find((item) => item.id === canvasNode.id);
-			if (node) {
-				node.x = canvasNode.position.x;
-				node.y = canvasNode.position.y;
-			}
-		}
-		editor.detail.definition.edges = edges.map((edge) => ({
-			id: edge.id,
-			sourceNodeID: edge.source,
-			sourcePort: edge.sourceHandle ?? 'output',
-			targetNodeID: edge.target,
-			targetPort: edge.targetHandle ?? 'input'
-		}));
+		applyCanvasToWorkflowDefinition(editor.detail.definition, nodes, edges);
+		loadedSignature = workflowCanvasSignature(editor.detail.definition);
 	}
 </script>
 
