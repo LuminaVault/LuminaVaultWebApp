@@ -12,7 +12,7 @@
 	import { toast } from 'svelte-sonner';
 
 	const workflowID = $derived(page.params.id ?? '');
-	let editor = $state(new WorkflowEditor(workflowID));
+	let editor = $state(new WorkflowEditor(''));
 	const nodeKinds: WorkflowNodeKind[] = [
 		'llm',
 		'skill',

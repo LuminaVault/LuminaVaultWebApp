@@ -7,7 +7,7 @@
 	import { toast } from 'svelte-sonner';
 
 	const runID = $derived(page.params.runID ?? '');
-	let monitor = $state(new WorkflowRunMonitor(runID));
+	let monitor = $state(new WorkflowRunMonitor(''));
 	const terminal = new Set(['succeeded', 'failed', 'cancelled', 'timedOut']);
 	const money = (micros?: number) => `$${((micros ?? 0) / 1_000_000).toFixed(4)}`;
 
