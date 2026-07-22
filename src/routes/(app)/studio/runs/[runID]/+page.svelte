@@ -1,19 +1,23 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { WorkflowRunMonitor } from '$lib/workflows/workflow-run-monitor.svelte';
 	import { ArrowLeft, CircleStop, Play, RefreshCw, RotateCcw, Wifi } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
-	const monitor = new WorkflowRunMonitor(page.params.runID ?? '');
+	const runID = $derived(page.params.runID ?? '');
+	let monitor = $state(new WorkflowRunMonitor(runID));
 	const terminal = new Set(['succeeded', 'failed', 'cancelled', 'timedOut']);
 	const money = (micros?: number) => `$${((micros ?? 0) / 1_000_000).toFixed(4)}`;
 
-	onMount(() => {
-		void monitor.load();
-		return () => monitor.stop();
+	$effect(() => {
+		const id = runID;
+		if (!id) return;
+		const instance = new WorkflowRunMonitor(id);
+		monitor = instance;
+		void instance.load();
+		return () => instance.stop();
 	});
 
 	async function retry() {

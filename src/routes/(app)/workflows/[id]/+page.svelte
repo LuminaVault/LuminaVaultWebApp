@@ -11,7 +11,8 @@
 	import { ArrowLeft, Copy, KeyRound, Play, Save, Send, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
-	const editor = new WorkflowEditor(page.params.id ?? '');
+	const workflowID = $derived(page.params.id ?? '');
+	let editor = $state(new WorkflowEditor(workflowID));
 	const nodeKinds: WorkflowNodeKind[] = [
 		'llm',
 		'skill',
@@ -24,9 +25,18 @@
 	];
 	let webhookCredential = $state<{ path: string; secret: string } | null>(null);
 	let canAuthor = $state(false);
+
+	$effect(() => {
+		const id = workflowID;
+		if (!id) return;
+		const instance = new WorkflowEditor(id);
+		editor = instance;
+		webhookCredential = null;
+		void instance.load();
+		void instance.loadVersions();
+	});
+
 	onMount(() => {
-		void editor.load();
-		void editor.loadVersions();
 		void loadAccess();
 	});
 
