@@ -3,6 +3,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { createRouterViewModel } from '$lib/router/router-view-model.svelte';
+	import { ROUTING_POLICIES } from '$lib/router/types';
 	import {
 		Activity,
 		ArrowRight,
@@ -11,6 +12,7 @@
 		Gauge,
 		GitBranch,
 		Plus,
+		Sparkles,
 		Trash2
 	} from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
@@ -118,6 +120,43 @@
 			{#if vm.selected}
 				{@const profile = vm.selected}
 				<main class="flex min-w-0 flex-col gap-5">
+					<section class="border-border bg-card/50 rounded-2xl border p-5">
+						<div class="flex items-center gap-3">
+							<Sparkles class="text-primary size-5" />
+							<div>
+								<h2 class="font-semibold">Routing policy</h2>
+								<p class="text-muted-foreground text-xs">
+									How Cerberus decides which model handles each request.
+								</p>
+							</div>
+						</div>
+						<div class="mt-4 grid gap-2 md:grid-cols-2" role="radiogroup" aria-label="Routing policy">
+							{#each ROUTING_POLICIES as policy (policy.id)}
+								{@const active = (profile.routingPolicy ?? 'autoSmart') === policy.id}
+								<button
+									type="button"
+									role="radio"
+									aria-checked={active}
+									class="rounded-xl border p-3 text-left transition-colors {active
+										? 'border-primary bg-primary/10'
+										: 'border-border hover:border-primary/40'}"
+									onclick={() => vm.updatePolicy(policy.id)}
+								>
+									<span class="flex items-center gap-2 text-sm font-medium {active ? 'text-primary' : ''}">
+										{policy.label}
+										{#if policy.recommended}
+											<span
+												class="border-primary/40 text-primary rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+												>Recommended</span
+											>
+										{/if}
+									</span>
+									<span class="text-muted-foreground mt-1 block text-xs">{policy.description}</span>
+								</button>
+							{/each}
+						</div>
+					</section>
+
 					<section class="border-border bg-card/50 rounded-2xl border p-5">
 						<div class="flex items-center gap-3">
 							<BrainCircuit class="text-primary size-5" />

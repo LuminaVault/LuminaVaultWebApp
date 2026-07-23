@@ -15,6 +15,10 @@ export type HomeSummaryResponse = components['schemas']['HomeSummaryResponse'];
 export type UsageSummaryResponse = components['schemas']['UsageSummaryResponse'];
 export type TaskDTO = components['schemas']['TaskDTO'];
 export type InsightDTO = components['schemas']['InsightDTO'];
+export type AnalyticsOverviewResponse = components['schemas']['AnalyticsOverviewResponse'];
+export type ActivityFeedItemDTO = components['schemas']['ActivityFeedItemDTO'];
+export type ActivityFeedResponse = components['schemas']['ActivityFeedResponse'];
+export type RetrievalHealthResponse = components['schemas']['RetrievalHealthResponse'];
 
 export class HomeViewModel {
 	stats = $state<CardState<DashboardStatsResponse>>(loadingState());
@@ -23,6 +27,9 @@ export class HomeViewModel {
 	tasks = $state<CardState<TaskDTO[]>>(loadingState());
 	insights = $state<CardState<InsightDTO[]>>(loadingState());
 	usage = $state<CardState<UsageSummaryResponse>>(loadingState());
+	overview = $state<CardState<AnalyticsOverviewResponse>>(loadingState());
+	activity = $state<CardState<ActivityFeedItemDTO[]>>(loadingState());
+	retrievalHealth = $state<CardState<RetrievalHealthResponse>>(loadingState());
 	isOnline = $state(true);
 	isRefreshing = $state(false);
 
@@ -41,6 +48,9 @@ export class HomeViewModel {
 		this.tasks = loadingState();
 		this.insights = loadingState();
 		this.usage = loadingState();
+		this.overview = loadingState();
+		this.activity = loadingState();
+		this.retrievalHealth = loadingState();
 
 		await Promise.all([
 			this.loadStats(),
@@ -49,6 +59,9 @@ export class HomeViewModel {
 			this.loadTasks(),
 			this.loadInsights(),
 			this.loadUsage(),
+			this.loadOverview(),
+			this.loadActivity(),
+			this.loadRetrievalHealth(),
 			this.checkHealth()
 		]);
 
@@ -106,6 +119,37 @@ export class HomeViewModel {
 			this.usage = loadedState(value);
 		} catch (error) {
 			this.usage = failedState(friendlyLoadError(error));
+		}
+	}
+
+	private async loadOverview(): Promise<void> {
+		try {
+			const value = await session.api.request<AnalyticsOverviewResponse>(
+				'/v1/analytics/overview?range=30d&scope=active'
+			);
+			this.overview = loadedState(value);
+		} catch (error) {
+			this.overview = failedState(friendlyLoadError(error));
+		}
+	}
+
+	private async loadActivity(): Promise<void> {
+		try {
+			const value = await session.api.request<ActivityFeedResponse>('/v1/dashboard/activity?limit=8');
+			this.activity = loadedState(value.items ?? []);
+		} catch (error) {
+			this.activity = failedState(friendlyLoadError(error));
+		}
+	}
+
+	private async loadRetrievalHealth(): Promise<void> {
+		try {
+			const value = await session.api.request<RetrievalHealthResponse>(
+				'/v1/analytics/retrieval-health'
+			);
+			this.retrievalHealth = loadedState(value);
+		} catch (error) {
+			this.retrievalHealth = failedState(friendlyLoadError(error));
 		}
 	}
 

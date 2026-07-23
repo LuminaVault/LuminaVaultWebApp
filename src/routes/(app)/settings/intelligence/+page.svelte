@@ -62,6 +62,12 @@
 					</button>
 				{/each}
 			</div>
+			<p class="text-muted-foreground mt-3 text-xs">
+				Either mode works with <a href="/router" class="text-primary hover:underline"
+					>Auto (Smart) routing</a
+				> — it picks the smallest sufficient model per request, so easy turns stay fast and cheap while
+				hard ones get the strongest brain.
+			</p>
 		</SettingsSection>
 
 		<SettingsSection

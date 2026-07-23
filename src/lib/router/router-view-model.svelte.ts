@@ -1,6 +1,7 @@
 import { formatSettingsError } from '$lib/settings/errors';
 import { session } from '$lib/stores/session.svelte';
 import type {
+	LLMRoutingPolicy,
 	RouterBindingsResponse,
 	RouterCatalogResponse,
 	RouterDashboardResponse,
@@ -11,6 +12,7 @@ import type {
 	RouterSurface,
 	RouterTaskType
 } from './types';
+import { POLICY_PRESET_OBJECTIVES } from './types';
 
 export class RouterViewModel {
 	loading = $state(true);
@@ -66,6 +68,17 @@ export class RouterViewModel {
 					? Math.min(next, 100 - quality)
 					: Math.min(profile.objective.cost, 100 - quality);
 			return { ...profile, objective: { quality, cost, latency: 100 - quality - cost } };
+		});
+	}
+
+	updatePolicy(policy: LLMRoutingPolicy): void {
+		this.updateSelected((profile) => {
+			const preset = POLICY_PRESET_OBJECTIVES[policy];
+			return {
+				...profile,
+				routingPolicy: policy,
+				objective: preset ?? profile.objective
+			};
 		});
 	}
 
@@ -211,6 +224,7 @@ export class RouterViewModel {
 				blockedProviders: profile.blockedProviders,
 				defaultAction: profile.defaultAction,
 				rules: profile.rules,
+				routingPolicy: profile.routingPolicy ?? 'autoSmart',
 				expectedRevision: profile.revision
 			};
 			const updated = await session.api.request<RouterProfileDTO>(`/v1/router/${profile.id}`, {

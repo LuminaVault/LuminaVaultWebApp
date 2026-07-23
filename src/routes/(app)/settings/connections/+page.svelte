@@ -101,6 +101,15 @@
 				{/each}
 			</div>
 		</SettingsSection>
+
+		<SettingsSection title="BYOK tip">
+			<p class="text-muted-foreground text-sm">
+				Bringing your own keys? An <span class="text-foreground font-medium">OpenRouter</span> key is
+				the easiest start — one key unlocks many models, which is best for
+				<a href="/router" class="text-primary hover:underline">Auto (Smart) routing</a>. Add it under
+				<a href="/settings/intelligence" class="text-primary hover:underline">Intelligence</a>.
+			</p>
+		</SettingsSection>
 	{/if}
 
 	{#if vm.error}

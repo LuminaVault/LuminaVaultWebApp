@@ -1,23 +1,41 @@
 <script lang="ts">
 	import BrainCoreSphere from '$lib/components/dashboard/BrainCoreSphere.svelte';
+	import MiniForceGraph, {
+		type MiniGraphNode
+	} from '$lib/components/brain/MiniForceGraph.svelte';
+	import type { components } from '$lib/types/generated/api';
+
+	type GraphPreviewNodeDTO = components['schemas']['GraphPreviewNodeDTO'];
 
 	let {
 		modelName = null,
 		providerName = null,
 		agentOnline = true,
 		networkOnline = true,
-		brainHref = '/brain'
+		brainHref = '/brain',
+		graphPreview = null
 	}: {
 		modelName?: string | null;
 		providerName?: string | null;
 		agentOnline?: boolean;
 		networkOnline?: boolean;
 		brainHref?: string;
+		graphPreview?: GraphPreviewNodeDTO[] | null;
 	} = $props();
 
 	const isOnline = $derived(agentOnline && networkOnline);
 	const displayModel = $derived(
 		modelName && modelName.trim().length > 0 ? modelName : 'Default brain'
+	);
+	const previewNodes = $derived<MiniGraphNode[]>(
+		(graphPreview ?? []).map((node) => ({
+			id: node.id,
+			label: node.label,
+			x: node.x,
+			y: node.y,
+			z: node.z,
+			activity: node.activity
+		}))
 	);
 </script>
 
@@ -34,7 +52,13 @@
 
 		<div class="relative">
 			<a href={brainHref} class="block" aria-label="Open knowledge graph">
-				<BrainCoreSphere size={200} />
+				{#if previewNodes.length > 0}
+					<div class="w-56 md:w-64">
+						<MiniForceGraph nodes={previewNodes} height={200} />
+					</div>
+				{:else}
+					<BrainCoreSphere size={200} />
+				{/if}
 			</a>
 			<img
 				src="/brand/hermie-hero.webp"
