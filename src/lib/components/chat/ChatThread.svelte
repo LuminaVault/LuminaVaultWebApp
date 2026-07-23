@@ -5,6 +5,7 @@
 	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
 	import ParallelComparison from '$lib/components/chat/ParallelComparison.svelte';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
+	import { scheduleThrottledScroll } from '$lib/motion';
 
 	let {
 		vm,
@@ -19,11 +20,18 @@
 	} = $props();
 
 	let scrollAnchor = $state<HTMLDivElement | null>(null);
+	let lastMessageCount = $state(0);
+
+	$effect(() => {
+		const count = vm.messages.length;
+		const force = count !== lastMessageCount;
+		lastMessageCount = count;
+		queueMicrotask(() => scheduleThrottledScroll(scrollAnchor, { force }));
+	});
 
 	$effect(() => {
 		vm.pendingAssistant;
-		vm.messages.length;
-		queueMicrotask(() => scrollAnchor?.scrollIntoView({ behavior: 'smooth', block: 'end' }));
+		queueMicrotask(() => scheduleThrottledScroll(scrollAnchor, { force: false }));
 	});
 
 	const showEmpty = $derived(
@@ -122,7 +130,30 @@
 				{/if}
 
 				{#if failedMessage}
-					<p class="text-destructive text-sm" role="alert">{failedMessage}</p>
+					<div class="flex flex-col gap-2" role="alert">
+						<p class="text-destructive text-sm">{failedMessage}</p>
+						{#if vm.recoveryActions.length > 0}
+							<div class="flex flex-wrap gap-2">
+								{#if vm.recoveryActions.includes('add_key')}
+									<a
+										href="/settings/intelligence"
+										class="text-primary text-sm font-medium underline-offset-4 hover:underline"
+									>
+										Add API key
+									</a>
+								{/if}
+								{#if vm.recoveryActions.includes('switch_to_managed')}
+									<button
+										type="button"
+										class="text-primary text-sm font-medium underline-offset-4 hover:underline"
+										onclick={() => void vm.switchToManagedBrain()}
+									>
+										Use managed brain
+									</button>
+								{/if}
+							</div>
+						{/if}
+					</div>
 				{/if}
 
 				{#if vm.error}

@@ -22,9 +22,6 @@ export type ConnectionDiagnosticEventDTO = components['schemas']['ConnectionDiag
 export type ConnectionDiagnosticEventsResponse =
 	components['schemas']['ConnectionDiagnosticEventsResponse'];
 
-export const MANAGED_DEFAULT_PROVIDER: ProviderID = 'openRouter';
-export const MANAGED_DEFAULT_MODEL = 'qwen/qwen-2.5-72b-instruct';
-
 export const PROVIDER_OPTIONS: { id: ProviderID; label: string }[] = [
 	{ id: 'anthropic', label: 'Anthropic' },
 	{ id: 'openai', label: 'OpenAI' },

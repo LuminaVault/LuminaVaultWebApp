@@ -28,6 +28,11 @@
 			description: 'Managed brain vs bring-your-own LLM keys and models.'
 		},
 		{
+			href: '/settings/self-improvement',
+			title: 'Self-Improvement',
+			description: 'Weekly curator, conservative SOUL reviews, protected skills, reports, and rollback.'
+		},
+		{
 			href: '/router',
 			title: 'Cerberus Router',
 			description: 'Routing profiles, task rules, budgets, and model performance.'

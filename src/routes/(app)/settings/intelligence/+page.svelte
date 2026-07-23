@@ -164,7 +164,10 @@
 		</SettingsSection>
 
 		{#if vm.mode === 'byok'}
-			<SettingsSection title="Primary model">
+			<SettingsSection
+				title="Primary model"
+				description="Chat stays blocked until you add a provider key or switch back to Managed mode."
+			>
 				<div class="flex flex-col gap-3">
 					<label class="text-sm font-medium" for="provider">Provider</label>
 					<select
@@ -202,8 +205,11 @@
 					{/if}
 
 					<label class="text-sm font-medium" for="api-key">
-						{vm.primaryProvider === 'ollama' ? 'Host URL' : 'API key (optional on save)'}
+						{vm.primaryProvider === 'ollama' ? 'Host URL' : 'API key'}
 					</label>
+					<p class="text-muted-foreground text-xs">
+						You can save model settings first, but chat requires a key unless you use Managed mode.
+					</p>
 					<Input
 						id="api-key"
 						type="password"

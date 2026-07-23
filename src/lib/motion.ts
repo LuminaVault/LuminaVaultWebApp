@@ -97,6 +97,26 @@ export const hoverLift = {
 	}
 };
 
+/** Throttled scroll helper for chat threads — avoids jitter during SSE tokens. */
+export function scheduleThrottledScroll(
+	anchor: HTMLElement | null,
+	options: { force?: boolean; throttleMs?: number } = {}
+): void {
+	if (!anchor) return;
+	const throttleMs = options.throttleMs ?? 180;
+	const prev = (anchor as HTMLElement & { __lvScrollAt?: number }).__lvScrollAt ?? 0;
+	const now = performance.now();
+	if (options.force || now - prev >= throttleMs) {
+		(anchor as HTMLElement & { __lvScrollAt?: number }).__lvScrollAt = now;
+		anchor.scrollIntoView({ behavior: options.force ? 'smooth' : 'auto', block: 'end' });
+		return;
+	}
+	window.setTimeout(() => {
+		(anchor as HTMLElement & { __lvScrollAt?: number }).__lvScrollAt = performance.now();
+		anchor.scrollIntoView({ behavior: 'auto', block: 'end' });
+	}, throttleMs - (now - prev));
+}
+
 /** Spring-friendly defaults for svelte/motion Spring usage in components. */
 export const springPresets = {
 	soft: { stiffness: 0.1, damping: 0.8, precision: 0.001 },
