@@ -2,11 +2,14 @@
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import ActiveJobsPanel from '$lib/components/dashboard/ActiveJobsPanel.svelte';
+	import ActivityFeedPanel from '$lib/components/dashboard/ActivityFeedPanel.svelte';
 	import CommandCenterHero from '$lib/components/dashboard/CommandCenterHero.svelte';
 	import CommandDeckPanel from '$lib/components/dashboard/CommandDeckPanel.svelte';
 	import PowerProgressStrip from '$lib/components/dashboard/PowerProgressStrip.svelte';
+	import RetrievalHealthTile from '$lib/components/dashboard/RetrievalHealthTile.svelte';
 	import SkillsPreviewPanel from '$lib/components/dashboard/SkillsPreviewPanel.svelte';
 	import SystemVitalsPanel from '$lib/components/dashboard/SystemVitalsPanel.svelte';
+	import TrendSparkline from '$lib/components/dashboard/TrendSparkline.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { cardValue, isCardLoading } from '$lib/dashboard/card-state';
 	import { createHomeViewModel } from '$lib/dashboard/home-view-model.svelte';
@@ -18,6 +21,8 @@
 	const usage = $derived(cardValue(vm.usage));
 	const profile = $derived(cardValue(vm.profile));
 	const tasks = $derived(cardValue(vm.tasks) ?? []);
+	const activityItems = $derived(cardValue(vm.activity) ?? []);
+	const retrievalHealth = $derived(cardValue(vm.retrievalHealth) ?? null);
 
 	const tokenTotal = $derived(
 		usage ? usage.llmTokensIn + usage.llmTokensOut : null
@@ -100,6 +105,7 @@
 				providerName={home?.primaryProvider ?? null}
 				agentOnline={home?.agentOnline ?? true}
 				networkOnline={vm.isOnline}
+				graphPreview={home?.graphPreview ?? null}
 			/>
 		</div>
 		<div class="order-3" transition:fly={{ delay: heroDelay + 60, y: 10, duration: 200 }}>
@@ -128,5 +134,16 @@
 			skillsCount={home?.skillsCount ?? null}
 			loading={isCardLoading(vm.home)}
 		/>
+	</div>
+
+	<div
+		class="grid gap-4 md:grid-cols-3"
+		transition:flyUp={{ delay: createStagger(1, 40, lowerDelay) }}
+	>
+		<div class="md:col-span-1">
+			<ActivityFeedPanel items={activityItems} loading={isCardLoading(vm.activity)} />
+		</div>
+		<TrendSparkline state={vm.overview} />
+		<RetrievalHealthTile health={retrievalHealth} loading={isCardLoading(vm.retrievalHealth)} />
 	</div>
 </div>
