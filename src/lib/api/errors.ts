@@ -1,3 +1,5 @@
+import { structuredErrorMessage } from '$lib/api/structured-error';
+
 export type UserTier = 'free' | 'pro' | 'team' | 'enterprise';
 
 export type APIError =
@@ -33,7 +35,7 @@ export function apiErrorMessage(error: APIError): string {
 		case 'networkFailure':
 			return error.cause instanceof Error ? error.cause.message : 'Network request failed.';
 		case 'httpError':
-			return `Server error (${error.statusCode}).`;
+			return structuredErrorMessage(error.data, error.statusCode);
 		case 'decodingFailed':
 			return 'Unexpected server response.';
 		case 'unauthorized':

@@ -1,15 +1,18 @@
 import { bumpLlmConfigVersion } from '$lib/chat/llm-config-version';
+import type { RequestOptions } from '$lib/api/client';
 import { friendlyLoadError } from '$lib/dashboard/format';
 import { formatSettingsError } from '$lib/settings/errors';
 import {
-	MANAGED_DEFAULT_MODEL,
-	MANAGED_DEFAULT_PROVIDER,
 	type LLMBrainMode,
 	type LLMPreferencesGetResponse,
 	type ModelRouteDTO,
 	type ProviderID
 } from '$lib/settings/types';
 import { session } from '$lib/stores/session.svelte';
+
+export interface LlmPreferencesApi {
+	request<T>(path: string, options?: RequestOptions): Promise<T>;
+}
 
 export class LlmPreferencesViewModel {
 	isLoading = $state(true);
@@ -29,6 +32,11 @@ export class LlmPreferencesViewModel {
 	modelOptions = $state<{ id: string; label: string }[]>([]);
 
 	private snapshot: LLMPreferencesGetResponse | null = null;
+	private readonly api: LlmPreferencesApi;
+
+	constructor(api: LlmPreferencesApi = session.api) {
+		this.api = api;
+	}
 
 	get canSave(): boolean {
 		if (!this.hasUnsavedChanges || this.isSaving) return false;
@@ -38,7 +46,7 @@ export class LlmPreferencesViewModel {
 
 	get poweringLabel(): string {
 		if (this.mode === 'managed') {
-			return `LuminaVault managed · ${MANAGED_DEFAULT_PROVIDER} / ${MANAGED_DEFAULT_MODEL}`;
+			return `LuminaVault managed · ${this.primaryProvider} / ${this.primaryModel || 'server-selected model'}`;
 		}
 		return `BYOK · ${this.primaryProvider} / ${this.primaryModel || '—'}`;
 	}
@@ -47,7 +55,7 @@ export class LlmPreferencesViewModel {
 		this.isLoading = true;
 		this.error = null;
 		try {
-			const response = await session.api.request<LLMPreferencesGetResponse>('/v1/me/preferences/llm');
+			const response = await this.api.request<LLMPreferencesGetResponse>('/v1/me/preferences/llm');
 			this.apply(response);
 			if (this.mode === 'byok') {
 				await this.loadModels(this.primaryProvider);
@@ -95,7 +103,7 @@ export class LlmPreferencesViewModel {
 	async loadModels(provider: ProviderID): Promise<void> {
 		this.modelsLoading = true;
 		try {
-			const response = await session.api.request<{
+			const response = await this.api.request<{
 				models: Array<{ id: string; displayName: string }>;
 			}>(`/v1/me/providers/${provider}/models`);
 			this.modelOptions = response.models.map((m) => ({
@@ -120,7 +128,7 @@ export class LlmPreferencesViewModel {
 			const trimmed = this.apiKeyInput.trim();
 			if (trimmed) {
 				const kind = this.primaryProvider === 'ollama' ? 'hostURL' : 'apiKey';
-				await session.api.request(`/v1/me/providers/${this.primaryProvider}`, {
+				await this.api.request(`/v1/me/providers/${this.primaryProvider}`, {
 					method: 'PUT',
 					body: {
 						kind,
@@ -130,13 +138,11 @@ export class LlmPreferencesViewModel {
 				});
 				this.apiKeyInput = '';
 			}
-			const result = await session.api.request<{ verifiedAt: string; model?: string }>(
+			const result = await this.api.request<{ verifiedAt: string; model?: string }>(
 				`/v1/me/providers/${this.primaryProvider}/test`,
 				{ method: 'POST' }
 			);
-			this.testMessage = result.model
-				? `Connected (${result.model}).`
-				: 'Connection verified.';
+			this.testMessage = result.model ? `Connected (${result.model}).` : 'Connection verified.';
 		} catch (err) {
 			this.testMessage = formatSettingsError(err, 'Connection test failed.');
 		} finally {
@@ -152,7 +158,7 @@ export class LlmPreferencesViewModel {
 				const trimmed = this.apiKeyInput.trim();
 				if (trimmed) {
 					const kind = this.primaryProvider === 'ollama' ? 'hostURL' : 'apiKey';
-					await session.api.request(`/v1/me/providers/${this.primaryProvider}`, {
+					await this.api.request(`/v1/me/providers/${this.primaryProvider}`, {
 						method: 'PUT',
 						body: {
 							kind,
@@ -168,8 +174,10 @@ export class LlmPreferencesViewModel {
 				this.mode === 'managed'
 					? {
 							mode: 'managed' as const,
-							primaryProvider: MANAGED_DEFAULT_PROVIDER,
-							primaryModel: MANAGED_DEFAULT_MODEL,
+							// Inert values required by the current v1 schema. The
+							// backend ignores them and returns the effective route.
+							primaryProvider: 'custom' as const,
+							primaryModel: '',
 							fallbackChain: []
 						}
 					: {
@@ -179,10 +187,10 @@ export class LlmPreferencesViewModel {
 							fallbackChain: this.fallbackChain.filter((row) => row.model.trim().length > 0)
 						};
 
-			const response = await session.api.request<LLMPreferencesGetResponse>(
-				'/v1/me/preferences/llm',
-				{ method: 'PUT', body }
-			);
+			const response = await this.api.request<LLMPreferencesGetResponse>('/v1/me/preferences/llm', {
+				method: 'PUT',
+				body
+			});
 			this.apply(response);
 			bumpLlmConfigVersion();
 			return true;

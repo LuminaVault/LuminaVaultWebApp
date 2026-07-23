@@ -1,9 +1,17 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
+	import { springPresets } from '$lib/motion';
+	import { Spring } from 'svelte/motion';
 	import { Square } from '@lucide/svelte';
 
 	let { vm }: { vm: ChatViewModel } = $props();
+
+	const sendSpring = new Spring(1, springPresets.snappy);
+
+	$effect(() => {
+		sendSpring.set(vm.canSend ? 1 : 0.94);
+	});
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Enter' && !event.shiftKey) {
@@ -13,7 +21,9 @@
 	}
 </script>
 
-<div class="border-border bg-background/80 border-t p-4 backdrop-blur-sm">
+<div
+	class="lv-composer-strip sticky bottom-0 z-30 -mx-4 px-4 py-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:px-0 md:pb-4"
+>
 	<div class="mx-auto flex max-w-3xl flex-col gap-2">
 		<div class="flex flex-wrap items-center gap-3 text-xs">
 			<label class="flex items-center gap-2 font-medium">
@@ -29,7 +39,7 @@
 				<label class="text-muted-foreground flex items-center gap-2">
 					Strategy
 					<select
-						class="border-input bg-background rounded-lg border px-2 py-1 text-foreground"
+						class="border-input bg-background/60 rounded-lg border px-2 py-1 text-foreground backdrop-blur-sm"
 						bind:value={vm.multiModelStrategy}
 						disabled={vm.isStreaming}
 					>
@@ -43,7 +53,7 @@
 			{/if}
 		</div>
 		<textarea
-			class="border-input bg-background focus-visible:ring-ring/50 min-h-[4.5rem] w-full resize-y rounded-xl border px-4 py-3 text-sm outline-none focus-visible:ring-2"
+			class="lv-composer-field focus-visible:ring-ring/50 min-h-[4.5rem] w-full resize-y px-4 py-3 text-sm outline-none focus-visible:ring-2"
 			placeholder="Ask Lumina anything…"
 			bind:value={vm.composer}
 			disabled={vm.isStreaming}
@@ -57,7 +67,12 @@
 						Stop
 					</Button>
 				{/if}
-				<Button size="sm" disabled={!vm.canSend} onclick={() => void vm.send()}>Send</Button>
+				<div
+					style:transform="scale({sendSpring.current})"
+					class={vm.canSend && !vm.isStreaming ? 'lv-composer-send-pulse rounded-md' : 'rounded-md'}
+				>
+					<Button size="sm" disabled={!vm.canSend} onclick={() => void vm.send()}>Send</Button>
+				</div>
 			</div>
 		</div>
 	</div>

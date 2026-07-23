@@ -1,8 +1,8 @@
 # LuminaVault Web App
 
-SvelteKit PWA for LuminaVault — browser client for the same Hummingbird API used by iOS. Phase 1 ships auth, home dashboard, spaces, Think/chat (SSE), and settings. Static UI deploys to Cloudflare; **all API traffic goes directly from the browser to `LuminaVaultServer`** (no API proxy through Workers).
+SvelteKit PWA — **Agentic OS companion** for LuminaVault. Same Hummingbird API as iOS: Command Center home, Think/chat (SSE), spaces, Brain graph, skills, settings. Static UI on Cloudflare; **all API traffic goes directly from the browser to `LuminaVaultServer`** (no API proxy through Workers).
 
-Monorepo context: lives beside `LuminaVaultServer/`, `LuminaVaultClient/`, and `LuminaVaultShared/` under `ObsidianClaudeBrain/`. OpenAPI types are generated from `LuminaVaultServer/Sources/AppAPI/openapi.yaml`.
+Monorepo context: lives beside `LuminaVaultServer/`, `LuminaVaultClient/`, and `LuminaVaultShared/` under `ObsidianClaudeBrain/`. OpenAPI types are generated from `LuminaVaultServer/Sources/AppAPI/openapi.yaml`. Positioning: [../docs/AGENTIC_OS.md](../docs/AGENTIC_OS.md).
 
 ## Prerequisites
 
@@ -36,7 +36,7 @@ SvelteKit loads `.env` at dev/build time. **`PUBLIC_*` vars are baked into the c
 
 | Variable | Scope | Description |
 | --- | --- | --- |
-| `PUBLIC_API_BASE_URL` | Public (client) | Base URL of `LuminaVaultServer`, **no trailing slash**. Local: `http://127.0.0.1:8080`. Production: `https://api.luminavault.com` (or your VPS hostname). Used by `src/lib/api/client.ts` for all REST + SSE calls. |
+| `PUBLIC_API_BASE_URL` | Public (client) | Base URL of `LuminaVaultServer`, **no trailing slash**. Local: `http://127.0.0.1:8080`. Production: `https://api.luminavault.fyi` (or your VPS hostname). Used by `src/lib/api/client.ts` for all REST + SSE calls. |
 
 Example (`.env`):
 
@@ -73,7 +73,7 @@ The browser calls the API cross-origin. **`LuminaVaultServer` must allow the web
 On the VPS / Docker Compose stack, set:
 
 ```env
-CORS_ALLOWEDORIGINS=https://app.luminavault.com,http://localhost:5173
+CORS_ALLOWEDORIGINS=https://app.luminavault.fyi,http://localhost:5173
 ```
 
 - Env key: `CORS_ALLOWEDORIGINS` (comma-separated, **no spaces** inside URLs).
@@ -86,7 +86,7 @@ CORS_ALLOWEDORIGINS=https://app.luminavault.com,http://localhost:5173
 | Environment | Web origin (UI) | API (`PUBLIC_API_BASE_URL`) |
 | --- | --- | --- |
 | Local dev | `http://localhost:5173` | `http://127.0.0.1:8080` |
-| Production | `https://app.luminavault.com` (or your Pages URL) | `https://api.luminavault.com` |
+| Production | `https://app.luminavault.fyi` (or your Pages URL) | `https://api.luminavault.fyi` |
 
 Add **every** hostname users open in the browser (custom domain, `*.pages.dev`, preview URLs) to `CORS_ALLOWEDORIGINS`. The API origin does not need to be listed — only the **page** origin.
 

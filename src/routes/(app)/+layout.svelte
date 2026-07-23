@@ -2,12 +2,14 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import { Badge } from '$lib/components/ui/badge';
+	import AppCommandHeader from '$lib/components/shell/AppCommandHeader.svelte';
+	import MobileDock from '$lib/components/shell/MobileDock.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
 	import { teamsStore } from '$lib/teams/teams.svelte';
+	import { flyUp } from '$lib/motion';
 
 	let { children } = $props();
 
@@ -26,6 +28,34 @@
 		{ href: '/router', label: 'Router', icon: '/icons/tab/brain.svg' },
 		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp' }
 	] as const;
+
+	const routeChrome = $derived.by(() => {
+		const path = page.url.pathname;
+		if (path === '/home' || path.startsWith('/home/')) {
+			return { eyebrow: 'Command Center', title: 'Home' };
+		}
+		if (path === '/chat' || path.startsWith('/chat/')) {
+			return { eyebrow: 'Agent Core', title: 'Think' };
+		}
+		if (path.startsWith('/spaces')) return { eyebrow: 'Vault', title: 'Spaces' };
+		if (path.startsWith('/brain')) return { eyebrow: 'Knowledge', title: 'Brain' };
+		if (path.startsWith('/settings')) return { eyebrow: 'System', title: 'Settings' };
+		const segment = path.split('/').filter(Boolean)[0] ?? 'app';
+		return {
+			eyebrow: 'LuminaVault',
+			title: segment.charAt(0).toUpperCase() + segment.slice(1)
+		};
+	});
+
+	const isChatRoute = $derived(
+		page.url.pathname === '/chat' || page.url.pathname.startsWith('/chat/')
+	);
+
+	function navIsActive(href: string): boolean {
+		const path = page.url.pathname;
+		if (href === '/chat') return path === '/chat' || path.startsWith('/chat/');
+		return path === href || path.startsWith(`${href}/`);
+	}
 
 	onMount(() => {
 		const onFocus = () => {
@@ -98,8 +128,9 @@
 					{#each navItems as item (item.href)}
 						<a
 							href={item.href}
-							class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors {page
-								.url.pathname === item.href
+							class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors {navIsActive(
+								item.href
+							)
 								? 'bg-muted text-primary'
 								: 'text-muted-foreground'}"
 						>
@@ -113,22 +144,24 @@
 
 		<div class="flex min-w-0 flex-1 flex-col">
 			<header
-				class="border-border flex items-center justify-between border-b bg-black/10 px-4 py-3 backdrop-blur-sm md:px-6"
+				class="border-border lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
 			>
-				<div class="flex items-center gap-2 md:hidden">
-					<img src="/brand/winged-scroll-vault.webp" alt="" class="size-8" />
-					<span class="font-medium text-primary">LuminaVault</span>
-				</div>
-				<Badge variant="outline" class="border-primary/40 text-primary hidden md:inline-flex">
-					Home
-				</Badge>
+				<AppCommandHeader eyebrow={routeChrome.eyebrow} title={routeChrome.title} />
 				<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
 			</header>
 
-			<main class="flex-1 p-4 md:p-6">
-				{@render children()}
+			<main
+				class="flex min-h-0 flex-1 flex-col p-4 md:p-6 {isChatRoute
+					? 'pb-0'
+					: 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-6'}"
+			>
+				<div class="flex min-h-0 flex-1 flex-col" transition:flyUp={{ y: 10, duration: 220 }}>
+					{@render children()}
+				</div>
 			</main>
 		</div>
+
+		<MobileDock />
 	</div>
 {:else}
 	<div class="lv-aurora-bg flex min-h-dvh items-center justify-center">

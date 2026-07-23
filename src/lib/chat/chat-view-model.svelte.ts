@@ -1,6 +1,11 @@
 import { friendlyLoadError } from '$lib/dashboard/format';
+import { isAPIError } from '$lib/api/errors';
+import {
+	parseStructuredAPIError,
+	type StructuredAPIErrorCta
+} from '$lib/api/structured-error';
 import { parseStreamEvent } from '$lib/chat/stream-events';
-import { readLlmConfigVersion } from '$lib/chat/llm-config-version';
+import { bumpLlmConfigVersion, readLlmConfigVersion } from '$lib/chat/llm-config-version';
 import type {
 	ChatMessage,
 	ChatPhase,
@@ -50,6 +55,7 @@ export class ChatViewModel {
 	parallelStatus = $state<ParallelExecutionStatusDTO | null>(null);
 	parallelOutputs = $state<LiveParallelOutput[]>([]);
 	error = $state<string | null>(null);
+	recoveryActions = $state<StructuredAPIErrorCta[]>([]);
 	conversationId = $state<string | null>(null);
 	isLoading = $state(false);
 	hybridProfile = $state<HybridExecutionProfile>('balanced');
@@ -80,6 +86,36 @@ export class ChatViewModel {
 
 	get hasPendingAssistant(): boolean {
 		return this.pendingAssistant.length > 0 || this.pendingSources.length > 0;
+	}
+
+	private applySendFailure(err: unknown): void {
+		if (isAPIError(err) && err.kind === 'httpError') {
+			const structured = parseStructuredAPIError(err.data);
+			this.recoveryActions = structured?.cta ?? [];
+			this.phase = { failed: structured?.message ?? friendlyLoadError(err) };
+			return;
+		}
+		this.recoveryActions = [];
+		this.phase = { failed: friendlyLoadError(err) };
+	}
+
+	async switchToManagedBrain(): Promise<void> {
+		try {
+			await session.api.request('/v1/me/preferences/llm', {
+				method: 'PUT',
+				body: {
+					mode: 'managed',
+					primaryProvider: 'openRouter',
+					primaryModel: '',
+					fallbackChain: []
+				}
+			});
+			bumpLlmConfigVersion();
+			this.recoveryActions = [];
+			this.phase = 'idle';
+		} catch (err) {
+			this.applySendFailure(err);
+		}
 	}
 
 	async loadConversation(id: string): Promise<void> {
@@ -121,6 +157,7 @@ export class ChatViewModel {
 		this.parallelStatus = null;
 		this.parallelOutputs = [];
 		this.error = null;
+		this.recoveryActions = [];
 		this.phase = 'idle';
 		this.conversationId = null;
 	}
@@ -154,6 +191,7 @@ export class ChatViewModel {
 		this.parallelOutputs = [];
 		this.pendingFollowUps = [];
 		this.error = null;
+		this.recoveryActions = [];
 
 		this.messages = [...this.messages, { id: newMessageId(), role: 'user', content }];
 		this.composer = '';
@@ -215,7 +253,7 @@ export class ChatViewModel {
 				this.phase = 'idle';
 				return;
 			}
-			this.phase = { failed: friendlyLoadError(err) };
+			this.applySendFailure(err);
 			this.pendingAssistant = '';
 			this.pendingSources = [];
 		} finally {
@@ -359,7 +397,7 @@ export class ChatViewModel {
 				if (this.pendingAssistant) this.finalizeAssistantTurn();
 				this.phase = 'idle';
 			} else {
-				this.phase = { failed: friendlyLoadError(err) };
+				this.applySendFailure(err);
 			}
 		} finally {
 			this.abortController = null;

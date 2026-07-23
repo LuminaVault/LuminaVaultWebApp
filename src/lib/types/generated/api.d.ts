@@ -1439,6 +1439,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/improvement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read curator and SOUL reviewer settings and status. */
+        get: operations["improvementStatusGet"];
+        /** Replace tenant self-improvement settings. */
+        put: operations["improvementSettingsPut"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/curator/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a live or dry-run curator pass. */
+        post: operations["improvementCuratorRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List curator and SOUL review reports. */
+        get: operations["improvementRunsList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/runs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read one run and its report. */
+        get: operations["improvementRunGet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/runs/{id}/rollback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Restore the guarded backup for a completed curator run. */
+        post: operations["improvementRunRollback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List curator-managed skills and jobs, including pinned state. */
+        get: operations["improvementResourcesList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/resources/{kind}/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Pin or unpin a skill or job. Pinning a job also protects its backing skill. */
+        patch: operations["improvementResourcePin"];
+        trace?: never;
+    };
+    "/v1/me/improvement/soul/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Queue a conservative SOUL.md review. Changes always require approval. */
+        post: operations["improvementSoulReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List pending and historical SOUL proposals. */
+        get: operations["improvementChangesList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/changes/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply a non-stale SOUL.md proposal. */
+        post: operations["improvementChangeApprove"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/improvement/changes/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject a pending SOUL.md proposal. */
+        post: operations["improvementChangeReject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/providers": {
         parameters: {
             query?: never;
@@ -5339,6 +5527,139 @@ export interface components {
             achievements?: components["schemas"]["AchievementDTO"][];
             soulExcerpt?: string;
             suggestedActions?: string[];
+        };
+        /** @enum {string} */
+        ImprovementModelMode: "economy" | "main";
+        /** @enum {string} */
+        ImprovementAvailability: "managed" | "compatible_byo" | "read_only" | "unavailable";
+        /** @enum {string} */
+        ImprovementChangeKind: "curator" | "soul";
+        /** @enum {string} */
+        ImprovementChangeState: "pending" | "approved" | "rejected" | "applied" | "stale" | "failed";
+        /** @enum {string} */
+        ImprovementTrigger: "manual" | "weekly" | "complex_session";
+        /** @enum {string} */
+        ImprovementRunStatus: "queued" | "running" | "succeeded" | "failed" | "rolled_back";
+        /** @enum {string} */
+        ImprovementResourceKind: "skill" | "job";
+        /** @enum {string} */
+        ImprovementResourceState: "active" | "stale" | "archived";
+        ImprovementSettingsDTO: {
+            /** @default true */
+            enabled: boolean;
+            /** @default true */
+            curatorEnabled: boolean;
+            /** @default 168 */
+            intervalHours: number;
+            /** @default 2 */
+            minimumIdleHours: number;
+            /** @default true */
+            consolidate: boolean;
+            /** @default false */
+            pruneBuiltins: boolean;
+            /** @default 5 */
+            backupKeep: number;
+            /** @default true */
+            soulReviewEnabled: boolean;
+            /** @default true */
+            reviewComplexSessions: boolean;
+            /** @default 14 */
+            soulReviewWindowDays: number;
+            /** @default 24 */
+            soulReviewCooldownHours: number;
+            modelMode: components["schemas"]["ImprovementModelMode"];
+        };
+        ImprovementSettingsUpdateRequest: {
+            settings: components["schemas"]["ImprovementSettingsDTO"];
+        };
+        ImprovementStatusDTO: {
+            settings: components["schemas"]["ImprovementSettingsDTO"];
+            availability: components["schemas"]["ImprovementAvailability"];
+            economyModelAvailable: boolean;
+            pendingChanges: number;
+            /** Format: date-time */
+            lastCuratorReviewAt?: string;
+            /** Format: date-time */
+            lastSoulReviewAt?: string;
+            /** Format: date-time */
+            nextReviewAt?: string;
+            message?: string;
+        };
+        ImprovementRunDTO: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ImprovementChangeKind"];
+            status: components["schemas"]["ImprovementRunStatus"];
+            trigger: components["schemas"]["ImprovementTrigger"];
+            dryRun: boolean;
+            modelUsed?: string;
+            reportMarkdown?: string;
+            actionsApplied: number;
+            actionsSkipped: number;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: date-time */
+            createdAt: string;
+            failureReason?: string;
+        };
+        ImprovementRunsResponse: {
+            runs: components["schemas"]["ImprovementRunDTO"][];
+        };
+        ImprovementRunRequest: {
+            /** @default true */
+            dryRun: boolean;
+        };
+        ImprovementRunAcceptedResponse: {
+            run: components["schemas"]["ImprovementRunDTO"];
+        };
+        ImprovementRollbackResponse: {
+            run: components["schemas"]["ImprovementRunDTO"];
+        };
+        SoulReviewRequest: {
+            trigger: components["schemas"]["ImprovementTrigger"];
+        };
+        ImprovementChangeDTO: {
+            /** Format: uuid */
+            id: string;
+            kind: components["schemas"]["ImprovementChangeKind"];
+            state: components["schemas"]["ImprovementChangeState"];
+            trigger: components["schemas"]["ImprovementTrigger"];
+            title: string;
+            summary: string;
+            patch?: string;
+            baseSHA256?: string;
+            reportMarkdown?: string;
+            failureReason?: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+            /** Format: date-time */
+            appliedAt?: string;
+        };
+        ImprovementChangesResponse: {
+            changes: components["schemas"]["ImprovementChangeDTO"][];
+        };
+        ImprovementDecisionResponse: {
+            change: components["schemas"]["ImprovementChangeDTO"];
+        };
+        ImprovementSkillDTO: {
+            name: string;
+            title: string;
+            kind: components["schemas"]["ImprovementResourceKind"];
+            state: components["schemas"]["ImprovementResourceState"];
+            pinned: boolean;
+            curatorManaged: boolean;
+            /** Format: date-time */
+            lastActivityAt?: string;
+        };
+        ImprovementSkillsResponse: {
+            skills: components["schemas"]["ImprovementSkillDTO"][];
+        };
+        ImprovementSkillPinRequest: {
+            pinned: boolean;
         };
         /** @enum {string} */
         SkillSource: "builtin" | "vault";
@@ -10534,6 +10855,278 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HermesCapabilitiesResponse"];
+                };
+            };
+        };
+    };
+    improvementStatusGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current self-improvement status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementStatusDTO"];
+                };
+            };
+        };
+    };
+    improvementSettingsPut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImprovementSettingsUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated status. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementStatusDTO"];
+                };
+            };
+        };
+    };
+    improvementCuratorRun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImprovementRunRequest"];
+            };
+        };
+        responses: {
+            /** @description Run queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementRunAcceptedResponse"];
+                };
+            };
+        };
+    };
+    improvementRunsList: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Run history. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementRunsResponse"];
+                };
+            };
+        };
+    };
+    improvementRunGet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["MemoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Run detail. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementRunDTO"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    improvementRunRollback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["MemoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Run marked rolled back. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementRollbackResponse"];
+                };
+            };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    improvementResourcesList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Curator resources. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementSkillsResponse"];
+                };
+            };
+        };
+    };
+    improvementResourcePin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: components["schemas"]["ImprovementResourceKind"];
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImprovementSkillPinRequest"];
+            };
+        };
+        responses: {
+            /** @description Updated resource. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementSkillDTO"];
+                };
+            };
+        };
+    };
+    improvementSoulReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["SoulReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Review queued. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementRunAcceptedResponse"];
+                };
+            };
+        };
+    };
+    improvementChangesList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Change proposals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementChangesResponse"];
+                };
+            };
+        };
+    };
+    improvementChangeApprove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["MemoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Applied proposal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementDecisionResponse"];
+                };
+            };
+            409: components["responses"]["Conflict"];
+        };
+    };
+    improvementChangeReject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["MemoryId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Rejected proposal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImprovementDecisionResponse"];
                 };
             };
         };

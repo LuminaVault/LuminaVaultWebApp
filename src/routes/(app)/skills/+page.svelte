@@ -9,29 +9,50 @@
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import { formatDateTime } from '$lib/parity/format';
 	import type { Skill, SkillListResponse } from '$lib/parity/types';
+	import type { ImprovementResource } from '$lib/settings/self-improvement.svelte';
 	import { session } from '$lib/stores/session.svelte';
+	import { toast } from 'svelte-sonner';
 	import { RefreshCw } from '@lucide/svelte';
 
 	let skills = $state<Skill[]>([]);
 	let selected = $state<Skill | null>(null);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
+	let resources = $state<ImprovementResource[]>([]);
 
 	const enabled = $derived(skills.filter((skill) => skill.enabled).length);
 	const builtin = $derived(skills.filter((skill) => skill.source === 'builtin').length);
 	const vaultAuthored = $derived(skills.filter((skill) => skill.source === 'vault').length);
+	const selectedResource = $derived(resources.find((resource) => resource.kind === 'skill' && resource.name === selected?.name));
 
 	async function load() {
 		loading = true;
 		error = null;
 		try {
-			const response = await session.api.request<SkillListResponse>(parityEndpoints.agent.skills());
+			const [response, improvement] = await Promise.all([
+				session.api.request<SkillListResponse>(parityEndpoints.agent.skills()),
+				session.api.request<{ skills: ImprovementResource[] }>('/v1/me/improvement/resources')
+			]);
 			skills = response.skills ?? [];
+			resources = improvement.skills ?? [];
 			selected = skills[0] ?? null;
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Could not load skills.';
 		} finally {
 			loading = false;
+		}
+	}
+
+	async function setPinned(resource: ImprovementResource, pinned: boolean) {
+		try {
+			const updated = await session.api.request<ImprovementResource>(
+				`/v1/me/improvement/resources/${resource.kind}/${encodeURIComponent(resource.name)}`,
+				{ method: 'PATCH', body: { pinned } }
+			);
+			resources = resources.map((item) => item.kind === updated.kind && item.name === updated.name ? updated : item);
+			toast.success(updated.pinned ? 'Skill protected from curator.' : 'Curator protection removed.');
+		} catch (err) {
+			error = err instanceof Error ? err.message : 'Could not update curator protection.';
 		}
 	}
 
@@ -98,6 +119,15 @@
 							<MetricTile label="Last status" value={selected.lastStatus ?? 'None'} />
 							<MetricTile label="Last run" value={formatDateTime(selected.lastRunAt)} />
 						</div>
+
+						{#if selectedResource}
+							<SectionPanel title="Curator protection">
+								<label class="flex items-center justify-between gap-4 text-sm">
+									<span><span class="block font-medium">Pin this skill</span><span class="text-muted-foreground text-xs">Pinned skills are never consolidated, marked stale, or archived.</span></span>
+									<input type="checkbox" checked={selectedResource.pinned} onchange={(event) => void setPinned(selectedResource!, event.currentTarget.checked)} />
+								</label>
+							</SectionPanel>
+						{/if}
 
 						<SectionPanel title="Body excerpt">
 							<pre class="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-border/70 bg-black/20 p-3 text-xs">{selected.bodyExcerpt}</pre>
