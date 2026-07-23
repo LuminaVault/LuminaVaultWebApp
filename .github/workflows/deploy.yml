@@ -1,0 +1,54 @@
+# Deploy the web app to Cloudflare Workers.
+#   main push  → staging worker (luminavaultwebapp-staging), auto.
+#   production → gated by the GitHub `production` Environment (required
+#                reviewer), deploys the prod worker + app.luminavault.fyi.
+# Requires repo secrets CLOUDFLARE_API_TOKEN (Workers Scripts:Edit + DNS:Edit)
+# and CLOUDFLARE_ACCOUNT_ID.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Build (staging)
+        run: bun run build
+        env:
+          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
+      - name: Deploy staging worker
+        run: bunx wrangler deploy --name luminavaultwebapp-staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production # GitHub Environment "production" required reviewer = the human gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+      - run: bun install --frozen-lockfile
+      - name: Build (production)
+        run: bun run build
+        env:
+          PUBLIC_API_BASE_URL: https://api.luminavault.fyi
+      - name: Deploy production worker + custom domain
+        run: bunx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

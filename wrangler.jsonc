@@ -9,5 +9,8 @@
 		"directory": ".svelte-kit/cloudflare"
 	},
 	"workers_dev": true,
-	"preview_urls": true
+	"preview_urls": true,
+	// Prod custom domain. Activates once the luminavault.fyi zone is on
+	// Cloudflare; until then the gated `production` deploy job won't run.
+	"routes": [{ "pattern": "app.luminavault.fyi", "custom_domain": true }]
 }
