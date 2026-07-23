@@ -22,12 +22,13 @@ class FakeLlmPreferencesApi implements LlmPreferencesApi {
 }
 
 describe('LlmPreferencesViewModel', () => {
-	it('renders the backend-selected managed route', async () => {
+	it('renders the generic brain label under managed (model stays private)', async () => {
 		const vm = new LlmPreferencesViewModel(new FakeLlmPreferencesApi());
 
 		await vm.load();
 
-		expect(vm.poweringLabel).toBe('LuminaVault managed · openRouter / deepseek/deepseek-v4-flash');
+		expect(vm.poweringLabel).toBe('LuminaVault Brain · Auto — managed, no API key needed');
+		expect(vm.poweringLabel).not.toContain('deepseek');
 	});
 
 	it('does not send managed provider or model policy', async () => {

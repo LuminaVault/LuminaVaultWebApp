@@ -46,9 +46,20 @@ export class LlmPreferencesViewModel {
 
 	get poweringLabel(): string {
 		if (this.mode === 'managed') {
-			return `LuminaVault managed · ${this.primaryProvider} / ${this.primaryModel || 'server-selected model'}`;
+			// The concrete model is server-owned and private under managed —
+			// only the generic brain label is ever shown.
+			return 'LuminaVault Brain · Auto — managed, no API key needed';
 		}
 		return `BYOK · ${this.primaryProvider} / ${this.primaryModel || '—'}`;
+	}
+
+	/**
+	 * Auto (Smart) is OpenRouter-only: managed mode (system key) or BYOK with
+	 * OpenRouter as the active provider. Mirrors the server's
+	 * AUTO_REQUIRES_OPENROUTER gate.
+	 */
+	get isAutoRoutingAvailable(): boolean {
+		return this.mode === 'managed' || this.primaryProvider === 'openRouter';
 	}
 
 	async load(): Promise<void> {
