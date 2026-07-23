@@ -6920,12 +6920,6 @@ export interface components {
          * @enum {string}
          */
         LLMBrainMode: "managed" | "byok";
-        /**
-         * Hand-extended: mirrors LuminaVaultShared.LLMRoutingPolicy (APIDTOs.swift).
-         * Not yet in Sources/AppAPI/openapi.yaml — re-add after regen until the spec catches up.
-         * @enum {string}
-         */
-        LLMRoutingPolicy: "locked" | "autoSmart" | "fastCheap" | "balanced" | "maxQuality";
         LLMPreferencesGetResponse: {
             /** @description Defaults to `managed` when omitted (legacy server payload). */
             mode?: components["schemas"]["LLMBrainMode"];
@@ -7105,7 +7099,6 @@ export interface components {
             blockedProviders: components["schemas"]["ProviderID"][];
             defaultAction: components["schemas"]["RouterActionDTO"];
             rules: components["schemas"]["RouterRuleDTO"][];
-            /** Hand-extended: server decodes missing values as `autoSmart` (legacy rows). */
             routingPolicy?: components["schemas"]["LLMRoutingPolicy"];
             revision: number;
             /** Format: date-time */
@@ -7113,6 +7106,11 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        /**
+         * @description Routing strategy for a router profile. autoSmart (default) picks the smallest sufficient model per request; locked always uses the primary model. Missing values decode server-side as autoSmart.
+         * @enum {string}
+         */
+        LLMRoutingPolicy: "locked" | "fastCheap" | "balanced" | "maxQuality" | "autoSmart";
         RouterProfileWriteRequest: {
             name: string;
             mode: components["schemas"]["LLMBrainMode"];
@@ -7122,7 +7120,6 @@ export interface components {
             blockedProviders: components["schemas"]["ProviderID"][];
             defaultAction: components["schemas"]["RouterActionDTO"];
             rules: components["schemas"]["RouterRuleDTO"][];
-            /** Hand-extended: mirrors RouterProfileWriteRequest.routingPolicy in shared Swift DTOs. */
             routingPolicy?: components["schemas"]["LLMRoutingPolicy"];
             expectedRevision?: number;
         };
