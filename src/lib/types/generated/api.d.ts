@@ -1164,6 +1164,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/dashboard/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Unified recent-activity feed for the Home dashboard.
+         * @description Union of recent conversations, memories, achievement unlocks, and
+         *     skill runs, newest first. Per-tenant, capped (default 20).
+         */
+        get: operations["dashboardActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/analytics/retrieval-health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Recall-quality aggregate for the dashboard health tile.
+         * @description 7-day aggregate over retrieval telemetry events plus the latest weekly
+         *     leak report. Per-tenant.
+         */
+        get: operations["analyticsRetrievalHealth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/analytics/usage-summary": {
         parameters: {
             query?: never;
@@ -5302,6 +5344,17 @@ export interface components {
             error: string;
             message?: string;
         };
+        StructuredAPIErrorBody: {
+            /** @description Machine-readable reason (e.g. `byok_keys_required`). */
+            code: string;
+            /** @description User-facing copy safe to display in clients. */
+            message: string;
+            /** @description Optional recovery actions for clients. */
+            cta?: ("add_key" | "switch_to_managed")[];
+        };
+        StructuredAPIErrorEnvelope: {
+            error: components["schemas"]["StructuredAPIErrorBody"];
+        };
         HermesVersionInfo: {
             currentRef: string;
             currentDigest?: string | null;
@@ -6227,6 +6280,60 @@ export interface components {
             powerXP: number;
             badgesEarned: number;
             streakDays: number;
+            /** @description Small brain-graph sample (top nodes by activity, capped server-side) for the Home hero preview. Absent when no layout has been computed. */
+            graphPreview?: components["schemas"]["GraphPreviewNodeDTO"][];
+        };
+        /** @description One node of the Home brain-graph preview (positions from the precomputed layout, roughly normalized to [-1, 1]). */
+        GraphPreviewNodeDTO: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            /** Format: double */
+            x: number;
+            /** Format: double */
+            y: number;
+            /** Format: double */
+            z: number;
+            /**
+             * Format: double
+             * @description Relative recall/activity weight; drives node size/glow.
+             */
+            activity: number;
+            /** @enum {string} */
+            kind: "memory" | "concept";
+        };
+        /** @description One entry of the unified Home recent-activity stream. */
+        ActivityFeedItemDTO: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "conversation" | "memory" | "achievement" | "skillRun";
+            title: string;
+            subtitle?: string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        /** @description Unified recent-activity stream (conversations, memories, achievements, skill runs). */
+        ActivityFeedResponse: {
+            items: components["schemas"]["ActivityFeedItemDTO"][];
+        };
+        /** @description Aggregate recall-quality stats for the dashboard "recall health" tile (7-day window). */
+        RetrievalHealthResponse: {
+            /**
+             * Format: double
+             * @description Share of retrieval events whose results were used/grounded. Absent when no events.
+             */
+            hitRate?: number;
+            /**
+             * Format: double
+             * @description Mean cosine distance of the best hit per retrieval (lower = closer).
+             */
+            meanTopDistance?: number;
+            eventsCount: number;
+            /** @description Open leaks from the latest weekly leak report. */
+            leakCount: number;
+            /** @enum {string} */
+            trend: "improving" | "steady" | "declining";
         };
         /** @description Month-to-date usage analytics for the caller. */
         UsageSummaryResponse: {
@@ -6813,6 +6920,12 @@ export interface components {
          * @enum {string}
          */
         LLMBrainMode: "managed" | "byok";
+        /**
+         * Hand-extended: mirrors LuminaVaultShared.LLMRoutingPolicy (APIDTOs.swift).
+         * Not yet in Sources/AppAPI/openapi.yaml — re-add after regen until the spec catches up.
+         * @enum {string}
+         */
+        LLMRoutingPolicy: "locked" | "autoSmart" | "fastCheap" | "balanced" | "maxQuality";
         LLMPreferencesGetResponse: {
             /** @description Defaults to `managed` when omitted (legacy server payload). */
             mode?: components["schemas"]["LLMBrainMode"];
@@ -6992,6 +7105,8 @@ export interface components {
             blockedProviders: components["schemas"]["ProviderID"][];
             defaultAction: components["schemas"]["RouterActionDTO"];
             rules: components["schemas"]["RouterRuleDTO"][];
+            /** Hand-extended: server decodes missing values as `autoSmart` (legacy rows). */
+            routingPolicy?: components["schemas"]["LLMRoutingPolicy"];
             revision: number;
             /** Format: date-time */
             createdAt?: string;
@@ -7007,6 +7122,8 @@ export interface components {
             blockedProviders: components["schemas"]["ProviderID"][];
             defaultAction: components["schemas"]["RouterActionDTO"];
             rules: components["schemas"]["RouterRuleDTO"][];
+            /** Hand-extended: mirrors RouterProfileWriteRequest.routingPolicy in shared Swift DTOs. */
+            routingPolicy?: components["schemas"]["LLMRoutingPolicy"];
             expectedRevision?: number;
         };
         RouterProfilesResponse: {
@@ -10461,6 +10578,48 @@ export interface operations {
             };
         };
     };
+    dashboardActivity: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Recent activity items, newest first. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityFeedResponse"];
+                };
+            };
+        };
+    };
+    analyticsRetrievalHealth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Retrieval health snapshot. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RetrievalHealthResponse"];
+                };
+            };
+        };
+    };
     analyticsUsageSummary: {
         parameters: {
             query?: never;
@@ -12417,6 +12576,19 @@ export interface operations {
                 };
                 content?: never;
             };
+            /**
+             * @description Policy block before upstream LLM call. When BYOK mode is active and
+             *     the tenant has no usable provider credentials, returns
+             *     `byok_keys_required` with CTA hints (`add_key`, `switch_to_managed`).
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StructuredAPIErrorEnvelope"];
+                };
+            };
             429: components["responses"]["RateLimited"];
             /** @description LLM upstream rejected, was unreachable, or all providers exhausted. */
             502: {
@@ -13166,6 +13338,18 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": components["schemas"]["QueryStreamEvent"];
+                };
+            };
+            /**
+             * @description BYOK mode with no provider keys — same envelope as `POST /v1/llm/chat`
+             *     (`byok_keys_required`). May also appear as an SSE `error` event mid-stream.
+             */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StructuredAPIErrorEnvelope"];
                 };
             };
             /** @description Conversation not found. */
