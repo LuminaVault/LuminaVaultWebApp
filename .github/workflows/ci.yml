@@ -1,0 +1,68 @@
+# PR checks for the SvelteKit → Cloudflare Workers web app.
+# Typecheck + build + unit tests, then (if a CF token is configured) upload a
+# preview version and comment its URL on the PR.
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      # `check` runs `wrangler types --check` + svelte-check.
+      - run: bun run check
+
+      - name: Build
+        run: bun run build
+        env:
+          # Preview builds point at staging so the PR app talks to a safe API.
+          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
+
+      - run: bun run test:unit
+
+      - name: Upload preview version
+        id: preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::notice::CLOUDFLARE_API_TOKEN not set — skipping preview upload"
+            echo "url=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          out="$(bunx wrangler versions upload 2>&1)" || { echo "$out"; exit 1; }
+          echo "$out"
+          url="$(echo "$out" | grep -oE 'https://[a-z0-9-]+\.luminavaultwebapp\.[a-z0-9-]+\.workers\.dev' | head -1)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+
+      - name: Comment preview URL
+        if: steps.preview.outputs.url != ''
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const url = '${{ steps.preview.outputs.url }}';
+            const marker = '<!-- cf-preview -->';
+            const body = `${marker}\n🔎 **Preview:** ${url}`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number });
+            const existing = comments.find(c => c.body?.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner: context.repo.owner, repo: context.repo.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body });
+            }
