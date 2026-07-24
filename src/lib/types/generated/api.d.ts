@@ -6261,9 +6261,9 @@ export interface components {
             insightsCount: number;
             activeProfileName?: string;
             activeProfileSlug?: string;
-            /** @description Active LLM provider id (e.g. openRouter). */
+            /** @description Active LLM provider label. Generic ("LuminaVault") for managed tenants — concrete provider ids are BYOK-only. */
             primaryProvider?: string;
-            /** @description Active model id shown under the brain core. */
+            /** @description Brain label shown under the brain core. Generic ("LuminaVault Brain · Auto") for managed tenants; concrete model id for BYOK. */
             primaryModel?: string;
             /** @description Server-side agent readiness (network is client-side). */
             agentOnline: boolean;
@@ -7196,6 +7196,8 @@ export interface components {
             taskType: components["schemas"]["RouterTaskType"];
             strategy: components["schemas"]["RouterActionKind"];
             activeRoutes: components["schemas"]["RouterModelRouteDTO"][];
+            /** @description Generic routing label for managed tenants (e.g. "Auto · coding"). When present and activeRoutes is empty, clients must render this instead of any provider/model identity. */
+            displayLabel?: string;
         };
         RouterUsageDTO: {
             /** Format: uuid */

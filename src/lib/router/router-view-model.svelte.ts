@@ -25,20 +25,36 @@ export class RouterViewModel {
 	dashboard = $state<RouterDashboardResponse | null>(null);
 	bindings = $state<RouterBindingsResponse['bindings']>([]);
 	dirty = $state(false);
+	/** Active provider from /v1/me/preferences/llm — drives the Auto gate. */
+	llmPrimaryProvider = $state<string | null>(null);
 
 	get selected(): RouterProfileDTO | null {
 		return this.profiles.find((profile) => profile.id === this.selectedProfileID) ?? null;
+	}
+
+	/**
+	 * Auto (Smart) is OpenRouter-only: managed profiles ride the system key;
+	 * BYOK profiles need the user's own OpenRouter key as active provider.
+	 * Mirrors the server's AUTO_REQUIRES_OPENROUTER gate.
+	 */
+	get isAutoRoutingAvailable(): boolean {
+		const profile = this.selected;
+		if (!profile) return false;
+		return profile.mode === 'managed' || this.llmPrimaryProvider === 'openRouter';
 	}
 
 	async load(): Promise<void> {
 		this.loading = true;
 		this.error = null;
 		try {
-			const [profiles, catalog, dashboard, bindings] = await Promise.all([
+			const [profiles, catalog, dashboard, bindings, prefs] = await Promise.all([
 				session.api.request<RouterProfilesResponse>('/v1/router'),
 				session.api.request<RouterCatalogResponse>('/v1/router/catalog'),
 				session.api.request<RouterDashboardResponse>('/v1/router/dashboard'),
-				session.api.request<RouterBindingsResponse>('/v1/router/bindings')
+				session.api.request<RouterBindingsResponse>('/v1/router/bindings'),
+				session.api
+					.request<{ mode: string; primaryProvider: string }>('/v1/me/preferences/llm')
+					.catch(() => null)
 			]);
 			this.profiles = profiles.profiles;
 			this.defaultProfileID = profiles.defaultProfileID;
@@ -46,6 +62,7 @@ export class RouterViewModel {
 			this.catalog = catalog;
 			this.dashboard = dashboard;
 			this.bindings = bindings.bindings;
+			this.llmPrimaryProvider = prefs?.primaryProvider ?? null;
 			this.dirty = false;
 		} catch (error) {
 			this.error = formatSettingsError(error, 'Could not load Cerberus Router.');

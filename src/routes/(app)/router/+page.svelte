@@ -130,8 +130,14 @@
 								</p>
 							</div>
 						</div>
+						{#if !vm.isAutoRoutingAvailable}
+							<p class="text-muted-foreground mt-3 text-xs">
+								Auto (Smart) needs OpenRouter — switch to Managed or make OpenRouter your primary
+								provider in Settings → Intelligence.
+							</p>
+						{/if}
 						<div class="mt-4 grid gap-2 md:grid-cols-2" role="radiogroup" aria-label="Routing policy">
-							{#each ROUTING_POLICIES as policy (policy.id)}
+							{#each ROUTING_POLICIES.filter((p) => p.id !== 'autoSmart' || vm.isAutoRoutingAvailable) as policy (policy.id)}
 								{@const active = (profile.routingPolicy ?? 'autoSmart') === policy.id}
 								<button
 									type="button"

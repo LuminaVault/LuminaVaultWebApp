@@ -5,12 +5,16 @@
 	let { routing, usage }: { routing: RouterRoutingEventDTO; usage: RouterUsageDTO | null } =
 		$props();
 
+	// Managed tenants get a scrubbed event: no routes, generic displayLabel.
+	// Never reconstruct provider/model identity client-side.
 	const routeLabel = $derived(
-		routing.strategy === 'ensemble'
-			? `${routing.activeRoutes.length} models`
-			: routing.activeRoutes[0]
-				? `${routing.activeRoutes[0].provider} · ${routing.activeRoutes[0].model}`
-				: 'Selecting model'
+		routing.displayLabel && routing.activeRoutes.length === 0
+			? routing.displayLabel
+			: routing.strategy === 'ensemble'
+				? `${routing.activeRoutes.length} models`
+				: routing.activeRoutes[0]
+					? `${routing.activeRoutes[0].provider} · ${routing.activeRoutes[0].model}`
+					: 'Selecting model'
 	);
 	const cost = $derived(
 		((usage?.estimatedCostUsdMicros ?? 0) / 1_000_000).toLocaleString(undefined, {
