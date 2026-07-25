@@ -37,6 +37,11 @@ jobs:
           # Preview builds point at staging so the PR app talks to a safe API.
           PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
 
+      # Part of the vitest workspace runs in browser mode, which needs a real
+      # Chromium on the runner.
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+
       # ApiClient falls back to PUBLIC_API_BASE_URL in its constructor, so
       # without this every suite that touches the client throws
       # "Cannot read properties of undefined (reading 'replace')".
