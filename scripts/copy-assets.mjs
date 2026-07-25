@@ -19,6 +19,16 @@ const mascotSource = path.join(clientAssets, 'Mascot');
 const tabDest = path.join(webRoot, 'static/icons/tab');
 const brandDest = path.join(webRoot, 'static/brand');
 
+// This is a developer convenience that refreshes brand assets from a sibling
+// LuminaVaultClient checkout. The copied results are committed under static/,
+// so anywhere that checkout is absent — CI, Cloudflare builds, a fresh clone —
+// there is nothing to refresh and the build must proceed with what is
+// committed. Failing here previously broke every Deploy run.
+if (!existsSync(clientAssets)) {
+	console.log(`Skipped asset copy — no iOS checkout at ${clientAssets}; using committed static/ assets.`);
+	process.exit(0);
+}
+
 /** @param {string} imagesetDir @param {string} destFile */
 function copyBestScale(imagesetDir, destFile) {
 	const contentsPath = path.join(imagesetDir, 'Contents.json');
