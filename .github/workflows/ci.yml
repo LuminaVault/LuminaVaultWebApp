@@ -23,8 +23,13 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # `check` runs `wrangler types --check` + svelte-check.
+      # svelte-check resolves `$env/static/public` from the environment, which
+      # on CI has no .env to read — so the same public API base the build uses
+      # has to be present here too, or every import of PUBLIC_API_BASE_URL is
+      # reported as a missing export.
       - run: bun run check
+        env:
+          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
 
       - name: Build
         run: bun run build
@@ -32,7 +37,17 @@ jobs:
           # Preview builds point at staging so the PR app talks to a safe API.
           PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
 
+      # Part of the vitest workspace runs in browser mode, which needs a real
+      # Chromium on the runner.
+      - name: Install Playwright Chromium
+        run: bunx playwright install --with-deps chromium
+
+      # ApiClient falls back to PUBLIC_API_BASE_URL in its constructor, so
+      # without this every suite that touches the client throws
+      # "Cannot read properties of undefined (reading 'replace')".
       - run: bun run test:unit
+        env:
+          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
 
       - name: Upload preview version
         id: preview
@@ -45,7 +60,16 @@ jobs:
             echo "url=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          out="$(bunx wrangler versions upload 2>&1)" || { echo "$out"; exit 1; }
+          # The preview upload is a convenience, and the step already treats a
+          # missing token as skippable. An invalid or under-scoped token is the
+          # same class of problem, so surface it loudly but do not fail the run
+          # over it — the code checks above are what gate the PR.
+          if ! out="$(bunx wrangler versions upload 2>&1)"; then
+            echo "$out"
+            echo "::warning::Preview upload failed (check CLOUDFLARE_API_TOKEN scopes) — continuing"
+            echo "url=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           echo "$out"
           url="$(echo "$out" | grep -oE 'https://[a-z0-9-]+\.luminavaultwebapp\.[a-z0-9-]+\.workers\.dev' | head -1)"
           echo "url=$url" >> "$GITHUB_OUTPUT"
