@@ -23,8 +23,13 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      # `check` runs `wrangler types --check` + svelte-check.
+      # svelte-check resolves `$env/static/public` from the environment, which
+      # on CI has no .env to read — so the same public API base the build uses
+      # has to be present here too, or every import of PUBLIC_API_BASE_URL is
+      # reported as a missing export.
       - run: bun run check
+        env:
+          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
 
       - name: Build
         run: bun run build
