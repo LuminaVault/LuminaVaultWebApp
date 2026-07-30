@@ -3,7 +3,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { createRouterViewModel } from '$lib/router/router-view-model.svelte';
-	import { ROUTING_POLICIES } from '$lib/router/types';
+	import { ROUTING_POLICIES, type RouterProfileDTO } from '$lib/router/types';
 	import {
 		Activity,
 		ArrowRight,
@@ -31,6 +31,11 @@
 
 	async function save() {
 		if (await vm.save()) toast.success('Cerberus profile saved.');
+	}
+
+	function routeSummary(profile: RouterProfileDTO): string {
+		if (profile.mode === 'managed') return 'LuminaVault Brain · Auto';
+		return profile.defaultAction.routes.map((route) => `${route.provider}/${route.model}`).join(' → ');
 	}
 </script>
 
@@ -326,30 +331,36 @@
 											<div
 												class="border-border bg-background/50 flex items-center gap-2 rounded-lg border p-2"
 											>
-												<select
-													class="border-input bg-background min-w-0 flex-1 rounded-md border px-2 py-1 text-xs"
-													value={`${route.provider}:${route.model}`}
-													onchange={(event) => {
-														const model = vm.catalog?.models.find(
-															(candidate) =>
-																`${candidate.provider}:${candidate.model}` ===
-																event.currentTarget.value
-														);
-														if (model)
-															vm.updateRuleRoute(rule.id, model.provider, model.model, routeIndex);
-													}}
-												>
-													{#each vm.catalog?.models ?? [] as model (`${model.provider}:${model.model}`)}<option
-															value={`${model.provider}:${model.model}`}>{model.displayName}</option
-														>{/each}
-												</select>
-												{#if rule.action.kind === 'ensemble' && rule.action.routes.length > 2}<button
-														type="button"
-														class="text-muted-foreground hover:text-destructive"
-														aria-label={`Remove ${route.model}`}
-														onclick={() => vm.removeRuleWorker(rule.id, routeIndex)}
-														><Trash2 class="size-3.5" /></button
-													>{/if}
+												{#if profile.mode === 'managed'}
+													<span class="text-muted-foreground min-w-0 flex-1 truncate px-2 py-1 text-xs"
+														>LuminaVault Brain · Auto</span
+													>
+												{:else}
+													<select
+														class="border-input bg-background min-w-0 flex-1 rounded-md border px-2 py-1 text-xs"
+														value={`${route.provider}:${route.model}`}
+														onchange={(event) => {
+															const model = vm.catalog?.models.find(
+																(candidate) =>
+																	`${candidate.provider}:${candidate.model}` ===
+																	event.currentTarget.value
+															);
+															if (model)
+																vm.updateRuleRoute(rule.id, model.provider, model.model, routeIndex);
+														}}
+													>
+														{#each vm.catalog?.models ?? [] as model (`${model.provider}:${model.model}`)}<option
+																value={`${model.provider}:${model.model}`}>{model.displayName}</option
+															>{/each}
+													</select>
+													{#if rule.action.kind === 'ensemble' && rule.action.routes.length > 2}<button
+															type="button"
+															class="text-muted-foreground hover:text-destructive"
+															aria-label={`Remove ${route.model}`}
+															onclick={() => vm.removeRuleWorker(rule.id, routeIndex)}
+															><Trash2 class="size-3.5" /></button
+														>{/if}
+												{/if}
 											</div>
 										{/each}
 										{#if rule.action.kind === 'ensemble' && rule.action.routes.length < 4}<button
@@ -366,9 +377,7 @@
 								<GitBranch class="text-primary size-4" /><span>Default chain</span><ArrowRight
 									class="text-muted-foreground size-4"
 								/><span class="text-muted-foreground truncate"
-									>{profile.defaultAction.routes
-										.map((route) => `${route.provider}/${route.model}`)
-										.join(' → ')}</span
+									>{routeSummary(profile)}</span
 								>
 							</div>
 						</div>
