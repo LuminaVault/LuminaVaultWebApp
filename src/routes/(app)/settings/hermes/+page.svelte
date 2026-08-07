@@ -43,6 +43,23 @@
 			title="Managed Hermes"
 			description="You're on LuminaVault managed Hermes — nothing to configure."
 		>
+			<div class="text-muted-foreground mb-4 text-sm">
+				<p class="mb-2">To connect your own instead, you need:</p>
+				<ul class="list-disc space-y-1 pl-5">
+					<li>
+						Hermes running with its API server enabled —
+						<span class="font-mono">API_SERVER_ENABLED=true</span> on port
+						<span class="font-mono">8642</span>.
+					</li>
+					<li>
+						A public HTTPS address for it. A Cloudflare Tunnel is the easiest and needs no open
+						ports. A tailnet address will not work — LuminaVault is not on your tailnet.
+					</li>
+					<li>
+						Its <span class="font-mono">API_SERVER_KEY</span>, which you paste as a bearer token.
+					</li>
+				</ul>
+			</div>
 			<Button onclick={() => vm.startEditing(null)}>Connect my own Hermes</Button>
 		</SettingsSection>
 	{:else if vm.viewState.kind === 'configured'}
@@ -63,7 +80,9 @@
 				</div>
 			</dl>
 			<div class="mt-4 flex flex-wrap gap-2">
-				<Button variant="outline" disabled={vm.isWorking} onclick={() => void test()}>Test again</Button>
+				<Button variant="outline" disabled={vm.isWorking} onclick={() => void test()}
+					>Test again</Button
+				>
 				<Button variant="outline" disabled={vm.isWorking} onclick={() => vm.startEditing(config)}>
 					Update credentials
 				</Button>
@@ -76,7 +95,21 @@
 		<SettingsSection title="Hermes connection">
 			<div class="flex flex-col gap-3">
 				<label class="text-sm font-medium" for="hermes-url">Base URL</label>
-				<Input id="hermes-url" bind:value={vm.baseUrlInput} placeholder="https://hermes.example.com" />
+				<Input
+					id="hermes-url"
+					bind:value={vm.baseUrlInput}
+					placeholder="https://hermes.yourdomain.com"
+				/>
+				<p class="text-muted-foreground -mt-1 text-xs">
+					Point this at your Hermes <span class="font-mono">api_server</span> (port
+					<span class="font-mono">8642</span>), not the dashboard on
+					<span class="font-mono">9119</span> that Hermes Desktop uses. It must be reachable from the
+					internet over HTTPS — a Cloudflare Tunnel is the easiest way.
+				</p>
+
+				{#each vm.urlWarnings as warning (warning.kind)}
+					<p class="-mt-1 text-xs text-amber-500" role="status">{warning.message}</p>
+				{/each}
 
 				<label class="text-sm font-medium" for="auth-mode">Authentication</label>
 				<select
@@ -91,9 +124,17 @@
 
 				{#if vm.authMode === 'bearer'}
 					<Input bind:value={vm.bearerToken} placeholder="Bearer token" type="password" />
+					<p class="text-muted-foreground -mt-1 text-xs">
+						This is your Hermes <span class="font-mono">API_SERVER_KEY</span>.
+					</p>
 				{:else if vm.authMode === 'basic'}
 					<Input bind:value={vm.basicUsername} placeholder="Username" autocomplete="username" />
-					<Input bind:value={vm.basicPassword} placeholder="Password" type="password" autocomplete="current-password" />
+					<Input
+						bind:value={vm.basicPassword}
+						placeholder="Password"
+						type="password"
+						autocomplete="current-password"
+					/>
 				{/if}
 			</div>
 			<div class="mt-4 flex flex-wrap gap-2">

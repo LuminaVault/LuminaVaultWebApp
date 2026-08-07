@@ -8,8 +8,14 @@ export function readHttpErrorMessage(error: unknown): string | null {
 	if (structured) return structured.message;
 	if (error.data.length === 0) return null;
 	try {
-		const body = decodeHvJson<{ message?: string }>(new TextDecoder().decode(error.data));
-		return body.message ?? null;
+		// Hummingbird's bare `HTTPError` serialises as `{"error":{"message":…}}`
+		// with no `code`, which `parseStructuredAPIError` deliberately rejects.
+		// Read the nested message so those errors aren't flattened into a
+		// generic "Server error (502)".
+		const body = decodeHvJson<{ message?: string; error?: { message?: string } }>(
+			new TextDecoder().decode(error.data)
+		);
+		return body.message ?? body.error?.message ?? null;
 	} catch {
 		return null;
 	}

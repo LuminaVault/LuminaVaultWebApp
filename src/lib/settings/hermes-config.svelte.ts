@@ -1,6 +1,11 @@
 import { friendlyLoadError } from '$lib/dashboard/format';
 import { isAPIError } from '$lib/api/errors';
-import { formatSettingsError } from '$lib/settings/errors';
+import { formatSettingsError, readHttpErrorMessage } from '$lib/settings/errors';
+import {
+	describeHermesTestError,
+	inspectHermesBaseURL,
+	type HermesURLWarning
+} from '$lib/settings/hermes-endpoint';
 import type { HermesConfigGetResponse } from '$lib/settings/types';
 import { session } from '$lib/stores/session.svelte';
 import type { RequestOptions } from '$lib/api/client';
@@ -30,6 +35,13 @@ export class HermesConfigViewModel {
 	basicPassword = $state('');
 
 	constructor(private readonly api: HermesConfigApi = session.api) {}
+
+	/// Advisory warnings about the URL being typed — the dashboard port, a
+	/// tailnet address the managed server cannot route to, or plain http.
+	/// `baseUrlInput` is `$state`, so reading this in a template re-runs it.
+	get urlWarnings(): HermesURLWarning[] {
+		return inspectHermesBaseURL(this.baseUrlInput);
+	}
 
 	async load(): Promise<void> {
 		this.viewState = { kind: 'loading' };
@@ -104,7 +116,9 @@ export class HermesConfigViewModel {
 			this.viewState = { kind: 'configured', config };
 			this.testMessage = 'Saved. Run Test to verify reachability.';
 		} catch (err) {
-			this.error = formatSettingsError(err, friendlyLoadError(err));
+			this.error =
+				describeHermesTestError(readHttpErrorMessage(err)) ??
+				formatSettingsError(err, friendlyLoadError(err));
 		} finally {
 			this.isWorking = false;
 		}
@@ -124,7 +138,9 @@ export class HermesConfigViewModel {
 			}).format(Date.parse(result.verifiedAt))}.`;
 			await this.load();
 		} catch (err) {
-			this.error = formatSettingsError(err, 'Hermes test failed.');
+			this.error =
+				describeHermesTestError(readHttpErrorMessage(err)) ??
+				formatSettingsError(err, 'Hermes test failed.');
 		} finally {
 			this.isWorking = false;
 		}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequestOptions } from '$lib/api/client';
+import { APIError } from '$lib/api/errors';
 import type { HermesConfigGetResponse } from '$lib/settings/types';
 import { HermesConfigViewModel, type HermesConfigApi } from './hermes-config.svelte';
 
@@ -11,6 +12,14 @@ class FakeHermesConfigApi implements HermesConfigApi {
 	async request<T>(path: string, options?: RequestOptions): Promise<T> {
 		this.calls.push({ path, options });
 		return this.response as T;
+	}
+}
+
+class ThrowingHermesConfigApi implements HermesConfigApi {
+	constructor(private readonly error: unknown) {}
+
+	async request<T>(): Promise<T> {
+		throw this.error;
 	}
 }
 
@@ -65,5 +74,64 @@ describe('HermesConfigViewModel', () => {
 			baseUrl: 'https://hermes.example.com',
 			authHeader: 'Bearer new-token'
 		});
+	});
+
+	it('warns while the user types a dashboard URL', () => {
+		const vm = new HermesConfigViewModel(new FakeHermesConfigApi(existingWithAuth));
+
+		vm.startEditing(null);
+		vm.baseUrlInput = 'https://hermes.example.com:9119';
+
+		expect(vm.urlWarnings.map((w) => w.kind)).toContain('dashboard-port');
+	});
+
+	it('warns while the user types a tailnet URL', () => {
+		const vm = new HermesConfigViewModel(new FakeHermesConfigApi(existingWithAuth));
+
+		vm.startEditing(null);
+		vm.baseUrlInput = 'http://100.105.117.67:8642';
+
+		expect(vm.urlWarnings.map((w) => w.kind)).toContain('tailnet');
+	});
+
+	it('stays quiet for a well-formed URL', () => {
+		const vm = new HermesConfigViewModel(new FakeHermesConfigApi(existingWithAuth));
+
+		vm.startEditing(null);
+		vm.baseUrlInput = 'https://hermes.example.com';
+
+		expect(vm.urlWarnings).toEqual([]);
+	});
+
+	// The server returns 502 for every probe failure with the real code in a
+	// Hummingbird `{"error":{"message":…}}` envelope, so the status code alone
+	// says nothing useful — the copy has to come from the body.
+	it('turns a bare test error code into actionable copy', async () => {
+		const api = new ThrowingHermesConfigApi(
+			APIError.httpError(
+				502,
+				new TextEncoder().encode(JSON.stringify({ error: { message: 'http_4xx' } }))
+			)
+		);
+		const vm = new HermesConfigViewModel(api);
+
+		await vm.test();
+
+		expect(vm.error).toContain('8642');
+		expect(vm.error).not.toBe('http_4xx');
+	});
+
+	it('falls back to the raw message for codes it does not recognise', async () => {
+		const api = new ThrowingHermesConfigApi(
+			APIError.httpError(
+				502,
+				new TextEncoder().encode(JSON.stringify({ error: { message: 'something_else' } }))
+			)
+		);
+		const vm = new HermesConfigViewModel(api);
+
+		await vm.test();
+
+		expect(vm.error).toBe('something_else');
 	});
 });
