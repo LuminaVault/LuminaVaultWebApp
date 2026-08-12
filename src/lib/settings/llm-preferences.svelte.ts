@@ -3,6 +3,8 @@ import type { RequestOptions } from '$lib/api/client';
 import { friendlyLoadError } from '$lib/dashboard/format';
 import { formatSettingsError } from '$lib/settings/errors';
 import {
+	providerNeedsApiKey,
+	providerNeedsHostURL,
 	type LLMBrainMode,
 	type LLMPreferencesGetResponse,
 	type ModelRouteDTO,
@@ -27,6 +29,7 @@ export class LlmPreferencesViewModel {
 	primaryModel = $state('');
 	fallbackChain = $state<ModelRouteDTO[]>([]);
 	apiKeyInput = $state('');
+	baseUrlInput = $state('');
 	hasUnsavedChanges = $state(false);
 
 	modelOptions = $state<{ id: string; label: string }[]>([]);
@@ -62,6 +65,18 @@ export class LlmPreferencesViewModel {
 		return this.mode === 'managed' || this.primaryProvider === 'openRouter';
 	}
 
+	get needsHostURL(): boolean {
+		return providerNeedsHostURL(this.primaryProvider);
+	}
+
+	get needsApiKey(): boolean {
+		return providerNeedsApiKey(this.primaryProvider);
+	}
+
+	get apiKeyOptional(): boolean {
+		return this.primaryProvider === 'custom';
+	}
+
 	async load(): Promise<void> {
 		this.isLoading = true;
 		this.error = null;
@@ -85,6 +100,8 @@ export class LlmPreferencesViewModel {
 
 	setProvider(next: ProviderID): void {
 		this.primaryProvider = next;
+		this.apiKeyInput = '';
+		if (!providerNeedsHostURL(next)) this.baseUrlInput = '';
 		this.markDirty();
 		void this.loadModels(next);
 	}
@@ -131,24 +148,44 @@ export class LlmPreferencesViewModel {
 		}
 	}
 
+	private async persistCredentialIfPresent(): Promise<void> {
+		const key = this.apiKeyInput.trim();
+		const url = this.baseUrlInput.trim();
+		if (this.primaryProvider === 'custom') {
+			if (!url && !key) return;
+			await this.api.request(`/v1/me/providers/${this.primaryProvider}`, {
+				method: 'PUT',
+				body: {
+					kind: 'hostURL' as const,
+					baseUrl: url || undefined,
+					apiKey: key || undefined
+				}
+			});
+			this.apiKeyInput = '';
+			return;
+		}
+		if (this.primaryProvider === 'ollama') {
+			if (!url) return;
+			await this.api.request(`/v1/me/providers/${this.primaryProvider}`, {
+				method: 'PUT',
+				body: { kind: 'hostURL' as const, baseUrl: url }
+			});
+			return;
+		}
+		if (!key) return;
+		await this.api.request(`/v1/me/providers/${this.primaryProvider}`, {
+			method: 'PUT',
+			body: { kind: 'apiKey' as const, apiKey: key }
+		});
+		this.apiKeyInput = '';
+	}
+
 	async testConnection(): Promise<void> {
 		this.isTesting = true;
 		this.testMessage = null;
 		this.error = null;
 		try {
-			const trimmed = this.apiKeyInput.trim();
-			if (trimmed) {
-				const kind = this.primaryProvider === 'ollama' ? 'hostURL' : 'apiKey';
-				await this.api.request(`/v1/me/providers/${this.primaryProvider}`, {
-					method: 'PUT',
-					body: {
-						kind,
-						apiKey: kind === 'apiKey' ? trimmed : undefined,
-						baseUrl: kind === 'hostURL' ? trimmed : undefined
-					}
-				});
-				this.apiKeyInput = '';
-			}
+			await this.persistCredentialIfPresent();
 			const result = await this.api.request<{ verifiedAt: string; model?: string }>(
 				`/v1/me/providers/${this.primaryProvider}/test`,
 				{ method: 'POST' }
@@ -166,19 +203,7 @@ export class LlmPreferencesViewModel {
 		this.error = null;
 		try {
 			if (this.mode === 'byok') {
-				const trimmed = this.apiKeyInput.trim();
-				if (trimmed) {
-					const kind = this.primaryProvider === 'ollama' ? 'hostURL' : 'apiKey';
-					await this.api.request(`/v1/me/providers/${this.primaryProvider}`, {
-						method: 'PUT',
-						body: {
-							kind,
-							apiKey: kind === 'apiKey' ? trimmed : undefined,
-							baseUrl: kind === 'hostURL' ? trimmed : undefined
-						}
-					});
-					this.apiKeyInput = '';
-				}
+				await this.persistCredentialIfPresent();
 			}
 
 			const body =

@@ -79,7 +79,7 @@ export function inspectHermesBaseURL(rawURL: string): HermesURLWarning[] {
 		warnings.push({
 			kind: 'tailnet',
 			message:
-				'That looks like a Tailscale address. LuminaVault is not a member of your tailnet, so it cannot reach it. Expose Hermes with a Cloudflare Tunnel or a public HTTPS hostname instead.'
+				'That looks like a Tailscale address. It works only if this web app is signed into a LuminaVault server on the same tailnet (self-host). The managed cloud API cannot reach 100.x or *.ts.net — use a Cloudflare Tunnel or a public HTTPS hostname instead. Prefer the 100.x IP if MagicDNS fails inside Docker.'
 		});
 	} else if (url.protocol === 'http:') {
 		warnings.push({
@@ -107,7 +107,7 @@ const TEST_ERROR_COPY: Record<string, string> = {
 		'That address is not allowed. It must be a public https hostname — private, loopback, and link-local addresses are blocked.',
 	decrypt_failed: 'Stored credentials could not be read. Re-enter your token and save again.',
 	unreachable:
-		'Could not reach Hermes. If it is on a tailnet or a private network, expose it with a Cloudflare Tunnel or a public HTTPS hostname.',
+		'Could not reach Hermes. From the managed cloud API, a tailnet or private address will not work — use a Cloudflare Tunnel or public HTTPS. A self-hosted LuminaVault on the same tailnet can use http://100.x:8642.',
 	no_hermes_config: 'No Hermes connection saved yet. Save one, then test.'
 };
 

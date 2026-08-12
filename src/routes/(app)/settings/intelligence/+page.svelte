@@ -210,19 +210,41 @@
 						/>
 					{/if}
 
-					<label class="text-sm font-medium" for="api-key">
-						{vm.primaryProvider === 'ollama' ? 'Host URL' : 'API key'}
-					</label>
-					<p class="text-muted-foreground text-xs">
-						You can save model settings first, but chat requires a key unless you use Managed mode.
-					</p>
-					<Input
-						id="api-key"
-						type="password"
-						bind:value={vm.apiKeyInput}
-						oninput={() => vm.markDirty()}
-						autocomplete="off"
-					/>
+					{#if vm.needsHostURL}
+						<label class="text-sm font-medium" for="base-url">Base URL</label>
+						<p class="text-muted-foreground text-xs">
+							{vm.primaryProvider === 'custom'
+								? 'Any OpenAI-compatible endpoint (Groq, Together, NIM, vLLM, LiteLLM). Enter the base up to /v1.'
+								: 'Reachable Ollama host, for example http://127.0.0.1:11434.'}
+						</p>
+						<Input
+							id="base-url"
+							bind:value={vm.baseUrlInput}
+							oninput={() => vm.markDirty()}
+							placeholder={vm.primaryProvider === 'custom'
+								? 'https://integrate.api.nvidia.com'
+								: 'http://127.0.0.1:11434'}
+							autocomplete="off"
+						/>
+					{/if}
+
+					{#if vm.needsApiKey}
+						<label class="text-sm font-medium" for="api-key">
+							{vm.apiKeyOptional ? 'API key (optional)' : 'API key'}
+						</label>
+						<p class="text-muted-foreground text-xs">
+							{vm.apiKeyOptional
+								? 'Add a key if the endpoint requires one. You can save the URL first and test after.'
+								: 'You can save model settings first, but chat requires a key unless you use Managed mode.'}
+						</p>
+						<Input
+							id="api-key"
+							type="password"
+							bind:value={vm.apiKeyInput}
+							oninput={() => vm.markDirty()}
+							autocomplete="off"
+						/>
+					{/if}
 
 					<div class="flex gap-2">
 						<Button
