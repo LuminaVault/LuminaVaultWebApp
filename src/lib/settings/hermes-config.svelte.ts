@@ -37,7 +37,8 @@ export class HermesConfigViewModel {
 	constructor(private readonly api: HermesConfigApi = session.api) {}
 
 	/// Advisory warnings about the URL being typed — the dashboard port, a
-	/// tailnet address the managed server cannot route to, or plain http.
+	/// tailnet address (managed SaaS cannot route it; self-host on the same
+	/// tailnet can), or plain http.
 	/// `baseUrlInput` is `$state`, so reading this in a template re-runs it.
 	get urlWarnings(): HermesURLWarning[] {
 		return inspectHermesBaseURL(this.baseUrlInput);

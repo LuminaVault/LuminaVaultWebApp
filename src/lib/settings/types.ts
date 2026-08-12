@@ -30,8 +30,17 @@ export const PROVIDER_OPTIONS: { id: ProviderID; label: string }[] = [
 	{ id: 'xai', label: 'xAI' },
 	{ id: 'nvidia', label: 'NVIDIA' },
 	{ id: 'nous', label: 'Nous' },
-	{ id: 'ollama', label: 'Ollama' }
+	{ id: 'ollama', label: 'Ollama' },
+	{ id: 'custom', label: 'Custom (OpenAI-compatible)' }
 ];
+
+export function providerNeedsHostURL(id: ProviderID): boolean {
+	return id === 'ollama' || id === 'custom';
+}
+
+export function providerNeedsApiKey(id: ProviderID): boolean {
+	return id !== 'ollama';
+}
 
 export function providerLabel(id: ProviderID): string {
 	return PROVIDER_OPTIONS.find((p) => p.id === id)?.label ?? id;

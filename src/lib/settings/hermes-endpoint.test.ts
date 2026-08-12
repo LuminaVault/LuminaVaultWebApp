@@ -35,9 +35,11 @@ describe('inspectHermesBaseURL', () => {
 		expect(kinds).toContain('dashboard-port');
 	});
 
-	it('flags a tailnet address', () => {
-		const kinds = inspectHermesBaseURL('http://100.105.117.67:8642').map((w) => w.kind);
-		expect(kinds).toContain('tailnet');
+	it('flags a tailnet address and distinguishes SaaS from self-host', () => {
+		const warning = inspectHermesBaseURL('http://100.105.117.67:8642').find((w) => w.kind === 'tailnet');
+		expect(warning).toBeTruthy();
+		expect(warning?.message).toContain('managed cloud API cannot reach');
+		expect(warning?.message).toContain('self-host');
 	});
 
 	it('does not double-warn about http on a tailnet address', () => {

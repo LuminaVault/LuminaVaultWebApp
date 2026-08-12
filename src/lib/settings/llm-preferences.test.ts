@@ -48,4 +48,27 @@ describe('LlmPreferencesViewModel', () => {
 			fallbackChain: []
 		});
 	});
+
+	it('saves a custom OpenAI-compatible endpoint as hostURL plus optional key', async () => {
+		const api = new FakeLlmPreferencesApi();
+		const vm = new LlmPreferencesViewModel(api);
+		await vm.load();
+		vm.setMode('byok');
+		vm.setProvider('custom');
+		vm.setPrimaryModel('nvidia/nemotron-3-super-120b-a12b');
+		vm.baseUrlInput = 'https://integrate.api.nvidia.com';
+		vm.apiKeyInput = 'nvapi-test';
+
+		const saved = await vm.save();
+
+		expect(saved).toBe(true);
+		const put = api.calls.find((call) => call.path === '/v1/me/providers/custom');
+		expect(put?.options?.method).toBe('PUT');
+		expect(put?.options?.body).toEqual({
+			kind: 'hostURL',
+			baseUrl: 'https://integrate.api.nvidia.com',
+			apiKey: 'nvapi-test'
+		});
+		expect(vm.apiKeyInput).toBe('');
+	});
 });
