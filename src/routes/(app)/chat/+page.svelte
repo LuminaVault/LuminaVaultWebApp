@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
+	import { setupPrompt, type SetupPreset } from '$lib/settings/setup-prompts';
 	import ChatComposer from '$lib/components/chat/ChatComposer.svelte';
 	import ChatThread from '$lib/components/chat/ChatThread.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -20,6 +22,14 @@
 
 	onMount(async () => {
 		vm.checkLlmConfigBump();
+		const params = page.url.searchParams;
+		const explicit = params.get('prompt');
+		const setup = params.get('setup') as SetupPreset | null;
+		if (explicit) {
+			vm.composer = explicit;
+		} else if (setup) {
+			vm.composer = setupPrompt(setup);
+		}
 		try {
 			const response = await session.api.request<{ suggestions: string[] }>('/v1/me/suggestions');
 			suggestions = response.suggestions ?? [];

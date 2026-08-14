@@ -25,7 +25,7 @@ describe('HomeViewModel.refresh', () => {
 			if (path === '/v1/dashboard/profile') {
 				return { powerLevel: 3, badgeCount: 2, streakDays: 5 };
 			}
-			if (path === '/v1/dashboard/home') {
+			if (path.startsWith('/v1/dashboard/home')) {
 				return { skills: [], jobs: [], reminders: [] };
 			}
 			if (path.startsWith('/v1/tasks')) return { tasks: [] };
@@ -52,7 +52,7 @@ describe('HomeViewModel.refresh', () => {
 		request.mockImplementation(async (path: string) => {
 			if (path === '/v1/dashboard/stats') return { memoriesToday: 1, memoriesTotal: 10 };
 			if (path === '/v1/dashboard/profile') return { powerLevel: 1 };
-			if (path === '/v1/dashboard/home') return { skills: [] };
+			if (path.startsWith('/v1/dashboard/home')) return { skills: [] };
 			if (path.startsWith('/v1/tasks')) return { tasks: [] };
 			if (path.startsWith('/v1/insights')) return { insights: [] };
 			if (path === '/v1/analytics/usage-summary') return { monthToDateTokens: 0 };
@@ -69,5 +69,19 @@ describe('HomeViewModel.refresh', () => {
 
 		expect(vm.stats.status).toBe('loaded');
 		expect(vm.isRefreshing).toBe(false);
+	});
+
+	it('reloads home when the period changes', async () => {
+		request.mockImplementation(async (path: string) => {
+			if (path.startsWith('/v1/dashboard/home')) {
+				return { period: new URL(path, 'https://lv.test').searchParams.get('period') };
+			}
+			return {};
+		});
+
+		const vm = new HomeViewModel();
+		await vm.setPeriod('week');
+		expect(vm.period).toBe('week');
+		expect(request).toHaveBeenCalledWith('/v1/dashboard/home?period=week');
 	});
 });

@@ -6282,6 +6282,43 @@ export interface components {
             streakDays: number;
             /** @description Small brain-graph sample (top nodes by activity, capped server-side) for the Home hero preview. Absent when no layout has been computed. */
             graphPreview?: components["schemas"]["GraphPreviewNodeDTO"][];
+            cronJobsCount?: number;
+            cronJobs?: components["schemas"]["DashboardCronJobDTO"][];
+            toolsCount?: number;
+            tools?: string[];
+            /** @enum {string} */
+            period?: "today" | "yesterday" | "week" | "month";
+            periodStats?: components["schemas"]["DashboardPeriodStats"];
+            periodSeries?: components["schemas"]["DashboardSeriesPoint"][];
+            periodMix?: components["schemas"]["DashboardPeriodMix"];
+        };
+        DashboardPeriodStats: {
+            done?: number;
+            captures?: number;
+            skillRuns?: number;
+            tokens?: number;
+            previousDone?: number;
+            previousCaptures?: number;
+            previousSkillRuns?: number;
+            previousTokens?: number;
+        };
+        DashboardSeriesPoint: {
+            /** Format: date-time */
+            at: string;
+            value: number;
+        };
+        DashboardPeriodMix: {
+            captures?: number;
+            jobs?: number;
+            skills?: number;
+            chats?: number;
+        };
+        DashboardCronJobDTO: {
+            id: string;
+            name?: string;
+            schedule?: string;
+            lastRun?: string;
+            status?: string;
         };
         /** @description One node of the Home brain-graph preview (positions from the precomputed layout, roughly normalized to [-1, 1]). */
         GraphPreviewNodeDTO: {

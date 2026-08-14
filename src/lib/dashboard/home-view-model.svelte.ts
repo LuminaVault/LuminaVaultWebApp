@@ -32,6 +32,7 @@ export class HomeViewModel {
 	retrievalHealth = $state<CardState<RetrievalHealthResponse>>(loadingState());
 	isOnline = $state(true);
 	isRefreshing = $state(false);
+	period = $state<'today' | 'yesterday' | 'week' | 'month'>('today');
 
 	get displayName(): string {
 		const email = session.email;
@@ -86,9 +87,18 @@ export class HomeViewModel {
 		}
 	}
 
+	async setPeriod(period: 'today' | 'yesterday' | 'week' | 'month'): Promise<void> {
+		if (this.period === period) return;
+		this.period = period;
+		this.home = loadingState();
+		await this.loadHome();
+	}
+
 	private async loadHome(): Promise<void> {
 		try {
-			const value = await session.api.request<HomeSummaryResponse>('/v1/dashboard/home');
+			const value = await session.api.request<HomeSummaryResponse>(
+				`/v1/dashboard/home?period=${this.period}`
+			);
 			this.home = loadedState(value);
 		} catch (error) {
 			this.home = failedState(friendlyLoadError(error));

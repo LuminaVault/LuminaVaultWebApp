@@ -3,6 +3,11 @@
 
 	const links = [
 		{
+			href: '/settings/setup',
+			title: 'Setup with Lumina',
+			description: 'Ask the agent to connect Claude, Codex, Hermes, or anything else.'
+		},
+		{
 			href: '/settings/connections',
 			title: 'Connections',
 			description: 'Live status for providers, Hermes, gateways, accounts, plugins, and server.'

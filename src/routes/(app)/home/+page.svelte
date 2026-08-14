@@ -2,14 +2,19 @@
 	import { onMount } from 'svelte';
 	import { fly } from 'svelte/transition';
 	import ActiveJobsPanel from '$lib/components/dashboard/ActiveJobsPanel.svelte';
+	import ActivityChartCard from '$lib/components/dashboard/ActivityChartCard.svelte';
 	import ActivityFeedPanel from '$lib/components/dashboard/ActivityFeedPanel.svelte';
 	import CommandCenterHero from '$lib/components/dashboard/CommandCenterHero.svelte';
 	import CommandDeckPanel from '$lib/components/dashboard/CommandDeckPanel.svelte';
+	import CronsPreviewPanel from '$lib/components/dashboard/CronsPreviewPanel.svelte';
+	import MixDonutCard from '$lib/components/dashboard/MixDonutCard.svelte';
+	import PeriodChipBar from '$lib/components/dashboard/PeriodChipBar.svelte';
+	import PeriodKpiRow from '$lib/components/dashboard/PeriodKpiRow.svelte';
 	import PowerProgressStrip from '$lib/components/dashboard/PowerProgressStrip.svelte';
 	import RetrievalHealthTile from '$lib/components/dashboard/RetrievalHealthTile.svelte';
 	import SkillsPreviewPanel from '$lib/components/dashboard/SkillsPreviewPanel.svelte';
 	import SystemVitalsPanel from '$lib/components/dashboard/SystemVitalsPanel.svelte';
-	import TrendSparkline from '$lib/components/dashboard/TrendSparkline.svelte';
+	import ToolsPreviewPanel from '$lib/components/dashboard/ToolsPreviewPanel.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { cardValue, isCardLoading } from '$lib/dashboard/card-state';
 	import { createHomeViewModel } from '$lib/dashboard/home-view-model.svelte';
@@ -87,6 +92,9 @@
 		</Button>
 	</div>
 
+	<PeriodChipBar period={vm.period} onchange={(next) => void vm.setPeriod(next)} />
+	<PeriodKpiRow home={home ?? null} />
+
 	<!-- Phone: stacked · md+: vitals | core | deck -->
 	<section
 		class="grid gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,0.9fr)]"
@@ -125,25 +133,40 @@
 		class="grid gap-4 md:grid-cols-2"
 		transition:flyUp={{ delay: createStagger(0, 40, lowerDelay) }}
 	>
+		<ActivityChartCard home={home ?? null} />
+		<MixDonutCard home={home ?? null} />
+	</div>
+
+	<div
+		class="grid gap-4 md:grid-cols-2 xl:grid-cols-4"
+		transition:flyUp={{ delay: createStagger(1, 40, lowerDelay) }}
+	>
 		<ActiveJobsPanel
 			jobs={activeJobs}
 			loading={isCardLoading(vm.home) && activeJobs.length === 0}
+		/>
+		<CronsPreviewPanel
+			jobs={home?.cronJobs ?? []}
+			count={home?.cronJobsCount ?? home?.cronJobs?.length ?? 0}
+			loading={isCardLoading(vm.home)}
 		/>
 		<SkillsPreviewPanel
 			skills={home?.skills ?? []}
 			skillsCount={home?.skillsCount ?? null}
 			loading={isCardLoading(vm.home)}
 		/>
+		<ToolsPreviewPanel
+			tools={home?.tools ?? []}
+			count={home?.toolsCount ?? home?.tools?.length ?? 0}
+			loading={isCardLoading(vm.home)}
+		/>
 	</div>
 
 	<div
-		class="grid gap-4 md:grid-cols-3"
-		transition:flyUp={{ delay: createStagger(1, 40, lowerDelay) }}
+		class="grid gap-4 md:grid-cols-2"
+		transition:flyUp={{ delay: createStagger(2, 40, lowerDelay) }}
 	>
-		<div class="md:col-span-1">
-			<ActivityFeedPanel items={activityItems} loading={isCardLoading(vm.activity)} />
-		</div>
-		<TrendSparkline state={vm.overview} />
+		<ActivityFeedPanel items={activityItems} loading={isCardLoading(vm.activity)} />
 		<RetrievalHealthTile health={retrievalHealth} loading={isCardLoading(vm.retrievalHealth)} />
 	</div>
 </div>
