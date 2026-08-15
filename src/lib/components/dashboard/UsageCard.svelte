@@ -19,7 +19,9 @@
 			<p class="text-muted-foreground text-xs">Total tokens</p>
 		</div>
 		<div>
-			<p class="text-2xl font-bold tabular-nums">{formatCostCents(usage?.estimatedCostCents ?? 0)}</p>
+			<p class="text-2xl font-bold tabular-nums">
+				{formatCostCents(usage?.estimatedCostCents ?? 0)}
+			</p>
 			<p class="text-muted-foreground text-xs">Est. cost</p>
 		</div>
 	</div>

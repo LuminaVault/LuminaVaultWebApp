@@ -37,33 +37,30 @@
 				method: 'POST'
 			});
 
-			await session.api.requestStream(
-				`/v1/me/hermes-gateways/apply/${started.jobID}/stream`,
-				{
-					method: 'GET',
-					onEvent: (data) => {
-						const event = parseHermesApplyEvent(data);
-						switch (event.kind) {
-							case 'step':
-								logLines = [
-									...logLines,
-									`${event.step.id}: ${event.step.state}${event.step.detail ? ` — ${event.step.detail}` : ''}`
-								];
-								break;
-							case 'status':
-								logLines = [...logLines, `Job status: ${event.state}`];
-								break;
-							case 'done':
-								job = event.snapshot;
-								logLines = [...logLines, `Done: ${event.snapshot.state}`];
-								break;
-							case 'error':
-								error = event.message;
-								break;
-						}
+			await session.api.requestStream(`/v1/me/hermes-gateways/apply/${started.jobID}/stream`, {
+				method: 'GET',
+				onEvent: (data) => {
+					const event = parseHermesApplyEvent(data);
+					switch (event.kind) {
+						case 'step':
+							logLines = [
+								...logLines,
+								`${event.step.id}: ${event.step.state}${event.step.detail ? ` — ${event.step.detail}` : ''}`
+							];
+							break;
+						case 'status':
+							logLines = [...logLines, `Job status: ${event.state}`];
+							break;
+						case 'done':
+							job = event.snapshot;
+							logLines = [...logLines, `Done: ${event.snapshot.state}`];
+							break;
+						case 'error':
+							error = event.message;
+							break;
 					}
 				}
-			);
+			});
 
 			const finalJob = job;
 			if (finalJob) toastApplyResult(finalJob);
@@ -125,7 +122,8 @@
 
 	{#if logLines.length > 0}
 		<SettingsSection title="Stream log">
-			<pre class="bg-background/60 overflow-x-auto rounded-lg p-3 text-xs leading-relaxed">{logLines.join(
+			<pre
+				class="bg-background/60 overflow-x-auto rounded-lg p-3 text-xs leading-relaxed">{logLines.join(
 					'\n'
 				)}</pre>
 		</SettingsSection>

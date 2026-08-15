@@ -51,7 +51,9 @@ export function setApiBaseUrlOverride(url: string | null): void {
 	}
 	const trimmed = url.trim().replace(/\/$/, '');
 	if (!isValidApiBaseUrl(trimmed)) {
-		throw new Error('Invalid API base URL: must be an absolute https:// URL (http:// allowed only for localhost/private hosts).');
+		throw new Error(
+			'Invalid API base URL: must be an absolute https:// URL (http:// allowed only for localhost/private hosts).'
+		);
 	}
 	localStorage.setItem(STORAGE_KEY, trimmed);
 }

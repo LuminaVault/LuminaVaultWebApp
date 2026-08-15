@@ -50,10 +50,7 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
 	response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
 	response.headers.set('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
-	response.headers.set(
-		'Strict-Transport-Security',
-		'max-age=63072000; includeSubDomains; preload'
-	);
+	response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 	return response;
 };
 

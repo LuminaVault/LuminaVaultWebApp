@@ -1,9 +1,6 @@
 import { friendlyLoadError } from '$lib/dashboard/format';
 import { isAPIError } from '$lib/api/errors';
-import {
-	parseStructuredAPIError,
-	type StructuredAPIErrorCta
-} from '$lib/api/structured-error';
+import { parseStructuredAPIError, type StructuredAPIErrorCta } from '$lib/api/structured-error';
 import { parseStreamEvent } from '$lib/chat/stream-events';
 import { bumpLlmConfigVersion, readLlmConfigVersion } from '$lib/chat/llm-config-version';
 import type {

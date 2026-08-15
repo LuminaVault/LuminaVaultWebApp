@@ -35,7 +35,8 @@
 		{
 			href: '/settings/self-improvement',
 			title: 'Self-Improvement',
-			description: 'Weekly curator, conservative SOUL reviews, protected skills, reports, and rollback.'
+			description:
+				'Weekly curator, conservative SOUL reviews, protected skills, reports, and rollback.'
 		},
 		{
 			href: '/router',
@@ -63,7 +64,9 @@
 <div class="mx-auto flex max-w-2xl flex-col gap-6">
 	<header>
 		<h1 class="text-2xl font-semibold tracking-tight">Settings</h1>
-		<p class="text-muted-foreground mt-1 text-sm">Daily controls first, advanced setup underneath.</p>
+		<p class="text-muted-foreground mt-1 text-sm">
+			Daily controls first, advanced setup underneath.
+		</p>
 	</header>
 
 	<div class="flex flex-col gap-2">

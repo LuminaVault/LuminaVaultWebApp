@@ -38,9 +38,7 @@
 		<ul class="flex flex-col gap-3">
 			{#each items as item (item.id)}
 				{@const Icon = icons[item.kind] ?? Zap}
-				<li
-					class="border-border/50 flex items-start gap-3 border-b pb-3 last:border-0 last:pb-0"
-				>
+				<li class="border-border/50 flex items-start gap-3 border-b pb-3 last:border-0 last:pb-0">
 					<Icon class="text-primary mt-0.5 size-4 shrink-0" />
 					<div class="min-w-0 flex-1">
 						<p class="truncate text-sm font-medium">{item.title}</p>

@@ -33,7 +33,10 @@
 			<span class="text-sm text-muted-foreground">{BRAND.name} — {BRAND.motto}</span>
 		</div>
 		<div class="flex items-center gap-6">
-			<a href="/login" class="text-sm text-muted-foreground transition-colors hover:text-foreground">
+			<a
+				href="/login"
+				class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+			>
 				Sign in
 			</a>
 			<span class="text-sm text-muted-foreground">© {year}</span>

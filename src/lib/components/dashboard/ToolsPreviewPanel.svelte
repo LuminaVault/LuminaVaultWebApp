@@ -17,7 +17,7 @@
 		<p class="text-primary text-[11px] font-bold tracking-[0.16em]">TOOLS</p>
 		<div class="flex items-center gap-2">
 			<span class="text-muted-foreground font-mono text-xs font-bold">{count}</span>
-			<a href={href} class="text-primary text-xs font-semibold">See all</a>
+			<a {href} class="text-primary text-xs font-semibold">See all</a>
 		</div>
 	</div>
 

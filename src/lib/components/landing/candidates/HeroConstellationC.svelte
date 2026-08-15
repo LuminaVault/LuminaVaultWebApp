@@ -54,7 +54,9 @@
 
 	<!-- cluster edges -->
 	<g stroke="var(--lv-surface-stroke)" stroke-width="1">
-		<path d="M 620 290 L 570 230 M 620 290 L 680 240 M 620 290 L 700 330 M 620 290 L 590 360 M 590 360 L 650 400 M 680 240 L 730 280" />
+		<path
+			d="M 620 290 L 570 230 M 620 290 L 680 240 M 620 290 L 700 330 M 620 290 L 590 360 M 590 360 L 650 400 M 680 240 L 730 280"
+		/>
 	</g>
 
 	<!-- cluster nodes -->

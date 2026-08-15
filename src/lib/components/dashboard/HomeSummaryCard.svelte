@@ -17,7 +17,11 @@
 	]);
 </script>
 
-<DashboardCardShell title="Your infra brain" description="Live counts from the server" state={vm.home}>
+<DashboardCardShell
+	title="Your infra brain"
+	description="Live counts from the server"
+	state={vm.home}
+>
 	<div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
 		{#each tiles as tile (tile.label)}
 			<div class="border-border/60 bg-muted/30 rounded-lg border p-3">

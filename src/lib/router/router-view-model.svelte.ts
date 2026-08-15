@@ -170,7 +170,10 @@ export class RouterViewModel {
 				const routes = [...rule.action.routes];
 				if (kind === 'ensemble' && routes.length < 2) {
 					const fallback = this.catalog?.models.find(
-						(model) => !routes.some((route) => route.provider === model.provider && route.model === model.model)
+						(model) =>
+							!routes.some(
+								(route) => route.provider === model.provider && route.model === model.model
+							)
 					);
 					if (fallback) routes.push({ provider: fallback.provider, model: fallback.model });
 				}
@@ -180,22 +183,25 @@ export class RouterViewModel {
 						...rule.action,
 						kind,
 						routes,
-						synthesisRoute: kind === 'ensemble' ? (rule.action.synthesisRoute ?? routes[0]) : undefined,
+						synthesisRoute:
+							kind === 'ensemble' ? (rule.action.synthesisRoute ?? routes[0]) : undefined,
 						minimumSuccessfulResults: kind === 'ensemble' ? 2 : undefined,
-						parallelStrategy: kind === 'ensemble' ? (rule.action.parallelStrategy ?? 'consensus') : undefined
+						parallelStrategy:
+							kind === 'ensemble' ? (rule.action.parallelStrategy ?? 'consensus') : undefined
 					}
 				};
 			})
 		}));
 	}
 
-	updateRuleStrategy(id: string, strategy: 'bestOfN' | 'debate' | 'consensus' | 'specialist'): void {
+	updateRuleStrategy(
+		id: string,
+		strategy: 'bestOfN' | 'debate' | 'consensus' | 'specialist'
+	): void {
 		this.updateSelected((profile) => ({
 			...profile,
 			rules: profile.rules.map((rule) =>
-				rule.id === id
-					? { ...rule, action: { ...rule.action, parallelStrategy: strategy } }
-					: rule
+				rule.id === id ? { ...rule, action: { ...rule.action, parallelStrategy: strategy } } : rule
 			)
 		}));
 	}
@@ -206,10 +212,22 @@ export class RouterViewModel {
 			rules: profile.rules.map((rule) => {
 				if (rule.id !== id || rule.action.routes.length >= 4) return rule;
 				const candidate = this.catalog?.models.find(
-					(model) => !rule.action.routes.some((route) => route.provider === model.provider && route.model === model.model)
+					(model) =>
+						!rule.action.routes.some(
+							(route) => route.provider === model.provider && route.model === model.model
+						)
 				);
 				return candidate
-					? { ...rule, action: { ...rule.action, routes: [...rule.action.routes, { provider: candidate.provider, model: candidate.model }] } }
+					? {
+							...rule,
+							action: {
+								...rule.action,
+								routes: [
+									...rule.action.routes,
+									{ provider: candidate.provider, model: candidate.model }
+								]
+							}
+						}
 					: rule;
 			})
 		}));
@@ -220,7 +238,13 @@ export class RouterViewModel {
 			...profile,
 			rules: profile.rules.map((rule) =>
 				rule.id === id && rule.action.routes.length > 2
-					? { ...rule, action: { ...rule.action, routes: rule.action.routes.filter((_, routeIndex) => routeIndex !== index) } }
+					? {
+							...rule,
+							action: {
+								...rule.action,
+								routes: rule.action.routes.filter((_, routeIndex) => routeIndex !== index)
+							}
+						}
 					: rule
 			)
 		}));

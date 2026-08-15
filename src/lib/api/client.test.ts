@@ -106,7 +106,9 @@ describe('ApiClient.requestStream', () => {
 
 describe('ApiClient.requestText', () => {
 	it('returns raw response text without JSON decoding', async () => {
-		const fetchImpl = vi.fn(async () => new Response('# Today\n\nRaw markdown', { status: 200 })) as unknown as typeof fetch;
+		const fetchImpl = vi.fn(
+			async () => new Response('# Today\n\nRaw markdown', { status: 200 })
+		) as unknown as typeof fetch;
 		const client = new ApiClient({
 			baseUrl: 'https://api.example.test',
 			fetchImpl

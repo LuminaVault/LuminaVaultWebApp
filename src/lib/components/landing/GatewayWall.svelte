@@ -14,7 +14,10 @@
 		</p>
 
 		<div class="mt-12 grid items-center gap-10 lg:grid-cols-[1fr_auto_1fr]">
-			<ul class="flex flex-wrap justify-center gap-3 lg:justify-end" aria-label="Messaging gateways">
+			<ul
+				class="flex flex-wrap justify-center gap-3 lg:justify-end"
+				aria-label="Messaging gateways"
+			>
 				{#each LANDING.gateways as gateway (gateway)}
 					<li class="lv-sigil-frame flex items-center gap-2.5 px-4 py-2">
 						<span class="lv-status-lumen scale-75 text-primary" aria-hidden="true"></span>

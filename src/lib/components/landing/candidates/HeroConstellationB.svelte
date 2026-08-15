@@ -60,12 +60,13 @@
 	{/each}
 
 	<!-- sealed center: the winged-scroll mark -->
-	<circle cx={CX} cy={CY} r="46" fill="var(--lv-background-base)" stroke="var(--lv-accent)" stroke-width="1.5" />
-	<image
-		href="/brand/winged-scroll-vault.webp"
-		x={CX - 30}
-		y={CY - 30}
-		width="60"
-		height="60"
+	<circle
+		cx={CX}
+		cy={CY}
+		r="46"
+		fill="var(--lv-background-base)"
+		stroke="var(--lv-accent)"
+		stroke-width="1.5"
 	/>
+	<image href="/brand/winged-scroll-vault.webp" x={CX - 30} y={CY - 30} width="60" height="60" />
 </svg>

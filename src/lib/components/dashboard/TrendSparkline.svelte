@@ -28,12 +28,13 @@
 		const max = Math.max(...values, 1);
 		const stepX = (W - PAD * 2) / (values.length - 1);
 		return values
-			.map((v, i) => `${(PAD + i * stepX).toFixed(2)},${(H - PAD - (v / max) * (H - PAD * 2)).toFixed(2)}`)
+			.map(
+				(v, i) =>
+					`${(PAD + i * stepX).toFixed(2)},${(H - PAD - (v / max) * (H - PAD * 2)).toFixed(2)}`
+			)
 			.join(' ');
 	});
-	const areaPoints = $derived(
-		points ? `${PAD},${H - PAD} ${points} ${W - PAD},${H - PAD}` : ''
-	);
+	const areaPoints = $derived(points ? `${PAD},${H - PAD} ${points} ${W - PAD},${H - PAD}` : '');
 </script>
 
 <DashboardCardShell {title} {description} {state}>
@@ -54,7 +55,7 @@
 			>
 				<polygon points={areaPoints} fill="currentColor" opacity="0.12" />
 				<polyline
-					points={points}
+					{points}
 					fill="none"
 					stroke="currentColor"
 					stroke-width="1.5"

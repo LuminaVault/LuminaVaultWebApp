@@ -66,7 +66,11 @@
 		<div class="flex flex-col gap-3">
 			<div class="flex items-center justify-between gap-3">
 				<p class="text-muted-foreground text-sm">Last updated: {formatDateTime(updatedAt)}</p>
-				<Button class="gap-1" disabled={saving || markdown.trim().length === 0} onclick={() => void save()}>
+				<Button
+					class="gap-1"
+					disabled={saving || markdown.trim().length === 0}
+					onclick={() => void save()}
+				>
 					<Save class="size-3.5" />
 					{saving ? 'Saving…' : 'Save'}
 				</Button>
@@ -74,8 +78,7 @@
 			<textarea
 				class="border-input bg-background min-h-[34rem] rounded-lg border p-4 font-mono text-sm leading-relaxed"
 				bind:value={markdown}
-				spellcheck="false"
-			></textarea>
+				spellcheck="false"></textarea>
 		</div>
 	</StatePanel>
 </div>

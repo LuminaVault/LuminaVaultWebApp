@@ -50,7 +50,13 @@
 		description="Daily review, current memories, achievements, and skill outputs from the same feeds used by iOS widgets and Today."
 		endpoints={['GET /v1/me/today', 'GET /v1/skills/outputs']}
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
@@ -61,7 +67,11 @@
 			<MetricTile label="Date" value={formatDateOnly(today?.date)} />
 			<MetricTile label="Memories today" value={today?.memories?.length ?? 0} />
 			<MetricTile label="Achievements" value={today?.achievements?.length ?? 0} />
-			<MetricTile label="Output streak" value={`${streakDays}d`} hint={activeRun ? 'Run active' : 'No active run'} />
+			<MetricTile
+				label="Output streak"
+				value={`${streakDays}d`}
+				hint={activeRun ? 'Run active' : 'No active run'}
+			/>
 		</div>
 
 		{#if today?.soulExcerpt}
@@ -72,7 +82,10 @@
 		{/if}
 
 		<div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
-			<SectionPanel title="Skill outputs" description="Briefs, syntheses, pattern findings, and capture enrichments.">
+			<SectionPanel
+				title="Skill outputs"
+				description="Briefs, syntheses, pattern findings, and capture enrichments."
+			>
 				<div class="flex flex-col gap-3">
 					{#each outputs as output (output.id)}
 						<article class="border-border/70 bg-card/40 rounded-lg border p-4">
@@ -83,7 +96,9 @@
 										{output.skillName} · {formatDateTime(output.createdAt)}
 									</p>
 								</div>
-								<Badge variant="outline" class="capitalize">{output.kind.replaceAll('_', ' ')}</Badge>
+								<Badge variant="outline" class="capitalize"
+									>{output.kind.replaceAll('_', ' ')}</Badge
+								>
 							</div>
 							<div class="mt-3">
 								<MarkdownContent source={output.body} finalized />
@@ -113,7 +128,9 @@
 						{#each today?.achievements ?? [] as achievement (achievement.key)}
 							<div class="rounded-lg border border-border/70 bg-card/40 p-3">
 								<p class="text-sm font-medium">{achievement.title}</p>
-								<p class="text-muted-foreground text-xs">{achievement.description ?? achievement.tier ?? 'Unlocked'}</p>
+								<p class="text-muted-foreground text-xs">
+									{achievement.description ?? achievement.tier ?? 'Unlocked'}
+								</p>
 							</div>
 						{:else}
 							<p class="text-muted-foreground text-sm">No achievements today.</p>

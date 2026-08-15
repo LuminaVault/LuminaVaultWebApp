@@ -64,19 +64,38 @@
 	<PageHeader
 		title="Insights"
 		description="Proactive findings, synthesis rows, patterns, contradictions, and connections from the same feed surfaced on iOS Home."
-		endpoints={['GET /v1/insights', 'GET /v1/insights/synthesis/latest', 'POST /v1/insights/{id}/dismiss']}
+		endpoints={[
+			'GET /v1/insights',
+			'GET /v1/insights/synthesis/latest',
+			'POST /v1/insights/{id}/dismiss'
+		]}
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
 	</PageHeader>
 
-	<StatePanel {loading} {error} empty={insights.length === 0 && !latest} emptyTitle="No insights yet" onRetry={() => void load()}>
+	<StatePanel
+		{loading}
+		{error}
+		empty={insights.length === 0 && !latest}
+		emptyTitle="No insights yet"
+		onRetry={() => void load()}
+	>
 		<div class="grid gap-3 sm:grid-cols-3">
 			<MetricTile label="Active insights" value={insights.length} />
 			<MetricTile label="Sections" value={sections.length} />
-			<MetricTile label="Latest synthesis" value={latest ? formatDateTime(latest.createdAt) : 'None'} />
+			<MetricTile
+				label="Latest synthesis"
+				value={latest ? formatDateTime(latest.createdAt) : 'None'}
+			/>
 		</div>
 
 		{#if latest}
@@ -95,7 +114,9 @@
 		<SectionPanel title="Sections">
 			<div class="flex flex-wrap gap-2">
 				{#each sections as item (item.section)}
-					<Badge variant="secondary" class="capitalize">{item.section.replaceAll('_', ' ')} · {item.count}</Badge>
+					<Badge variant="secondary" class="capitalize"
+						>{item.section.replaceAll('_', ' ')} · {item.count}</Badge
+					>
 				{/each}
 			</div>
 		</SectionPanel>
@@ -120,7 +141,9 @@
 							<X class="size-3.5" />
 						</Button>
 					</div>
-					<Badge variant="outline" class="mt-3 capitalize">{insight.section.replaceAll('_', ' ')}</Badge>
+					<Badge variant="outline" class="mt-3 capitalize"
+						>{insight.section.replaceAll('_', ' ')}</Badge
+					>
 					<p class="text-muted-foreground mt-3 text-sm leading-relaxed">{insight.summary}</p>
 				</article>
 			{/each}

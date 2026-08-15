@@ -25,7 +25,10 @@ class ChatPreferencesViewModel {
 		}
 	}
 
-	async set<K extends keyof ChatPreferencesDTO>(key: K, value: ChatPreferencesDTO[K]): Promise<void> {
+	async set<K extends keyof ChatPreferencesDTO>(
+		key: K,
+		value: ChatPreferencesDTO[K]
+	): Promise<void> {
 		const next = { ...this.preferences, [key]: value };
 		this.preferences = next;
 		this.isSaving = true;

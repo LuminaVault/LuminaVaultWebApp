@@ -16,7 +16,7 @@
 <section class="lv-glass-card p-5">
 	<div class="mb-3 flex items-center justify-between gap-2">
 		<p class="text-primary text-[11px] font-bold tracking-[0.16em]">ACTIVE JOBS</p>
-		<a href={href} class="text-primary text-xs font-semibold">See all</a>
+		<a {href} class="text-primary text-xs font-semibold">See all</a>
 	</div>
 
 	{#if loading}
@@ -29,7 +29,9 @@
 	{:else}
 		<ul class="flex flex-col gap-3">
 			{#each jobs as job (job.id)}
-				<li class="border-border/50 flex items-start justify-between gap-2 border-b pb-3 last:border-0 last:pb-0">
+				<li
+					class="border-border/50 flex items-start justify-between gap-2 border-b pb-3 last:border-0 last:pb-0"
+				>
 					<div class="min-w-0">
 						<p class="truncate text-sm font-semibold">{job.label}</p>
 						<p class="text-muted-foreground truncate font-mono text-[11px]">{job.kind}</p>

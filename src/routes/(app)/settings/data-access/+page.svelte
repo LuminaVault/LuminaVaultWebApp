@@ -23,7 +23,9 @@
 		loading = true;
 		error = null;
 		try {
-			const response = await session.api.request<AppleConsentResponse>(parityEndpoints.settings.appleConsent());
+			const response = await session.api.request<AppleConsentResponse>(
+				parityEndpoints.settings.appleConsent()
+			);
 			consents = response.consents ?? [];
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Could not load data access.';
@@ -32,12 +34,19 @@
 		}
 	}
 
-	async function update(consent: Consent, patch: Partial<Pick<Consent, 'allowed' | 'allowWrites'>>) {
+	async function update(
+		consent: Consent,
+		patch: Partial<Pick<Consent, 'allowed' | 'allowWrites'>>
+	) {
 		saving = consent.domain;
 		try {
 			await session.api.request(parityEndpoints.settings.appleConsent(), {
 				method: 'PUT',
-				body: { domain: consent.domain, allowed: patch.allowed ?? consent.allowed, allowWrites: patch.allowWrites ?? consent.allowWrites }
+				body: {
+					domain: consent.domain,
+					allowed: patch.allowed ?? consent.allowed,
+					allowWrites: patch.allowWrites ?? consent.allowWrites
+				}
 			});
 			await load();
 			toast.success('Data access updated.');
@@ -70,7 +79,9 @@
 					<div class="flex flex-wrap items-center justify-between gap-3">
 						<div>
 							<p class="font-medium capitalize">{consent.domain}</p>
-							<p class="text-muted-foreground text-xs">Last sync: {formatDateTime(consent.lastSyncAt)}</p>
+							<p class="text-muted-foreground text-xs">
+								Last sync: {formatDateTime(consent.lastSyncAt)}
+							</p>
 						</div>
 						<div class="flex flex-wrap gap-4 text-sm">
 							<label class="flex items-center gap-2">
@@ -78,7 +89,8 @@
 									type="checkbox"
 									checked={consent.allowed}
 									disabled={saving === consent.domain}
-									onchange={(event) => void update(consent, { allowed: event.currentTarget.checked })}
+									onchange={(event) =>
+										void update(consent, { allowed: event.currentTarget.checked })}
 								/>
 								Allow read
 							</label>
@@ -87,7 +99,8 @@
 									type="checkbox"
 									checked={consent.allowWrites}
 									disabled={saving === consent.domain || !consent.allowed}
-									onchange={(event) => void update(consent, { allowWrites: event.currentTarget.checked })}
+									onchange={(event) =>
+										void update(consent, { allowWrites: event.currentTarget.checked })}
 								/>
 								Allow writes
 							</label>

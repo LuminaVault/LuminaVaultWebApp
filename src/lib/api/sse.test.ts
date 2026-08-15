@@ -85,11 +85,7 @@ describe('SSEFrameParser', () => {
 	});
 
 	it('joins multi-line data payloads', () => {
-		const { events } = runLines([
-			'data: {"type":"token",',
-			'data: "payload":"x"}',
-			''
-		]);
+		const { events } = runLines(['data: {"type":"token",', 'data: "payload":"x"}', '']);
 
 		expect(events).toEqual([{ type: 'token', payload: 'x' }]);
 	});
@@ -147,7 +143,8 @@ describe('SSEFrameParser', () => {
 	});
 
 	it('handles arbitrary chunk splits', () => {
-		const wire = 'data: {"type":"token","payload":"chunk"}\n\ndata: {"type":"token","payload":"split"}\n\n';
+		const wire =
+			'data: {"type":"token","payload":"chunk"}\n\ndata: {"type":"token","payload":"split"}\n\n';
 		const bytes = new TextEncoder().encode(wire);
 
 		for (let splitAt = 1; splitAt < bytes.length; splitAt += 1) {

@@ -24,7 +24,9 @@ export class SpacesViewModel {
 	error = $state<string | null>(null);
 
 	get categories(): string[] {
-		const unique = [...new Set(this.spaces.map((s) => s.category).filter(Boolean) as string[])].sort();
+		const unique = [
+			...new Set(this.spaces.map((s) => s.category).filter(Boolean) as string[])
+		].sort();
 		return [ALL_CATEGORIES_SLUG, ...unique];
 	}
 

@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { page } from '$app/state';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -21,8 +22,25 @@
 	let error = $state<string | null>(null);
 	let readError = $state<string | null>(null);
 
+	/**
+	 * Following a citation lands here. Rendered markdown has no line numbers, so
+	 * a hit that says "lines 40-58" is only checkable against the source — the
+	 * view flips automatically when a line is requested.
+	 */
+	let viewMode = $state<'rendered' | 'source'>('rendered');
+	let focusLine = $state<number | null>(null);
+
+	const sourceLines = $derived(body.length > 0 ? body.split('\n') : []);
+	const isMarkdown = $derived(
+		selected !== null &&
+			(selected.contentType.includes('markdown') || selected.path.endsWith('.md'))
+	);
+
 	const totalBytes = $derived(files.reduce((sum, file) => sum + (file.sizeBytes ?? 0), 0));
-	const markdownFiles = $derived(files.filter((file) => file.contentType.includes('markdown') || file.path.endsWith('.md')).length);
+	const markdownFiles = $derived(
+		files.filter((file) => file.contentType.includes('markdown') || file.path.endsWith('.md'))
+			.length
+	);
 
 	async function loadFiles() {
 		loading = true;
@@ -57,8 +75,40 @@
 		}
 	}
 
+	/** Scroll the cited line into view once the source view has rendered. */
+	async function revealFocusLine() {
+		await tick();
+		document
+			.getElementById(`vault-line-${focusLine}`)
+			?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+	}
+
+	/**
+	 * Honour `?path=&line=` from a citation chip. Runs after the listing loads
+	 * because the reader needs the `VaultFile` row, not just a path string.
+	 */
+	async function openFromQuery() {
+		const path = page.url.searchParams.get('path');
+		if (!path) return;
+		const target = files.find((file) => file.path === path);
+		if (!target) {
+			// The citation outlived the document, or it belongs to a memory with
+			// no file. Say so rather than silently showing the wrong thing.
+			readError = `No vault file at “${path}” — it may have been moved or deleted.`;
+			return;
+		}
+		const line = Number(page.url.searchParams.get('line'));
+		focusLine = Number.isFinite(line) && line > 0 ? line : null;
+		if (focusLine !== null) viewMode = 'source';
+		await readFile(target);
+		if (focusLine !== null) await revealFocusLine();
+	}
+
 	onMount(() => {
-		void loadFiles();
+		void (async () => {
+			await loadFiles();
+			await openFromQuery();
+		})();
 	});
 </script>
 
@@ -72,7 +122,13 @@
 			<Download class="size-3.5" />
 			Export
 		</Button>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void loadFiles()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void loadFiles()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
@@ -84,7 +140,13 @@
 		<MetricTile label="Stored bytes" value={formatBytes(totalBytes)} />
 	</div>
 
-	<form class="flex max-w-xl gap-2" onsubmit={(event) => { event.preventDefault(); void loadFiles(); }}>
+	<form
+		class="flex max-w-xl gap-2"
+		onsubmit={(event) => {
+			event.preventDefault();
+			void loadFiles();
+		}}
+	>
 		<Input placeholder="Search paths" bind:value={query} />
 		<Button type="submit" class="gap-1">
 			<Search class="size-3.5" />
@@ -92,7 +154,13 @@
 		</Button>
 	</form>
 
-	<StatePanel {loading} {error} empty={files.length === 0} emptyTitle="No vault files found" onRetry={() => void loadFiles()}>
+	<StatePanel
+		{loading}
+		{error}
+		empty={files.length === 0}
+		emptyTitle="No vault files found"
+		onRetry={() => void loadFiles()}
+	>
 		<div class="grid min-h-[36rem] gap-4 lg:grid-cols-[minmax(18rem,24rem)_1fr]">
 			<div class="border-border/70 bg-card/30 overflow-hidden rounded-lg border">
 				<div class="border-b border-border/70 px-3 py-2 text-xs font-medium text-muted-foreground">
@@ -102,13 +170,16 @@
 					{#each files as file (file.id)}
 						<button
 							type="button"
-							class="hover:bg-muted/40 flex w-full flex-col gap-1 border-b border-border/40 px-3 py-3 text-left transition-colors {selected?.path === file.path
+							class="hover:bg-muted/40 flex w-full flex-col gap-1 border-b border-border/40 px-3 py-3 text-left transition-colors {selected?.path ===
+							file.path
 								? 'bg-primary/10 text-primary'
 								: ''}"
 							onclick={() => void readFile(file)}
 						>
 							<span class="truncate text-sm font-medium">{truncateMiddle(file.path, 54)}</span>
-							<span class="text-muted-foreground text-xs">{formatBytes(file.sizeBytes)} · {formatDateTime(file.createdAt)}</span>
+							<span class="text-muted-foreground text-xs"
+								>{formatBytes(file.sizeBytes)} · {formatDateTime(file.createdAt)}</span
+							>
 						</button>
 					{/each}
 				</div>
@@ -116,23 +187,68 @@
 
 			<div class="border-border/70 bg-card/40 min-w-0 rounded-lg border">
 				{#if selected}
-					<div class="border-b border-border/70 px-4 py-3">
-						<p class="truncate font-medium">{selected.path}</p>
-						<p class="text-muted-foreground text-xs">{selected.contentType} · {formatBytes(selected.sizeBytes)}</p>
+					<div class="border-b border-border/70 flex items-start justify-between gap-3 px-4 py-3">
+						<div class="min-w-0">
+							<p class="truncate font-medium">{selected.path}</p>
+							<p class="text-muted-foreground text-xs">
+								{selected.contentType} · {formatBytes(selected.sizeBytes)}{#if focusLine}
+									· cited at line {focusLine}{/if}
+							</p>
+						</div>
+						{#if isMarkdown}
+							<div class="border-border/70 flex shrink-0 overflow-hidden rounded-md border text-xs">
+								<button
+									type="button"
+									class="px-2 py-1 transition-colors {viewMode === 'rendered'
+										? 'bg-primary/15 text-primary'
+										: 'hover:bg-muted/40'}"
+									onclick={() => (viewMode = 'rendered')}>Rendered</button
+								>
+								<button
+									type="button"
+									class="px-2 py-1 transition-colors {viewMode === 'source'
+										? 'bg-primary/15 text-primary'
+										: 'hover:bg-muted/40'}"
+									onclick={() => {
+										viewMode = 'source';
+										if (focusLine) void revealFocusLine();
+									}}>Source</button
+								>
+							</div>
+						{/if}
 					</div>
 					<div class="max-h-[40rem] overflow-auto p-4">
 						{#if reading}
 							<p class="text-muted-foreground text-sm">Loading file…</p>
 						{:else if readError}
 							<p class="text-destructive text-sm">{readError}</p>
-						{:else if selected.contentType.includes('markdown') || selected.path.endsWith('.md')}
+						{:else if isMarkdown && viewMode === 'rendered'}
 							<MarkdownContent source={body} finalized />
 						{:else}
-							<pre class="whitespace-pre-wrap text-sm">{body}</pre>
+							<!-- Line-numbered source. A cited range only means something
+							     against the lines a reader can actually count. -->
+							<ol class="font-mono text-xs leading-relaxed">
+								{#each sourceLines as line, index (index)}
+									{@const lineNumber = index + 1}
+									<li
+										id="vault-line-{lineNumber}"
+										class="flex gap-3 {lineNumber === focusLine
+											? 'bg-primary/15 -mx-2 rounded px-2'
+											: ''}"
+									>
+										<span class="text-muted-foreground/60 w-10 shrink-0 select-none text-right"
+											>{lineNumber}</span
+										>
+										<span class="break-words whitespace-pre-wrap">{line}</span>
+									</li>
+								{/each}
+							</ol>
 						{/if}
 					</div>
 				{:else}
-					<div class="flex min-h-[24rem] items-center justify-center p-6 text-sm text-muted-foreground">
+					<div
+						class="flex min-h-[24rem] items-center justify-center p-6 text-sm text-muted-foreground"
+					>
 						Select a file to preview it.
 					</div>
 				{/if}

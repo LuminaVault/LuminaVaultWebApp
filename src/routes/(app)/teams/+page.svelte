@@ -101,7 +101,9 @@
 					<h3 class="text-sm font-medium">Pending invitations</h3>
 					<ul class="mt-3 space-y-2">
 						{#each teamsStore.invitations as invitation (invitation.id)}
-							<li class="border-border flex items-center justify-between gap-3 rounded-lg border p-3">
+							<li
+								class="border-border flex items-center justify-between gap-3 rounded-lg border p-3"
+							>
 								<div class="min-w-0">
 									<p class="truncate text-sm font-medium">{invitation.email}</p>
 									<p class="text-muted-foreground text-xs">
@@ -109,8 +111,16 @@
 									</p>
 								</div>
 								<div class="flex gap-2">
-									<Button variant="outline" size="sm" onclick={() => teamsStore.resendInvitation(invitation)}>Resend</Button>
-									<Button variant="destructive" size="sm" onclick={() => teamsStore.revokeInvitation(invitation)}>Revoke</Button>
+									<Button
+										variant="outline"
+										size="sm"
+										onclick={() => teamsStore.resendInvitation(invitation)}>Resend</Button
+									>
+									<Button
+										variant="destructive"
+										size="sm"
+										onclick={() => teamsStore.revokeInvitation(invitation)}>Revoke</Button
+									>
 								</div>
 							</li>
 						{/each}

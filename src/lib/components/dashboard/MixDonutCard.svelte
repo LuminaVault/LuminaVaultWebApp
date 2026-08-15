@@ -5,12 +5,7 @@
 	let { home }: { home: HomeSummaryResponse | null } = $props();
 
 	const mix = $derived(home?.periodMix);
-	const values = $derived([
-		mix?.captures ?? 0,
-		mix?.jobs ?? 0,
-		mix?.skills ?? 0,
-		mix?.chats ?? 0
-	]);
+	const values = $derived([mix?.captures ?? 0, mix?.jobs ?? 0, mix?.skills ?? 0, mix?.chats ?? 0]);
 	const total = $derived(values.reduce((sum, value) => sum + value, 0));
 </script>
 

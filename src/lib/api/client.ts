@@ -235,7 +235,11 @@ export class ApiClient {
 		}
 
 		const headers = new Headers(options.headers);
-		if (!headers.has('Content-Type') && options.body !== undefined && options.rawBody === undefined) {
+		if (
+			!headers.has('Content-Type') &&
+			options.body !== undefined &&
+			options.rawBody === undefined
+		) {
 			headers.set('Content-Type', 'application/json');
 		}
 

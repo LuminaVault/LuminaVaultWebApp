@@ -19,7 +19,7 @@
 			{#if skillsCount != null}
 				<span class="text-muted-foreground font-mono text-xs font-bold">{skillsCount}</span>
 			{/if}
-			<a href={href} class="text-primary text-xs font-semibold">See all</a>
+			<a {href} class="text-primary text-xs font-semibold">See all</a>
 		</div>
 	</div>
 

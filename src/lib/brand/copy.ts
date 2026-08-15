@@ -47,16 +47,7 @@ export const LANDING = {
 		}
 	],
 	gateways: ['WhatsApp', 'Telegram', 'Matrix', 'Slack', 'Discord', 'ntfy', 'Mattermost', 'Email'],
-	providers: [
-		'Anthropic',
-		'OpenAI',
-		'Gemini',
-		'xAI',
-		'NVIDIA',
-		'Nous',
-		'OpenRouter',
-		'Ollama'
-	]
+	providers: ['Anthropic', 'OpenAI', 'Gemini', 'xAI', 'NVIDIA', 'Nous', 'OpenRouter', 'Ollama']
 } as const;
 
 export const EMPTY_STATES = {

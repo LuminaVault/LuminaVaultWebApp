@@ -23,7 +23,9 @@
 	const enabled = $derived(skills.filter((skill) => skill.enabled).length);
 	const builtin = $derived(skills.filter((skill) => skill.source === 'builtin').length);
 	const vaultAuthored = $derived(skills.filter((skill) => skill.source === 'vault').length);
-	const selectedResource = $derived(resources.find((resource) => resource.kind === 'skill' && resource.name === selected?.name));
+	const selectedResource = $derived(
+		resources.find((resource) => resource.kind === 'skill' && resource.name === selected?.name)
+	);
 
 	async function load() {
 		loading = true;
@@ -49,8 +51,12 @@
 				`/v1/me/improvement/resources/${resource.kind}/${encodeURIComponent(resource.name)}`,
 				{ method: 'PATCH', body: { pinned } }
 			);
-			resources = resources.map((item) => item.kind === updated.kind && item.name === updated.name ? updated : item);
-			toast.success(updated.pinned ? 'Skill protected from curator.' : 'Curator protection removed.');
+			resources = resources.map((item) =>
+				item.kind === updated.kind && item.name === updated.name ? updated : item
+			);
+			toast.success(
+				updated.pinned ? 'Skill protected from curator.' : 'Curator protection removed.'
+			);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Could not update curator protection.';
 		}
@@ -67,13 +73,25 @@
 		description="Agent skills, schedules, run caps, and status from the same server-backed catalog used by iOS automation and Reflect screens."
 		endpoints={['GET /v1/skills', 'PATCH /v1/skills/{name}', 'GET /v1/skills/{name}/runs']}
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
 	</PageHeader>
 
-	<StatePanel {loading} {error} empty={skills.length === 0} emptyTitle="No skills available" onRetry={() => void load()}>
+	<StatePanel
+		{loading}
+		{error}
+		empty={skills.length === 0}
+		emptyTitle="No skills available"
+		onRetry={() => void load()}
+	>
 		<div class="grid gap-3 sm:grid-cols-4">
 			<MetricTile label="Skills" value={skills.length} />
 			<MetricTile label="Enabled" value={enabled} />
@@ -86,14 +104,17 @@
 				{#each skills as skill (skill.id)}
 					<button
 						type="button"
-						class="hover:bg-muted/40 flex w-full flex-col gap-2 border-b border-border/40 px-3 py-3 text-left {selected?.id === skill.id
+						class="hover:bg-muted/40 flex w-full flex-col gap-2 border-b border-border/40 px-3 py-3 text-left {selected?.id ===
+						skill.id
 							? 'bg-primary/10 text-primary'
 							: ''}"
 						onclick={() => (selected = skill)}
 					>
 						<div class="flex justify-between gap-2">
 							<p class="font-medium">{skill.title}</p>
-							<Badge variant={skill.enabled ? 'secondary' : 'outline'}>{skill.enabled ? 'Enabled' : 'Off'}</Badge>
+							<Badge variant={skill.enabled ? 'secondary' : 'outline'}
+								>{skill.enabled ? 'Enabled' : 'Off'}</Badge
+							>
 						</div>
 						<p class="text-muted-foreground line-clamp-2 text-sm">{skill.descriptionText}</p>
 					</button>
@@ -111,11 +132,16 @@
 								</div>
 								<Badge variant="outline" class="capitalize">{selected.capability}</Badge>
 							</div>
-							<p class="text-muted-foreground mt-3 text-sm leading-relaxed">{selected.descriptionText}</p>
+							<p class="text-muted-foreground mt-3 text-sm leading-relaxed">
+								{selected.descriptionText}
+							</p>
 						</div>
 
 						<div class="grid gap-3 sm:grid-cols-3">
-							<MetricTile label="Daily runs" value={`${selected.dailyRunCount}/${selected.dailyRunCap}`} />
+							<MetricTile
+								label="Daily runs"
+								value={`${selected.dailyRunCount}/${selected.dailyRunCap}`}
+							/>
 							<MetricTile label="Last status" value={selected.lastStatus ?? 'None'} />
 							<MetricTile label="Last run" value={formatDateTime(selected.lastRunAt)} />
 						</div>
@@ -123,14 +149,25 @@
 						{#if selectedResource}
 							<SectionPanel title="Curator protection">
 								<label class="flex items-center justify-between gap-4 text-sm">
-									<span><span class="block font-medium">Pin this skill</span><span class="text-muted-foreground text-xs">Pinned skills are never consolidated, marked stale, or archived.</span></span>
-									<input type="checkbox" checked={selectedResource.pinned} onchange={(event) => void setPinned(selectedResource!, event.currentTarget.checked)} />
+									<span
+										><span class="block font-medium">Pin this skill</span><span
+											class="text-muted-foreground text-xs"
+											>Pinned skills are never consolidated, marked stale, or archived.</span
+										></span
+									>
+									<input
+										type="checkbox"
+										checked={selectedResource.pinned}
+										onchange={(event) =>
+											void setPinned(selectedResource!, event.currentTarget.checked)}
+									/>
 								</label>
 							</SectionPanel>
 						{/if}
 
 						<SectionPanel title="Body excerpt">
-							<pre class="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-border/70 bg-black/20 p-3 text-xs">{selected.bodyExcerpt}</pre>
+							<pre
+								class="max-h-72 overflow-auto whitespace-pre-wrap rounded-lg border border-border/70 bg-black/20 p-3 text-xs">{selected.bodyExcerpt}</pre>
 						</SectionPanel>
 					</div>
 				{:else}

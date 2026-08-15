@@ -41,8 +41,15 @@
 			options={{
 				plugins: { legend: { display: false } },
 				scales: {
-					x: { ticks: { color: '#94a3b8', maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }, grid: { display: false } },
-					y: { ticks: { color: '#94a3b8', precision: 0 }, grid: { color: 'rgba(148,163,184,0.12)' }, beginAtZero: true }
+					x: {
+						ticks: { color: '#94a3b8', maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
+						grid: { display: false }
+					},
+					y: {
+						ticks: { color: '#94a3b8', precision: 0 },
+						grid: { color: 'rgba(148,163,184,0.12)' },
+						beginAtZero: true
+					}
 				}
 			}}
 		/>

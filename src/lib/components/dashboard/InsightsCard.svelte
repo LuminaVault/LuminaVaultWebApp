@@ -10,7 +10,9 @@
 
 <DashboardCardShell title="Recent insights" description="What Lumina noticed" state={vm.insights}>
 	{#if insights.length === 0}
-		<p class="text-muted-foreground text-sm">No insights yet — check back after the next synthesis run.</p>
+		<p class="text-muted-foreground text-sm">
+			No insights yet — check back after the next synthesis run.
+		</p>
 	{:else}
 		<ul class="flex flex-col gap-3">
 			{#each insights as insight (insight.id)}

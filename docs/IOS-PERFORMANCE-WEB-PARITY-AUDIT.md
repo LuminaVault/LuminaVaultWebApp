@@ -27,25 +27,25 @@ The iOS performance assessment is code-backed, not Instruments-backed. The curre
 
 ## Web Parity Matrix
 
-| iOS surface | Web status | Endpoints |
-| --- | --- | --- |
-| Home | Existing | `/v1/dashboard/*`, `/v1/tasks`, `/v1/insights`, `/v1/analytics/usage-summary` |
-| Think/chat | Existing | `/v1/conversations`, `/v1/conversations/{id}/messages/stream` |
-| Spaces | Existing metadata view | `/v1/spaces` |
-| Brain | Added | `/v1/memory/graph` |
-| Vault files | Added | `/v1/vault/files`, `/v1/vault/files/{path}` |
-| Memories | Added | `/v1/memory`, `/v1/memory/search`, `/v1/memory/{id}/lineage` |
-| Today | Added | `/v1/me/today`, `/v1/skills/outputs` |
-| Tasks/work | Added | `/v1/tasks`, `/v1/todos`, `/v1/projects`, `/v1/reminders`, `/v1/sessions` |
-| Insights | Added | `/v1/insights`, `/v1/insights/synthesis/latest`, `/v1/insights/{id}/dismiss` |
-| Skills | Added | `/v1/skills` |
-| Health | Added | `/v1/health`, `/v1/health/daily` |
-| Achievements | Added | `/v1/achievements`, `/v1/achievements/recent` |
-| Import | Added | `/v1/import`, `/v1/import/{id}`, `/v1/import/{id}/categorize`, `/v1/import/{id}/approve` |
-| Soul/personality | Added | `/v1/soul` |
-| Data access | Added | `/v1/apple/consent` |
-| Notifications | Added | `/v1/me/apns-categories` |
-| Plugins | Added | `/v1/plugins/catalog`, `/v1/plugins/installs` |
+| iOS surface              | Web status                     | Endpoints                                                                                                              |
+| ------------------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Home                     | Existing                       | `/v1/dashboard/*`, `/v1/tasks`, `/v1/insights`, `/v1/analytics/usage-summary`                                          |
+| Think/chat               | Existing                       | `/v1/conversations`, `/v1/conversations/{id}/messages/stream`                                                          |
+| Spaces                   | Existing metadata view         | `/v1/spaces`                                                                                                           |
+| Brain                    | Added                          | `/v1/memory/graph`                                                                                                     |
+| Vault files              | Added                          | `/v1/vault/files`, `/v1/vault/files/{path}`                                                                            |
+| Memories                 | Added                          | `/v1/memory`, `/v1/memory/search`, `/v1/memory/{id}/lineage`                                                           |
+| Today                    | Added                          | `/v1/me/today`, `/v1/skills/outputs`                                                                                   |
+| Tasks/work               | Added                          | `/v1/tasks`, `/v1/todos`, `/v1/projects`, `/v1/reminders`, `/v1/sessions`                                              |
+| Insights                 | Added                          | `/v1/insights`, `/v1/insights/synthesis/latest`, `/v1/insights/{id}/dismiss`                                           |
+| Skills                   | Added                          | `/v1/skills`                                                                                                           |
+| Health                   | Added                          | `/v1/health`, `/v1/health/daily`                                                                                       |
+| Achievements             | Added                          | `/v1/achievements`, `/v1/achievements/recent`                                                                          |
+| Import                   | Added                          | `/v1/import`, `/v1/import/{id}`, `/v1/import/{id}/categorize`, `/v1/import/{id}/approve`                               |
+| Soul/personality         | Added                          | `/v1/soul`                                                                                                             |
+| Data access              | Added                          | `/v1/apple/consent`                                                                                                    |
+| Notifications            | Added                          | `/v1/me/apns-categories`                                                                                               |
+| Plugins                  | Added                          | `/v1/plugins/catalog`, `/v1/plugins/installs`                                                                          |
 | Native-only device flows | Managed as desktop equivalents | APNS/device registration, HealthKit ingest, Photos ingest, biometric unlock, and camera/QR scanning remain iOS-native. |
 
 ## Follow-up Validation

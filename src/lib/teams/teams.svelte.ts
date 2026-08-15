@@ -96,16 +96,13 @@ class TeamsStore {
 			`/v1/teams/${invitation.teamID}/invitations/${invitation.id}/resend`,
 			{ method: 'POST' }
 		);
-		this.invitations = this.invitations.map((value) =>
-			value.id === updated.id ? updated : value
-		);
+		this.invitations = this.invitations.map((value) => (value.id === updated.id ? updated : value));
 	}
 
 	async revokeInvitation(invitation: TeamInvitation): Promise<void> {
-		await session.api.request(
-			`/v1/teams/${invitation.teamID}/invitations/${invitation.id}`,
-			{ method: 'DELETE' }
-		);
+		await session.api.request(`/v1/teams/${invitation.teamID}/invitations/${invitation.id}`, {
+			method: 'DELETE'
+		});
 		this.invitations = this.invitations.filter((value) => value.id !== invitation.id);
 	}
 

@@ -62,9 +62,10 @@ export const APIError = {
 	}),
 	decodingFailed: (cause: unknown): APIError => ({ kind: 'decodingFailed', cause }),
 	unauthorized: (): APIError => ({ kind: 'unauthorized' }),
-	paymentRequired: (
-		paywallId: string | null,
-		requiredTier: UserTier | null
-	): APIError => ({ kind: 'paymentRequired', paywallId, requiredTier }),
+	paymentRequired: (paywallId: string | null, requiredTier: UserTier | null): APIError => ({
+		kind: 'paymentRequired',
+		paywallId,
+		requiredTier
+	}),
 	rateLimited: (retryAfter: number | null): APIError => ({ kind: 'rateLimited', retryAfter })
 } as const;

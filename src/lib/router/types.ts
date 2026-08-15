@@ -23,7 +23,8 @@ export const ROUTING_POLICIES: ReadonlyArray<{
 	{
 		id: 'autoSmart',
 		label: 'Auto (Smart)',
-		description: 'Picks the smallest sufficient model per request — complexity and task type decide.',
+		description:
+			'Picks the smallest sufficient model per request — complexity and task type decide.',
 		recommended: true
 	},
 	{

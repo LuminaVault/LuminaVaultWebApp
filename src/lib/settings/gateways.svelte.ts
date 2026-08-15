@@ -111,10 +111,9 @@ export class GatewayDetailViewModel {
 		this.isDeleting = true;
 		this.error = null;
 		try {
-			await session.api.request<Record<string, never>>(
-				`/v1/me/hermes-gateways/${this.gatewayId}`,
-				{ method: 'DELETE' }
-			);
+			await session.api.request<Record<string, never>>(`/v1/me/hermes-gateways/${this.gatewayId}`, {
+				method: 'DELETE'
+			});
 			await this.load();
 			this.statusMessage = 'Gateway disconnected.';
 		} catch (err) {

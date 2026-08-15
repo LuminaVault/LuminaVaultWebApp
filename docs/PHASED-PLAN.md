@@ -8,19 +8,19 @@ SvelteKit companion for the existing Hummingbird API. **No new backend logic** u
 
 ### Sources consulted
 
-| Source | Path | Use for |
-| --- | --- | --- |
-| OpenAPI contract | `LuminaVaultServer/Sources/AppAPI/openapi.yaml` | Endpoint paths, request/response schemas |
-| Shared DTOs | `LuminaVaultShared/Sources/LuminaVaultShared/APIDTOs.swift` | Auth MFA fields, `QueryStreamEvent`, gateway SSE types (when OpenAPI is incomplete) |
-| iOS HTTP layer | `LuminaVaultClient/LuminaVaultClient/API/Core/BaseHTTPClient.swift` | 401 refresh, 402 paywall |
-| iOS SSE parser | `LuminaVaultClient/LuminaVaultClient/API/Core/StreamingEndpoint.swift` | **Byte-level** SSE framing (do not use line iterators that drop blank lines) |
-| iOS feature parity | `Features/Home/`, `Features/Spaces/`, `Features/Chat/`, `Features/Settings/` | UX and API call sequences |
-| Pairing auth (not in OpenAPI) | `LuminaVaultServer/Sources/App/Auth/Pairing/PairingController.swift` | QR web sign-in |
-| CORS / deploy | `LuminaVaultServer/docs/integration.md`, `LUMINAVAULT_DEPLOYMENT_CONFIG_GUIDE.md` | `CORS_ALLOWEDORIGINS` |
-| Bruno collection | `LuminaVaultCollection/LuminaVaultServer/` | Example requests (generated from OpenAPI) |
-| Web scaffold | `LuminaVaultWebApp/` | Svelte 5 runes, Tailwind 4, Cloudflare adapter |
-| iOS assets | `LuminaVaultClient/LuminaVaultClient/Assets.xcassets/Lumina/` | Tab icons, mascot, premium icons |
-| Design tokens | `LuminaVaultClient/LuminaVaultClient/Utilities/LVPalette.swift` | cyanGold dark palette |
+| Source                        | Path                                                                              | Use for                                                                             |
+| ----------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| OpenAPI contract              | `LuminaVaultServer/Sources/AppAPI/openapi.yaml`                                   | Endpoint paths, request/response schemas                                            |
+| Shared DTOs                   | `LuminaVaultShared/Sources/LuminaVaultShared/APIDTOs.swift`                       | Auth MFA fields, `QueryStreamEvent`, gateway SSE types (when OpenAPI is incomplete) |
+| iOS HTTP layer                | `LuminaVaultClient/LuminaVaultClient/API/Core/BaseHTTPClient.swift`               | 401 refresh, 402 paywall                                                            |
+| iOS SSE parser                | `LuminaVaultClient/LuminaVaultClient/API/Core/StreamingEndpoint.swift`            | **Byte-level** SSE framing (do not use line iterators that drop blank lines)        |
+| iOS feature parity            | `Features/Home/`, `Features/Spaces/`, `Features/Chat/`, `Features/Settings/`      | UX and API call sequences                                                           |
+| Pairing auth (not in OpenAPI) | `LuminaVaultServer/Sources/App/Auth/Pairing/PairingController.swift`              | QR web sign-in                                                                      |
+| CORS / deploy                 | `LuminaVaultServer/docs/integration.md`, `LUMINAVAULT_DEPLOYMENT_CONFIG_GUIDE.md` | `CORS_ALLOWEDORIGINS`                                                               |
+| Bruno collection              | `LuminaVaultCollection/LuminaVaultServer/`                                        | Example requests (generated from OpenAPI)                                           |
+| Web scaffold                  | `LuminaVaultWebApp/`                                                              | Svelte 5 runes, Tailwind 4, Cloudflare adapter                                      |
+| iOS assets                    | `LuminaVaultClient/LuminaVaultClient/Assets.xcassets/Lumina/`                     | Tab icons, mascot, premium icons                                                    |
+| Design tokens                 | `LuminaVaultClient/LuminaVaultClient/Utilities/LVPalette.swift`                   | cyanGold dark palette                                                               |
 
 ### Allowed APIs (Phase 1)
 
@@ -142,12 +142,12 @@ flowchart LR
 
 ### Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/login` | Email + password |
-| `/login/mfa` | OTP when `mfaRequired` |
-| `/login/pair` | QR code + poll (optional tab on login) |
-| `/register` | Optional Phase 1 stretch |
+| Route           | Purpose                                |
+| --------------- | -------------------------------------- |
+| `/login`        | Email + password                       |
+| `/login/mfa`    | OTP when `mfaRequired`                 |
+| `/login/pair`   | QR code + poll (optional tab on login) |
+| `/register`     | Optional Phase 1 stretch               |
 | `/vault/create` | Gate when `vaultInitialized === false` |
 
 ### What to implement
@@ -180,15 +180,15 @@ flowchart LR
 
 Copy iOS `HomeViewModel.refresh()` parallel fetch pattern:
 
-| Card | Endpoint | UI |
-| --- | --- | --- |
-| Brain stats | `GET /v1/dashboard/stats` | memories today/total, last compile |
-| Profile HUD | `GET /v1/dashboard/profile` | power level, badges, counts |
-| Summary | `GET /v1/dashboard/home` | skills/jobs/reminders grid |
-| Tasks | `GET /v1/tasks?limit=5` | list with empty state |
-| Insights | `GET /v1/insights?limit=3` | cards + dismiss later |
-| Usage | `GET /v1/analytics/usage-summary` | MTD tokens/cost |
-| Health | lightweight ping or stats | online indicator |
+| Card        | Endpoint                          | UI                                 |
+| ----------- | --------------------------------- | ---------------------------------- |
+| Brain stats | `GET /v1/dashboard/stats`         | memories today/total, last compile |
+| Profile HUD | `GET /v1/dashboard/profile`       | power level, badges, counts        |
+| Summary     | `GET /v1/dashboard/home`          | skills/jobs/reminders grid         |
+| Tasks       | `GET /v1/tasks?limit=5`           | list with empty state              |
+| Insights    | `GET /v1/insights?limit=3`        | cards + dismiss later              |
+| Usage       | `GET /v1/analytics/usage-summary` | MTD tokens/cost                    |
+| Health      | lightweight ping or stats         | online indicator                   |
 
 - Per-card loading/error (`CardState<T>` pattern from iOS)
 - Hero: mascot `hermie-hero` + aurora background (CSS radial gradients from `View+LVBackground`)
@@ -206,12 +206,12 @@ Copy iOS `HomeViewModel.refresh()` parallel fetch pattern:
 
 ### Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/spaces` | Grid list, search, category filter |
-| `/spaces/new` | Create sheet/page |
-| `/spaces/[id]/edit` | Edit |
-| `/spaces/[id]` | Detail stub (note count; full vault browser = Phase 2) |
+| Route               | Purpose                                                |
+| ------------------- | ------------------------------------------------------ |
+| `/spaces`           | Grid list, search, category filter                     |
+| `/spaces/new`       | Create sheet/page                                      |
+| `/spaces/[id]/edit` | Edit                                                   |
+| `/spaces/[id]`      | Detail stub (note count; full vault browser = Phase 2) |
 
 ### What to implement
 
@@ -236,10 +236,10 @@ Copy iOS `HomeViewModel.refresh()` parallel fetch pattern:
 
 ### Routes
 
-| Route | Purpose |
-| --- | --- |
-| `/chat` | New conversation |
-| `/chat/[conversationId]` | Thread view |
+| Route                    | Purpose          |
+| ------------------------ | ---------------- |
+| `/chat`                  | New conversation |
+| `/chat/[conversationId]` | Thread view      |
 
 ### What to implement
 
@@ -271,16 +271,16 @@ Default transport: **memory-grounded** conversation stream only in Phase 1 (`fre
 
 ### Route map (page by page)
 
-| Route | iOS equivalent | API |
-| --- | --- | --- |
-| `/settings` | `SettingsRootView` | hub links |
-| `/settings/intelligence` | `LLMPreferencesPaneView` | `/v1/me/preferences/llm`, `/v1/me/providers/*` |
-| `/settings/hermes` | `HermesGatewayPaneView` (server URL) | `/v1/settings/hermes` |
-| `/settings/gateways` | `HermesGatewaysPaneView` | `/v1/me/hermes-gateways` |
-| `/settings/gateways/[id]` | `HermesGatewayDetailView` | PUT/DELETE/test per gateway |
-| `/settings/gateways/apply` | apply job UI | POST apply + SSE progress |
-| `/settings/gateways/whatsapp` | `WhatsAppPairingView` | pair + SSE QR stream |
-| `/settings/server` | `ServerConnectionView` | `PUBLIC_API_BASE_URL` override (localStorage) |
+| Route                         | iOS equivalent                       | API                                            |
+| ----------------------------- | ------------------------------------ | ---------------------------------------------- |
+| `/settings`                   | `SettingsRootView`                   | hub links                                      |
+| `/settings/intelligence`      | `LLMPreferencesPaneView`             | `/v1/me/preferences/llm`, `/v1/me/providers/*` |
+| `/settings/hermes`            | `HermesGatewayPaneView` (server URL) | `/v1/settings/hermes`                          |
+| `/settings/gateways`          | `HermesGatewaysPaneView`             | `/v1/me/hermes-gateways`                       |
+| `/settings/gateways/[id]`     | `HermesGatewayDetailView`            | PUT/DELETE/test per gateway                    |
+| `/settings/gateways/apply`    | apply job UI                         | POST apply + SSE progress                      |
+| `/settings/gateways/whatsapp` | `WhatsAppPairingView`                | pair + SSE QR stream                           |
+| `/settings/server`            | `ServerConnectionView`               | `PUBLIC_API_BASE_URL` override (localStorage)  |
 
 ### Intelligence page
 
@@ -315,15 +315,15 @@ Default transport: **memory-grounded** conversation stream only in Phase 1 (`fre
 
 ## Phase 2+ (backlog — after Phase 1 solid)
 
-| Phase | Pages | Key APIs |
-| --- | --- | --- |
-| 2 — Vault browser | `/spaces/[id]/files`, reader | Vault file APIs, markdown render, wikilinks |
-| 3 — Kanban | `/boards`, `/boards/[id]` | Kanban OpenAPI tag, drag-and-drop (`@dnd-kit`) |
-| 4 — Jobs | `/jobs`, `/jobs/[id]` | `/v1/jobs`, skills runs |
-| 5 — Memory / Brain | `/brain`, `/memory` | `/v1/memory/*`, graph if exposed |
-| 6 — Capture | `/capture`, import wizards | upload, zip, bookmarks endpoints |
-| 7 — PWA polish | manifest, service worker, offline shell | Workbox or `@vite-pwa/sveltekit` |
-| 8 — OAuth / Passkeys | social login on web | `/v1/auth/oauth/*`, webauthn (needs `WEBAUTHN_RELYINGPARTYORIGIN`) |
+| Phase                | Pages                                   | Key APIs                                                           |
+| -------------------- | --------------------------------------- | ------------------------------------------------------------------ |
+| 2 — Vault browser    | `/spaces/[id]/files`, reader            | Vault file APIs, markdown render, wikilinks                        |
+| 3 — Kanban           | `/boards`, `/boards/[id]`               | Kanban OpenAPI tag, drag-and-drop (`@dnd-kit`)                     |
+| 4 — Jobs             | `/jobs`, `/jobs/[id]`                   | `/v1/jobs`, skills runs                                            |
+| 5 — Memory / Brain   | `/brain`, `/memory`                     | `/v1/memory/*`, graph if exposed                                   |
+| 6 — Capture          | `/capture`, import wizards              | upload, zip, bookmarks endpoints                                   |
+| 7 — PWA polish       | manifest, service worker, offline shell | Workbox or `@vite-pwa/sveltekit`                                   |
+| 8 — OAuth / Passkeys | social login on web                     | `/v1/auth/oauth/*`, webauthn (needs `WEBAUTHN_RELYINGPARTYORIGIN`) |
 
 ---
 
@@ -400,14 +400,14 @@ LuminaVaultWebApp/src/
 
 ## Execution order (one chat session per phase)
 
-| Session | Phase | Deliverable |
-| --- | --- | --- |
-| 1 | 1A | Shell, theme, API client, SSE parser tests |
-| 2 | 1B | Auth + vault gate |
-| 3 | 1C | Home dashboard |
-| 4 | 1D | Spaces CRUD |
-| 5 | 1E | Chat streaming |
-| 6 | 1F | Settings (intelligence, Hermes, gateways) |
-| 7 | Verify | UAT + lint + doc update |
+| Session | Phase  | Deliverable                                |
+| ------- | ------ | ------------------------------------------ |
+| 1       | 1A     | Shell, theme, API client, SSE parser tests |
+| 2       | 1B     | Auth + vault gate                          |
+| 3       | 1C     | Home dashboard                             |
+| 4       | 1D     | Spaces CRUD                                |
+| 5       | 1E     | Chat streaming                             |
+| 6       | 1F     | Settings (intelligence, Hermes, gateways)  |
+| 7       | Verify | UAT + lint + doc update                    |
 
 Each session should start by re-reading this file and the cited iOS/OpenAPI sources for that phase only.

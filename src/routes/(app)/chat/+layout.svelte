@@ -2,12 +2,7 @@
 	import { onMount } from 'svelte';
 	import ConversationList from '$lib/components/chat/ConversationList.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import {
-		Sheet,
-		SheetContent,
-		SheetHeader,
-		SheetTitle
-	} from '$lib/components/ui/sheet';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
 	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
 	import { Menu } from '@lucide/svelte';
 

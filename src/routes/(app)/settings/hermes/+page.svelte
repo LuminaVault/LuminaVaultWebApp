@@ -52,11 +52,13 @@
 						<span class="font-mono">8642</span>.
 					</li>
 					<li>
-						A reachability path the <em>LuminaVault server</em> can dial. A public HTTPS hostname
-						or Cloudflare Tunnel works from the managed cloud API. A tailnet address
-						(<span class="font-mono">100.x</span> or <span class="font-mono">*.ts.net</span>)
-						works only when this web app is signed into a self-hosted LuminaVault on the same
-						tailnet — the managed cloud API cannot join your tailnet.
+						A reachability path the <em>LuminaVault server</em> can dial. A public HTTPS hostname or
+						Cloudflare Tunnel works from the managed cloud API. A tailnet address (<span
+							class="font-mono">100.x</span
+						>
+						or <span class="font-mono">*.ts.net</span>) works only when this web app is signed into
+						a self-hosted LuminaVault on the same tailnet — the managed cloud API cannot join your
+						tailnet.
 					</li>
 					<li>
 						Its <span class="font-mono">API_SERVER_KEY</span>, which you paste as a bearer token.
@@ -106,9 +108,9 @@
 				<p class="text-muted-foreground -mt-1 text-xs">
 					Point this at your Hermes <span class="font-mono">api_server</span> (port
 					<span class="font-mono">8642</span>), not the dashboard on
-					<span class="font-mono">9119</span> that Hermes Desktop uses. From the managed cloud API
-					use public HTTPS (a Cloudflare Tunnel is easiest). A tailnet URL works only if you
-					overrode Settings → Server to a LuminaVault instance on that tailnet.
+					<span class="font-mono">9119</span> that Hermes Desktop uses. From the managed cloud API use
+					public HTTPS (a Cloudflare Tunnel is easiest). A tailnet URL works only if you overrode Settings
+					→ Server to a LuminaVault instance on that tailnet.
 				</p>
 
 				{#each vm.urlWarnings as warning (warning.kind)}

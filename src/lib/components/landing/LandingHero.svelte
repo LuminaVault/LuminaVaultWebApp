@@ -13,7 +13,9 @@
 	>
 		<div>
 			<p class="lv-kicker">{KICKERS.hero}</p>
-			<h1 class="lv-display mt-5 text-4xl leading-[1.08] font-semibold text-balance sm:text-5xl lg:text-6xl">
+			<h1
+				class="lv-display mt-5 text-4xl leading-[1.08] font-semibold text-balance sm:text-5xl lg:text-6xl"
+			>
 				{BRAND.tagline}
 			</h1>
 			<p class="mt-6 max-w-xl text-lg text-muted-foreground">{BRAND.subline}</p>

@@ -36,7 +36,9 @@ describe('inspectHermesBaseURL', () => {
 	});
 
 	it('flags a tailnet address and distinguishes SaaS from self-host', () => {
-		const warning = inspectHermesBaseURL('http://100.105.117.67:8642').find((w) => w.kind === 'tailnet');
+		const warning = inspectHermesBaseURL('http://100.105.117.67:8642').find(
+			(w) => w.kind === 'tailnet'
+		);
 		expect(warning).toBeTruthy();
 		expect(warning?.message).toContain('managed cloud API cannot reach');
 		expect(warning?.message).toContain('self-host');

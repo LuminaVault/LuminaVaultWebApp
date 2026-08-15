@@ -20,13 +20,13 @@ npm run dev                      # http://localhost:5173 — also runs copy-asse
 
 Useful commands:
 
-| Command | Purpose |
-| --- | --- |
-| `npm run check` | Wrangler types + `svelte-check` |
-| `npm run test:unit -- --run` | Vitest (SSE parser, format helpers, etc.) |
-| `npm run gen:api` | Regenerate `src/lib/types/generated/api.d.ts` from OpenAPI |
-| `npm run build` | Production build for Cloudflare Workers/Pages |
-| `npm run preview` | Preview production worker locally |
+| Command                      | Purpose                                                    |
+| ---------------------------- | ---------------------------------------------------------- |
+| `npm run check`              | Wrangler types + `svelte-check`                            |
+| `npm run test:unit -- --run` | Vitest (SSE parser, format helpers, etc.)                  |
+| `npm run gen:api`            | Regenerate `src/lib/types/generated/api.d.ts` from OpenAPI |
+| `npm run build`              | Production build for Cloudflare Workers/Pages              |
+| `npm run preview`            | Preview production worker locally                          |
 
 ## Environment variables
 
@@ -34,8 +34,8 @@ SvelteKit loads `.env` at dev/build time. **`PUBLIC_*` vars are baked into the c
 
 ### Required for Phase 1 (LuminaVault API client)
 
-| Variable | Scope | Description |
-| --- | --- | --- |
+| Variable              | Scope           | Description                                                                                                                                                                                                         |
+| --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PUBLIC_API_BASE_URL` | Public (client) | Base URL of `LuminaVaultServer`, **no trailing slash**. Local: `http://127.0.0.1:8080`. Production: `https://api.luminavault.fyi` (or your VPS hostname). Used by `src/lib/api/client.ts` for all REST + SSE calls. |
 
 Example (`.env`):
@@ -52,11 +52,11 @@ Users can override the API URL in **Settings → Server Connection**. The value 
 
 These come from the SvelteKit template and are **not** used for LuminaVault login in Phase 1 (auth is JWT against `LuminaVaultServer`):
 
-| Variable | Scope | Description |
-| --- | --- | --- |
-| `DATABASE_URL` | Server only | SQLite/LibSQL URL for template Drizzle DB (`file:local.db`) |
-| `ORIGIN` | Server only | Better Auth base URL (e.g. `http://localhost:5173`) |
-| `BETTER_AUTH_SECRET` | Server only | Better Auth signing secret (32+ chars if enabled) |
+| Variable             | Scope       | Description                                                 |
+| -------------------- | ----------- | ----------------------------------------------------------- |
+| `DATABASE_URL`       | Server only | SQLite/LibSQL URL for template Drizzle DB (`file:local.db`) |
+| `ORIGIN`             | Server only | Better Auth base URL (e.g. `http://localhost:5173`)         |
+| `BETTER_AUTH_SECRET` | Server only | Better Auth signing secret (32+ chars if enabled)           |
 
 Do not commit real secrets. Keep `.env` gitignored; commit only `.env.example`.
 
@@ -83,10 +83,10 @@ CORS_ALLOWEDORIGINS=https://app.luminavault.fyi,http://localhost:5173
 
 ### Origins to allow
 
-| Environment | Web origin (UI) | API (`PUBLIC_API_BASE_URL`) |
-| --- | --- | --- |
-| Local dev | `http://localhost:5173` | `http://127.0.0.1:8080` |
-| Production | `https://app.luminavault.fyi` (or your Pages URL) | `https://api.luminavault.fyi` |
+| Environment | Web origin (UI)                                   | API (`PUBLIC_API_BASE_URL`)   |
+| ----------- | ------------------------------------------------- | ----------------------------- |
+| Local dev   | `http://localhost:5173`                           | `http://127.0.0.1:8080`       |
+| Production  | `https://app.luminavault.fyi` (or your Pages URL) | `https://api.luminavault.fyi` |
 
 Add **every** hostname users open in the browser (custom domain, `*.pages.dev`, preview URLs) to `CORS_ALLOWEDORIGINS`. The API origin does not need to be listed — only the **page** origin.
 

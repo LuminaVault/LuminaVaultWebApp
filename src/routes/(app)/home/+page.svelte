@@ -29,9 +29,7 @@
 	const activityItems = $derived(cardValue(vm.activity) ?? []);
 	const retrievalHealth = $derived(cardValue(vm.retrievalHealth) ?? null);
 
-	const tokenTotal = $derived(
-		usage ? usage.llmTokensIn + usage.llmTokensOut : null
-	);
+	const tokenTotal = $derived(usage ? usage.llmTokensIn + usage.llmTokensOut : null);
 
 	const activeJobs = $derived.by(() => {
 		const fromHome = home?.activeJobs ?? [];
@@ -100,12 +98,11 @@
 		class="grid gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,0.9fr)]"
 		transition:flyUp={{ delay: heroDelay, y: 12 }}
 	>
-		<div class="order-2 md:order-1" transition:fly={{ delay: heroDelay + 40, y: 10, duration: 200 }}>
-			<SystemVitalsPanel
-				{home}
-				{tokenTotal}
-				loading={isCardLoading(vm.home)}
-			/>
+		<div
+			class="order-2 md:order-1"
+			transition:fly={{ delay: heroDelay + 40, y: 10, duration: 200 }}
+		>
+			<SystemVitalsPanel {home} {tokenTotal} loading={isCardLoading(vm.home)} />
 		</div>
 		<div class="order-1 md:order-2" transition:flyUp={{ delay: heroDelay + 20 }}>
 			<CommandCenterHero
@@ -122,11 +119,7 @@
 	</section>
 
 	<div transition:flyUp={{ delay: midDelay }}>
-		<PowerProgressStrip
-			{powerLevel}
-			{powerXP}
-			rankTitle={rankTitle(powerLevel)}
-		/>
+		<PowerProgressStrip {powerLevel} {powerXP} rankTitle={rankTitle(powerLevel)} />
 	</div>
 
 	<div

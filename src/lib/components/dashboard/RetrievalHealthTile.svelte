@@ -10,9 +10,7 @@
 		loading?: boolean;
 	} = $props();
 
-	const hitRatePct = $derived(
-		health?.hitRate != null ? Math.round(health.hitRate * 100) : null
-	);
+	const hitRatePct = $derived(health?.hitRate != null ? Math.round(health.hitRate * 100) : null);
 	const trendMeta = $derived.by(() => {
 		switch (health?.trend) {
 			case 'improving':
@@ -54,7 +52,9 @@
 			<p class="text-muted-foreground text-xs">
 				{health.eventsCount.toLocaleString()} retrievals ·
 				{#if health.leakCount > 0}
-					<span class="text-amber-500">{health.leakCount} open {health.leakCount === 1 ? 'leak' : 'leaks'}</span>
+					<span class="text-amber-500"
+						>{health.leakCount} open {health.leakCount === 1 ? 'leak' : 'leaks'}</span
+					>
 				{:else}
 					no open leaks
 				{/if}

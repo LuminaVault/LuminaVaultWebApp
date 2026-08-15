@@ -35,7 +35,9 @@
 
 	function routeSummary(profile: RouterProfileDTO): string {
 		if (profile.mode === 'managed') return 'LuminaVault Brain · Auto';
-		return profile.defaultAction.routes.map((route) => `${route.provider}/${route.model}`).join(' → ');
+		return profile.defaultAction.routes
+			.map((route) => `${route.provider}/${route.model}`)
+			.join(' → ');
 	}
 </script>
 
@@ -141,7 +143,11 @@
 								provider in Settings → Intelligence.
 							</p>
 						{/if}
-						<div class="mt-4 grid gap-2 md:grid-cols-2" role="radiogroup" aria-label="Routing policy">
+						<div
+							class="mt-4 grid gap-2 md:grid-cols-2"
+							role="radiogroup"
+							aria-label="Routing policy"
+						>
 							{#each ROUTING_POLICIES.filter((p) => p.id !== 'autoSmart' || vm.isAutoRoutingAvailable) as policy (policy.id)}
 								{@const active = (profile.routingPolicy ?? 'autoSmart') === policy.id}
 								<button
@@ -153,7 +159,11 @@
 										: 'border-border hover:border-primary/40'}"
 									onclick={() => vm.updatePolicy(policy.id)}
 								>
-									<span class="flex items-center gap-2 text-sm font-medium {active ? 'text-primary' : ''}">
+									<span
+										class="flex items-center gap-2 text-sm font-medium {active
+											? 'text-primary'
+											: ''}"
+									>
 										{policy.label}
 										{#if policy.recommended}
 											<span
@@ -332,7 +342,8 @@
 												class="border-border bg-background/50 flex items-center gap-2 rounded-lg border p-2"
 											>
 												{#if profile.mode === 'managed'}
-													<span class="text-muted-foreground min-w-0 flex-1 truncate px-2 py-1 text-xs"
+													<span
+														class="text-muted-foreground min-w-0 flex-1 truncate px-2 py-1 text-xs"
 														>LuminaVault Brain · Auto</span
 													>
 												{:else}
@@ -346,11 +357,17 @@
 																	event.currentTarget.value
 															);
 															if (model)
-																vm.updateRuleRoute(rule.id, model.provider, model.model, routeIndex);
+																vm.updateRuleRoute(
+																	rule.id,
+																	model.provider,
+																	model.model,
+																	routeIndex
+																);
 														}}
 													>
 														{#each vm.catalog?.models ?? [] as model (`${model.provider}:${model.model}`)}<option
-																value={`${model.provider}:${model.model}`}>{model.displayName}</option
+																value={`${model.provider}:${model.model}`}
+																>{model.displayName}</option
 															>{/each}
 													</select>
 													{#if rule.action.kind === 'ensemble' && rule.action.routes.length > 2}<button
@@ -376,9 +393,7 @@
 							>
 								<GitBranch class="text-primary size-4" /><span>Default chain</span><ArrowRight
 									class="text-muted-foreground size-4"
-								/><span class="text-muted-foreground truncate"
-									>{routeSummary(profile)}</span
-								>
+								/><span class="text-muted-foreground truncate">{routeSummary(profile)}</span>
 							</div>
 						</div>
 					</section>

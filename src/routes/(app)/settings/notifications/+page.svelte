@@ -18,7 +18,9 @@
 		loading = true;
 		error = null;
 		try {
-			prefs = await session.api.request<APNSCategoryPrefsResponse>(parityEndpoints.settings.notifications());
+			prefs = await session.api.request<APNSCategoryPrefsResponse>(
+				parityEndpoints.settings.notifications()
+			);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Could not load notification preferences.';
 		} finally {
@@ -30,10 +32,13 @@
 		if (!prefs) return;
 		saving = true;
 		try {
-			prefs = await session.api.request<APNSCategoryPrefsResponse>(parityEndpoints.settings.notifications(), {
-				method: 'PUT',
-				body: prefs
-			});
+			prefs = await session.api.request<APNSCategoryPrefsResponse>(
+				parityEndpoints.settings.notifications(),
+				{
+					method: 'PUT',
+					body: prefs
+				}
+			);
 			toast.success('Notification preferences saved.');
 		} finally {
 			saving = false;

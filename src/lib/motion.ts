@@ -28,7 +28,11 @@ export function shouldReduceMotion(): boolean {
 }
 
 /** Calculate staggered delay for lists/grids. High-impact page load pattern. */
-export function createStagger(index: number, step: number = MOTION.staggerStep, base: number = 0): number {
+export function createStagger(
+	index: number,
+	step: number = MOTION.staggerStep,
+	base: number = 0
+): number {
 	return base + index * step;
 }
 
@@ -111,10 +115,13 @@ export function scheduleThrottledScroll(
 		anchor.scrollIntoView({ behavior: options.force ? 'smooth' : 'auto', block: 'end' });
 		return;
 	}
-	window.setTimeout(() => {
-		(anchor as HTMLElement & { __lvScrollAt?: number }).__lvScrollAt = performance.now();
-		anchor.scrollIntoView({ behavior: 'auto', block: 'end' });
-	}, throttleMs - (now - prev));
+	window.setTimeout(
+		() => {
+			(anchor as HTMLElement & { __lvScrollAt?: number }).__lvScrollAt = performance.now();
+			anchor.scrollIntoView({ behavior: 'auto', block: 'end' });
+		},
+		throttleMs - (now - prev)
+	);
 }
 
 /** Spring-friendly defaults for svelte/motion Spring usage in components. */

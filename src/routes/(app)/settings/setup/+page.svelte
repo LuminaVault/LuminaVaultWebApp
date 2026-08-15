@@ -35,8 +35,8 @@
 			<p class="lv-kicker mb-2">Ask the agent</p>
 			<h1 class="lv-display text-2xl font-semibold tracking-tight">Setup with Lumina</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
-				Copy a setup prompt or send it to chat. Lumina configures Claude, Codex, Hermes, or
-				anything else you describe.
+				Copy a setup prompt or send it to chat. Lumina configures Claude, Codex, Hermes, or anything
+				else you describe.
 			</p>
 		</div>
 	</header>
@@ -61,13 +61,16 @@
 				id="setup-anything"
 				class="border-border bg-background mt-2 min-h-24 w-full rounded-lg border px-3 py-2 text-sm"
 				placeholder="Install Higgsfield so I can generate images from chat."
-				bind:value={custom}
-			></textarea>
+				bind:value={custom}></textarea>
 		{/if}
 	</SettingsSection>
 
-	<SettingsSection title="Prompt" description="Review this before sending. It will not run automatically.">
-		<pre class="border-border bg-muted/30 max-h-72 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{prompt}</pre>
+	<SettingsSection
+		title="Prompt"
+		description="Review this before sending. It will not run automatically."
+	>
+		<pre
+			class="border-border bg-muted/30 max-h-72 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{prompt}</pre>
 		<div class="mt-4 flex flex-wrap gap-2">
 			<Button onclick={() => void sendToLumina()}>Send to Lumina</Button>
 			<Button variant="outline" onclick={() => void copyPrompt()}>Copy prompt</Button>

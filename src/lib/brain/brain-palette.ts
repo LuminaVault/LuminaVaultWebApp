@@ -36,7 +36,11 @@ function toHex(c: RGB): string {
 	return '#' + [c.r, c.g, c.b].map((v) => v.toString(16).padStart(2, '0')).join('');
 }
 
-const P = { cold: { r: 0, g: 212, b: 255 }, mid: { r: 124, g: 92, b: 255 }, hot: { r: 245, g: 158, b: 11 } };
+const P = {
+	cold: { r: 0, g: 212, b: 255 },
+	mid: { r: 124, g: 92, b: 255 },
+	hot: { r: 245, g: 158, b: 11 }
+};
 
 /**
  * Color for a node given its activity. Two-stop ramp (cold→mid→hot). Pass the
@@ -44,7 +48,10 @@ const P = { cold: { r: 0, g: 212, b: 255 }, mid: { r: 124, g: 92, b: 255 }, hot:
  */
 export function activityColor(activity: number, palette = P): string {
 	const t = Math.min(1, Math.max(0, activity));
-	const c = t < 0.5 ? mix(palette.cold, palette.mid, t / 0.5) : mix(palette.mid, palette.hot, (t - 0.5) / 0.5);
+	const c =
+		t < 0.5
+			? mix(palette.cold, palette.mid, t / 0.5)
+			: mix(palette.mid, palette.hot, (t - 0.5) / 0.5);
 	return toHex(c);
 }
 

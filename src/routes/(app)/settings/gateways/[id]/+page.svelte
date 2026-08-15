@@ -42,7 +42,9 @@
 				Gateways
 			</Button>
 			<div>
-				<h1 class="text-2xl font-semibold tracking-tight">{detail.entry?.displayName ?? gatewayId}</h1>
+				<h1 class="text-2xl font-semibold tracking-tight">
+					{detail.entry?.displayName ?? gatewayId}
+				</h1>
 				{#if detail.entry}
 					<p class="text-muted-foreground mt-1 text-sm">{detail.entry.description}</p>
 				{/if}
@@ -59,7 +61,9 @@
 						{gatewayStatusLabel(entry.status)}
 					</span>
 					{#if entry.verifiedAt}
-						<span class="text-muted-foreground">Verified {formatRelativeTime(entry.verifiedAt)}</span>
+						<span class="text-muted-foreground"
+							>Verified {formatRelativeTime(entry.verifiedAt)}</span
+						>
 					{/if}
 				</div>
 			</SettingsSection>
@@ -90,7 +94,11 @@
 					{detail.isTesting ? 'Testing…' : 'Test'}
 				</Button>
 				{#if entry.hasConfig}
-					<Button variant="destructive" disabled={detail.isDeleting} onclick={() => void detail.disconnect()}>
+					<Button
+						variant="destructive"
+						disabled={detail.isDeleting}
+						onclick={() => void detail.disconnect()}
+					>
 						Disconnect
 					</Button>
 				{/if}

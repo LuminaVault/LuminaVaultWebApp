@@ -7,7 +7,11 @@
 	import StatePanel from '$lib/components/parity/StatePanel.svelte';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import { formatDateTime } from '$lib/parity/format';
-	import type { Achievement, AchievementsListResponse, AchievementsRecentResponse } from '$lib/parity/types';
+	import type {
+		Achievement,
+		AchievementsListResponse,
+		AchievementsRecentResponse
+	} from '$lib/parity/types';
 	import { session } from '$lib/stores/session.svelte';
 	import { RefreshCw } from '@lucide/svelte';
 
@@ -46,7 +50,13 @@
 		description="Player-profile achievements and recent unlocks matching the iOS Home HUD."
 		endpoints={['GET /v1/achievements', 'GET /v1/achievements/recent']}
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
@@ -65,15 +75,23 @@
 					<div class="flex items-start justify-between gap-3">
 						<div>
 							<h2 class="font-medium">{item.title}</h2>
-							<p class="text-muted-foreground mt-1 text-sm">{item.description ?? 'No description'}</p>
+							<p class="text-muted-foreground mt-1 text-sm">
+								{item.description ?? 'No description'}
+							</p>
 						</div>
-						<Badge variant={item.unlockedAt ? 'secondary' : 'outline'}>{item.unlockedAt ? 'Unlocked' : 'Locked'}</Badge>
+						<Badge variant={item.unlockedAt ? 'secondary' : 'outline'}
+							>{item.unlockedAt ? 'Unlocked' : 'Locked'}</Badge
+						>
 					</div>
 					{#if item.targetCount}
-						<p class="text-muted-foreground mt-3 text-xs">{item.progressCount ?? 0}/{item.targetCount}</p>
+						<p class="text-muted-foreground mt-3 text-xs">
+							{item.progressCount ?? 0}/{item.targetCount}
+						</p>
 					{/if}
 					{#if item.unlockedAt}
-						<p class="text-muted-foreground mt-2 text-xs">Unlocked {formatDateTime(item.unlockedAt)}</p>
+						<p class="text-muted-foreground mt-2 text-xs">
+							Unlocked {formatDateTime(item.unlockedAt)}
+						</p>
 					{/if}
 				</article>
 			{/each}

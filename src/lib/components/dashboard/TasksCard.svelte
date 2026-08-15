@@ -15,7 +15,9 @@
 	{:else}
 		<ul class="flex flex-col gap-3">
 			{#each tasks as task (task.id)}
-				<li class="border-border/60 flex items-start justify-between gap-2 border-b pb-3 last:border-0 last:pb-0">
+				<li
+					class="border-border/60 flex items-start justify-between gap-2 border-b pb-3 last:border-0 last:pb-0"
+				>
 					<div class="min-w-0">
 						<p class="truncate text-sm font-medium">{task.label}</p>
 						<p class="text-muted-foreground truncate text-xs">{task.kind}</p>

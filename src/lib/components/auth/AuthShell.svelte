@@ -4,7 +4,9 @@
 	let { children }: { children: Snippet } = $props();
 </script>
 
-<div class="lv-aurora-bg lv-aurora-animated relative flex min-h-dvh flex-col items-center justify-center p-4">
+<div
+	class="lv-aurora-bg lv-aurora-animated relative flex min-h-dvh flex-col items-center justify-center p-4"
+>
 	<div class="lv-starfield pointer-events-none absolute inset-0" aria-hidden="true"></div>
 	<div class="mb-6 flex flex-col items-center gap-3 text-center">
 		<img src="/brand/winged-scroll-vault.webp" alt="" class="size-16 drop-shadow-lg" />

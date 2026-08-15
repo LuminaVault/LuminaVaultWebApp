@@ -43,11 +43,10 @@
 
 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 	{#each tiles as tile (tile.label)}
-		<a
-			href={tile.href}
-			class="lv-glass-card hover:border-primary/40 block p-4 transition-colors"
-		>
-			<p class="text-muted-foreground text-[10px] font-bold tracking-wide uppercase">{tile.label}</p>
+		<a href={tile.href} class="lv-glass-card hover:border-primary/40 block p-4 transition-colors">
+			<p class="text-muted-foreground text-[10px] font-bold tracking-wide uppercase">
+				{tile.label}
+			</p>
 			<p class="text-2xl font-black tabular-nums">{tile.value.toLocaleString()}</p>
 			{#if tile.delta}
 				<p class="text-primary mt-1 text-xs font-semibold">{tile.delta} vs prior</p>

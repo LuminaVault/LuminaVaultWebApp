@@ -25,7 +25,7 @@
 	});
 </script>
 
-<a href={href} class="lv-glass-card block p-5 transition-all hover:-translate-y-px">
+<a {href} class="lv-glass-card block p-5 transition-all hover:-translate-y-px">
 	<div class="mb-2 flex items-center justify-between gap-3">
 		<p class="text-primary text-[11px] font-bold tracking-[0.16em]">POWER LEVEL</p>
 		{#if powerLevel != null}

@@ -64,9 +64,21 @@
 	<PageHeader
 		title="Tasks"
 		description="Desktop workbench for the operational surfaces iOS exposes through Home: tasks, todos, projects, reminders, and sessions."
-		endpoints={['GET /v1/tasks', 'GET /v1/todos', 'GET /v1/projects', 'GET /v1/reminders', 'GET /v1/sessions']}
+		endpoints={[
+			'GET /v1/tasks',
+			'GET /v1/todos',
+			'GET /v1/projects',
+			'GET /v1/reminders',
+			'GET /v1/sessions'
+		]}
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
@@ -82,7 +94,10 @@
 		</div>
 
 		<div class="grid gap-6 xl:grid-cols-2">
-			<SectionPanel title="Server tasks" description="Long-running server work such as compile, analysis, and skill jobs.">
+			<SectionPanel
+				title="Server tasks"
+				description="Long-running server work such as compile, analysis, and skill jobs."
+			>
 				<div class="flex flex-col gap-2">
 					{#each tasks as task (task.id)}
 						<div class="rounded-lg border border-border/70 bg-card/40 p-3">
@@ -90,10 +105,14 @@
 								<p class="font-medium">{task.label}</p>
 								<Badge variant="outline" class="capitalize">{task.state}</Badge>
 							</div>
-							<p class="text-muted-foreground mt-1 text-xs">{task.kind} · {formatDateTime(task.startedAt)}</p>
+							<p class="text-muted-foreground mt-1 text-xs">
+								{task.kind} · {formatDateTime(task.startedAt)}
+							</p>
 						</div>
 					{:else}
-						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">No active server tasks.</p>
+						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">
+							No active server tasks.
+						</p>
 					{/each}
 				</div>
 			</SectionPanel>
@@ -103,13 +122,21 @@
 					{#each todos as todo (todo.id)}
 						<div class="rounded-lg border border-border/70 bg-card/40 p-3">
 							<div class="flex justify-between gap-3">
-								<p class="font-medium {todo.done ? 'line-through text-muted-foreground' : ''}">{todo.title}</p>
-								<Badge variant={todo.done ? 'secondary' : 'outline'}>{todo.done ? 'Done' : 'Open'}</Badge>
+								<p class="font-medium {todo.done ? 'line-through text-muted-foreground' : ''}">
+									{todo.title}
+								</p>
+								<Badge variant={todo.done ? 'secondary' : 'outline'}
+									>{todo.done ? 'Done' : 'Open'}</Badge
+								>
 							</div>
-							<p class="text-muted-foreground mt-1 text-xs">{todo.dueAt ? `Due ${formatDateTime(todo.dueAt)}` : 'No due date'}</p>
+							<p class="text-muted-foreground mt-1 text-xs">
+								{todo.dueAt ? `Due ${formatDateTime(todo.dueAt)}` : 'No due date'}
+							</p>
 						</div>
 					{:else}
-						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">No todos.</p>
+						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">
+							No todos.
+						</p>
 					{/each}
 				</div>
 			</SectionPanel>
@@ -122,10 +149,14 @@
 								<p class="font-medium">{project.name}</p>
 								<Badge variant="outline">{project.todoCount ?? 0} todos</Badge>
 							</div>
-							<p class="text-muted-foreground mt-1 text-sm">{project.description ?? 'No description'}</p>
+							<p class="text-muted-foreground mt-1 text-sm">
+								{project.description ?? 'No description'}
+							</p>
 						</div>
 					{:else}
-						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">No projects.</p>
+						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">
+							No projects.
+						</p>
 					{/each}
 				</div>
 			</SectionPanel>
@@ -137,11 +168,15 @@
 							<p class="font-medium">{reminder.title}</p>
 							<p class="text-muted-foreground mt-1 text-sm">{reminder.body}</p>
 							<p class="text-muted-foreground mt-2 text-xs">
-								{reminder.firedAt ? `Fired ${formatDateTime(reminder.firedAt)}` : `Fires ${formatDateTime(reminder.fireAt)}`}
+								{reminder.firedAt
+									? `Fired ${formatDateTime(reminder.firedAt)}`
+									: `Fires ${formatDateTime(reminder.fireAt)}`}
 							</p>
 						</div>
 					{:else}
-						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">No reminders.</p>
+						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">
+							No reminders.
+						</p>
 					{/each}
 				</div>
 			</SectionPanel>
@@ -149,13 +184,20 @@
 			<SectionPanel title="Sessions">
 				<div class="flex flex-col gap-2">
 					{#each sessions as item (item.id)}
-						<a class="rounded-lg border border-border/70 bg-card/40 p-3 hover:border-primary/40" href="/chat/{item.id}">
+						<a
+							class="rounded-lg border border-border/70 bg-card/40 p-3 hover:border-primary/40"
+							href="/chat/{item.id}"
+						>
 							<p class="font-medium">{item.title}</p>
 							<p class="text-muted-foreground mt-1 line-clamp-2 text-sm">{item.preview}</p>
-							<p class="text-muted-foreground mt-2 text-xs">{item.messageCount} messages · {formatDateTime(item.lastMessageAt)}</p>
+							<p class="text-muted-foreground mt-2 text-xs">
+								{item.messageCount} messages · {formatDateTime(item.lastMessageAt)}
+							</p>
 						</a>
 					{:else}
-						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">No sessions.</p>
+						<p class="text-muted-foreground rounded-lg border border-border/70 p-4 text-sm">
+							No sessions.
+						</p>
 					{/each}
 				</div>
 			</SectionPanel>

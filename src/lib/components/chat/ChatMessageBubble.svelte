@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { fly } from 'svelte/transition';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
+	import SourceChip from '$lib/components/chat/SourceChip.svelte';
 	import type { ChatMessage } from '$lib/chat/types';
 	import { slideInX } from '$lib/motion';
 
@@ -33,13 +34,8 @@
 
 			{#if message.sources && message.sources.length > 0}
 				<div class="mt-3 flex flex-wrap gap-2">
-					{#each message.sources as source, index (source.id)}
-						<span
-							class="border-primary/30 bg-primary/10 text-primary max-w-xs truncate rounded-full border px-2 py-0.5 text-xs"
-							title={source.content}
-						>
-							{source.content.slice(0, 48)}{source.content.length > 48 ? '…' : ''}
-						</span>
+					{#each message.sources as source (source.citation?.chunkID ?? source.id)}
+						<SourceChip {source} />
 					{/each}
 				</div>
 			{/if}

@@ -97,7 +97,12 @@
 
 	<div class="flex flex-col gap-2">
 		<label class="text-sm font-medium" for="space-category">Category</label>
-		<Input id="space-category" bind:value={category} autocomplete="off" placeholder="e.g. ai, work" />
+		<Input
+			id="space-category"
+			bind:value={category}
+			autocomplete="off"
+			placeholder="e.g. ai, work"
+		/>
 		{#if filteredCategories.length > 0}
 			<div class="flex flex-wrap gap-2">
 				{#each filteredCategories as cat (cat)}

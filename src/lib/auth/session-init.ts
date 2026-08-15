@@ -15,7 +15,6 @@ export function ensureSessionBootstrapped(): Promise<void> {
 /** Navigate after sign-in — honors ?redirect= when vault is ready. */
 export async function redirectAfterAuth(redirectTo?: string | null): Promise<void> {
 	const fallback = postAuthPath(session.vaultInitialized);
-	const path =
-		redirectTo?.startsWith('/') && session.vaultInitialized ? redirectTo : fallback;
+	const path = redirectTo?.startsWith('/') && session.vaultInitialized ? redirectTo : fallback;
 	await goto(path);
 }

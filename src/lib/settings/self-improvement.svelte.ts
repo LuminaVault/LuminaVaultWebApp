@@ -169,7 +169,9 @@ export class SelfImprovementViewModel {
 				`/v1/me/improvement/changes/${change.id}/${approve ? 'approve' : 'reject'}`,
 				{ method: 'POST' }
 			);
-			this.changes = this.changes.map((item) => (item.id === response.change.id ? response.change : item));
+			this.changes = this.changes.map((item) =>
+				item.id === response.change.id ? response.change : item
+			);
 		});
 	}
 

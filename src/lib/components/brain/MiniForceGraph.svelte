@@ -49,8 +49,7 @@
 			let bestDist = Infinity;
 			for (const other of sample) {
 				if (other.id === node.id) continue;
-				const d =
-					(node.x - other.x) ** 2 + (node.y - other.y) ** 2 + (node.z - other.z) ** 2;
+				const d = (node.x - other.x) ** 2 + (node.y - other.y) ** 2 + (node.z - other.z) ** 2;
 				if (d < bestDist) {
 					bestDist = d;
 					best = other;

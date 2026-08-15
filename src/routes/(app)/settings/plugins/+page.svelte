@@ -15,7 +15,9 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 
-	const enabledInstalls = $derived(installs.filter((install) => install.status === 'enabled').length);
+	const enabledInstalls = $derived(
+		installs.filter((install) => install.status === 'enabled').length
+	);
 
 	async function load() {
 		loading = true;
@@ -53,7 +55,13 @@
 			<ArrowLeft class="size-4" />
 			Settings
 		</Button>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
@@ -77,13 +85,16 @@
 						<div class="flex flex-wrap gap-2">
 							<Badge variant="outline" class="capitalize">{item.category}</Badge>
 							{#if installFor(item.slug)}
-								<Badge variant="secondary" class="capitalize">{installFor(item.slug)?.status}</Badge>
+								<Badge variant="secondary" class="capitalize">{installFor(item.slug)?.status}</Badge
+								>
 							{/if}
 						</div>
 					</div>
 					<p class="text-muted-foreground mt-3 text-sm leading-relaxed">{item.summary}</p>
 					{#if item.configFields.length > 0}
-						<p class="text-muted-foreground mt-3 text-xs">{item.configFields.length} config fields</p>
+						<p class="text-muted-foreground mt-3 text-xs">
+							{item.configFields.length} config fields
+						</p>
 					{/if}
 				</article>
 			{/each}

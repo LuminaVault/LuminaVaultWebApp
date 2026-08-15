@@ -1,9 +1,4 @@
-import {
-	failedState,
-	loadedState,
-	loadingState,
-	type CardState
-} from '$lib/dashboard/card-state';
+import { failedState, loadedState, loadingState, type CardState } from '$lib/dashboard/card-state';
 import { friendlyLoadError } from '$lib/dashboard/format';
 import { isApiOnline } from '$lib/dashboard/health';
 import { session } from '$lib/stores/session.svelte';
@@ -145,7 +140,9 @@ export class HomeViewModel {
 
 	private async loadActivity(): Promise<void> {
 		try {
-			const value = await session.api.request<ActivityFeedResponse>('/v1/dashboard/activity?limit=8');
+			const value = await session.api.request<ActivityFeedResponse>(
+				'/v1/dashboard/activity?limit=8'
+			);
 			this.activity = loadedState(value.items ?? []);
 		} catch (error) {
 			this.activity = failedState(friendlyLoadError(error));

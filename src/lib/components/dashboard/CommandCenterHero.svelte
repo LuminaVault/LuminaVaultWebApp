@@ -1,8 +1,6 @@
 <script lang="ts">
 	import BrainCoreSphere from '$lib/components/dashboard/BrainCoreSphere.svelte';
-	import MiniForceGraph, {
-		type MiniGraphNode
-	} from '$lib/components/brain/MiniForceGraph.svelte';
+	import MiniForceGraph, { type MiniGraphNode } from '$lib/components/brain/MiniForceGraph.svelte';
 	import type { components } from '$lib/types/generated/api';
 
 	type GraphPreviewNodeDTO = components['schemas']['GraphPreviewNodeDTO'];
@@ -71,7 +69,9 @@
 			<p class="text-primary max-w-[18rem] truncate text-sm font-semibold md:text-base">
 				{displayModel}
 			</p>
-			<div class="text-muted-foreground flex items-center justify-center gap-2 text-[10px] font-bold tracking-[0.14em]">
+			<div
+				class="text-muted-foreground flex items-center justify-center gap-2 text-[10px] font-bold tracking-[0.14em]"
+			>
 				<span
 					class="inline-block size-1.5 rounded-full {isOnline
 						? 'bg-emerald-400 shadow-[0_0_8px_rgb(52_211_153)]'

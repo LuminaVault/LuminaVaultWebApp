@@ -4,10 +4,10 @@ Brand and navigation icons are copied from the iOS asset catalog at build/dev ti
 
 ## Source paths (LuminaVaultClient)
 
-| Web destination | iOS source |
-| --- | --- |
-| `static/icons/tab/*.png` | `LuminaVaultClient/LuminaVaultClient/Assets.xcassets/Lumina/Tab/*.imageset` |
-| `static/brand/*.png` | `LuminaVaultClient/LuminaVaultClient/Assets.xcassets/Lumina/Mascot/*.imageset` |
+| Web destination          | iOS source                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `static/icons/tab/*.png` | `LuminaVaultClient/LuminaVaultClient/Assets.xcassets/Lumina/Tab/*.imageset`    |
+| `static/brand/*.png`     | `LuminaVaultClient/LuminaVaultClient/Assets.xcassets/Lumina/Mascot/*.imageset` |
 
 Tab icons: `home`, `spaces`, `think`, `settings`, `visualsearch`.
 

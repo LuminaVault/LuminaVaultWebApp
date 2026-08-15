@@ -25,7 +25,9 @@ const brandDest = path.join(webRoot, 'static/brand');
 // there is nothing to refresh and the build must proceed with what is
 // committed. Failing here previously broke every Deploy run.
 if (!existsSync(clientAssets)) {
-	console.log(`Skipped asset copy — no iOS checkout at ${clientAssets}; using committed static/ assets.`);
+	console.log(
+		`Skipped asset copy — no iOS checkout at ${clientAssets}; using committed static/ assets.`
+	);
 	process.exit(0);
 }
 

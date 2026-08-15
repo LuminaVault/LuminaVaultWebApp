@@ -11,9 +11,7 @@ export type LoginAuthResponse = AuthResponse & {
 export type MeResponse = components['schemas']['MeResponse'];
 export type VaultStatusResponse = components['schemas']['VaultStatusResponse'];
 
-export type SignInResult =
-	| { kind: 'success' }
-	| { kind: 'mfaRequired'; challengeId: string };
+export type SignInResult = { kind: 'success' } | { kind: 'mfaRequired'; challengeId: string };
 
 export const MFA_CHALLENGE_STORAGE_KEY = 'lv_mfa_challenge_id';
 export const ME_REFRESH_INTERVAL_MS = 300_000;

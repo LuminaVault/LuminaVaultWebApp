@@ -93,10 +93,16 @@
 	</p>
 
 	{#if qrDataUrl && status === 'waiting'}
-		<img src={qrDataUrl} alt="QR code for web sign-in" class="rounded-lg border border-primary/30" />
+		<img
+			src={qrDataUrl}
+			alt="QR code for web sign-in"
+			class="rounded-lg border border-primary/30"
+		/>
 		<p class="text-muted-foreground text-center text-xs">Waiting for approval…</p>
 		{#if expiresAt}
-			<p class="text-muted-foreground text-xs">Expires {new Date(expiresAt).toLocaleTimeString()}</p>
+			<p class="text-muted-foreground text-xs">
+				Expires {new Date(expiresAt).toLocaleTimeString()}
+			</p>
 		{/if}
 	{:else if status === 'starting'}
 		<p class="text-muted-foreground text-sm">Generating QR code…</p>

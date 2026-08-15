@@ -22,8 +22,12 @@
 		error = null;
 		try {
 			const [eventResponse, dailyResponse] = await Promise.all([
-				session.api.request<HealthListResponse>(parityEndpoints.system.health({ type: metricType, limit: 50 })),
-				session.api.request<HealthDailyResponse>(parityEndpoints.system.healthDaily({ type: metricType, days: 14 }))
+				session.api.request<HealthListResponse>(
+					parityEndpoints.system.health({ type: metricType, limit: 50 })
+				),
+				session.api.request<HealthDailyResponse>(
+					parityEndpoints.system.healthDaily({ type: metricType, days: 14 })
+				)
 			]);
 			events = eventResponse.events ?? [];
 			daily = dailyResponse;
@@ -45,7 +49,13 @@
 		description="Server-side health event mirror and daily aggregates for the iOS Health dashboard."
 		endpoints={['GET /v1/health', 'GET /v1/health/daily']}
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
@@ -89,9 +99,14 @@
 					<div class="rounded-lg border border-border/70 bg-card/40 p-3">
 						<div class="flex justify-between gap-3">
 							<p class="font-medium">{event.eventType}</p>
-							<p class="text-muted-foreground text-sm">{event.valueNumeric ?? event.valueText ?? '—'} {event.unit ?? ''}</p>
+							<p class="text-muted-foreground text-sm">
+								{event.valueNumeric ?? event.valueText ?? '—'}
+								{event.unit ?? ''}
+							</p>
 						</div>
-						<p class="text-muted-foreground mt-1 text-xs">{formatDateTime(event.recordedAt)} · {event.source ?? 'unknown'}</p>
+						<p class="text-muted-foreground mt-1 text-xs">
+							{formatDateTime(event.recordedAt)} · {event.source ?? 'unknown'}
+						</p>
 					</div>
 				{/each}
 			</div>

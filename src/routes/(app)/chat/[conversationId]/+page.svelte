@@ -5,10 +5,7 @@
 	import ChatComposer from '$lib/components/chat/ChatComposer.svelte';
 	import ChatThread from '$lib/components/chat/ChatThread.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import {
-		createChatViewModel,
-		type ChatViewModel
-	} from '$lib/chat/chat-view-model.svelte';
+	import { createChatViewModel, type ChatViewModel } from '$lib/chat/chat-view-model.svelte';
 	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { Trash2 } from '@lucide/svelte';
