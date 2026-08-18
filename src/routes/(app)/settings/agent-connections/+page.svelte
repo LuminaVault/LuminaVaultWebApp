@@ -1,0 +1,143 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { createAgentConnectionsViewModel } from '$lib/settings/agent-connections.svelte';
+	import { AGENT_CLIENT_KINDS, agentClientLabel } from '$lib/settings/mcp-setup';
+	import { toast } from 'svelte-sonner';
+	import { ArrowLeft } from '@lucide/svelte';
+
+	const vm = createAgentConnectionsViewModel();
+
+	onMount(() => {
+		void vm.load();
+	});
+
+	async function copy(text: string, label: string) {
+		try {
+			await navigator.clipboard.writeText(text);
+			toast.success(`${label} copied.`);
+		} catch {
+			toast.error('Could not copy.');
+		}
+	}
+</script>
+
+<div class="flex flex-col gap-6 pb-8">
+	<header class="flex flex-col gap-3">
+		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings">
+			<ArrowLeft class="size-4" />
+			Settings
+		</Button>
+		<div>
+			<p class="lv-kicker mb-2">Outside agents</p>
+			<h1 class="lv-display text-2xl font-semibold tracking-tight">Agent connections</h1>
+			<p class="text-muted-foreground mt-1 text-sm">
+				Give Claude Code, Codex, Hermes, or any MCP client a key so it can search this vault.
+				The key is shown once.
+			</p>
+		</div>
+	</header>
+
+	{#if vm.issued}
+		{@const issued = vm.issued}
+		<SettingsSection title="Your key — shown once">
+			<p class="text-muted-foreground mb-3 text-sm">
+				Copy this now. LuminaVault will not show it again. If you lose it, revoke the connection
+				and create another.
+			</p>
+			<pre
+				class="border-border bg-muted/30 overflow-auto rounded-lg border p-4 text-xs leading-5">{issued.token}</pre>
+			<div class="mt-3 flex flex-wrap gap-2">
+				<Button variant="outline" onclick={() => void copy(issued.token, 'Key')}>Copy key</Button>
+				<Button variant="outline" onclick={() => void copy(issued.setup.config, 'Command')}
+					>Copy {issued.setup.configLabel}</Button
+				>
+				<Button variant="outline" onclick={() => void copy(issued.setup.prompt, 'Prompt')}
+					>Copy prompt</Button
+				>
+			</div>
+			<pre
+				class="border-border bg-muted/30 mt-4 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{issued.setup.config}</pre>
+			{#if issued.setup.safe}
+				<p class="text-muted-foreground mt-4 text-xs">{issued.setup.safeNote}</p>
+				<pre
+					class="border-border bg-muted/30 mt-2 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{issued.setup.safe}</pre>
+			{/if}
+			{#if issued.setup.export}
+				<pre
+					class="border-border bg-muted/30 mt-2 overflow-auto rounded-lg border p-4 text-xs leading-5">{issued.setup.export}</pre>
+			{/if}
+			<div class="mt-4">
+				<Button variant="ghost" onclick={() => vm.dismissIssued()}>Done</Button>
+			</div>
+		</SettingsSection>
+	{/if}
+
+	<SettingsSection title="New connection">
+		<div class="flex flex-col gap-3">
+			<label class="text-sm font-medium" for="agent-name">Name</label>
+			<Input id="agent-name" bind:value={vm.nameInput} placeholder="laptop, work desktop" />
+			<label class="text-sm font-medium" for="agent-kind">Client</label>
+			<select
+				id="agent-kind"
+				class="border-input bg-background rounded-lg border px-3 py-2 text-sm"
+				value={vm.selectedKind}
+				onchange={(event) => {
+					const value = (event.currentTarget as HTMLSelectElement).value;
+					void vm.selectKind(value as (typeof AGENT_CLIENT_KINDS)[number]['id']);
+				}}
+			>
+				{#each AGENT_CLIENT_KINDS as option (option.id)}
+					<option value={option.id}>{option.label}</option>
+				{/each}
+			</select>
+			<Button disabled={vm.isWorking} onclick={() => void vm.create()}>Create connection</Button>
+		</div>
+	</SettingsSection>
+
+	{#if vm.preview && !vm.issued}
+		<SettingsSection
+			title="Setup preview — {vm.preview.configLabel}"
+			description="Placeholder key only. Create a connection to get a real one."
+		>
+			<pre
+				class="border-border bg-muted/30 max-h-56 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{vm.preview.config}</pre>
+		</SettingsSection>
+	{/if}
+
+	<SettingsSection title="Active keys">
+		{#if vm.isLoading && vm.connections.length === 0}
+			<p class="text-muted-foreground text-sm">Loading…</p>
+		{:else if vm.connections.length === 0}
+			<p class="text-muted-foreground text-sm">No agent connections yet.</p>
+		{:else}
+			<ul class="flex flex-col gap-3">
+				{#each vm.connections as connection (connection.id)}
+					<li class="border-border flex items-start justify-between gap-4 rounded-lg border p-3">
+						<div>
+							<p class="text-sm font-medium">{connection.name}</p>
+							<p class="text-muted-foreground text-xs">
+								{agentClientLabel(connection.clientKind)} · {connection.tokenPrefix}…
+							</p>
+							<p class="text-muted-foreground text-xs">
+								{connection.lastUsedAt ? `Last used ${connection.lastUsedAt}` : 'Never used'}
+							</p>
+						</div>
+						<Button
+							variant="destructive"
+							size="sm"
+							disabled={vm.isWorking}
+							onclick={() => void vm.revoke(connection.id)}>Revoke</Button
+						>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</SettingsSection>
+
+	{#if vm.error}
+		<p class="text-sm text-red-500">{vm.error}</p>
+	{/if}
+</div>
