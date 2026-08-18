@@ -12,6 +12,7 @@
 		{ href: '/settings/intelligence', title: 'Intelligence' },
 		{ href: '/settings/self-improvement', title: 'Self-Improvement' },
 		{ href: '/settings/hermes', title: 'Hermes Server' },
+		{ href: '/settings/agent-connections', title: 'Agent connections' },
 		{ href: '/settings/gateways', title: 'Messaging Gateways' },
 		{ href: '/settings/server', title: 'Server Connection' }
 	] as const;

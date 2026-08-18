@@ -49,6 +49,11 @@
 			description: 'Connect a self-hosted Hermes gateway or use managed default.'
 		},
 		{
+			href: '/settings/agent-connections',
+			title: 'Agent connections',
+			description: 'Keys so Claude Code, Codex, or Hermes can search this vault over MCP.'
+		},
+		{
 			href: '/settings/gateways',
 			title: 'Messaging Gateways',
 			description: 'Telegram, Discord, Slack, WhatsApp, and more.'
