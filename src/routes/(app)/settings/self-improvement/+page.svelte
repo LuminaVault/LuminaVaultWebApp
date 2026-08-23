@@ -41,7 +41,7 @@
 <div class="mx-auto flex max-w-4xl flex-col gap-6">
 	<PageHeader
 		title="Self-Improvement"
-		description="A tenant-scoped curator and a conservative SOUL.md review loop. Hermes remains the REST inference runtime—there is no second backend."
+		description="Let Lumina refine its own memory and personality. Every proposed change waits for your approval."
 		endpoints={[
 			'GET/PUT /v1/me/improvement',
 			'POST /v1/me/improvement/curator/runs',

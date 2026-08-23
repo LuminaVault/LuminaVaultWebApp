@@ -46,7 +46,7 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6">
 	<PageHeader
 		title="Health"
-		description="Server-side health event mirror and daily aggregates for the iOS Health dashboard."
+		description="Your health events and daily totals, collected in one place."
 		endpoints={['GET /v1/health', 'GET /v1/health/daily']}
 	>
 		<Button

@@ -290,7 +290,7 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6">
 	<PageHeader
 		title="Capture anything"
-		description="Save documents, images, audio, video, and web pages. Hermes turns them into searchable vault memories."
+		description="Save documents, images, audio, video, and web pages. They become searchable memories in your vault."
 		endpoints={[
 			'POST /v1/ingestions',
 			'PUT /v1/ingestions/{batchID}/items/{itemID}/chunks/{index}',

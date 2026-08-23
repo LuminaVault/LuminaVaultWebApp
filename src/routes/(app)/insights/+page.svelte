@@ -63,7 +63,7 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6">
 	<PageHeader
 		title="Insights"
-		description="Proactive findings, synthesis rows, patterns, contradictions, and connections from the same feed surfaced on iOS Home."
+		description="Patterns, contradictions, and connections Lumina found across your notes while you were away."
 		endpoints={[
 			'GET /v1/insights',
 			'GET /v1/insights/synthesis/latest',

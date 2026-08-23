@@ -70,7 +70,7 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
 	<PageHeader
 		title="Skills"
-		description="Agent skills, schedules, run caps, and status from the same server-backed catalog used by iOS automation and Reflect screens."
+		description="Your agent skills — what each one does, when it runs, and how often it is allowed to."
 		endpoints={['GET /v1/skills', 'PATCH /v1/skills/{name}', 'GET /v1/skills/{name}/runs']}
 	>
 		<Button

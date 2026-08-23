@@ -63,7 +63,7 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
 	<PageHeader
 		title="Tasks"
-		description="Desktop workbench for the operational surfaces iOS exposes through Home: tasks, todos, projects, reminders, and sessions."
+		description="Everything you are working on: tasks, todos, projects, reminders, and sessions."
 		endpoints={[
 			'GET /v1/tasks',
 			'GET /v1/todos',

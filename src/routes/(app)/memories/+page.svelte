@@ -143,7 +143,7 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
 	<PageHeader
 		title="Memories"
-		description="Browse and search the same persisted memory layer used by iOS settings, Brain, and memory-grounded chat."
+		description="Search everything Lumina remembers, and trace where each memory came from."
 		endpoints={['GET /v1/memory', 'POST /v1/memory/search', 'GET /v1/memory/{id}/lineage']}
 	>
 		<Button

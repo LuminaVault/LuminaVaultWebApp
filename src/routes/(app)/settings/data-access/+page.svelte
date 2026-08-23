@@ -63,7 +63,7 @@
 <div class="mx-auto flex max-w-4xl flex-col gap-6">
 	<PageHeader
 		title="Data Access"
-		description="Manage server-side consent mirrors for native sources such as Health, Calendar, Reminders, Photos, Location, and Files."
+		description="Choose what Lumina can read from your devices: Health, Calendar, Reminders, Photos, Location, and Files."
 		endpoints={['GET /v1/apple/consent', 'PUT /v1/apple/consent']}
 	>
 		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">

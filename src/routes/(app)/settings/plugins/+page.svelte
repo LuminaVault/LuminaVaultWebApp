@@ -48,7 +48,7 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6">
 	<PageHeader
 		title="Plugins"
-		description="Catalog and installed Hermes skills/connectors, matching the iOS Plugin Store surface."
+		description="Browse the plugin catalog and manage what you have installed."
 		endpoints={['GET /v1/plugins/catalog', 'GET /v1/plugins/installs', 'POST /v1/plugins/installs']}
 	>
 		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">

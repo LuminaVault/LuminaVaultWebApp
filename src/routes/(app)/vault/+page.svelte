@@ -115,7 +115,7 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
 	<PageHeader
 		title="Vault"
-		description="Desktop file browser for the same vault notes used by Spaces, Think attachments, imports, and memory grounding."
+		description="Browse, read, and export every note in your vault."
 		endpoints={['GET /v1/vault/files', 'GET /v1/vault/files/{path}', 'GET /v1/vault/export']}
 	>
 		<Button variant="outline" size="sm" class="gap-1" href={parityEndpoints.vault.export()}>

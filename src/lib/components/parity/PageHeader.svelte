@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { dev } from '$app/environment';
 	import type { Snippet } from 'svelte';
 	import EndpointTag from './EndpointTag.svelte';
 
@@ -10,6 +11,8 @@
 	}: {
 		title: string;
 		description?: string;
+		/// Parity-tracking aid: the REST routes this page reads. Rendered in dev
+		/// only — these are internal API paths, not something a user should see.
 		endpoints?: string[];
 		children?: Snippet;
 	} = $props();
@@ -29,7 +32,7 @@
 			</div>
 		{/if}
 	</div>
-	{#if endpoints.length > 0}
+	{#if dev && endpoints.length > 0}
 		<div class="flex flex-wrap gap-2">
 			{#each endpoints as endpoint (endpoint)}
 				<EndpointTag path={endpoint} />

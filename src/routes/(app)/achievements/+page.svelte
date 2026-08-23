@@ -47,7 +47,7 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6">
 	<PageHeader
 		title="Achievements"
-		description="Player-profile achievements and recent unlocks matching the iOS Home HUD."
+		description="Milestones you have unlocked, and how close you are to the next ones."
 		endpoints={['GET /v1/achievements', 'GET /v1/achievements/recent']}
 	>
 		<Button
