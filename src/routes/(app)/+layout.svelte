@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { goto } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import AppCommandHeader from '$lib/components/shell/AppCommandHeader.svelte';
@@ -112,9 +112,9 @@
 						id="active-vault"
 						class="border-border bg-background mb-4 w-full rounded-lg border px-3 py-2 text-sm"
 						value={teamsStore.activeVault?.id}
-						onchange={(event) => {
+						onchange={async (event) => {
 							teamsStore.selectVault(event.currentTarget.value);
-							window.location.reload();
+							await invalidateAll();
 						}}
 					>
 						{#each teamsStore.vaults as vault (vault.id)}
@@ -155,9 +155,16 @@
 					? 'pb-0'
 					: 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-6'}"
 			>
-				<div class="flex min-h-0 flex-1 flex-col" transition:flyUp={{ y: 10, duration: 220 }}>
-					{@render children()}
-				</div>
+				<!-- Page view models fetch per active vault on mount, so switching
+				     vaults has to remount the route subtree. Keying on the vault id
+				     buys exactly what the old window.location.reload() did, without
+				     throwing away the app shell and re-running the session
+				     bootstrap. `invalidateAll` above covers any load functions. -->
+				{#key session.activeVaultId}
+					<div class="flex min-h-0 flex-1 flex-col" transition:flyUp={{ y: 10, duration: 220 }}>
+						{@render children()}
+					</div>
+				{/key}
 			</main>
 		</div>
 
