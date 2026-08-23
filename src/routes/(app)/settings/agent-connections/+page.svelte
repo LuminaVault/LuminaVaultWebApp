@@ -34,8 +34,8 @@
 			<p class="lv-kicker mb-2">Outside agents</p>
 			<h1 class="lv-display text-2xl font-semibold tracking-tight">Agent connections</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
-				Give Claude Code, Codex, Hermes, or any MCP client a key so it can search this vault.
-				The key is shown once.
+				Give Claude Code, Codex, Hermes, or any MCP client a key so it can search this vault. The
+				key is shown once.
 			</p>
 		</div>
 	</header>
@@ -44,8 +44,8 @@
 		{@const issued = vm.issued}
 		<SettingsSection title="Your key — shown once">
 			<p class="text-muted-foreground mb-3 text-sm">
-				Copy this now. LuminaVault will not show it again. If you lose it, revoke the connection
-				and create another.
+				Copy this now. LuminaVault will not show it again. If you lose it, revoke the connection and
+				create another.
 			</p>
 			<pre
 				class="border-border bg-muted/30 overflow-auto rounded-lg border p-4 text-xs leading-5">{issued.token}</pre>
@@ -59,15 +59,18 @@
 				>
 			</div>
 			<pre
-				class="border-border bg-muted/30 mt-4 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{issued.setup.config}</pre>
+				class="border-border bg-muted/30 mt-4 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{issued
+					.setup.config}</pre>
 			{#if issued.setup.safe}
 				<p class="text-muted-foreground mt-4 text-xs">{issued.setup.safeNote}</p>
 				<pre
-					class="border-border bg-muted/30 mt-2 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{issued.setup.safe}</pre>
+					class="border-border bg-muted/30 mt-2 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{issued
+						.setup.safe}</pre>
 			{/if}
 			{#if issued.setup.export}
 				<pre
-					class="border-border bg-muted/30 mt-2 overflow-auto rounded-lg border p-4 text-xs leading-5">{issued.setup.export}</pre>
+					class="border-border bg-muted/30 mt-2 overflow-auto rounded-lg border p-4 text-xs leading-5">{issued
+						.setup.export}</pre>
 			{/if}
 			<div class="mt-4">
 				<Button variant="ghost" onclick={() => vm.dismissIssued()}>Done</Button>
@@ -103,7 +106,8 @@
 			description="Placeholder key only. Create a connection to get a real one."
 		>
 			<pre
-				class="border-border bg-muted/30 max-h-56 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{vm.preview.config}</pre>
+				class="border-border bg-muted/30 max-h-56 overflow-auto rounded-lg border p-4 text-xs leading-5 whitespace-pre-wrap">{vm
+					.preview.config}</pre>
 		</SettingsSection>
 	{/if}
 
