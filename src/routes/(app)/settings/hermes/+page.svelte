@@ -114,7 +114,7 @@
 				</p>
 
 				{#each vm.urlWarnings as warning (warning.kind)}
-					<p class="-mt-1 text-xs text-amber-500" role="status">{warning.message}</p>
+					<p class="text-warning -mt-1 text-xs" role="status">{warning.message}</p>
 				{/each}
 
 				<label class="text-sm font-medium" for="auth-mode">Authentication</label>

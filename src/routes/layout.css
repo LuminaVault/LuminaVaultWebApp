@@ -3,6 +3,12 @@
 @plugin '@tailwindcss/typography';
 @import '../lib/theme/palette.css';
 
+/* `mode-watcher` drives the theme by stamping `.dark` on <html>, so the `dark:`
+   variant has to follow that class rather than Tailwind's default
+   `prefers-color-scheme` media query. Without this the kit's own `dark:` rules
+   (button, input, badge, tabs) track the OS instead of the in-app toggle. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 html,
 body {
 	min-height: 100%;

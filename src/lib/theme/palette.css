@@ -17,6 +17,9 @@
 	--lv-text-primary: #ffffff;
 	--lv-text-secondary: rgb(255 255 255 / 0.72);
 	--lv-grid-line: rgb(255 255 255 / 0.015);
+	/* Recessed plate behind fenced code in rendered markdown. */
+	--lv-code-plate: rgb(0 0 0 / 0.35);
+	--lv-code-plate-stroke: rgb(255 255 255 / 0.06);
 
 	/* Motion timing (used with Svelte transitions + CSS) */
 	--lv-motion-fast: 120ms;
@@ -60,6 +63,8 @@
 	--accent: var(--lv-accent);
 	--accent-foreground: #1a1200;
 	--destructive: #ef4444;
+	--warning: #f5a524;
+	--warning-foreground: #1a1200;
 	--border: var(--lv-surface-stroke);
 	--input: var(--lv-surface-stroke);
 	--ring: var(--lv-primary);
@@ -88,6 +93,8 @@
 	--lv-text-primary: #0a1020;
 	--lv-text-secondary: #4e586b;
 	--lv-grid-line: rgb(10 16 32 / 0.025);
+	--lv-code-plate: rgb(10 16 32 / 0.05);
+	--lv-code-plate-stroke: rgb(10 16 32 / 0.1);
 	--lv-node-dot: rgb(0 111 134 / 0.16);
 	--lv-star: transparent; /* starfield is a dark-mode-only motif */
 	--lv-seam-hot: rgb(138 82 0 / 0.3);
@@ -105,6 +112,11 @@
 	--muted-foreground: var(--lv-text-secondary);
 	--border: var(--lv-surface-stroke);
 	--input: #6a8790;
+	/* Status hues darken on the near-white surface so they stay legible as text,
+	   not just as border/background tints. */
+	--destructive: #b4232a;
+	--warning: #92500a;
+	--warning-foreground: #ffffff;
 }
 
 @theme inline {
@@ -123,6 +135,8 @@
 	--color-accent: var(--accent);
 	--color-accent-foreground: var(--accent-foreground);
 	--color-destructive: var(--destructive);
+	--color-warning: var(--warning);
+	--color-warning-foreground: var(--warning-foreground);
 	--color-border: var(--border);
 	--color-input: var(--input);
 	--color-ring: var(--ring);

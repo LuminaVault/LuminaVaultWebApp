@@ -10,17 +10,25 @@
 	const html = $derived(renderChatMarkdown(source, { finalized }));
 </script>
 
-<div class="prose prose-invert prose-sm max-w-none {className}">
+<div class="prose prose-sm dark:prose-invert max-w-none {className}">
 	{@html html}
 </div>
 
 <style>
+	/* The code plate rides theme tokens so markdown stays readable in both
+	   themes — this surface renders in chat, brain, today and vault. */
 	:global(.prose pre) {
-		background: rgb(0 0 0 / 0.35);
+		background: var(--lv-code-plate);
+		border: 1px solid var(--lv-code-plate-stroke);
 		border-radius: 0.5rem;
 		padding: 0.75rem 1rem;
 	}
 	:global(.prose code) {
 		color: var(--lv-primary);
+	}
+	/* Inside a plate the text already sits on a tinted ground; keep it at body
+	   colour so long code blocks don't read as one long accent run. */
+	:global(.prose pre code) {
+		color: inherit;
 	}
 </style>
