@@ -35,6 +35,16 @@
 	--lv-star: rgb(255 255 255 / 0.5);
 	--lv-seam-hot: rgb(245 158 11 / 0.35);
 
+	/* Brain graph semantics. Read by `graph-3d.ts` through getComputedStyle —
+	   three.js cannot resolve CSS variables itself, so these are the only way
+	   the WebGL canvas follows the theme. Keep them as plain hexes. */
+	--lv-graph-highlight: #fbbf24;
+	--lv-graph-contradicts: #fb7185;
+	--lv-graph-causal: #fbbf24;
+	--lv-graph-supports: #34d399;
+	--lv-graph-neutral: #67e8f9;
+	--lv-graph-star: #9fd4ff;
+
 	/* Distinctive typography — vault / luminous knowledge character.
 	   Headings lean refined serif (bookish, archival) rather than generic Inter/sans.
 	   Body stays highly readable. Avoid AI-slop defaults.
@@ -98,6 +108,16 @@
 	--lv-node-dot: rgb(0 111 134 / 0.16);
 	--lv-star: transparent; /* starfield is a dark-mode-only motif */
 	--lv-seam-hot: rgb(138 82 0 / 0.3);
+
+	/* Graph hues darken so nodes and edges stay legible against the near-white
+	   canvas the brain viz paints in light mode. The 3D starfield dims rather
+	   than vanishing — unlike the CSS motif it is the scene's only depth cue. */
+	--lv-graph-highlight: #b45309;
+	--lv-graph-contradicts: #be123c;
+	--lv-graph-causal: #b45309;
+	--lv-graph-supports: #047857;
+	--lv-graph-neutral: #0e7490;
+	--lv-graph-star: #94a3b8;
 
 	--background: var(--lv-background-base);
 	--foreground: var(--lv-text-primary);
