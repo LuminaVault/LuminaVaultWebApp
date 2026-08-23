@@ -1,11 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { fly } from 'svelte/transition';
 	import ActiveJobsPanel from '$lib/components/dashboard/ActiveJobsPanel.svelte';
 	import ActivityChartCard from '$lib/components/dashboard/ActivityChartCard.svelte';
 	import ActivityFeedPanel from '$lib/components/dashboard/ActivityFeedPanel.svelte';
 	import CommandCenterHero from '$lib/components/dashboard/CommandCenterHero.svelte';
-	import CommandDeckPanel from '$lib/components/dashboard/CommandDeckPanel.svelte';
 	import CronsPreviewPanel from '$lib/components/dashboard/CronsPreviewPanel.svelte';
 	import MixDonutCard from '$lib/components/dashboard/MixDonutCard.svelte';
 	import PeriodChipBar from '$lib/components/dashboard/PeriodChipBar.svelte';
@@ -50,15 +48,6 @@
 		return 'Singularity';
 	}
 
-	const deckActions = [
-		{ href: '/chat', label: 'Ask Lumina', number: '01' },
-		{ href: '/spaces', label: 'Spaces', number: '02' },
-		{ href: '/skills', label: 'Skills', number: '03' },
-		{ href: '/workflows', label: 'Jobs', number: '04' },
-		{ href: '/insights', label: 'Insights', number: '05' },
-		{ href: '/health', label: 'Health', number: '06' }
-	] as const;
-
 	onMount(() => {
 		void vm.refresh();
 	});
@@ -93,14 +82,16 @@
 	<PeriodChipBar period={vm.period} onchange={(next) => void vm.setPeriod(next)} />
 	<PeriodKpiRow home={home ?? null} />
 
-	<!-- Phone: stacked · md+: vitals | core | deck -->
+	<!-- Phone: stacked · md+: vitals | core. The third column used to hold a
+	     "command deck" of shortcuts, which was a third navigation system
+	     competing with the sidebar and the dock; the grouped sidebar covers it. -->
 	<section
-		class="grid gap-4 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)_minmax(0,0.9fr)]"
+		class="grid gap-4 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]"
 		transition:flyUp={{ delay: heroDelay, y: 12 }}
 	>
 		<div
 			class="order-2 md:order-1"
-			transition:fly={{ delay: heroDelay + 40, y: 10, duration: 200 }}
+			transition:flyUp={{ delay: heroDelay + 40, y: 10, duration: 200 }}
 		>
 			<SystemVitalsPanel {home} {tokenTotal} loading={isCardLoading(vm.home)} />
 		</div>
@@ -112,9 +103,6 @@
 				networkOnline={vm.isOnline}
 				graphPreview={home?.graphPreview ?? null}
 			/>
-		</div>
-		<div class="order-3" transition:fly={{ delay: heroDelay + 60, y: 10, duration: 200 }}>
-			<CommandDeckPanel actions={[...deckActions]} />
 		</div>
 	</section>
 

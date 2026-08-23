@@ -7,6 +7,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
+	import { navGroups, navIsActive } from '$lib/navigation/sections';
 	import { session } from '$lib/stores/session.svelte';
 	import { teamsStore } from '$lib/teams/teams.svelte';
 	import { flyUp } from '$lib/motion';
@@ -14,20 +15,6 @@
 	let { children } = $props();
 
 	let ready = $state(false);
-
-	const navItems = [
-		{ href: '/home', label: 'Home', icon: '/icons/tab/home.webp' },
-		{ href: '/analytics', label: 'Analytics', icon: '/icons/tab/brain.svg' },
-		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp' },
-		{ href: '/teams', label: 'Teams', icon: '/icons/tab/spaces.webp' },
-		{ href: '/boards', label: 'Boards', icon: '/icons/tab/think.webp' },
-		{ href: '/brain', label: 'Brain', icon: '/icons/tab/brain.svg' },
-		{ href: '/chat', label: 'Chats', icon: '/icons/tab/think.webp' },
-		{ href: '/studio', label: 'Studio', icon: '/icons/tab/settings.webp' },
-		{ href: '/marketplace', label: 'Marketplace', icon: '/icons/tab/settings.webp' },
-		{ href: '/router', label: 'Router', icon: '/icons/tab/brain.svg' },
-		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp' }
-	] as const;
 
 	const routeChrome = $derived.by(() => {
 		const path = page.url.pathname;
@@ -47,15 +34,7 @@
 		};
 	});
 
-	const isChatRoute = $derived(
-		page.url.pathname === '/chat' || page.url.pathname.startsWith('/chat/')
-	);
-
-	function navIsActive(href: string): boolean {
-		const path = page.url.pathname;
-		if (href === '/chat') return path === '/chat' || path.startsWith('/chat/');
-		return path === href || path.startsWith(`${href}/`);
-	}
+	const isChatRoute = $derived(navIsActive('/chat', page.url.pathname));
 
 	onMount(() => {
 		const onFocus = () => {
@@ -124,19 +103,24 @@
 						{/each}
 					</select>
 				{/if}
-				<nav class="flex flex-col gap-1">
-					{#each navItems as item (item.href)}
-						<a
-							href={item.href}
-							class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors {navIsActive(
-								item.href
-							)
-								? 'bg-muted text-primary'
-								: 'text-muted-foreground'}"
-						>
-							<img src={item.icon} alt="" class="size-5 opacity-90" />
-							{item.label}
-						</a>
+				<nav class="flex flex-col gap-5" aria-label="Sections">
+					{#each navGroups as section (section.group)}
+						<div class="flex flex-col gap-0.5">
+							<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
+							{#each section.items as item (item.href)}
+								{@const active = navIsActive(item.href, page.url.pathname)}
+								<a
+									href={item.href}
+									aria-current={active ? 'page' : undefined}
+									class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors {active
+										? 'bg-muted text-primary font-medium'
+										: 'text-muted-foreground hover:text-foreground'}"
+								>
+									<item.icon class="size-4 shrink-0" aria-hidden="true" />
+									{item.label}
+								</a>
+							{/each}
+						</div>
 					{/each}
 				</nav>
 			</ScrollArea>

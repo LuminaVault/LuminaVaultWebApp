@@ -1,5 +1,12 @@
 <script lang="ts">
+	// Phone navigation. Five primary destinations keep their brand artwork —
+	// they are the same five iOS puts in its tab bar — and "More" opens the
+	// full grouped index from `$lib/navigation/sections`, so nothing in the app
+	// is unreachable on a phone.
 	import { page } from '$app/state';
+	import { navGroups, navIsActive } from '$lib/navigation/sections';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 
 	const dockItems = [
 		{ href: '/home', label: 'Home', icon: '/icons/tab/home.webp' },
@@ -9,33 +16,72 @@
 		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp' }
 	] as const;
 
-	function isActive(href: string): boolean {
-		const path = page.url.pathname;
-		if (href === '/chat') return path === '/chat' || path.startsWith('/chat/');
-		return path === href || path.startsWith(`${href}/`);
-	}
+	let sheetOpen = $state(false);
+
+	const itemClass =
+		'lv-dock-item flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-[10px] font-medium tracking-wide transition-transform';
 </script>
 
 <nav
 	class="lv-mobile-dock border-border fixed inset-x-0 bottom-0 z-40 md:hidden"
 	aria-label="Primary navigation"
 >
-	<ul class="mx-auto flex max-w-lg items-stretch justify-around gap-1 px-2 py-2">
+	<ul class="mx-auto flex max-w-lg items-stretch justify-around gap-0.5 px-2 py-2">
 		{#each dockItems as item (item.href)}
+			{@const active = navIsActive(item.href, page.url.pathname)}
 			<li class="flex-1">
 				<a
 					href={item.href}
-					class="lv-dock-item flex flex-col items-center gap-1 rounded-xl px-2 py-1.5 text-[10px] font-medium tracking-wide transition-transform {isActive(
-						item.href
-					)
+					class="{itemClass} {active
 						? 'lv-dock-item-active text-primary'
 						: 'text-muted-foreground'}"
-					aria-current={isActive(item.href) ? 'page' : undefined}
+					aria-current={active ? 'page' : undefined}
 				>
 					<img src={item.icon} alt="" class="size-6 opacity-90" />
 					<span>{item.label}</span>
 				</a>
 			</li>
 		{/each}
+		<li class="flex-1">
+			<button
+				type="button"
+				class="{itemClass} text-muted-foreground w-full"
+				aria-haspopup="dialog"
+				aria-expanded={sheetOpen}
+				onclick={() => (sheetOpen = true)}
+			>
+				<Ellipsis class="size-6" aria-hidden="true" />
+				<span>More</span>
+			</button>
+		</li>
 	</ul>
 </nav>
+
+<Sheet bind:open={sheetOpen}>
+	<SheetContent side="bottom" class="max-h-[85dvh] overflow-y-auto">
+		<SheetHeader>
+			<SheetTitle>Go to</SheetTitle>
+		</SheetHeader>
+		<nav class="flex flex-col gap-5 px-4 pb-8" aria-label="All sections">
+			{#each navGroups as section (section.group)}
+				<div class="flex flex-col gap-0.5">
+					<p class="lv-kicker mb-1.5">{section.group}</p>
+					{#each section.items as item (item.href)}
+						{@const active = navIsActive(item.href, page.url.pathname)}
+						<a
+							href={item.href}
+							aria-current={active ? 'page' : undefined}
+							onclick={() => (sheetOpen = false)}
+							class="hover:bg-muted/60 flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors {active
+								? 'bg-muted text-primary font-medium'
+								: 'text-muted-foreground'}"
+						>
+							<item.icon class="size-4 shrink-0" aria-hidden="true" />
+							{item.label}
+						</a>
+					{/each}
+				</div>
+			{/each}
+		</nav>
+	</SheetContent>
+</Sheet>
