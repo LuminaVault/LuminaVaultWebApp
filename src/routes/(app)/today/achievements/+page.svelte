@@ -44,7 +44,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6">
+<div class="flex flex-col gap-6">
 	<PageHeader
 		title="Achievements"
 		description="Milestones you have unlocked, and how close you are to the next ones."

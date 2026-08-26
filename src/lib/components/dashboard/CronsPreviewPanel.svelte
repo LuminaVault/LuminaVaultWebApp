@@ -7,7 +7,7 @@
 		jobs = [],
 		count = 0,
 		loading = false,
-		href = '/workflows'
+		href = '/studio'
 	}: {
 		jobs?: CronJob[];
 		count?: number;

@@ -43,7 +43,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6">
+<div class="flex flex-col gap-6">
 	<PageHeader
 		title="Health"
 		description="Your health events and daily totals, collected in one place."

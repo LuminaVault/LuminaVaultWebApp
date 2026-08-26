@@ -26,7 +26,7 @@
 	}
 </script>
 
-<div class="mx-auto max-w-[1500px]">
+<div>
 	<header class="flex items-end justify-between gap-4">
 		<div>
 			<h1 class="text-2xl font-semibold">Shared boards</h1>

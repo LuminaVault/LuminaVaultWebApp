@@ -3,15 +3,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { createParallelPlaygroundViewModel } from '$lib/parallel/parallel-playground-view-model.svelte';
-	import {
-		ArrowLeft,
-		CheckCircle2,
-		CircleDashed,
-		Play,
-		Save,
-		Square,
-		Trash2
-	} from '@lucide/svelte';
+	import { CheckCircle2, CircleDashed, Play, Save, Square, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createParallelPlaygroundViewModel();
@@ -48,15 +40,9 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-[96rem] flex-col gap-6 pb-16">
+<div class="flex flex-col gap-6 pb-16">
 	<header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 		<div>
-			<a
-				href="/router"
-				class="text-muted-foreground hover:text-primary mb-4 inline-flex items-center gap-1 text-xs"
-			>
-				<ArrowLeft class="size-3.5" /> Router dashboard
-			</a>
 			<p class="text-primary text-xs font-semibold uppercase tracking-[0.22em]">
 				Multi-Model Playground
 			</p>

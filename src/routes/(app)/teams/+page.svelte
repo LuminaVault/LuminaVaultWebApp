@@ -41,7 +41,7 @@
 	}
 </script>
 
-<div class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1fr_1.4fr]">
+<div class="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
 	<section class="border-border rounded-2xl border p-6">
 		<h1 class="text-2xl font-semibold">Teams</h1>
 		<p class="text-muted-foreground mt-1 text-sm">
@@ -65,9 +65,6 @@
 					{teamsStore.activeVault?.role ?? 'viewer'} access
 				</p>
 			</div>
-			{#if teamsStore.activeVault && !teamsStore.activeVault.isPersonal}
-				<a class="text-primary text-sm hover:underline" href="/teams/activity">Activity feed</a>
-			{/if}
 		</div>
 
 		{#if teamsStore.activeVault?.role === 'admin' && teamsStore.activeVault.teamID}

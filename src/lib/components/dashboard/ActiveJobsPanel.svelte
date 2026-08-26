@@ -5,7 +5,7 @@
 	let {
 		jobs = [],
 		loading = false,
-		href = '/workflows'
+		href = '/studio'
 	}: {
 		jobs?: TaskDTO[];
 		loading?: boolean;

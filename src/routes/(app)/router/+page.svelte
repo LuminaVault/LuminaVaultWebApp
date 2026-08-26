@@ -41,7 +41,7 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-7xl flex-col gap-6 pb-12">
+<div class="flex flex-col gap-6 pb-12">
 	<header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 		<div>
 			<p class="text-primary text-xs font-semibold uppercase tracking-[0.22em]">Cerberus Router</p>
@@ -54,7 +54,6 @@
 			</p>
 		</div>
 		<div class="flex gap-2">
-			<Button variant="outline" href="/router/playground">Open playground</Button>
 			<Button
 				variant="outline"
 				disabled={!vm.selected || vm.selected.id === vm.defaultProfileID}

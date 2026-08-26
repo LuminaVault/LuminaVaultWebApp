@@ -44,7 +44,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6">
+<div class="flex flex-col gap-6">
 	<PageHeader
 		title="Today"
 		description="Your day in one place: what you captured, what you unlocked, and what your skills produced."
