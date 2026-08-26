@@ -4,7 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { createConnectionsViewModel } from '$lib/settings/connections.svelte';
 	import { connectionHealthClass, connectionHealthLabel } from '$lib/settings/types';
-	import { ArrowLeft, RefreshCcw } from '@lucide/svelte';
+	import { RefreshCcw } from '@lucide/svelte';
 
 	const vm = createConnectionsViewModel();
 
@@ -15,10 +15,6 @@
 
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
-		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
 		<div class="flex items-start justify-between gap-4">
 			<div>
 				<h1 class="text-2xl font-semibold tracking-tight">Diagnostics</h1>

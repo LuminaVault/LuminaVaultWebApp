@@ -6,7 +6,6 @@
 	import { createAgentConnectionsViewModel } from '$lib/settings/agent-connections.svelte';
 	import { AGENT_CLIENT_KINDS, agentClientLabel } from '$lib/settings/mcp-setup';
 	import { toast } from 'svelte-sonner';
-	import { ArrowLeft } from '@lucide/svelte';
 
 	const vm = createAgentConnectionsViewModel();
 
@@ -26,10 +25,6 @@
 
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
-		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
 		<div>
 			<p class="lv-kicker mb-2">Outside agents</p>
 			<h1 class="lv-display text-2xl font-semibold tracking-tight">Agent connections</h1>

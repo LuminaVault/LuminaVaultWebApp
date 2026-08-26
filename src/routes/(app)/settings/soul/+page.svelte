@@ -8,7 +8,7 @@
 	import type { SoulResponse } from '$lib/parity/types';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from 'svelte-sonner';
-	import { ArrowLeft, Save } from '@lucide/svelte';
+	import { Save } from '@lucide/svelte';
 
 	let markdown = $state('');
 	let updatedAt = $state<string | undefined>();
@@ -54,12 +54,7 @@
 	<PageHeader
 		title="Personality"
 		description="Describe how Lumina should think, write, and respond to you."
-	>
-		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
-	</PageHeader>
+	></PageHeader>
 
 	<StatePanel {loading} {error} empty={false} onRetry={() => void load()}>
 		<div class="flex flex-col gap-3">

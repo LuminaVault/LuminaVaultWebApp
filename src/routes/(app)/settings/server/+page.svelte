@@ -13,7 +13,6 @@
 	} from '$lib/settings/api-base-url';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from 'svelte-sonner';
-	import { ArrowLeft } from '@lucide/svelte';
 
 	let urlInput = $state(getApiBaseUrlOverride() ?? PUBLIC_API_BASE_URL);
 	let testing = $state(false);
@@ -61,10 +60,6 @@
 
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
-		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
 		<div>
 			<h1 class="text-2xl font-semibold tracking-tight">Server Connection</h1>
 			<p class="text-muted-foreground mt-1 text-sm">

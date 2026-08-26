@@ -8,7 +8,7 @@
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import type { PluginCatalogListResponse, PluginInstallsListResponse } from '$lib/parity/types';
 	import { session } from '$lib/stores/session.svelte';
-	import { ArrowLeft, RefreshCw } from '@lucide/svelte';
+	import { RefreshCw } from '@lucide/svelte';
 
 	let catalog = $state<PluginCatalogListResponse['items']>([]);
 	let installs = $state<PluginInstallsListResponse['items']>([]);
@@ -50,10 +50,6 @@
 		title="Plugins"
 		description="Browse the plugin catalog and manage what you have installed."
 	>
-		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
 		<Button
 			variant="outline"
 			size="sm"

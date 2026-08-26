@@ -7,7 +7,7 @@
 	import type { APNSCategoryPrefsResponse } from '$lib/parity/types';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from 'svelte-sonner';
-	import { ArrowLeft, Save } from '@lucide/svelte';
+	import { Save } from '@lucide/svelte';
 
 	let prefs = $state<APNSCategoryPrefsResponse | null>(null);
 	let loading = $state(true);
@@ -54,12 +54,7 @@
 	<PageHeader
 		title="Notifications"
 		description="Choose which notifications Lumina sends to your devices."
-	>
-		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
-	</PageHeader>
+	></PageHeader>
 
 	<StatePanel {loading} {error} empty={!prefs} onRetry={() => void load()}>
 		{#if prefs}

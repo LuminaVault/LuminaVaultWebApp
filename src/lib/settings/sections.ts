@@ -1,0 +1,145 @@
+// Single source of truth for the settings index.
+//
+// There were two hand-maintained lists — one in `settings/+layout.svelte` for
+// the sidebar, one in `settings/+page.svelte` for the overview — and they had
+// drifted apart. Four shipped sub-routes appeared in neither, so `data-access`,
+// `notifications`, `plugins` and `soul` were unreachable from anywhere in the
+// product. Both surfaces render from this file now.
+
+export interface SettingsSection {
+	href: string;
+	title: string;
+	description: string;
+	/**
+	 * True when the destination lives outside /settings. The overview lists it
+	 * because it belongs to the same mental group; the sidebar marks it so the
+	 * jump out of settings is not a surprise.
+	 */
+	external?: boolean;
+}
+
+export interface SettingsGroup {
+	group: string;
+	items: SettingsSection[];
+}
+
+export const settingsGroups: SettingsGroup[] = [
+	{
+		group: 'Personal',
+		items: [
+			{
+				href: '/settings/appearance',
+				title: 'Appearance',
+				description: 'Light or dark, for this browser.'
+			},
+			{
+				href: '/settings/chat',
+				title: 'Chat',
+				description: 'How conversations behave, and what the composer does.'
+			},
+			{
+				href: '/settings/soul',
+				title: 'Personality',
+				description: 'Describe how Lumina should think, write, and respond to you.'
+			},
+			{
+				href: '/settings/notifications',
+				title: 'Notifications',
+				description: 'Choose which notifications Lumina sends to your devices.'
+			}
+		]
+	},
+	{
+		group: 'Intelligence',
+		items: [
+			{
+				href: '/settings/intelligence',
+				title: 'Intelligence',
+				description: 'Use the managed brain, or bring your own keys and models.'
+			},
+			{
+				href: '/settings/self-improvement',
+				title: 'Self-improvement',
+				description: 'Let Lumina refine its own memory and personality, with your approval.'
+			},
+			{
+				href: '/router',
+				title: 'Cerberus router',
+				description: 'Routing profiles, task rules, budgets, and how each model performs.',
+				external: true
+			}
+		]
+	},
+	{
+		group: 'Connections',
+		items: [
+			{
+				href: '/settings/connections',
+				title: 'Connections',
+				description: 'Live status for every provider, gateway, account, and server.'
+			},
+			{
+				href: '/settings/hermes',
+				title: 'Hermes server',
+				description: 'Connect your own Hermes, or stay on the managed one.'
+			},
+			{
+				href: '/settings/agent-connections',
+				title: 'Agent connections',
+				description: 'Keys so Claude Code, Codex, or Hermes can search this vault.'
+			},
+			{
+				href: '/settings/gateways',
+				title: 'Messaging gateways',
+				description: 'Telegram, Discord, Slack, WhatsApp, and more.'
+			},
+			{
+				href: '/settings/server',
+				title: 'Server connection',
+				description: 'Point the app at a different LuminaVault server and test it first.'
+			}
+		]
+	},
+	{
+		group: 'Data',
+		items: [
+			{
+				href: '/settings/data-access',
+				title: 'Data access',
+				description: 'Choose what Lumina can read: Health, Calendar, Reminders, Photos, and Files.'
+			},
+			{
+				href: '/settings/plugins',
+				title: 'Plugins',
+				description: 'Browse the catalog and manage what you have installed.'
+			}
+		]
+	},
+	{
+		group: 'Tools',
+		items: [
+			{
+				href: '/settings/setup',
+				title: 'Setup with Lumina',
+				description: 'Ask the agent to connect Claude, Codex, Hermes, or anything else.'
+			},
+			{
+				href: '/settings/diagnostics',
+				title: 'Diagnostics',
+				description: 'Test every connection and review what recently went wrong.'
+			}
+		]
+	}
+];
+
+/** Flat list, in group order. */
+export const settingsSections: SettingsSection[] = settingsGroups.flatMap((g) => g.items);
+
+export function settingsIsActive(href: string, pathname: string): boolean {
+	return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** The section a pathname belongs to, for the mobile picker's current label. */
+export function currentSettingsSection(pathname: string): SettingsSection | undefined {
+	return settingsSections.find((s) => !s.external && settingsIsActive(s.href, pathname));
+}

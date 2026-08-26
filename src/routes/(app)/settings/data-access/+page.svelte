@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
 	import PageHeader from '$lib/components/parity/PageHeader.svelte';
 	import StatePanel from '$lib/components/parity/StatePanel.svelte';
 	import { parityEndpoints } from '$lib/parity/endpoints';
@@ -9,7 +8,6 @@
 	import type { components } from '$lib/types/generated/api';
 	import { session } from '$lib/stores/session.svelte';
 	import { toast } from 'svelte-sonner';
-	import { ArrowLeft } from '@lucide/svelte';
 
 	type Consent = AppleConsentResponse['consents'][number];
 	type Domain = components['schemas']['AppleDataDomain'];
@@ -64,12 +62,7 @@
 	<PageHeader
 		title="Data Access"
 		description="Choose what Lumina can read from your devices: Health, Calendar, Reminders, Photos, Location, and Files."
-	>
-		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
-	</PageHeader>
+	></PageHeader>
 
 	<StatePanel {loading} {error} empty={consents.length === 0} onRetry={() => void load()}>
 		<div class="grid gap-3">

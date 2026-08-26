@@ -1,53 +1,118 @@
 <script lang="ts">
+	// Below md the section list used to be `hidden`, with no replacement, so
+	// every sub-page relied on a hand-copied "← Settings" button — and the three
+	// gateway detail pages had none, making them dead ends. The layout now owns
+	// both: a grouped rail above md, and a sheet picker below it.
 	import { page } from '$app/state';
+	import { Button } from '$lib/components/ui/button';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
+	import { currentSettingsSection, settingsGroups, settingsIsActive } from '$lib/settings/sections';
+	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
 	let { children } = $props();
+	let pickerOpen = $state(false);
 
-	const sections = [
-		{ href: '/settings/setup', title: 'Setup with Lumina' },
-		{ href: '/settings/connections', title: 'Connections' },
-		{ href: '/settings/appearance', title: 'Appearance' },
-		{ href: '/settings/chat', title: 'Chat' },
-		{ href: '/settings/diagnostics', title: 'Diagnostics' },
-		{ href: '/settings/intelligence', title: 'Intelligence' },
-		{ href: '/settings/self-improvement', title: 'Self-Improvement' },
-		{ href: '/settings/hermes', title: 'Hermes Server' },
-		{ href: '/settings/agent-connections', title: 'Agent connections' },
-		{ href: '/settings/gateways', title: 'Messaging Gateways' },
-		{ href: '/settings/server', title: 'Server Connection' }
-	] as const;
+	const isOverview = $derived(page.url.pathname === '/settings');
+	const current = $derived(currentSettingsSection(page.url.pathname));
+	const currentLabel = $derived(isOverview ? 'All settings' : (current?.title ?? 'Settings'));
 
-	function isActive(href: string): boolean {
-		const path = page.url.pathname;
-		return path === href || path.startsWith(`${href}/`);
-	}
+	const linkClass =
+		'flex items-center justify-between gap-2 rounded-lg px-3 text-sm transition-colors';
 </script>
 
-<div class="mx-auto flex w-full max-w-6xl gap-6">
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-4 md:flex-row md:gap-6">
+	<!-- Phone: one control that both names where you are and moves you. -->
+	<div class="md:hidden">
+		<Button
+			variant="outline"
+			class="w-full justify-between"
+			aria-haspopup="dialog"
+			aria-expanded={pickerOpen}
+			onclick={() => (pickerOpen = true)}
+		>
+			{currentLabel}
+			<ChevronDown class="size-4" aria-hidden="true" />
+		</Button>
+	</div>
+
 	<nav
-		class="border-border hidden w-56 shrink-0 flex-col gap-1 border-r pr-4 md:flex"
+		class="border-border hidden w-56 shrink-0 flex-col gap-5 border-r pr-4 md:flex"
 		aria-label="Settings"
 	>
 		<a
 			href="/settings"
-			class="rounded-lg px-3 py-2 text-sm font-semibold {page.url.pathname === '/settings'
+			aria-current={isOverview ? 'page' : undefined}
+			class="{linkClass} py-2 font-semibold {isOverview
 				? 'bg-muted text-primary'
 				: 'text-muted-foreground hover:bg-muted/60'}"
 		>
 			Overview
 		</a>
-		{#each sections as section (section.href)}
-			<a
-				href={section.href}
-				class="rounded-lg px-3 py-2 text-sm {isActive(section.href)
-					? 'bg-muted text-primary'
-					: 'text-muted-foreground hover:bg-muted/60'}"
-			>
-				{section.title}
-			</a>
+		{#each settingsGroups as section (section.group)}
+			<div class="flex flex-col gap-0.5">
+				<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
+				{#each section.items as item (item.href)}
+					{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
+					<a
+						href={item.href}
+						aria-current={active ? 'page' : undefined}
+						class="{linkClass} py-2 {active
+							? 'bg-muted text-primary'
+							: 'text-muted-foreground hover:bg-muted/60'}"
+					>
+						{item.title}
+						{#if item.external}
+							<ArrowUpRight class="size-3.5 shrink-0 opacity-70" aria-label="Leaves settings" />
+						{/if}
+					</a>
+				{/each}
+			</div>
 		{/each}
 	</nav>
+
 	<div class="min-w-0 flex-1">
 		{@render children()}
 	</div>
 </div>
+
+<Sheet bind:open={pickerOpen}>
+	<SheetContent side="bottom" class="max-h-[85dvh] overflow-y-auto">
+		<SheetHeader>
+			<SheetTitle>Settings</SheetTitle>
+		</SheetHeader>
+		<nav class="flex flex-col gap-5 px-4 pb-8" aria-label="All settings">
+			<a
+				href="/settings"
+				aria-current={isOverview ? 'page' : undefined}
+				onclick={() => (pickerOpen = false)}
+				class="{linkClass} min-h-11 font-semibold {isOverview
+					? 'bg-muted text-primary'
+					: 'text-muted-foreground'}"
+			>
+				Overview
+			</a>
+			{#each settingsGroups as section (section.group)}
+				<div class="flex flex-col gap-0.5">
+					<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
+					{#each section.items as item (item.href)}
+						{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
+						<a
+							href={item.href}
+							aria-current={active ? 'page' : undefined}
+							onclick={() => (pickerOpen = false)}
+							class="{linkClass} min-h-11 {active
+								? 'bg-muted text-primary'
+								: 'text-muted-foreground'}"
+						>
+							{item.title}
+							{#if item.external}
+								<ArrowUpRight class="size-3.5 shrink-0 opacity-70" aria-label="Leaves settings" />
+							{/if}
+						</a>
+					{/each}
+				</div>
+			{/each}
+		</nav>
+	</SheetContent>
+</Sheet>

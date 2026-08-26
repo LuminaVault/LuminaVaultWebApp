@@ -9,7 +9,7 @@
 		connectionHealthTone,
 		type ConnectionSummaryDTO
 	} from '$lib/settings/types';
-	import { ArrowLeft, RefreshCcw } from '@lucide/svelte';
+	import { RefreshCcw } from '@lucide/svelte';
 
 	const vm = createConnectionsViewModel();
 
@@ -37,10 +37,6 @@
 
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
-		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
 		<div class="flex items-start justify-between gap-4">
 			<div>
 				<p class="lv-kicker mb-2">Vault / Connections</p>

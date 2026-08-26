@@ -4,7 +4,6 @@
 	import { Button } from '$lib/components/ui/button';
 	import { createGatewaysListViewModel } from '$lib/settings/gateways.svelte';
 	import { gatewayStatusClass, gatewayStatusLabel } from '$lib/settings/types';
-	import { ArrowLeft } from '@lucide/svelte';
 
 	const vm = createGatewaysListViewModel();
 
@@ -15,10 +14,6 @@
 
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
-		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings">
-			<ArrowLeft class="size-4" />
-			Settings
-		</Button>
 		<div class="flex flex-wrap items-end justify-between gap-3">
 			<div>
 				<p class="lv-kicker mb-2">Gateways / Everywhere you talk</p>
