@@ -54,7 +54,6 @@
 	<PageHeader
 		title="Personality"
 		description="Describe how Lumina should think, write, and respond to you."
-		endpoints={['GET /v1/soul', 'PUT /v1/soul', 'DELETE /v1/soul']}
 	>
 		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">
 			<ArrowLeft class="size-4" />

@@ -48,7 +48,6 @@
 	<PageHeader
 		title="Today"
 		description="Your day in one place: what you captured, what you unlocked, and what your skills produced."
-		endpoints={['GET /v1/me/today', 'GET /v1/skills/outputs']}
 	>
 		<Button
 			variant="outline"

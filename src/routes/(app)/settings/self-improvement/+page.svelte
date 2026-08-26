@@ -42,11 +42,6 @@
 	<PageHeader
 		title="Self-Improvement"
 		description="Let Lumina refine its own memory and personality. Every proposed change waits for your approval."
-		endpoints={[
-			'GET/PUT /v1/me/improvement',
-			'POST /v1/me/improvement/curator/runs',
-			'POST /v1/me/improvement/soul/reviews'
-		]}
 	>
 		<div class="flex gap-2">
 			<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings"

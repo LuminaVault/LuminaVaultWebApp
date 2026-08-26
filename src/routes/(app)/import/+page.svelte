@@ -291,11 +291,6 @@
 	<PageHeader
 		title="Capture anything"
 		description="Save documents, images, audio, video, and web pages. They become searchable memories in your vault."
-		endpoints={[
-			'POST /v1/ingestions',
-			'PUT /v1/ingestions/{batchID}/items/{itemID}/chunks/{index}',
-			'GET /v1/ingestions'
-		]}
 	/>
 	{#if captureBlocked}
 		<p

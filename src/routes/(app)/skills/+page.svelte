@@ -71,7 +71,6 @@
 	<PageHeader
 		title="Skills"
 		description="Your agent skills — what each one does, when it runs, and how often it is allowed to."
-		endpoints={['GET /v1/skills', 'PATCH /v1/skills/{name}', 'GET /v1/skills/{name}/runs']}
 	>
 		<Button
 			variant="outline"

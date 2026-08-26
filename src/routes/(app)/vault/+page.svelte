@@ -113,11 +113,7 @@
 </script>
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
-	<PageHeader
-		title="Vault"
-		description="Browse, read, and export every note in your vault."
-		endpoints={['GET /v1/vault/files', 'GET /v1/vault/files/{path}', 'GET /v1/vault/export']}
-	>
+	<PageHeader title="Vault" description="Browse, read, and export every note in your vault.">
 		<Button variant="outline" size="sm" class="gap-1" href={parityEndpoints.vault.export()}>
 			<Download class="size-3.5" />
 			Export

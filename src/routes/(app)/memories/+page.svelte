@@ -144,7 +144,6 @@
 	<PageHeader
 		title="Memories"
 		description="Search everything Lumina remembers, and trace where each memory came from."
-		endpoints={['GET /v1/memory', 'POST /v1/memory/search', 'GET /v1/memory/{id}/lineage']}
 	>
 		<Button
 			variant="outline"

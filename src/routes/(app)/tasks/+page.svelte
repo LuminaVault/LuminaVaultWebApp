@@ -64,13 +64,6 @@
 	<PageHeader
 		title="Tasks"
 		description="Everything you are working on: tasks, todos, projects, reminders, and sessions."
-		endpoints={[
-			'GET /v1/tasks',
-			'GET /v1/todos',
-			'GET /v1/projects',
-			'GET /v1/reminders',
-			'GET /v1/sessions'
-		]}
 	>
 		<Button
 			variant="outline"

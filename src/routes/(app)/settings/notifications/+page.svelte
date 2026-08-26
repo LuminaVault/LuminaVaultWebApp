@@ -54,7 +54,6 @@
 	<PageHeader
 		title="Notifications"
 		description="Choose which notifications Lumina sends to your devices."
-		endpoints={['GET /v1/me/apns-categories', 'PUT /v1/me/apns-categories']}
 	>
 		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">
 			<ArrowLeft class="size-4" />

@@ -64,11 +64,6 @@
 	<PageHeader
 		title="Insights"
 		description="Patterns, contradictions, and connections Lumina found across your notes while you were away."
-		endpoints={[
-			'GET /v1/insights',
-			'GET /v1/insights/synthesis/latest',
-			'POST /v1/insights/{id}/dismiss'
-		]}
 	>
 		<Button
 			variant="outline"

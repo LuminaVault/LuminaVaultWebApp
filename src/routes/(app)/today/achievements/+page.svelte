@@ -48,7 +48,6 @@
 	<PageHeader
 		title="Achievements"
 		description="Milestones you have unlocked, and how close you are to the next ones."
-		endpoints={['GET /v1/achievements', 'GET /v1/achievements/recent']}
 	>
 		<Button
 			variant="outline"

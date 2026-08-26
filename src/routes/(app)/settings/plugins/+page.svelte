@@ -49,7 +49,6 @@
 	<PageHeader
 		title="Plugins"
 		description="Browse the plugin catalog and manage what you have installed."
-		endpoints={['GET /v1/plugins/catalog', 'GET /v1/plugins/installs', 'POST /v1/plugins/installs']}
 	>
 		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">
 			<ArrowLeft class="size-4" />

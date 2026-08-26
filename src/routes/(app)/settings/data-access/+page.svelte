@@ -64,7 +64,6 @@
 	<PageHeader
 		title="Data Access"
 		description="Choose what Lumina can read from your devices: Health, Calendar, Reminders, Photos, Location, and Files."
-		endpoints={['GET /v1/apple/consent', 'PUT /v1/apple/consent']}
 	>
 		<Button variant="ghost" size="sm" class="gap-1 px-0" href="/settings">
 			<ArrowLeft class="size-4" />

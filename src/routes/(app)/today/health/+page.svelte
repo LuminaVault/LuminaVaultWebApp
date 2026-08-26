@@ -47,7 +47,6 @@
 	<PageHeader
 		title="Health"
 		description="Your health events and daily totals, collected in one place."
-		endpoints={['GET /v1/health', 'GET /v1/health/daily']}
 	>
 		<Button
 			variant="outline"

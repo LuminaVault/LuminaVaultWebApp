@@ -1,24 +1,27 @@
 <script lang="ts">
 	import { dev } from '$app/environment';
+	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import EndpointTag from './EndpointTag.svelte';
+	import { pageEndpoints } from '$lib/parity/page-endpoints';
 
 	let {
 		title,
 		description,
-		endpoints = [],
 		children
 	}: {
 		title: string;
 		description?: string;
-		/// Parity-tracking aid: the REST routes this page reads. Rendered in dev
-		/// only — these are internal API paths, not something a user should see.
-		endpoints?: string[];
 		children?: Snippet;
 	} = $props();
+
+	// Parity-tracking aid, dev only. Looked up rather than passed in, so the
+	// endpoint strings live in one module that a production build drops
+	// entirely instead of 14 arrays that ship as props.
+	const endpoints = $derived(dev ? (pageEndpoints[page.url.pathname] ?? []) : []);
 </script>
 
-<header class="flex flex-col gap-3 border-b border-border/70 pb-5">
+<header class="border-border/70 flex flex-col gap-3 border-b pb-5">
 	<div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
 		<div class="min-w-0">
 			<h1 class="text-2xl font-semibold tracking-tight">{title}</h1>
@@ -32,7 +35,7 @@
 			</div>
 		{/if}
 	</div>
-	{#if dev && endpoints.length > 0}
+	{#if endpoints.length > 0}
 		<div class="flex flex-wrap gap-2">
 			{#each endpoints as endpoint (endpoint)}
 				<EndpointTag path={endpoint} />
