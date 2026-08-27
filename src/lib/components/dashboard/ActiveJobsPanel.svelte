@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Badge } from '$lib/components/ui/badge';
+	import DashboardCardShell from './DashboardCardShell.svelte';
 	import type { TaskDTO } from '$lib/dashboard/home-view-model.svelte';
 
 	let {
@@ -13,18 +14,8 @@
 	} = $props();
 </script>
 
-<section class="lv-glass-card p-5">
-	<div class="mb-3 flex items-center justify-between gap-2">
-		<p class="text-primary text-[11px] font-bold tracking-[0.16em]">ACTIVE JOBS</p>
-		<a {href} class="text-primary text-xs font-semibold">See all</a>
-	</div>
-
-	{#if loading}
-		<div class="space-y-2 animate-pulse">
-			<div class="bg-muted/40 h-9 rounded-lg"></div>
-			<div class="bg-muted/40 h-9 rounded-lg"></div>
-		</div>
-	{:else if jobs.length === 0}
+<DashboardCardShell title="Active jobs" {href} {loading}>
+	{#if jobs.length === 0}
 		<p class="text-muted-foreground text-sm">No active jobs — your agent is idle.</p>
 	{:else}
 		<ul class="flex flex-col gap-3">
@@ -41,4 +32,4 @@
 			{/each}
 		</ul>
 	{/if}
-</section>
+</DashboardCardShell>
