@@ -2,13 +2,16 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
+	import PluginHeader from '$lib/components/marketplace/PluginHeader.svelte';
+	import PluginInstallPanel from '$lib/components/marketplace/PluginInstallPanel.svelte';
+	import PluginReviews from '$lib/components/marketplace/PluginReviews.svelte';
 	import { marketplaceStore } from '$lib/marketplace/marketplace-store.svelte';
 	import type {
 		MarketplacePlugin,
 		MarketplaceReview,
 		PluginPermission
 	} from '$lib/marketplace/types';
-	import { ArrowLeft, Check, ExternalLink, LockKeyhole, ShieldCheck, Star } from '@lucide/svelte';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 
 	let plugin = $state<MarketplacePlugin | null>(null);
 	let reviews = $state<MarketplaceReview[]>([]);
@@ -20,15 +23,6 @@
 	let installMessage = $state<string | null>(null);
 	let rating = $state(5);
 	let reviewBody = $state('');
-
-	const permissionLabels: Record<PluginPermission, string> = {
-		'memory.read': 'Read memories',
-		'memory.write': 'Create memories',
-		'vault.read': 'Read vault files',
-		'vault.write': 'Create or update vault files',
-		'network.fetch': 'Contact the listed websites',
-		'output.emit': 'Return structured output'
-	};
 
 	let hasAllPermissions = $derived(
 		plugin?.latestVersion.permissions.every((permission) =>
@@ -99,8 +93,7 @@
 		}
 	}
 
-	async function submitRating(event: SubmitEvent) {
-		event.preventDefault();
+	async function submitRating() {
 		if (!plugin) return;
 		try {
 			const saved = await marketplaceStore.rate(plugin.slug, rating, reviewBody);
@@ -135,7 +128,7 @@
 		href="/marketplace"
 		class="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm"
 	>
-		<ArrowLeft class="size-4" />Marketplace
+		<ArrowLeft class="size-4" aria-hidden="true" />Marketplace
 	</a>
 
 	{#if loading}
@@ -148,177 +141,30 @@
 	{:else}
 		<div class="mt-6 grid gap-7 lg:grid-cols-[1fr_22rem]">
 			<main class="min-w-0">
-				<header class="flex items-start gap-4">
-					{#if plugin.iconURL}<img
-							src={plugin.iconURL}
-							alt=""
-							class="size-16 rounded-2xl object-cover"
-						/>
-					{:else}<div
-							class="bg-primary/10 text-primary grid size-16 place-items-center rounded-2xl"
-						>
-							<LockKeyhole class="size-7" />
-						</div>{/if}
-					<div>
-						<h1 class="text-3xl tracking-tight lv-display">{plugin.name}</h1>
-						<p class="text-muted-foreground mt-2 text-sm">{plugin.summary}</p>
-						<p class="mt-2 flex items-center gap-1.5 text-sm">
-							{plugin.publisher.displayName}
-							{#if plugin.publisher.verified}<ShieldCheck
-									class="text-primary size-4"
-									aria-label="Verified publisher"
-								/>{/if}
-						</p>
-					</div>
-				</header>
-
-				{#if plugin.screenshots.length}
-					<div class="mt-7 flex snap-x gap-4 overflow-x-auto pb-2">
-						{#each plugin.screenshots as screenshot, index (`${screenshot}-${index}`)}
-							<img
-								src={screenshot}
-								alt={`${plugin.name} preview ${index + 1}`}
-								class="border-border max-h-96 min-w-[80%] snap-center rounded-2xl border object-cover"
-							/>
-						{/each}
-					</div>
-				{/if}
-
-				<section class="mt-8">
-					<h2 class="font-semibold">About this extension</h2>
-					<p class="text-muted-foreground mt-3 whitespace-pre-line text-sm leading-7">
-						{plugin.description}
-					</p>
-				</section>
-
-				<section class="mt-8" aria-labelledby="reviews-heading">
-					<div class="flex items-center justify-between gap-3">
-						<h2 id="reviews-heading" class="font-semibold">Ratings and reviews</h2>
-						<p class="flex items-center gap-1 text-sm">
-							<Star class="size-4" />{plugin.ratingAverage.toFixed(1)} ({plugin.ratingCount})
-						</p>
-					</div>
-					<form class="border-border mt-4 rounded-2xl border p-4" onsubmit={submitRating}>
-						<label class="text-sm font-medium" for="rating">Your rating</label>
-						<select
-							id="rating"
-							class="border-border bg-background mt-2 block rounded-lg border text-sm"
-							bind:value={rating}
-						>
-							{#each [5, 4, 3, 2, 1] as value}<option {value}>{value} stars</option>{/each}
-						</select>
-						<label class="mt-4 block text-sm font-medium" for="review-body">Review</label>
-						<textarea
-							id="review-body"
-							class="border-border bg-background mt-2 w-full rounded-lg border text-sm"
-							rows="3"
-							maxlength="2000"
-							bind:value={reviewBody}></textarea>
-						<Button class="mt-3" type="submit" variant="outline">Save review</Button>
-					</form>
-					{#if reviews.length === 0}<p class="text-muted-foreground mt-4 text-sm">
-							No reviews yet.
-						</p>
-					{:else}<div class="mt-4 grid gap-3 sm:grid-cols-2">
-							{#each reviews as review (review.id)}<article
-									class="border-border rounded-2xl border p-4"
-								>
-									<p class="flex items-center justify-between gap-3 text-sm">
-										<strong>{review.authorUsername}</strong><span>{review.rating}/5</span>
-									</p>
-									{#if review.body}<p class="text-muted-foreground mt-2 text-sm leading-6">
-											{review.body}
-										</p>{/if}
-								</article>{/each}
-						</div>{/if}
-				</section>
+				<PluginHeader {plugin} />
+				<PluginReviews
+					{plugin}
+					{reviews}
+					bind:rating
+					bind:body={reviewBody}
+					onSubmit={() => void submitRating()}
+				/>
 			</main>
 
-			<aside class="border-border bg-card/55 h-fit rounded-2xl border p-5 lg:sticky lg:top-6">
-				<p class="text-sm font-semibold">Install {plugin.latestVersion.version}</p>
-				<p class="text-muted-foreground mt-1 text-xs capitalize">
-					{plugin.latestVersion.runtimeKind} runtime
-				</p>
-				<div class="mt-5">
-					<p class="text-sm font-medium">Requested permissions</p>
-					{#if isUpgrade && addedPermissions.length > 0}
-						<p
-							class="border-warning/40 bg-warning/10 mt-2 rounded-lg border p-2 text-xs"
-							role="alert"
-						>
-							This upgrade adds {addedPermissions.length} permission{addedPermissions.length === 1
-								? ''
-								: 's'}. Review and approve each new capability before continuing.
-						</p>
-					{/if}
-					{#if plugin.latestVersion.permissions.length === 0}
-						<p class="text-muted-foreground mt-2 text-xs">No data permissions requested.</p>
-					{:else}
-						<div class="mt-3 grid gap-2">
-							{#each plugin.latestVersion.permissions as permission (permission)}
-								<label
-									class="border-border flex min-h-11 items-center gap-3 rounded-xl border px-3 py-2 text-sm"
-								>
-									<input
-										type="checkbox"
-										checked={selectedPermissions.includes(permission)}
-										onchange={(event) => togglePermission(permission, event.currentTarget.checked)}
-									/>
-									{permissionLabels[permission]}
-								</label>
-							{/each}
-						</div>
-					{/if}
-				</div>
-				{#if plugin.latestVersion.networkHosts.length}<p class="text-muted-foreground mt-3 text-xs">
-						Allowed hosts: {plugin.latestVersion.networkHosts.join(', ')}
-					</p>{/if}
-				{#if plugin.configFields.length}<div class="mt-5 grid gap-3">
-						{#each plugin.configFields as field (field.key)}<label
-								class="text-sm"
-								for={`config-${field.key}`}
-								>{field.label}
-								<input
-									id={`config-${field.key}`}
-									type={field.kind === 'secret'
-										? 'password'
-										: field.kind === 'url'
-											? 'url'
-											: 'text'}
-									class="border-border bg-background mt-1 w-full rounded-lg border text-sm"
-									required={field.isRequired}
-									placeholder={field.placeholder ?? ''}
-									bind:value={config[field.key]}
-								/>
-							</label>{/each}
-					</div>{/if}
-				<Button
-					class="mt-5 w-full gap-2"
-					disabled={!hasAllPermissions || installing}
-					onclick={() => void install()}
-				>
-					{#if currentInstall}<Check class="size-4" />{isUpgrade
-							? 'Upgrade'
-							: 'Save settings'}{:else}<LockKeyhole class="size-4" />Install{/if}
-				</Button>
-				{#if currentInstall}
-					<Button
-						class="mt-2 w-full"
-						variant="destructive"
-						disabled={installing}
-						onclick={() => void uninstall()}>Uninstall</Button
-					>
-				{/if}
-				{#if installMessage}<p class="text-muted-foreground mt-3 text-xs" role="status">
-						{installMessage}
-					</p>{/if}
-				{#if plugin.publisher.websiteURL}<a
-						class="text-primary mt-4 flex items-center gap-1 text-xs hover:underline"
-						href={plugin.publisher.websiteURL}
-						target="_blank"
-						rel="noreferrer">Publisher website <ExternalLink class="size-3.5" /></a
-					>{/if}
-			</aside>
+			<PluginInstallPanel
+				{plugin}
+				{currentInstall}
+				{isUpgrade}
+				{addedPermissions}
+				{selectedPermissions}
+				bind:config
+				{installing}
+				{hasAllPermissions}
+				message={installMessage}
+				onTogglePermission={togglePermission}
+				onInstall={() => void install()}
+				onUninstall={() => void uninstall()}
+			/>
 		</div>
 	{/if}
 </div>
