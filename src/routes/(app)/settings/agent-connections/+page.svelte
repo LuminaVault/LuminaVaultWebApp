@@ -26,8 +26,6 @@
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
 		<div>
-			<p class="lv-kicker mb-2">Outside agents</p>
-			<h1 class="lv-display text-2xl font-semibold tracking-tight">Agent connections</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
 				Give Claude Code, Codex, Hermes, or any MCP client a key so it can search this vault. The
 				key is shown once.

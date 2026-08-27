@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { parseHermesApplyEvent } from '$lib/settings/hermes-apply-events';
@@ -76,6 +77,8 @@
 			isRunning = false;
 		}
 	}
+
+	setPageTitle(() => 'Apply gateways');
 </script>
 
 <div class="flex flex-col gap-6 pb-8">
@@ -85,7 +88,6 @@
 			Gateways
 		</Button>
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight">Apply gateways</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
 				Re-seed Hermes env vars and restart the container with your saved gateway config.
 			</p>

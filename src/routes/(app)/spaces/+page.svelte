@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
-	import { fly } from 'svelte/transition';
 	import SpaceCard from '$lib/components/spaces/SpaceCard.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import {
@@ -49,8 +48,7 @@
 <div class="mx-auto flex max-w-6xl flex-col gap-6">
 	<header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight">Spaces</h1>
-			<p class="text-muted-foreground mt-1 text-sm">
+			<p class="text-muted-foreground text-sm">
 				Organise notes into folders — search and filter by category.
 			</p>
 		</div>

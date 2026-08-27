@@ -43,13 +43,7 @@
 <div class="flex flex-col gap-6 pb-16">
 	<header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 		<div>
-			<p class="text-primary text-xs font-semibold uppercase tracking-[0.22em]">
-				Multi-Model Playground
-			</p>
-			<h1 class="mt-2 text-3xl font-semibold tracking-tight lv-display">
-				Ask once. Compare every mind.
-			</h1>
-			<p class="text-muted-foreground mt-2 max-w-2xl text-sm">
+			<p class="text-muted-foreground max-w-2xl text-sm">
 				Run two to four models in parallel, watch their answers arrive, then let Cerberus synthesize
 				the strongest result.
 			</p>

@@ -13,7 +13,6 @@
 		Play,
 		Plus,
 		ShieldCheck,
-		Sparkles,
 		X,
 		Zap
 	} from '@lucide/svelte';
@@ -58,15 +57,7 @@
 		></div>
 		<div class="relative flex flex-wrap items-end justify-between gap-5">
 			<div class="max-w-3xl">
-				<div
-					class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-primary"
-				>
-					<Sparkles class="size-4" />Cerberus Studio
-				</div>
-				<h1 class="text-3xl font-semibold tracking-tight md:text-4xl lv-display">
-					Orchestrate the work, not just the chat.
-				</h1>
-				<p class="mt-3 max-w-2xl text-sm leading-6 text-muted-foreground md:text-base">
+				<p class="max-w-2xl text-sm leading-6 text-muted-foreground">
 					Design durable multi-model workflows, route each step, and watch outputs, approvals, cost,
 					and provenance arrive live.
 				</p>

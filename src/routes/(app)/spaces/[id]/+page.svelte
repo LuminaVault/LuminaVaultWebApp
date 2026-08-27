@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/stores';
-	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { formatRelativeTime } from '$lib/dashboard/format';
@@ -30,6 +30,8 @@
 
 	const Icon = $derived(space ? resolveSpaceIcon(space.icon) : null);
 	const accent = $derived(parseSpaceColor(space?.color) ?? 'var(--lv-primary)');
+
+	setPageTitle(() => space?.name);
 </script>
 
 <div class="mx-auto flex max-w-2xl flex-col gap-6">
@@ -50,7 +52,6 @@
 					{/if}
 				</div>
 				<div>
-					<h1 class="text-2xl font-semibold tracking-tight">{space.name}</h1>
 					<p class="text-muted-foreground font-mono text-sm">{space.slug}</p>
 				</div>
 			</div>

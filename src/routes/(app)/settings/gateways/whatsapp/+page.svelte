@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { onMount } from 'svelte';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -79,6 +80,8 @@
 		abortController?.abort();
 		isRunning = false;
 	}
+
+	setPageTitle(() => 'WhatsApp pairing');
 </script>
 
 <div class="flex flex-col gap-6 pb-8">
@@ -88,7 +91,6 @@
 			Gateways
 		</Button>
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight">WhatsApp pairing</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
 				Scan the QR with WhatsApp → Linked Devices. Pairing runs inside your Hermes container.
 			</p>

@@ -17,7 +17,6 @@
 	<header class="flex flex-col gap-3">
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<h1 class="text-2xl font-semibold tracking-tight">Diagnostics</h1>
 				<p class="text-muted-foreground mt-1 text-sm">
 					Run connection checks and inspect recent failures.
 				</p>

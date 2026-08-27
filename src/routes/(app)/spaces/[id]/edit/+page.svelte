@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
@@ -41,6 +42,8 @@
 			submitting = false;
 		}
 	}
+
+	setPageTitle(() => (space ? `Edit ${space.name}` : 'Edit space'));
 </script>
 
 <div class="mx-auto flex max-w-lg flex-col gap-6">
@@ -51,7 +54,6 @@
 		<Button variant="outline" href="/spaces">Back to spaces</Button>
 	{:else if space}
 		<header>
-			<h1 class="text-2xl font-semibold tracking-tight">Edit space</h1>
 			<p class="text-muted-foreground mt-1 text-sm">{space.name}</p>
 		</header>
 

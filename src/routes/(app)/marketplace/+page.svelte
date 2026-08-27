@@ -27,10 +27,7 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-7 pb-12">
 	<header class="grid items-end gap-6 lg:grid-cols-[1.3fr_0.7fr]">
 		<div>
-			<p class="text-primary text-sm font-medium">Community extensions</p>
-			<h1 class="mt-2 max-w-2xl text-4xl tracking-tight lv-display">
-				Add new ways to think and work
-			</h1>
+			<h2 class="lv-display max-w-2xl text-3xl tracking-tight">Add new ways to think and work</h2>
 			<p class="text-muted-foreground mt-3 max-w-xl text-sm leading-6">
 				Install reviewed skills, workflows, and sandboxed tools without handing plugins your account
 				credentials.

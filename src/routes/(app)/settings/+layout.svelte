@@ -7,6 +7,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
 	import { currentSettingsSection, settingsGroups, settingsIsActive } from '$lib/settings/sections';
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
@@ -16,6 +17,10 @@
 	const isOverview = $derived(page.url.pathname === '/settings');
 	const current = $derived(currentSettingsSection(page.url.pathname));
 	const currentLabel = $derived(isOverview ? 'All settings' : (current?.title ?? 'Settings'));
+
+	// Names the sub-section in the shell header for all 15 of them at once, so
+	// none of the sub-pages needs its own heading.
+	setPageTitle(() => (isOverview ? null : current?.title));
 
 	const linkClass =
 		'flex items-center justify-between gap-2 rounded-lg px-3 text-sm transition-colors';

@@ -7,7 +7,8 @@
 	import { Button } from '$lib/components/ui/button';
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
-	import { navGroups, navIsActive } from '$lib/navigation/sections';
+	import { navGroups, navIsActive, routeChrome } from '$lib/navigation/sections';
+	import { pageChrome } from '$lib/navigation/page-chrome.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { teamsStore } from '$lib/teams/teams.svelte';
 	import { flyUp } from '$lib/motion';
@@ -16,22 +17,13 @@
 
 	let ready = $state(false);
 
-	const routeChrome = $derived.by(() => {
-		const path = page.url.pathname;
-		if (path === '/home' || path.startsWith('/home/')) {
-			return { eyebrow: 'Command Center', title: 'Home' };
-		}
-		if (path === '/chat' || path.startsWith('/chat/')) {
-			return { eyebrow: 'Agent Core', title: 'Think' };
-		}
-		if (path.startsWith('/spaces')) return { eyebrow: 'Vault', title: 'Spaces' };
-		if (path.startsWith('/brain')) return { eyebrow: 'Knowledge', title: 'Brain' };
-		if (path.startsWith('/settings')) return { eyebrow: 'System', title: 'Settings' };
-		const segment = path.split('/').filter(Boolean)[0] ?? 'app';
-		return {
-			eyebrow: 'LuminaVault',
-			title: segment.charAt(0).toUpperCase() + segment.slice(1)
-		};
+	// The shell owns the page title. Sections come from the same `navGroups`
+	// the sidebar renders, so the header and the nav can never disagree; a page
+	// whose name is data (a space, a run, a plugin) overrides it via
+	// `setPageTitle`.
+	const chrome = $derived.by(() => {
+		const derived = routeChrome(page.url.pathname);
+		return { eyebrow: derived.eyebrow, title: pageChrome.title ?? derived.title };
 	});
 
 	const isChatRoute = $derived(navIsActive('/chat', page.url.pathname));
@@ -130,7 +122,7 @@
 			<header
 				class="border-border lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
 			>
-				<AppCommandHeader eyebrow={routeChrome.eyebrow} title={routeChrome.title} />
+				<AppCommandHeader eyebrow={chrome.eyebrow} title={chrome.title} />
 				<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
 			</header>
 

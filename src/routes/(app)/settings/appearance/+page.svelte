@@ -14,7 +14,6 @@
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight">Appearance</h1>
 			<p class="text-muted-foreground mt-1 text-sm">Theme mode for this browser.</p>
 		</div>
 	</header>

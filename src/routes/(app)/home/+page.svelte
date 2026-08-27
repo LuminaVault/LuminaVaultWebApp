@@ -16,9 +16,14 @@
 	import { Button } from '$lib/components/ui/button';
 	import { cardValue, isCardLoading } from '$lib/dashboard/card-state';
 	import { createHomeViewModel } from '$lib/dashboard/home-view-model.svelte';
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { createStagger, flyUp } from '$lib/motion';
 
 	const vm = createHomeViewModel();
+
+	// The greeting was a second title under the shell's own, which already said
+	// "Home". It reads better as the title itself.
+	setPageTitle(() => `Hey ${vm.displayName}`);
 
 	const home = $derived(cardValue(vm.home));
 	const usage = $derived(cardValue(vm.usage));
@@ -62,13 +67,7 @@
 </script>
 
 <div class="mx-auto flex max-w-6xl flex-col gap-5">
-	<div class="flex items-center justify-between gap-3">
-		<div>
-			<p class="text-muted-foreground text-xs tracking-wide uppercase">Command Center</p>
-			<h1 class="text-primary text-2xl font-semibold tracking-tight md:text-3xl lv-display">
-				Hey {vm.displayName}
-			</h1>
-		</div>
+	<div class="flex items-center justify-end gap-3">
 		<Button
 			variant="outline"
 			class="border-primary/40"

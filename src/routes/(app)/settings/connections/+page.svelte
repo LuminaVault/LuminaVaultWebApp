@@ -39,8 +39,6 @@
 	<header class="flex flex-col gap-3">
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<p class="lv-kicker mb-2">Vault / Connections</p>
-				<h1 class="lv-display text-2xl font-semibold tracking-tight">Connections</h1>
 				<p class="text-muted-foreground mt-1 text-sm">
 					All account, provider, gateway, and server links.
 				</p>

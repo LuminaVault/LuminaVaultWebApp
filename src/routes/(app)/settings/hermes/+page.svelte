@@ -23,8 +23,6 @@
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
 		<div>
-			<p class="lv-kicker mb-2">Your keys / Your infra</p>
-			<h1 class="lv-display text-2xl font-semibold tracking-tight">Hermes Server</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
 				Point LuminaVault at your self-hosted Hermes or use the managed default.
 			</p>

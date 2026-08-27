@@ -97,3 +97,33 @@ export const navGroups: NavGroup[] = [
 export function navIsActive(href: string, pathname: string): boolean {
 	return pathname === href || pathname.startsWith(`${href}/`);
 }
+
+/**
+ * Names a route for the shell header: the group it belongs to, and what it is
+ * called. Longest matching href wins, so `/today/health` resolves to Today
+ * rather than to whichever group happened to be listed first.
+ *
+ * Detail routes whose name is data — a space, a workflow run, a plugin —
+ * override the title through `setPageTitle`; this only has to get the section
+ * right for them.
+ */
+export function routeChrome(pathname: string): { eyebrow: string; title: string } {
+	let best: { eyebrow: string; title: string; length: number } | null = null;
+	for (const { group, items } of navGroups) {
+		for (const item of items) {
+			if (!navIsActive(item.href, pathname)) continue;
+			if (!best || item.href.length > best.length) {
+				best = { eyebrow: group, title: item.label, length: item.href.length };
+			}
+		}
+	}
+	if (best) return { eyebrow: best.eyebrow, title: best.title };
+
+	// Routes that are reachable but deliberately not in the nav — an invitation
+	// link, the auth-adjacent pages — still get a sensible name.
+	const segment = pathname.split('/').filter(Boolean)[0] ?? 'app';
+	return {
+		eyebrow: 'LuminaVault',
+		title: segment.charAt(0).toUpperCase() + segment.slice(1)
+	};
+}

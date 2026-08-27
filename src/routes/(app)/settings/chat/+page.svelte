@@ -14,7 +14,6 @@
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight">Chat</h1>
 			<p class="text-muted-foreground mt-1 text-sm">Conversation behavior shared across clients.</p>
 		</div>
 	</header>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import SpaceEditorForm from '$lib/components/spaces/SpaceEditorForm.svelte';
@@ -23,11 +24,12 @@
 			submitting = false;
 		}
 	}
+
+	setPageTitle(() => 'New space');
 </script>
 
 <div class="mx-auto flex max-w-lg flex-col gap-6">
 	<header>
-		<h1 class="text-2xl font-semibold tracking-tight">New space</h1>
 		<p class="text-muted-foreground mt-1 text-sm">Create a folder for your notes.</p>
 	</header>
 

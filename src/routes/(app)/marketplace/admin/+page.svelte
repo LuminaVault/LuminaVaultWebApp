@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { session } from '$lib/stores/session.svelte';
@@ -70,6 +71,8 @@
 			error = 'The version could not be revoked.';
 		}
 	}
+
+	setPageTitle(() => 'Moderation');
 </script>
 
 <svelte:head><title>Marketplace moderation - LuminaVault</title></svelte:head>
@@ -79,7 +82,6 @@
 		<p class="text-primary flex items-center gap-2 text-sm">
 			<ShieldAlert class="size-4" />Administrator
 		</p>
-		<h1 class="mt-2 text-3xl tracking-tight lv-display">Marketplace moderation</h1>
 		<p class="text-muted-foreground mt-2 text-sm">
 			Review every executable version before it can be installed.
 		</p>

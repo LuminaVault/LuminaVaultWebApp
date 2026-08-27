@@ -34,8 +34,7 @@
 </script>
 
 <div class="mx-auto max-w-4xl">
-	<h1 class="text-2xl font-semibold">Activity</h1>
-	<p class="text-muted-foreground mt-1 text-sm">
+	<p class="text-muted-foreground text-sm">
 		Metadata-only changes in {teamsStore.activeVault?.name ?? 'this vault'}.
 	</p>
 	<div class="mt-6 space-y-3">

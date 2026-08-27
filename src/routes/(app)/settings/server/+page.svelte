@@ -61,7 +61,6 @@
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
 		<div>
-			<h1 class="text-2xl font-semibold tracking-tight">Server Connection</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
 				Override the API base URL at runtime (stored in localStorage). Saving signs you out.
 			</p>

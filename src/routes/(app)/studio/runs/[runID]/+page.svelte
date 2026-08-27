@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Button } from '$lib/components/ui/button';
@@ -28,6 +29,8 @@
 			toast.error('Could not retry this workflow.');
 		}
 	}
+
+	setPageTitle(() => monitor.run?.workflowName);
 </script>
 
 {#if monitor.loading}
@@ -43,7 +46,6 @@
 				>
 				<div>
 					<div class="flex flex-wrap items-center gap-2">
-						<h1 class="text-2xl font-semibold lv-display">{monitor.run.workflowName}</h1>
 						<span class="rounded-full bg-primary/10 px-2 py-1 text-xs capitalize text-primary"
 							>{monitor.run.status}</span
 						>

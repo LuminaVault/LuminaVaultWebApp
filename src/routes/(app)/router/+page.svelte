@@ -44,11 +44,7 @@
 <div class="flex flex-col gap-6 pb-12">
 	<header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 		<div>
-			<p class="text-primary text-xs font-semibold uppercase tracking-[0.22em]">Cerberus Router</p>
-			<h1 class="mt-2 text-3xl font-semibold tracking-tight lv-display">
-				One request. The right mind.
-			</h1>
-			<p class="text-muted-foreground mt-2 max-w-2xl text-sm">
+			<p class="text-muted-foreground max-w-2xl text-sm">
 				Route by task, quality, cost, and latency. Profiles cascade from Jobs to Spaces to your
 				default.
 			</p>

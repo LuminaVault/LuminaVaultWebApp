@@ -27,8 +27,6 @@
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
 		<div>
-			<p class="lv-kicker mb-2">Ask the agent</p>
-			<h1 class="lv-display text-2xl font-semibold tracking-tight">Setup with Lumina</h1>
 			<p class="text-muted-foreground mt-1 text-sm">
 				Copy a setup prompt or send it to chat. Lumina configures Claude, Codex, Hermes, or anything
 				else you describe. To let those agents search this vault from your laptop, create a key in

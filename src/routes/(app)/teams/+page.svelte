@@ -43,9 +43,9 @@
 
 <div class="grid gap-6 lg:grid-cols-[1fr_1.4fr]">
 	<section class="border-border rounded-2xl border p-6">
-		<h1 class="text-2xl font-semibold">Teams</h1>
+		<h2 class="text-xl font-semibold">Create a team</h2>
 		<p class="text-muted-foreground mt-1 text-sm">
-			Create a team and collaborate in shared vaults.
+			Teams share a vault, so everyone works from the same memories.
 		</p>
 		<div class="mt-6 space-y-3">
 			<label class="text-sm" for="team-name">Team name</label>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
@@ -30,6 +31,8 @@
 		const ok = await instance.save();
 		if (ok) toast.success('Gateway saved.');
 	}
+
+	setPageTitle(() => vm?.entry?.displayName ?? gatewayId);
 </script>
 
 {#if vm}
@@ -41,9 +44,6 @@
 				Gateways
 			</Button>
 			<div>
-				<h1 class="text-2xl font-semibold tracking-tight">
-					{detail.entry?.displayName ?? gatewayId}
-				</h1>
 				{#if detail.entry}
 					<p class="text-muted-foreground mt-1 text-sm">{detail.entry.description}</p>
 				{/if}
