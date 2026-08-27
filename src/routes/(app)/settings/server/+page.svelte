@@ -62,14 +62,15 @@
 	<header class="flex flex-col gap-3">
 		<div>
 			<p class="text-muted-foreground mt-1 text-sm">
-				Override the API base URL at runtime (stored in localStorage). Saving signs you out.
+				Point this browser at a different LuminaVault server. The setting stays on this device, and
+				saving signs you out.
 			</p>
 		</div>
 	</header>
 
-	<SettingsSection title="API base URL">
+	<SettingsSection title="Server address">
 		<p class="text-muted-foreground text-sm">
-			Active URL: <span class="font-mono text-foreground">{effectiveUrl}</span>
+			Currently connected to <span class="font-mono text-foreground">{effectiveUrl}</span>
 		</p>
 		<div class="mt-3 flex flex-col gap-3">
 			<Input bind:value={urlInput} placeholder="http://127.0.0.1:8080" autocomplete="url" />

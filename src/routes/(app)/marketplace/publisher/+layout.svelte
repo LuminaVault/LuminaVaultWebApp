@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	// Three tabs for three jobs: become a publisher, ship a package, see how
 	// review went. The single 380-line page put all three on top of each other,
 	// with the submit form only appearing once you were verified and the
@@ -18,6 +19,8 @@
 		{ href: '/marketplace/publisher/submit', label: 'Submit a package' },
 		{ href: '/marketplace/publisher/submissions', label: 'Submissions' }
 	];
+
+	setPageTitle(() => 'Publisher');
 </script>
 
 <svelte:head><title>Publisher dashboard - LuminaVault</title></svelte:head>

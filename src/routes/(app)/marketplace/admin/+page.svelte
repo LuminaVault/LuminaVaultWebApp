@@ -72,7 +72,7 @@
 		}
 	}
 
-	setPageTitle(() => 'Moderation');
+	setPageTitle(() => 'Marketplace moderation');
 </script>
 
 <svelte:head><title>Marketplace moderation - LuminaVault</title></svelte:head>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -119,6 +120,8 @@
 			installing = false;
 		}
 	}
+
+	setPageTitle(() => plugin?.name);
 </script>
 
 <svelte:head><title>{plugin?.name ?? 'Marketplace'} - LuminaVault Marketplace</title></svelte:head>

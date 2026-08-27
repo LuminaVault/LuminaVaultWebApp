@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -103,6 +104,8 @@
 		await navigator.clipboard.writeText(value);
 		toast.success('Copied.');
 	}
+
+	setPageTitle(() => editor.detail?.workflow.name);
 </script>
 
 {#if editor.loading}<p class="text-muted-foreground">Loading workflow…</p>
