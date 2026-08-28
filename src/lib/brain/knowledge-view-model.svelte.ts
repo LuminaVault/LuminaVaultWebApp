@@ -73,12 +73,21 @@ export class KnowledgeWorkbenchViewModel {
 		this.selectedPathID = null;
 	}
 
+	// The five `Set`s in the getters below are all lookup indexes built from
+	// `$state` arrays on each read and thrown away again — they are derived
+	// values, not state, and the graph renderer reads them on every frame, so a
+	// reactive `SvelteSet` would allocate signals in a hot path for no benefit.
+	// `svelte/prefer-svelte-reactivity` reports every `new Set` inside an
+	// exported declaration in a `.svelte.ts` file regardless of that, hence the
+	// per-site disables.
 	get selectedNodes(): KnowledgeNode[] {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local membership index over `selectedNodeIDs`; discarded on return.
 		const selected = new Set(this.selectedNodeIDs);
 		return this.graph?.nodes.filter((node) => selected.has(node.id)) ?? [];
 	}
 
 	get highlightedKnowledgeNodeIDs(): Set<string> {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Derived on every read from `$state`; the caller only iterates it.
 		const ids = new Set(this.selectedNodeIDs);
 		for (const path of this.visiblePaths) {
 			for (const node of path.nodes) ids.add(node.id);
@@ -87,6 +96,7 @@ export class KnowledgeWorkbenchViewModel {
 	}
 
 	get highlightedKnowledgeEdgeIDs(): Set<string> {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Derived on every read from `$state`; the caller only iterates it.
 		const ids = new Set<string>();
 		for (const path of this.visiblePaths) {
 			for (const edge of path.edges) ids.add(edge.id);
@@ -101,10 +111,12 @@ export class KnowledgeWorkbenchViewModel {
 
 	get highlightedMemoryIDs(): Set<string> {
 		const result = this.result;
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Empty result for a derived index; nothing mutates or observes it.
 		if (!result) return new Set();
 		const selectedPaths = this.selectedPathID
 			? result.paths.filter((path) => path.id === this.selectedPathID)
 			: result.paths;
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Derived on every read from `$state`; the caller only iterates it.
 		const ids = new Set(result.evidence.map((evidence) => evidence.memoryID));
 		for (const path of selectedPaths) {
 			for (const node of path.nodes) {

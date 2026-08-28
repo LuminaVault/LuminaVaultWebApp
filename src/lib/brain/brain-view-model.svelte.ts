@@ -31,6 +31,7 @@ export class BrainGraphViewModel {
 		opts: { limit?: number; maxEdgesPerNode?: number; filters?: BrainGraphFilters } = {}
 	): Promise<void> {
 		this.graph = loadingState();
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local query builder, stringified into the request URL below and then dropped.
 		const params = new URLSearchParams({
 			limit: String(opts.limit ?? 800),
 			maxEdgesPerNode: String(opts.maxEdgesPerNode ?? 8)

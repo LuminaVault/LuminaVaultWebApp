@@ -24,6 +24,7 @@ class MarketplaceStore {
 		this.loading = true;
 		this.error = null;
 		try {
+			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local query builder, stringified into `suffix` below and then dropped.
 			const params = new URLSearchParams();
 			if (this.query.trim()) params.set('query', this.query.trim());
 			if (this.category !== 'all') params.set('category', this.category);

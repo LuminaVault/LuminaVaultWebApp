@@ -42,6 +42,7 @@
 
 	/** Connect every node to its nearest neighbor (deduped) — enough structure to read as a graph. */
 	function nearestNeighborLinks(sample: MiniGraphNode[]): MiniGraphLink[] {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Function-local dedupe key set; it does not outlive this call.
 		const seen = new Set<string>();
 		const result: MiniGraphLink[] = [];
 		for (const node of sample) {

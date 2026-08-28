@@ -11,6 +11,15 @@
 </script>
 
 <div class="prose prose-sm dark:prose-invert max-w-none {className}">
+	<!--
+		`renderChatMarkdown` runs every string through `sanitize-html` with an
+		explicit tag allowlist, an attribute allowlist that permits only `href`,
+		`title`, `class` and `align`, a scheme allowlist of http/https/mailto/tel,
+		and `allowProtocolRelative: false`. Rendering markdown is the whole point
+		of this component, so the sanitiser — not this directive — is where the
+		safety argument lives. See `src/lib/chat/markdown.ts`.
+	-->
+	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html html}
 </div>
 

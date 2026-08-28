@@ -1,6 +1,5 @@
 import { session } from '$lib/stores/session.svelte';
 import type {
-	WorkflowDefinitionDTO,
 	WorkflowDetailDTO,
 	WorkflowNodeKind,
 	WorkflowRunDTO,
