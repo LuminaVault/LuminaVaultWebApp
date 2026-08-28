@@ -16,6 +16,9 @@ export default defineConfig(
 	js.configs.recommended,
 	ts.configs.recommended,
 	svelte.configs.recommended,
+	// `eslint-plugin-storybook` was imported but never applied, so none of its
+	// rules ran on the stories in `src/stories` and `src/lib/**/*.stories.*`.
+	storybook.configs['flat/recommended'],
 	prettier,
 	svelte.configs.prettier,
 	{
