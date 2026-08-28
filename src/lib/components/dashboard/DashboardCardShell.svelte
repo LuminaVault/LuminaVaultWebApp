@@ -8,7 +8,7 @@
 	// "See all" link and their own skeleton. This is that shell adapted to what
 	// the shipped panels need, so the correct implementation is the one in use.
 	import type { Snippet } from 'svelte';
-	import { resolve } from '$app/paths';
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import type { Pathname } from '$app/types';
 	import * as Card from '$lib/components/ui/card';
 
@@ -47,7 +47,7 @@
 					<span class="text-muted-foreground font-mono text-xs font-bold">{count}</span>
 				{/if}
 				{#if href}
-					<a href={resolve(href)} class="text-primary text-xs font-semibold hover:underline"
+					<a href={resolveRoute(href)} class="text-primary text-xs font-semibold hover:underline"
 						>{linkLabel}</a
 					>
 				{/if}

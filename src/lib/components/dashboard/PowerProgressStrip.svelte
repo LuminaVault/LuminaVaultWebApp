@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Tween } from 'svelte/motion';
-	import { resolve } from '$app/paths';
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import type { Pathname } from '$app/types';
 	import { powerLevelProgress } from '$lib/dashboard/format';
 	import { springPresets } from '$lib/motion';
@@ -27,7 +27,7 @@
 	});
 </script>
 
-<a href={resolve(href)} class="lv-glass-card block p-5 transition-all hover:-translate-y-px">
+<a href={resolveRoute(href)} class="lv-glass-card block p-5 transition-all hover:-translate-y-px">
 	<div class="mb-2 flex items-center justify-between gap-3">
 		<p class="text-primary text-[11px] font-bold tracking-[0.16em]">POWER LEVEL</p>
 		{#if powerLevel != null}

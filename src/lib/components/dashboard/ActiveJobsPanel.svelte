@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Pathname } from '$app/types';
 	import { Badge } from '$lib/components/ui/badge';
 	import DashboardCardShell from './DashboardCardShell.svelte';
 	import type { TaskDTO } from '$lib/dashboard/home-view-model.svelte';
@@ -10,7 +11,7 @@
 	}: {
 		jobs?: TaskDTO[];
 		loading?: boolean;
-		href?: string;
+		href?: Pathname;
 	} = $props();
 </script>
 

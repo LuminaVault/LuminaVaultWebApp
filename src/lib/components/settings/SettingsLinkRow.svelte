@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import type { Pathname } from '$app/types';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -19,7 +19,7 @@
 </script>
 
 <a
-	href={resolve(href)}
+	href={resolveRoute(href)}
 	class="border-border/70 bg-card/40 hover:border-primary/30 flex min-h-11 items-center gap-3 rounded-xl border px-4 py-3 transition-colors"
 >
 	<div class="min-w-0 flex-1">

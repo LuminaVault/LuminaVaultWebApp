@@ -19,7 +19,7 @@
 	// links in a `<nav>` and marks the current one with `aria-current`, while
 	// wearing `tabsListVariants` and `tabsTriggerClass` so it is visually the
 	// same control. One implementation for every route-level tab strip.
-	import { resolve } from '$app/paths';
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import { page } from '$app/state';
 	import { cn } from '$lib/utils.js';
 	import { tabsListVariants } from './tabs-list.svelte';
@@ -56,7 +56,7 @@
 		{#each tabs as tab (tab.href)}
 			{@const active = isActive(tab)}
 			<a
-				href={resolve(tab.href)}
+				href={resolveRoute(tab.href)}
 				data-slot="tabs-trigger"
 				data-active={active ? '' : undefined}
 				aria-current={active ? 'page' : undefined}

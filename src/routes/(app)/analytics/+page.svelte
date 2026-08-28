@@ -1,6 +1,6 @@
 <script lang="ts">
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import {
 		Activity,
@@ -47,7 +47,7 @@
 
 	async function recommendationAction(item: Recommendation) {
 		await vm.openedRecommendation(item);
-		await goto(resolve(analyticsRecommendationDestination(item.deepLink)));
+		await goto(resolveRoute(analyticsRecommendationDestination(item.deepLink)));
 	}
 </script>
 

@@ -1,6 +1,6 @@
 import { goto } from '$app/navigation';
-import { resolve } from '$app/paths';
 import type { PathnameWithSearchOrHash } from '$app/types';
+import { resolveRoute } from '$lib/navigation/resolve-route';
 import { session } from '$lib/stores/session.svelte';
 import { postAuthPath } from '$lib/types/auth';
 
@@ -30,5 +30,10 @@ export async function redirectAfterAuth(redirectTo?: string | null): Promise<voi
 	// may carry the search and hash the user was last on.
 	const path =
 		isInternal && session.vaultInitialized ? (redirectTo as PathnameWithSearchOrHash) : fallback;
-	await goto(resolve(path));
+	// `resolveRoute` resolves, but the rule cannot see that here: it only accepts
+	// a literal `resolve()` call or an expression it can type-check, and
+	// `eslint.config.js` enables the TypeScript project service for `.svelte`
+	// files only — so in a plain `.ts` module the return type is invisible to it.
+	// eslint-disable-next-line svelte/no-navigation-without-resolve
+	await goto(resolveRoute(path));
 }

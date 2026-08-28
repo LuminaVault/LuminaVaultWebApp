@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	// Below md the section list used to be `hidden`, with no replacement, so
 	// every sub-page relied on a hand-copied "← Settings" button — and the three
 	// gateway detail pages had none, making them dead ends. The layout now owns
@@ -61,7 +62,7 @@
 				{#each section.items as item (item.href)}
 					{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
 					<a
-						href={resolve(item.href)}
+						href={resolveRoute(item.href)}
 						aria-current={active ? 'page' : undefined}
 						class="{linkClass} py-2 {active
 							? 'bg-muted text-primary'
@@ -104,7 +105,7 @@
 					{#each section.items as item (item.href)}
 						{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
 						<a
-							href={resolve(item.href)}
+							href={resolveRoute(item.href)}
 							aria-current={active ? 'page' : undefined}
 							onclick={() => (pickerOpen = false)}
 							class="{linkClass} min-h-11 {active

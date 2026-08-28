@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import type { Pathname } from '$app/types';
 	import BrainCoreSphere from '$lib/components/dashboard/BrainCoreSphere.svelte';
 	import MiniForceGraph, { type MiniGraphNode } from '$lib/components/brain/MiniForceGraph.svelte';
@@ -51,7 +51,7 @@
 		<p class="text-muted-foreground text-[11px] font-bold tracking-[0.24em]">LUMINA COMMAND</p>
 
 		<div class="relative">
-			<a href={resolve(brainHref)} class="block" aria-label="Open knowledge graph">
+			<a href={resolveRoute(brainHref)} class="block" aria-label="Open knowledge graph">
 				{#if previewNodes.length > 0}
 					<div class="w-56 md:w-64">
 						<MiniForceGraph nodes={previewNodes} height={200} />

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -103,7 +104,7 @@
 							{#each section.items as item (item.href)}
 								{@const active = navIsActive(item.href, page.url.pathname)}
 								<a
-									href={resolve(item.href)}
+									href={resolveRoute(item.href)}
 									aria-current={active ? 'page' : undefined}
 									class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors {active
 										? 'bg-muted text-primary font-medium'

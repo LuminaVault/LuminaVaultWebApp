@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolve } from '$app/paths';
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import type { Pathname } from '$app/types';
 	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
 
@@ -54,7 +54,7 @@
 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 	{#each tiles as tile (tile.label)}
 		<a
-			href={resolve(tile.href)}
+			href={resolveRoute(tile.href)}
 			class="lv-glass-card hover:border-primary/40 block p-4 transition-colors"
 		>
 			<p class="text-muted-foreground text-[10px] font-bold tracking-wide uppercase">

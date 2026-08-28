@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import type { Pathname } from '$app/types';
@@ -67,7 +68,7 @@
 					{@const href = hrefFor(connection)}
 					{#if href}
 						<a
-							href={resolve(href)}
+							href={resolveRoute(href)}
 							class="flex items-start gap-3 py-3 transition-colors hover:text-primary"
 						>
 							<span class="lv-status-lumen mt-1 {connectionHealthTone(connection.health)}"></span>
