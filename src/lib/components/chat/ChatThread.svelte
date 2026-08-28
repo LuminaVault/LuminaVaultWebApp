@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { fly } from 'svelte/transition';
 	import ChatMessageBubble from '$lib/components/chat/ChatMessageBubble.svelte';
 	import CerberusIndicator from '$lib/components/chat/CerberusIndicator.svelte';
@@ -29,9 +30,15 @@
 		queueMicrotask(() => scheduleThrottledScroll(scrollAnchor, { force }));
 	});
 
+	// A reply streams into `pendingAssistant` a token at a time, growing the
+	// thread without changing the message count, so it needs its own effect.
+	// Once it empties again the turn has been committed to `messages` and the
+	// effect above does the scrolling, which is why this one only acts while
+	// there is pending text.
 	$effect(() => {
-		vm.pendingAssistant;
-		queueMicrotask(() => scheduleThrottledScroll(scrollAnchor, { force: false }));
+		if (vm.pendingAssistant.length > 0) {
+			queueMicrotask(() => scheduleThrottledScroll(scrollAnchor, { force: false }));
+		}
 	});
 
 	const showEmpty = $derived(
@@ -136,7 +143,7 @@
 							<div class="flex flex-wrap gap-2">
 								{#if vm.recoveryActions.includes('add_key')}
 									<a
-										href="/settings/intelligence"
+										href={resolve('/settings/intelligence')}
 										class="text-primary text-sm font-medium underline-offset-4 hover:underline"
 									>
 										Add API key

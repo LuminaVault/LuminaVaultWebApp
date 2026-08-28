@@ -101,7 +101,8 @@
 			class="text-primary mt-4 flex items-center gap-1 text-xs hover:underline"
 			href={plugin.publisher.websiteURL}
 			target="_blank"
-			rel="noreferrer">Publisher website <ExternalLink class="size-3.5" aria-hidden="true" /></a
+			rel="noreferrer external"
+			>Publisher website <ExternalLink class="size-3.5" aria-hidden="true" /></a
 		>
 	{/if}
 </aside>

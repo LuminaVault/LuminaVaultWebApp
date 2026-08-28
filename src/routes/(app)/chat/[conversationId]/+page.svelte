@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import ChatComposer from '$lib/components/chat/ChatComposer.svelte';
 	import ChatThread from '$lib/components/chat/ChatThread.svelte';
@@ -21,7 +22,7 @@
 			onConversationCreated: async (createdId) => {
 				await conversationsListVm.load();
 				if (createdId !== id) {
-					await goto(`/chat/${createdId}`, { replaceState: true });
+					await goto(resolve(`/chat/${createdId}`), { replaceState: true });
 				}
 			}
 		});
@@ -46,7 +47,7 @@
 
 	function newChat() {
 		vm?.reset();
-		void goto('/chat');
+		void goto(resolve('/chat'));
 	}
 </script>
 

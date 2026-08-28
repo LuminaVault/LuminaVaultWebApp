@@ -2,6 +2,7 @@
 	// Which brain answers you, and where it runs. Credentials and per-model
 	// routing live on the Keys & models tab.
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -50,7 +51,7 @@
 			{/each}
 		</div>
 		<p class="text-muted-foreground mt-3 text-xs">
-			Either mode works with <a href="/router" class="text-primary hover:underline"
+			Either mode works with <a href={resolve('/router')} class="text-primary hover:underline"
 				>Auto (Smart) routing</a
 			> — it picks the smallest sufficient model per request, so easy turns stay fast and cheap while
 			hard ones get the strongest brain.
@@ -156,7 +157,7 @@
 	{#if vm.mode === 'byok'}
 		<p class="text-muted-foreground text-sm">
 			Add your provider key and pick a model on <a
-				href="/settings/intelligence/keys"
+				href={resolve('/settings/intelligence/keys')}
 				class="text-primary hover:underline">Keys & models</a
 			>.
 		</p>

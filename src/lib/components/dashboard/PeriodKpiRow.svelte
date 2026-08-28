@@ -1,5 +1,15 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
+
+	interface KpiTile {
+		label: string;
+		/** Where the figure comes from, checked against the route tree. */
+		href: Pathname;
+		value: number;
+		delta: string | null;
+	}
 
 	let { home }: { home: HomeSummaryResponse | null } = $props();
 
@@ -10,7 +20,7 @@
 		return `${diff > 0 ? '+' : ''}${diff}`;
 	}
 
-	const tiles = $derived.by(() => {
+	const tiles = $derived.by<KpiTile[]>(() => {
 		const stats = home?.periodStats;
 		return [
 			{
@@ -43,7 +53,10 @@
 
 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 	{#each tiles as tile (tile.label)}
-		<a href={tile.href} class="lv-glass-card hover:border-primary/40 block p-4 transition-colors">
+		<a
+			href={resolve(tile.href)}
+			class="lv-glass-card hover:border-primary/40 block p-4 transition-colors"
+		>
 			<p class="text-muted-foreground text-[10px] font-bold tracking-wide uppercase">
 				{tile.label}
 			</p>

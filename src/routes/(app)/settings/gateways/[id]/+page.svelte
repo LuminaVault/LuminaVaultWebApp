@@ -2,6 +2,7 @@
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -18,7 +19,7 @@
 	$effect(() => {
 		if (!gatewayId) return;
 		if (gatewayId === 'whatsapp') {
-			void goto('/settings/gateways/whatsapp');
+			void goto(resolve('/settings/gateways/whatsapp'));
 			return;
 		}
 		vm = createGatewayDetailViewModel(gatewayId);
@@ -39,7 +40,12 @@
 	{@const detail = vm}
 	<div class="flex flex-col gap-6 pb-8">
 		<header class="flex flex-col gap-3">
-			<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings/gateways">
+			<Button
+				variant="ghost"
+				size="sm"
+				class="w-fit gap-1 px-0"
+				href={resolve('/settings/gateways')}
+			>
 				<ArrowLeft class="size-4" />
 				Gateways
 			</Button>

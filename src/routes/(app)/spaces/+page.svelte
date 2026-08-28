@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import SpaceCard from '$lib/components/spaces/SpaceCard.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -52,7 +53,7 @@
 				Organise notes into folders — search and filter by category.
 			</p>
 		</div>
-		<Button href="/spaces/new" class="gap-2">
+		<Button href={resolve('/spaces/new')} class="gap-2">
 			<Plus class="size-4" />
 			New space
 		</Button>
@@ -103,7 +104,7 @@
 					: 'No spaces match your search or filter.'}
 			</p>
 			{#if spacesVm.spaces.length === 0}
-				<Button href="/spaces/new" class="mt-4">Create space</Button>
+				<Button href={resolve('/spaces/new')} class="mt-4">Create space</Button>
 			{/if}
 		</div>
 	{:else}
@@ -113,7 +114,7 @@
 					<SpaceCard
 						{space}
 						href="/spaces/{space.id}"
-						onEdit={() => goto(`/spaces/${space.id}/edit`)}
+						onEdit={() => goto(resolve(`/spaces/${space.id}/edit`))}
 						onDelete={() => openDelete(space)}
 					/>
 				</div>

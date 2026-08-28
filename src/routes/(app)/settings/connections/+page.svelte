@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { createConnectionsViewModel } from '$lib/settings/connections.svelte';
@@ -17,7 +19,7 @@
 		void vm.load();
 	});
 
-	function hrefFor(connection: ConnectionSummaryDTO): string | null {
+	function hrefFor(connection: ConnectionSummaryDTO): Pathname | null {
 		switch (connection.actionHint) {
 			case 'configure_provider':
 				return '/settings/intelligence';
@@ -64,7 +66,10 @@
 				{#each vm.connections as connection (connection.id)}
 					{@const href = hrefFor(connection)}
 					{#if href}
-						<a {href} class="flex items-start gap-3 py-3 transition-colors hover:text-primary">
+						<a
+							href={resolve(href)}
+							class="flex items-start gap-3 py-3 transition-colors hover:text-primary"
+						>
 							<span class="lv-status-lumen mt-1 {connectionHealthTone(connection.health)}"></span>
 							<div class="min-w-0 flex-1">
 								<div class="flex items-center justify-between gap-3">
@@ -116,9 +121,11 @@
 			<p class="text-muted-foreground text-sm">
 				Bringing your own keys? An <span class="text-foreground font-medium">OpenRouter</span> key
 				is the easiest start — one key unlocks many models, which is best for
-				<a href="/router" class="text-primary hover:underline">Auto (Smart) routing</a>. Add it
-				under
-				<a href="/settings/intelligence" class="text-primary hover:underline">Intelligence</a>.
+				<a href={resolve('/router')} class="text-primary hover:underline">Auto (Smart) routing</a>.
+				Add it under
+				<a href={resolve('/settings/intelligence')} class="text-primary hover:underline"
+					>Intelligence</a
+				>.
 			</p>
 		</SettingsSection>
 	{/if}

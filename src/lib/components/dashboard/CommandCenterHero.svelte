@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import BrainCoreSphere from '$lib/components/dashboard/BrainCoreSphere.svelte';
 	import MiniForceGraph, { type MiniGraphNode } from '$lib/components/brain/MiniForceGraph.svelte';
 	import type { components } from '$lib/types/generated/api';
@@ -17,7 +19,7 @@
 		providerName?: string | null;
 		agentOnline?: boolean;
 		networkOnline?: boolean;
-		brainHref?: string;
+		brainHref?: Pathname;
 		graphPreview?: GraphPreviewNodeDTO[] | null;
 	} = $props();
 
@@ -49,7 +51,7 @@
 		<p class="text-muted-foreground text-[11px] font-bold tracking-[0.24em]">LUMINA COMMAND</p>
 
 		<div class="relative">
-			<a href={brainHref} class="block" aria-label="Open knowledge graph">
+			<a href={resolve(brainHref)} class="block" aria-label="Open knowledge graph">
 				{#if previewNodes.length > 0}
 					<div class="w-56 md:w-64">
 						<MiniForceGraph nodes={previewNodes} height={200} />

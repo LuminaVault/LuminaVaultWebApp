@@ -1,3 +1,4 @@
+import type { Pathname, PathnameWithSearchOrHash } from '$app/types';
 import { session } from '$lib/stores/session.svelte';
 import { teamsStore } from '$lib/teams/teams.svelte';
 import type { components } from '$lib/types/generated/api';
@@ -10,18 +11,27 @@ export type Recommendation = components['schemas']['AnalyticsRecommendationDTO']
 export type RecommendationDisposition = components['schemas']['AnalyticsRecommendationDisposition'];
 export type ModelFeedbackRating = components['schemas']['ModelFeedbackRating'];
 
-const recommendationPaths = new Set(['/analytics', '/memories']);
+const recommendationPaths = new Set<Pathname>(['/analytics', '/memories']);
 
-export function analyticsRecommendationDestination(deepLink: string): string {
+/**
+ * Turns a server-supplied recommendation deep link into a destination this app
+ * will navigate to. The link is untrusted, so anything that is not one of the
+ * two allowlisted pathnames on our own origin collapses to `/analytics`.
+ */
+export function analyticsRecommendationDestination(deepLink: string): PathnameWithSearchOrHash {
 	try {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Parses an untrusted string and is discarded; nothing observes it.
 		const parsed = new URL(deepLink, 'https://luminavault.local');
 		if (
 			parsed.origin !== 'https://luminavault.local' ||
-			!recommendationPaths.has(parsed.pathname)
+			!recommendationPaths.has(parsed.pathname as Pathname)
 		) {
 			return '/analytics';
 		}
-		return `${parsed.pathname}${parsed.search}${parsed.hash}`;
+		// Narrowing is by the allowlist check above, which TypeScript cannot see
+		// through a `Set.has`: the pathname is one of `recommendationPaths`, and
+		// a search/hash suffix is exactly what `PathnameWithSearchOrHash` allows.
+		return `${parsed.pathname}${parsed.search}${parsed.hash}` as PathnameWithSearchOrHash;
 	} catch {
 		return '/analytics';
 	}

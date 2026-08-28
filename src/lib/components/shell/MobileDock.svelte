@@ -3,6 +3,7 @@
 	// they are the same five iOS puts in its tab bar — and "More" opens the
 	// full grouped index from `$lib/navigation/sections`, so nothing in the app
 	// is unreachable on a phone.
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { navGroups, navIsActive } from '$lib/navigation/sections';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
@@ -31,7 +32,7 @@
 			{@const active = navIsActive(item.href, page.url.pathname)}
 			<li class="flex-1">
 				<a
-					href={item.href}
+					href={resolve(item.href)}
 					class="{itemClass} {active
 						? 'lv-dock-item-active text-primary'
 						: 'text-muted-foreground'}"
@@ -69,7 +70,7 @@
 					{#each section.items as item (item.href)}
 						{@const active = navIsActive(item.href, page.url.pathname)}
 						<a
-							href={item.href}
+							href={resolve(item.href)}
 							aria-current={active ? 'page' : undefined}
 							onclick={() => (sheetOpen = false)}
 							class="hover:bg-muted/60 flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm transition-colors {active

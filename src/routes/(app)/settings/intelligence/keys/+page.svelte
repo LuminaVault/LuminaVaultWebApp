@@ -2,6 +2,7 @@
 	// Credentials and per-model routing. Only meaningful in bring-your-own-keys
 	// mode, so in Managed mode this says so rather than showing a dead form.
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -30,7 +31,7 @@
 	>
 		<p class="text-muted-foreground text-sm">
 			Switch to bring-your-own-keys on <a
-				href="/settings/intelligence"
+				href={resolve('/settings/intelligence')}
 				class="text-primary hover:underline">Brain</a
 			> to choose your own provider and model.
 		</p>

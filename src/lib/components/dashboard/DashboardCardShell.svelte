@@ -8,6 +8,8 @@
 	// "See all" link and their own skeleton. This is that shell adapted to what
 	// the shipped panels need, so the correct implementation is the one in use.
 	import type { Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
+	import type { Pathname } from '$app/types';
 	import * as Card from '$lib/components/ui/card';
 
 	let {
@@ -25,7 +27,7 @@
 	}: {
 		title: string;
 		count?: number | string | null;
-		href?: string | null;
+		href?: Pathname | null;
 		linkLabel?: string;
 		loading?: boolean;
 		error?: string | null;
@@ -45,7 +47,9 @@
 					<span class="text-muted-foreground font-mono text-xs font-bold">{count}</span>
 				{/if}
 				{#if href}
-					<a {href} class="text-primary text-xs font-semibold hover:underline">{linkLabel}</a>
+					<a href={resolve(href)} class="text-primary text-xs font-semibold hover:underline"
+						>{linkLabel}</a
+					>
 				{/if}
 			</div>
 		{/if}

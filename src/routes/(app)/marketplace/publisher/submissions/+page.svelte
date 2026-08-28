@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Every package you have submitted and how review went, including the
 	// validation issues that block a submission.
+	import { resolve } from '$app/paths';
 	import { publisherStore } from '$lib/marketplace/publisher-store.svelte';
 
 	const store = publisherStore;
@@ -13,7 +14,7 @@
 		<h3 class="font-semibold">Nothing submitted yet</h3>
 		<p class="text-muted-foreground mt-1 text-sm">
 			{#if store.isVerified}
-				<a href="/marketplace/publisher/submit" class="text-primary hover:underline"
+				<a href={resolve('/marketplace/publisher/submit')} class="text-primary hover:underline"
 					>Submit your first package</a
 				> to see its review status here.
 			{:else}

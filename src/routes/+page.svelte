@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
@@ -17,7 +18,7 @@
 	onMount(async () => {
 		await ensureSessionBootstrapped();
 		if (session.isAuthenticated && !page.url.searchParams.has('stay')) {
-			goto('/home');
+			goto(resolve('/home'));
 		}
 	});
 

@@ -6,8 +6,11 @@
 // `notifications`, `plugins` and `soul` were unreachable from anywhere in the
 // product. Both surfaces render from this file now.
 
+import type { Pathname } from '$app/types';
+
 export interface SettingsSection {
-	href: string;
+	/** A route of this app — see the note on `NavItem.href`. */
+	href: Pathname;
 	title: string;
 	description: string;
 	/**

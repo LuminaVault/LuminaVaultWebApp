@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { teamsStore } from '$lib/teams/teams.svelte';
@@ -38,7 +39,7 @@
 		{status === 'accepted' ? '✓' : status === 'error' ? '!' : '…'}
 	</div>
 	<p class="text-muted-foreground mt-2" role={status === 'error' ? 'alert' : 'status'}>{message}</p>
-	{#if status === 'accepted'}<a class="text-primary mt-6 hover:underline" href="/teams"
+	{#if status === 'accepted'}<a class="text-primary mt-6 hover:underline" href={resolve('/teams')}
 			>Open Team Spaces</a
 		>{/if}
 </div>

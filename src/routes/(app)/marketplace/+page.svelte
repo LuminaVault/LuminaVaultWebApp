@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { marketplaceStore } from '$lib/marketplace/marketplace-store.svelte';
@@ -72,7 +73,7 @@
 
 	{#if marketplaceStore.loading}
 		<div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Loading marketplace">
-			{#each Array(8) as _, index (index)}
+			{#each Array(8), index (index)}
 				<div class="border-border bg-card/45 h-48 animate-pulse rounded-2xl border"></div>
 			{/each}
 		</div>
@@ -93,7 +94,7 @@
 		<section aria-label="Marketplace results" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 			{#each marketplaceStore.plugins as plugin (plugin.slug)}
 				<a
-					href={`/marketplace/${plugin.slug}`}
+					href={resolve(`/marketplace/${plugin.slug}`)}
 					class="border-border bg-card/55 hover:border-primary/55 active:scale-[0.99] group flex min-h-48 flex-col rounded-2xl border p-5 transition"
 				>
 					<div class="flex items-start justify-between gap-3">
@@ -133,6 +134,8 @@
 		class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-sm"
 	>
 		<p class="text-muted-foreground">Build an extension for your team or the community.</p>
-		<a class="text-primary hover:underline" href="/marketplace/publisher">Publisher dashboard</a>
+		<a class="text-primary hover:underline" href={resolve('/marketplace/publisher')}
+			>Publisher dashboard</a
+		>
 	</footer>
 </div>

@@ -3,6 +3,7 @@
 	// every sub-page relied on a hand-copied "← Settings" button — and the three
 	// gateway detail pages had none, making them dead ends. The layout now owns
 	// both: a grouped rail above md, and a sheet picker below it.
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Button } from '$lib/components/ui/button';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
@@ -46,7 +47,7 @@
 		aria-label="Settings"
 	>
 		<a
-			href="/settings"
+			href={resolve('/settings')}
 			aria-current={isOverview ? 'page' : undefined}
 			class="{linkClass} py-2 font-semibold {isOverview
 				? 'bg-muted text-primary'
@@ -60,7 +61,7 @@
 				{#each section.items as item (item.href)}
 					{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
 					<a
-						href={item.href}
+						href={resolve(item.href)}
 						aria-current={active ? 'page' : undefined}
 						class="{linkClass} py-2 {active
 							? 'bg-muted text-primary'
@@ -88,7 +89,7 @@
 		</SheetHeader>
 		<nav class="flex flex-col gap-5 px-4 pb-8" aria-label="All settings">
 			<a
-				href="/settings"
+				href={resolve('/settings')}
 				aria-current={isOverview ? 'page' : undefined}
 				onclick={() => (pickerOpen = false)}
 				class="{linkClass} min-h-11 font-semibold {isOverview
@@ -103,7 +104,7 @@
 					{#each section.items as item (item.href)}
 						{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
 						<a
-							href={item.href}
+							href={resolve(item.href)}
 							aria-current={active ? 'page' : undefined}
 							onclick={() => (pickerOpen = false)}
 							class="{linkClass} min-h-11 {active

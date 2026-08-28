@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The package submission form. Only approved publishers can submit, so
 	// unapproved ones get told where they stand instead of a form that 403s.
+	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import {
@@ -40,8 +41,9 @@
 				Your publisher application is still in review. Packages can be submitted once it is
 				approved.
 			{:else}
-				<a href="/marketplace/publisher" class="text-primary hover:underline">Apply to publish</a> before
-				submitting a package.
+				<a href={resolve('/marketplace/publisher')} class="text-primary hover:underline"
+					>Apply to publish</a
+				> before submitting a package.
 			{/if}
 		</p>
 	</div>

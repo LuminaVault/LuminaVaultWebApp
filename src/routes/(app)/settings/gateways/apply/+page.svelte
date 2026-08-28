@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -83,7 +84,7 @@
 
 <div class="flex flex-col gap-6 pb-8">
 	<header class="flex flex-col gap-3">
-		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href="/settings/gateways">
+		<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href={resolve('/settings/gateways')}>
 			<ArrowLeft class="size-4" />
 			Gateways
 		</Button>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/stores';
 	import { onMount } from 'svelte';
@@ -39,7 +40,7 @@
 		<p class="text-muted-foreground text-sm">Loading…</p>
 	{:else if error || !space}
 		<p class="text-destructive text-sm" role="alert">{error ?? 'Space not found.'}</p>
-		<Button variant="outline" href="/spaces">Back to spaces</Button>
+		<Button variant="outline" href={resolve('/spaces')}>Back to spaces</Button>
 	{:else}
 		<header class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
 			<div class="flex items-start gap-4">
@@ -55,7 +56,7 @@
 					<p class="text-muted-foreground font-mono text-sm">{space.slug}</p>
 				</div>
 			</div>
-			<Button variant="outline" href="/spaces/{space.id}/edit">Edit</Button>
+			<Button variant="outline" href={resolve(`/spaces/${space.id}/edit`)}>Edit</Button>
 		</header>
 
 		<div class="border-border/80 bg-card/50 grid gap-4 rounded-2xl border p-6 text-sm">
@@ -82,6 +83,6 @@
 			browse notes.
 		</p>
 
-		<Button variant="ghost" href="/spaces">← All spaces</Button>
+		<Button variant="ghost" href={resolve('/spaces')}>← All spaces</Button>
 	{/if}
 </div>

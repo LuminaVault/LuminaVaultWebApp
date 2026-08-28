@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { KICKERS } from '$lib/brand/copy';
 </script>
 
@@ -26,7 +27,10 @@
 				On iPhone it renders in RealityKit; on the web it is a live 3D graph. Same brain, every
 				screen.
 			</p>
-			<a href="/login" class="lv-kicker mt-8 inline-block transition-opacity hover:opacity-70">
+			<a
+				href={resolve('/login')}
+				class="lv-kicker mt-8 inline-block transition-opacity hover:opacity-70"
+			>
 				Open the constellation
 			</a>
 		</div>

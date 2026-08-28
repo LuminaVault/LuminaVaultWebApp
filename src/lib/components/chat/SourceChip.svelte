@@ -33,7 +33,7 @@
 			path: citation.path,
 			line: String(citation.startLine)
 		});
-		return `${resolve('/vault')}?${params}`;
+		return resolve(`/vault?${params}`);
 	});
 
 	/** Everything, for hover: the full trail then the matched text. */
@@ -66,11 +66,7 @@
 
 {#if href}
 	<!--
-		`svelte/no-navigation-without-resolve` flags this: the path IS resolved
-		(see `href` above), but the rule cannot see through the query string
-		appended to it, and its disable directive is not honoured in markup.
-		Every internal link in this codebase currently trips the same rule.
-		Kept as an anchor rather than a `goto` handler so middle-click and
+		An anchor rather than a `goto` handler, so middle-click and
 		open-in-new-tab still work.
 	-->
 	<a

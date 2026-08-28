@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { BRAND, KICKERS } from '$lib/brand/copy';
 
 	// Hero graphic: baseline static render until a constellation candidate is
@@ -21,7 +22,7 @@
 			<p class="mt-6 max-w-xl text-lg text-muted-foreground">{BRAND.subline}</p>
 			<div class="mt-9 flex flex-wrap items-center gap-4">
 				<a
-					href="/login"
+					href={resolve('/login')}
 					class="lv-lumen-ring rounded-full px-6 py-3 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5"
 				>
 					Open your vault

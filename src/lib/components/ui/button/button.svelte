@@ -63,6 +63,14 @@
 </script>
 
 {#if href}
+	<!--
+		`href` here is whatever the caller handed this primitive — an app route,
+		an external URL, or a `mailto:`. Requiring `resolve()` at this point would
+		put the obligation in the wrong place: the call site knows what kind of
+		destination it is passing, and every internal call site in this codebase
+		resolves before it gets here. Scoped to this element only.
+	-->
+	<!-- eslint-disable svelte/no-navigation-without-resolve -->
 	<a
 		bind:this={ref}
 		data-slot="button"
@@ -75,6 +83,7 @@
 	>
 		{@render children?.()}
 	</a>
+	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 {:else}
 	<button
 		bind:this={ref}

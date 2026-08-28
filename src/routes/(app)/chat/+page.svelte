@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { setupPrompt, type SetupPreset } from '$lib/settings/setup-prompts';
@@ -14,7 +15,7 @@
 	const vm = createChatViewModel({
 		onConversationCreated: async (id) => {
 			await conversationsListVm.load();
-			await goto(`/chat/${id}`, { replaceState: true });
+			await goto(resolve(`/chat/${id}`), { replaceState: true });
 		}
 	});
 
@@ -40,7 +41,7 @@
 
 	function newChat() {
 		vm.reset();
-		void goto('/chat');
+		void goto(resolve('/chat'));
 	}
 </script>
 

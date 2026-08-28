@@ -12,6 +12,7 @@
 // and Workspace is the account.
 
 import type { Component } from 'svelte';
+import type { Pathname } from '$app/types';
 import Bookmark from '@lucide/svelte/icons/bookmark';
 import Brain from '@lucide/svelte/icons/brain';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
@@ -31,7 +32,14 @@ import Vault from '@lucide/svelte/icons/vault';
 import Workflow from '@lucide/svelte/icons/workflow';
 
 export interface NavItem {
-	href: string;
+	/**
+	 * A route of this app, not a free string. `Pathname` is generated from the
+	 * route tree, so deleting or renaming a route breaks this file at compile
+	 * time instead of shipping a nav entry that 404s. The rendering surface
+	 * passes it through `resolve()` — that has to happen at render time rather
+	 * than here, because during SSR `resolve()` is request-scoped.
+	 */
+	href: Pathname;
 	label: string;
 	icon: Component;
 }

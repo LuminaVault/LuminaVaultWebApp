@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -21,7 +22,7 @@
 		try {
 			const result = await session.signIn(email.trim(), password);
 			if (result.kind === 'mfaRequired') {
-				await goto('/login/mfa');
+				await goto(resolve('/login/mfa'));
 				return;
 			}
 			await redirectAfterAuth(page.url.searchParams.get('redirect'));

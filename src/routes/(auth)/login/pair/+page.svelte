@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { redirectAfterAuth } from '$lib/auth/session-init';
 	import PairingPanel from '$lib/components/auth/PairingPanel.svelte';
 </script>
@@ -10,7 +11,7 @@
 
 	<PairingPanel onApproved={() => redirectAfterAuth()} />
 
-	<a href="/login" class="text-muted-foreground text-center text-sm hover:underline">
+	<a href={resolve('/login')} class="text-muted-foreground text-center text-sm hover:underline">
 		Sign in with email instead
 	</a>
 </div>

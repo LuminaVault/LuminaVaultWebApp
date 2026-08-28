@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
 	import MetricTile from '$lib/components/parity/MetricTile.svelte';
@@ -179,7 +180,7 @@
 					{#each sessions as item (item.id)}
 						<a
 							class="rounded-lg border border-border/70 bg-card/40 p-3 hover:border-primary/40"
-							href="/chat/{item.id}"
+							href={resolve(`/chat/${item.id}`)}
 						>
 							<p class="font-medium">{item.title}</p>
 							<p class="text-muted-foreground mt-1 line-clamp-2 text-sm">{item.preview}</p>

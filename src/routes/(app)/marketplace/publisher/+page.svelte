@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Who you are as a publisher: the application if you have not applied, your
 	// standing if you have.
+	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import {
@@ -83,7 +84,7 @@
 	{#if store.isVerified}
 		<p class="text-muted-foreground text-sm">
 			You are approved to publish. <a
-				href="/marketplace/publisher/submit"
+				href={resolve('/marketplace/publisher/submit')}
 				class="text-primary hover:underline">Submit a package</a
 			>.
 		</p>

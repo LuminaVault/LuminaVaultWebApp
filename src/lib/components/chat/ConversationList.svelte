@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
@@ -22,7 +23,7 @@
 <div class="flex h-full flex-col">
 	<div class="border-border flex items-center justify-between border-b px-3 py-3">
 		<p class="text-sm font-medium">Conversations</p>
-		<Button href="/chat" variant="ghost" size="icon-sm" aria-label="New chat">
+		<Button href={resolve('/chat')} variant="ghost" size="icon-sm" aria-label="New chat">
 			<MessageSquarePlus class="size-4" />
 		</Button>
 	</div>
@@ -43,7 +44,11 @@
 							? 'bg-muted text-primary'
 							: 'text-muted-foreground'}"
 					>
-						<a href="/chat/{conversation.id}" class="min-w-0 flex-1" onclick={() => onSelect?.()}>
+						<a
+							href={resolve(`/chat/${conversation.id}`)}
+							class="min-w-0 flex-1"
+							onclick={() => onSelect?.()}
+						>
 							<div class="flex items-center justify-between gap-2">
 								<p class="truncate font-medium">{titleFor(conversation)}</p>
 								<p class="text-muted-foreground shrink-0 text-[0.68rem]">

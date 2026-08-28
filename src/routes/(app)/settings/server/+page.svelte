@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { PUBLIC_API_BASE_URL } from '$env/static/public';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -44,7 +45,7 @@
 			session.resetApiClient();
 			await session.signOut();
 			toast.success('Server URL saved. Sign in again against the new host.');
-			await goto('/login');
+			await goto(resolve('/login'));
 		} finally {
 			testing = false;
 		}

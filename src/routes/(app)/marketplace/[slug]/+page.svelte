@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import PluginHeader from '$lib/components/marketplace/PluginHeader.svelte';
@@ -128,7 +129,7 @@
 
 <div class="mx-auto max-w-6xl pb-12">
 	<a
-		href="/marketplace"
+		href={resolve('/marketplace')}
 		class="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm"
 	>
 		<ArrowLeft class="size-4" aria-hidden="true" />Marketplace

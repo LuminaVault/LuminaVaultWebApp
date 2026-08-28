@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -12,7 +13,7 @@
 
 	onMount(() => {
 		if (!session.mfaChallengeId) {
-			void goto('/login');
+			void goto(resolve('/login'));
 		}
 	});
 
@@ -58,7 +59,7 @@
 		</Button>
 	</form>
 
-	<a href="/login" class="text-muted-foreground text-center text-sm hover:underline">
+	<a href={resolve('/login')} class="text-muted-foreground text-center text-sm hover:underline">
 		Back to sign in
 	</a>
 </div>

@@ -1,6 +1,9 @@
 <script lang="ts" module>
+	import type { Pathname } from '$app/types';
+
 	export interface RouteTab {
-		href: string;
+		/** A route of this app, checked against the generated route tree. */
+		href: Pathname;
 		label: string;
 		/** Exact match only. Use for a parent whose children are sibling tabs. */
 		exact?: boolean;
@@ -16,6 +19,7 @@
 	// links in a `<nav>` and marks the current one with `aria-current`, while
 	// wearing `tabsListVariants` and `tabsTriggerClass` so it is visually the
 	// same control. One implementation for every route-level tab strip.
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { cn } from '$lib/utils.js';
 	import { tabsListVariants } from './tabs-list.svelte';
@@ -52,7 +56,7 @@
 		{#each tabs as tab (tab.href)}
 			{@const active = isActive(tab)}
 			<a
-				href={tab.href}
+				href={resolve(tab.href)}
 				data-slot="tabs-trigger"
 				data-active={active ? '' : undefined}
 				aria-current={active ? 'page' : undefined}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import AuthShell from '$lib/components/auth/AuthShell.svelte';
@@ -21,18 +22,18 @@
 			if (session.isAuthenticated) {
 				if (path === '/vault/create') {
 					if (session.vaultInitialized) {
-						await goto('/home');
+						await goto(resolve('/home'));
 						return;
 					}
 				} else if (publicPaths.includes(path)) {
-					await goto(postAuthPath(session.vaultInitialized));
+					await goto(resolve(postAuthPath(session.vaultInitialized)));
 					return;
 				} else if (!session.vaultInitialized) {
-					await goto('/vault/create');
+					await goto(resolve('/vault/create'));
 					return;
 				}
 			} else if (path === '/vault/create') {
-				await goto('/login');
+				await goto(resolve('/login'));
 				return;
 			}
 

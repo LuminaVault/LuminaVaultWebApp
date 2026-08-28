@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import WorkflowCanvas from '$lib/components/workflows/WorkflowCanvas.svelte';
@@ -87,7 +88,7 @@
 	async function run() {
 		try {
 			const queued = await editor.run();
-			await goto(`/studio/runs/${queued.id}`);
+			await goto(resolve(`/studio/runs/${queued.id}`));
 		} catch {
 			toast.error('Publish the workflow before running it.');
 		}
@@ -114,8 +115,10 @@
 	<div class="flex min-h-[calc(100dvh-7rem)] flex-col gap-4">
 		<header class="flex flex-wrap items-center justify-between gap-3">
 			<div class="flex min-w-0 items-center gap-3">
-				<a href="/studio" aria-label="Back to Studio" class="hover:bg-muted rounded-lg p-2"
-					><ArrowLeft class="size-4" /></a
+				<a
+					href={resolve('/studio')}
+					aria-label="Back to Studio"
+					class="hover:bg-muted rounded-lg p-2"><ArrowLeft class="size-4" /></a
 				>
 				<div class="min-w-0">
 					<Input
@@ -217,7 +220,7 @@
 				</label>
 				<h2 class="px-2 text-sm font-semibold">Node library</h2>
 				<div class="mt-3 grid gap-1">
-					{#each nodeKinds as kind}<Button
+					{#each nodeKinds as kind (kind)}<Button
 							variant="ghost"
 							class="justify-start"
 							disabled={!canAuthor}

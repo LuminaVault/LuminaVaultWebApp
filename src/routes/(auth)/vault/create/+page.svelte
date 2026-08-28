@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import { session } from '$lib/stores/session.svelte';
 
@@ -11,7 +12,7 @@
 		error = null;
 		try {
 			await session.createVault();
-			await goto('/home');
+			await goto(resolve('/home'));
 		} catch (e) {
 			error = session.formatError(e);
 		} finally {

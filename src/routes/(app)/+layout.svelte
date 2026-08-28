@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto, invalidateAll } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import AppCommandHeader from '$lib/components/shell/AppCommandHeader.svelte';
@@ -38,12 +39,12 @@
 			await ensureSessionBootstrapped();
 
 			if (!session.isAuthenticated) {
-				await goto(`/login?redirect=${encodeURIComponent(page.url.pathname)}`);
+				await goto(resolve(`/login?redirect=${encodeURIComponent(page.url.pathname)}`));
 				return;
 			}
 
 			if (!session.vaultInitialized) {
-				await goto('/vault/create');
+				await goto(resolve('/vault/create'));
 				return;
 			}
 
@@ -57,7 +58,7 @@
 
 	async function logout() {
 		await session.signOut();
-		await goto('/login');
+		await goto(resolve('/login'));
 	}
 </script>
 
@@ -102,7 +103,7 @@
 							{#each section.items as item (item.href)}
 								{@const active = navIsActive(item.href, page.url.pathname)}
 								<a
-									href={item.href}
+									href={resolve(item.href)}
 									aria-current={active ? 'page' : undefined}
 									class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors {active
 										? 'bg-muted text-primary font-medium'

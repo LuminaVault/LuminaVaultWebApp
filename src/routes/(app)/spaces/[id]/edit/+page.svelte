@@ -2,6 +2,7 @@
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { page } from '$app/stores';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import SpaceEditorForm from '$lib/components/spaces/SpaceEditorForm.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -35,7 +36,7 @@
 		error = null;
 		try {
 			await spacesVm.update(space.id, payload);
-			await goto('/spaces');
+			await goto(resolve('/spaces'));
 		} catch (err) {
 			error = spacesVm.error ?? (err instanceof Error ? err.message : 'Could not save space.');
 		} finally {
@@ -51,7 +52,7 @@
 		<p class="text-muted-foreground text-sm">Loading…</p>
 	{:else if error && !space}
 		<p class="text-destructive text-sm" role="alert">{error}</p>
-		<Button variant="outline" href="/spaces">Back to spaces</Button>
+		<Button variant="outline" href={resolve('/spaces')}>Back to spaces</Button>
 	{:else if space}
 		<header>
 			<p class="text-muted-foreground mt-1 text-sm">{space.name}</p>
@@ -68,7 +69,7 @@
 				knownCategories={spacesVm.categories}
 				{submitting}
 				onSubmit={handleSubmit}
-				onCancel={() => goto('/spaces')}
+				onCancel={() => goto(resolve('/spaces'))}
 			/>
 		{/key}
 	{/if}

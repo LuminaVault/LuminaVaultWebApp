@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { BRAND, KICKERS } from '$lib/brand/copy';
 
 	const year = new Date().getFullYear();
@@ -15,7 +16,7 @@
 			Free to start. Your vault, your keys, your infra — from the first capture.
 		</p>
 		<a
-			href="/login"
+			href={resolve('/login')}
 			class="lv-lumen-ring mt-9 inline-block rounded-full px-8 py-3.5 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5"
 		>
 			Open your vault
@@ -34,7 +35,7 @@
 		</div>
 		<div class="flex items-center gap-6">
 			<a
-				href="/login"
+				href={resolve('/login')}
 				class="text-sm text-muted-foreground transition-colors hover:text-foreground"
 			>
 				Sign in

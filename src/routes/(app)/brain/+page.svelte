@@ -2,6 +2,7 @@
 	import { untrack } from 'svelte';
 	import { browser } from '$app/environment';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { BrainGraphViewModel } from '$lib/brain/brain-view-model.svelte';
 	import {
@@ -55,19 +56,21 @@
 	// so both controls navigate instead of mutating local state. `noScroll`
 	// keeps the canvas from jumping; the effect below rebuilds the scene.
 	function applyFilters(): void {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local builder for the URL below; the URL, not this object, is the state.
 		const query = new URLSearchParams();
 		query.set('graph', graphMode);
 		if (provider) query.set('provider', provider);
 		if (model) query.set('model', model);
 		if (source) query.set('source', source);
 		if (dateRange) query.set('dateRange', dateRange);
-		void goto(`?${query}`, { noScroll: true, keepFocus: true });
+		void goto(resolve(`/brain?${query}`), { noScroll: true, keepFocus: true });
 	}
 
 	function setGraphMode(mode: BrainGraphMode): void {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local builder for the URL below; the URL, not this object, is the state.
 		const query = new URLSearchParams(page.url.search);
 		query.set('graph', mode);
-		void goto(`?${query}`, { noScroll: true, keepFocus: true });
+		void goto(resolve(`/brain?${query}`), { noScroll: true, keepFocus: true });
 	}
 
 	// Re-runs on Apply, the layer toggle, a deep link and browser back/forward
@@ -129,7 +132,7 @@
 						highlightedKnowledgeEdgeIDs: () => knowledge.highlightedKnowledgeEdgeIDs,
 						onMemoryNode: (node) => {
 							if (node.kind === 'space') {
-								void goto(`/spaces/${node.spaceID ?? node.id}`);
+								void goto(resolve(`/spaces/${node.spaceID ?? node.id}`));
 								return;
 							}
 							void vm.openNode(node);
@@ -187,7 +190,7 @@
 	}
 
 	function evidenceMemory(evidence: KnowledgeEvidence): void {
-		void goto(`/memories?memory=${encodeURIComponent(evidence.memoryID)}`);
+		void goto(resolve(`/memories?memory=${encodeURIComponent(evidence.memoryID)}`));
 	}
 
 	function explainEdge(edge: KnowledgeEdge): void {

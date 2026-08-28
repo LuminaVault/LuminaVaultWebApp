@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import SpaceEditorForm from '$lib/components/spaces/SpaceEditorForm.svelte';
 	import { spacesVm } from '$lib/spaces/spaces-view-model.svelte';
@@ -17,7 +18,7 @@
 		error = null;
 		try {
 			await spacesVm.create(payload);
-			await goto('/spaces');
+			await goto(resolve('/spaces'));
 		} catch (err) {
 			error = spacesVm.error ?? (err instanceof Error ? err.message : 'Could not create space.');
 		} finally {
@@ -42,6 +43,6 @@
 		knownCategories={spacesVm.categories}
 		{submitting}
 		onSubmit={handleSubmit}
-		onCancel={() => goto('/spaces')}
+		onCancel={() => goto(resolve('/spaces'))}
 	/>
 </div>

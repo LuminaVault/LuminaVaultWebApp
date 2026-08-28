@@ -2,6 +2,7 @@
 	// What Lumina is allowed to tidy up on its own. What it has actually
 	// proposed and done lives on the Reviews tab.
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import { Switch } from '$lib/components/ui/switch';
 	import StatePanel from '$lib/components/parity/StatePanel.svelte';
@@ -148,7 +149,7 @@
 			<p class="border-primary/35 bg-primary/5 rounded-lg border px-4 py-3 text-sm">
 				{vm.pendingChanges.length} proposed change{vm.pendingChanges.length === 1 ? '' : 's'} waiting
 				on you.
-				<a href="/settings/self-improvement/reviews" class="text-primary hover:underline"
+				<a href={resolve('/settings/self-improvement/reviews')} class="text-primary hover:underline"
 					>Review {vm.pendingChanges.length === 1 ? 'it' : 'them'}</a
 				>.
 			</p>

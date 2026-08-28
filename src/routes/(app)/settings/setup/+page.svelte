@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { SETUP_PRESETS, setupPrompt, type SetupPreset } from '$lib/settings/setup-prompts';
@@ -20,7 +21,7 @@
 
 	async function sendToLumina() {
 		const params = new URLSearchParams({ setup: preset, prompt });
-		await goto(`/chat?${params.toString()}`);
+		await goto(resolve(`/chat?${params.toString()}`));
 	}
 </script>
 
@@ -30,7 +31,9 @@
 			<p class="text-muted-foreground mt-1 text-sm">
 				Copy a setup prompt or send it to chat. Lumina configures Claude, Codex, Hermes, or anything
 				else you describe. To let those agents search this vault from your laptop, create a key in
-				<a class="text-primary underline" href="/settings/agent-connections">Agent connections</a>.
+				<a class="text-primary underline" href={resolve('/settings/agent-connections')}
+					>Agent connections</a
+				>.
 			</p>
 		</div>
 	</header>
@@ -68,7 +71,7 @@
 		<div class="mt-4 flex flex-wrap gap-2">
 			<Button onclick={() => void sendToLumina()}>Send to Lumina</Button>
 			<Button variant="outline" onclick={() => void copyPrompt()}>Copy prompt</Button>
-			<Button variant="ghost" href="/settings/intelligence">Configure manually</Button>
+			<Button variant="ghost" href={resolve('/settings/intelligence')}>Configure manually</Button>
 		</div>
 	</SettingsSection>
 </div>
