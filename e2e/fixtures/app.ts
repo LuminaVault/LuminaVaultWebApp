@@ -78,7 +78,7 @@ export const test = base.extend<Options & Fixtures>({
 				}
 			);
 
-			const mock = new ApiMock();
+			const mock = new ApiMock(origin);
 			await mock.install(page);
 
 			await use(mock);
@@ -152,25 +152,57 @@ export async function readColors(
 	locator: Locator
 ): Promise<{ color: [number, number, number]; background: [number, number, number] }> {
 	return locator.evaluate((element) => {
-		const parse = (value: string): [number, number, number, number] => {
-			const nums = value.match(/[\d.]+/g)?.map(Number) ?? [];
-			if (nums.length < 3) return [0, 0, 0, 0];
-			return [nums[0], nums[1], nums[2], nums.length > 3 ? nums[3] : 1];
+		// `getComputedStyle` hands back whatever colour space the stylesheet was
+		// written in, and Tailwind v4 emits `oklch()` / `oklab()`. Reading the
+		// numbers out of those as if they were sRGB channels yields nonsense —
+		// `oklch(0.872 0.01 258.338)` would parse as r=0.872, b=258. So the
+		// canvas does the conversion instead: it accepts any colour the browser
+		// can parse and returns sRGB bytes.
+		const canvas = document.createElement('canvas');
+		canvas.width = 1;
+		canvas.height = 1;
+		const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+
+		/** Paints `value` over an opaque backdrop and reads the result back. */
+		const sampleOver = (value: string, backdrop: string): Uint8ClampedArray => {
+			ctx.clearRect(0, 0, 1, 1);
+			ctx.fillStyle = backdrop;
+			ctx.fillRect(0, 0, 1, 1);
+			ctx.fillStyle = value;
+			ctx.fillRect(0, 0, 1, 1);
+			return ctx.getImageData(0, 0, 1, 1).data;
+		};
+
+		/**
+		 * Alpha and premultiplied colour, derived by sampling the same value over
+		 * white and over black. Compositing over an opaque backdrop keeps every
+		 * read at full precision, which reading a translucent pixel directly
+		 * would not: `getImageData` un-premultiplies, and at alpha 4/255 that
+		 * amplifies rounding into visible error.
+		 */
+		const measure = (value: string): { premultiplied: [number, number, number]; alpha: number } => {
+			const onWhite = sampleOver(value, '#ffffff');
+			const onBlack = sampleOver(value, '#000000');
+			// over white: c·a + 255(1−a);  over black: c·a.  The difference is
+			// 255(1−a), which gives alpha without ever needing the unpremultiplied
+			// colour, and `onBlack` is already the premultiplied term.
+			const alpha = 1 - (onWhite[0] - onBlack[0]) / 255;
+			return { premultiplied: [onBlack[0], onBlack[1], onBlack[2]], alpha };
 		};
 
 		const over = (
-			top: [number, number, number, number],
+			top: { premultiplied: [number, number, number]; alpha: number },
 			bottom: [number, number, number]
 		): [number, number, number] => [
-			Math.round(top[0] * top[3] + bottom[0] * (1 - top[3])),
-			Math.round(top[1] * top[3] + bottom[1] * (1 - top[3])),
-			Math.round(top[2] * top[3] + bottom[2] * (1 - top[3]))
+			Math.round(top.premultiplied[0] + bottom[0] * (1 - top.alpha)),
+			Math.round(top.premultiplied[1] + bottom[1] * (1 - top.alpha)),
+			Math.round(top.premultiplied[2] + bottom[2] * (1 - top.alpha))
 		];
 
-		const stack: [number, number, number, number][] = [];
+		const stack: { premultiplied: [number, number, number]; alpha: number }[] = [];
 		let node: Element | null = element;
 		while (node) {
-			stack.push(parse(getComputedStyle(node).backgroundColor));
+			stack.push(measure(getComputedStyle(node).backgroundColor));
 			node = node.parentElement;
 		}
 		// `html, body { background: var(--lv-background-base) }` is always opaque,
@@ -178,8 +210,7 @@ export async function readColors(
 		let background: [number, number, number] = [255, 255, 255];
 		for (let i = stack.length - 1; i >= 0; i--) background = over(stack[i], background);
 
-		const own = parse(getComputedStyle(element).color);
-		return { color: over(own, background), background };
+		return { color: over(measure(getComputedStyle(element).color), background), background };
 	});
 }
 

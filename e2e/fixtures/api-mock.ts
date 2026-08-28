@@ -122,6 +122,9 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/skills': json(p.skills),
 
 	/* /analytics */
+	// The page reports a view event on mount; it is fire-and-forget, but the
+	// mock is strict, so it has to be declared like anything else.
+	'POST /v1/analytics/events': json({}),
 	'GET /v1/analytics/overview': json(p.analyticsOverview),
 	'GET /v1/analytics/models': json(p.modelEffectiveness),
 	'GET /v1/analytics/team': json(p.teamAnalytics),
@@ -219,9 +222,18 @@ function resolveRoute(
 	return best ? { entry: best.entry, params: best.params } : null;
 }
 
-/** True for anything this mock owns, on either the app origin or the API origin. */
-export function isApiUrl(url: URL): boolean {
-	return url.pathname.startsWith('/v1/') || url.pathname === '/health';
+/**
+ * True for anything this mock owns.
+ *
+ * `/health` is deliberately conditional: the API exposes a liveness probe at
+ * that path, but so does *this app* — `/health` is one of the four legacy
+ * routes that 308 to `/today/health`. Intercepting it on the app's own origin
+ * would hand the browser `ok` instead of the redirect and silently break the
+ * redirect spec. `/v1/` has no such collision; the app owns no routes there.
+ */
+export function isApiUrl(url: URL, appOrigin: string): boolean {
+	if (url.pathname.startsWith('/v1/')) return true;
+	return url.pathname === '/health' && url.origin !== appOrigin;
 }
 
 export class ApiMock {
@@ -230,6 +242,9 @@ export class ApiMock {
 	readonly unmatched: RecordedCall[] = [];
 
 	private readonly overrides = new Map<string, Entry>();
+
+	/** The origin the app itself is served from — see `isApiUrl`. */
+	constructor(private readonly appOrigin: string) {}
 
 	/** Replace one route's payload for a single test. Key format: `GET /v1/…`. */
 	override(key: string, payload: Entry): void {
@@ -242,7 +257,7 @@ export class ApiMock {
 
 	async install(page: Page): Promise<void> {
 		await page.route(
-			(url) => isApiUrl(url),
+			(url) => isApiUrl(url, this.appOrigin),
 			async (route: Route) => this.handle(route)
 		);
 	}

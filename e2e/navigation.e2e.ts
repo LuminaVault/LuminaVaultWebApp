@@ -50,6 +50,11 @@ test.describe('navigation', () => {
 				page.locator(`nav[aria-label="Sections"] a[href="${destination.href}"]`)
 			).toHaveAttribute('aria-current', 'page');
 
+			// Exactly one `main` landmark. Four pages used to render their own
+			// `<main>` inside the shell's, which is invalid and leaves assistive
+			// tech with two "main content" regions to choose between.
+			await expect(page.locator('main')).toHaveCount(1);
+
 			// The page body rendered something of its own, and nothing in it is
 			// shouting an error. `role="alert"` is what `StatePanel` uses for a
 			// failed load (`src/lib/components/parity/StatePanel.svelte`).

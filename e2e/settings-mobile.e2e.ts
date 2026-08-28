@@ -20,12 +20,24 @@ const INTERNAL = SETTINGS_DESTINATIONS.filter((s) => !s.external);
 const EXTERNAL = SETTINGS_DESTINATIONS.filter((s) => s.external);
 
 /**
+ * The settings layout's section picker.
+ *
+ * Scoped to `main` on purpose: the mobile dock's "More" button also carries
+ * `aria-haspopup="dialog"`, and an unscoped selector matches both. The dock is
+ * rendered outside the shell's `<main>` (`src/routes/(app)/+layout.svelte`),
+ * so this is the one control the settings layout owns.
+ */
+function settingsPicker(page: Page) {
+	return page.locator('main button[aria-haspopup="dialog"]');
+}
+
+/**
  * Opens the sheet picker and returns its nav. The trigger is the one control
  * the layout renders above the content on phones, labelled with the section
  * you are currently on.
  */
 async function openPicker(page: Page) {
-	const picker = page.locator('button[aria-haspopup="dialog"]');
+	const picker = settingsPicker(page);
 	await expect(picker).toBeVisible();
 	await expect(picker).toHaveAttribute('aria-expanded', 'false');
 	await picker.click();
@@ -41,7 +53,7 @@ test.describe('settings on a 375px viewport', () => {
 
 		expect(page.viewportSize()?.width).toBe(375);
 		await expect(page.locator('nav[aria-label="Settings"]')).toBeHidden();
-		await expect(page.locator('button[aria-haspopup="dialog"]')).toBeVisible();
+		await expect(settingsPicker(page)).toBeVisible();
 	});
 
 	test('the picker lists exactly the documented sections, in group order', async ({ page }) => {

@@ -136,9 +136,10 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 		heading: 'Server connection',
 		group: 'Connections'
 	},
-	// The page's own `PageHeader` title ("Data Access") wins over the layout's
-	// section title ("Data access") because the child effect runs last.
-	{ href: '/settings/data-access', title: 'Data access', heading: 'Data Access', group: 'Data' },
+	// The settings layout names every sub-section from `settings/sections.ts`,
+	// and that wins over the page's own `PageHeader` title ("Data Access") —
+	// so the shell heading matches the picker label, capitalisation included.
+	{ href: '/settings/data-access', title: 'Data access', heading: 'Data access', group: 'Data' },
 	{ href: '/settings/plugins', title: 'Plugins', heading: 'Plugins', group: 'Data' },
 	{
 		href: '/settings/setup',
