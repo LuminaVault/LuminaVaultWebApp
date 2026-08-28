@@ -1,0 +1,1083 @@
+/**
+ * Canned API payloads for the e2e suite.
+ *
+ * Every shape here is derived from a real DTO: the generated OpenAPI types in
+ * `src/lib/types/generated/api.d.ts`, or the hand-written domain types in
+ * `src/lib/teams/types.ts`, `src/lib/marketplace/types.ts`,
+ * `src/lib/workflows/types.ts`, `src/lib/settings/mcp-setup.ts` and
+ * `src/lib/settings/self-improvement.svelte.ts`.
+ *
+ * Two rules keep this honest:
+ *  - every field the DTO marks required is present, so a page that reads one
+ *    never sees `undefined` where the server would never send it;
+ *  - lists are non-empty wherever the page under test renders rows, so the
+ *    assertions exercise the loaded state and not the empty state.
+ *
+ * The wire format is snake_case-tolerant camelCase: `decodeHvJson` in
+ * `src/lib/api/json-keys.ts` camel-cases every key on the way in, and
+ * camel-casing an already-camelCase key is a no-op. So these objects can be
+ * served verbatim.
+ */
+
+export const USER_ID = '11111111-1111-4111-8111-111111111111';
+export const USER_EMAIL = 'ada@luminavault.test';
+export const USER_NAME = 'ada';
+export const PERSONAL_VAULT_ID = '22222222-2222-4222-8222-222222222222';
+export const TEAM_ID = '33333333-3333-4333-8333-333333333333';
+export const ACCESS_TOKEN = 'e2e-access-token';
+export const REFRESH_TOKEN = 'e2e-refresh-token';
+
+const NOW = '2026-01-15T09:30:00Z';
+const EARLIER = '2026-01-15T08:00:00Z';
+const DAY = '2026-01-15';
+
+/** The markdown a skill output renders through `MarkdownContent` on /today. */
+export const SKILL_OUTPUT_MARKDOWN = [
+	'Yesterday you captured six notes and closed two threads.',
+	'',
+	'```ts',
+	"const vault = 'lumina';",
+	'```',
+	'',
+	'The **through-line** was the migration write-up.'
+].join('\n');
+
+export const authResponse = {
+	accessToken: ACCESS_TOKEN,
+	refreshToken: REFRESH_TOKEN,
+	expiresIn: 3600,
+	userId: USER_ID,
+	username: USER_NAME,
+	email: USER_EMAIL,
+	vaultInitialized: true
+};
+
+export const meResponse = {
+	userId: USER_ID,
+	email: USER_EMAIL,
+	username: USER_NAME,
+	isVerified: true,
+	isAdmin: false,
+	privacyNoCNOrigin: false,
+	contextRouting: true,
+	autoSaveLinks: true,
+	mnemosyneEnabled: true
+};
+
+export const vaultStatus = {
+	initialized: true,
+	createdAt: EARLIER,
+	defaultSpaceSlugs: ['inbox', 'work']
+};
+
+/* -------------------------------------------------------------- shell --- */
+
+export const teams = [{ id: TEAM_ID, name: 'Lumina Core', role: 'admin', archivedAt: null }];
+
+export const vaults = [
+	{
+		id: PERSONAL_VAULT_ID,
+		teamID: null,
+		name: 'Personal',
+		isPersonal: true,
+		role: 'admin',
+		canUseAI: true,
+		archivedAt: null
+	}
+];
+
+export const vaultMembers = [
+	{
+		id: '44444444-4444-4444-8444-444444444444',
+		userID: USER_ID,
+		username: USER_NAME,
+		email: USER_EMAIL,
+		role: 'admin',
+		canUseAI: true
+	}
+];
+
+export const vaultActivity = [
+	{
+		id: '55555555-5555-4555-8555-555555555555',
+		vaultID: PERSONAL_VAULT_ID,
+		actorUserID: USER_ID,
+		actorName: USER_NAME,
+		action: 'memory.created',
+		targetType: 'memory',
+		targetID: 'mem-1',
+		targetTitle: 'Migration write-up',
+		createdAt: NOW
+	}
+];
+
+/* --------------------------------------------------------------- home --- */
+
+export const tasks = [
+	{
+		id: 'task-1',
+		kind: 'compile',
+		label: 'Compile vault index',
+		state: 'running',
+		progress: 0.4,
+		startedAt: EARLIER,
+		elapsedSeconds: 92
+	},
+	{
+		id: 'task-2',
+		kind: 'digest',
+		label: 'Weekly digest',
+		state: 'completed',
+		progress: 1,
+		startedAt: EARLIER,
+		elapsedSeconds: 12
+	}
+];
+
+export const insights = [
+	{
+		id: 'insight-1',
+		headline: 'You revisit migration notes every Monday',
+		summary: 'Six of the last eight Monday sessions opened the migration write-up.',
+		section: 'patterns',
+		createdAt: NOW,
+		sourceMemoryIDs: ['mem-1'],
+		dismissed: false,
+		periodStart: '2026-01-08T00:00:00Z',
+		periodEnd: '2026-01-15T00:00:00Z'
+	}
+];
+
+export const dashboardStats = {
+	memoriesToday: 6,
+	memoriesTotal: 412,
+	lastCompileAt: EARLIER
+};
+
+export const dashboardProfile = {
+	skillsCount: 7,
+	jobsCount: 2,
+	sessionsCount: 31,
+	badgesEarned: 4,
+	powerLevel: 5,
+	powerXP: 1240
+};
+
+export const homeSummary = {
+	skillsCount: 7,
+	jobsCount: 2,
+	remindersCount: 3,
+	todosCount: 5,
+	projectsCount: 2,
+	insightsCount: 1,
+	activeProfileName: 'Balanced',
+	activeProfileSlug: 'balanced',
+	primaryProvider: 'anthropic',
+	primaryModel: 'claude-opus-5',
+	agentOnline: true,
+	memoriesToday: 6,
+	memoriesTotal: 412,
+	sessionsCount: 31,
+	activeJobsCount: 1,
+	activeJobs: [tasks[0]],
+	skills: ['daily-brief', 'weekly-memo'],
+	powerLevel: 5,
+	powerXP: 1240,
+	badgesEarned: 4,
+	streakDays: 9,
+	graphPreview: [],
+	cronJobsCount: 1,
+	cronJobs: [],
+	toolsCount: 2,
+	tools: ['vault.search', 'memory.upsert'],
+	period: 'week',
+	periodStats: {
+		done: 12,
+		captures: 18,
+		skillRuns: 6,
+		tokens: 84_000,
+		previousDone: 9,
+		previousCaptures: 15,
+		previousSkillRuns: 5,
+		previousTokens: 71_000
+	},
+	periodSeries: [
+		{ at: '2026-01-13T00:00:00Z', value: 4 },
+		{ at: '2026-01-14T00:00:00Z', value: 7 },
+		{ at: '2026-01-15T00:00:00Z', value: 6 }
+	],
+	periodMix: { captures: 18, jobs: 2, skills: 6, chats: 11 }
+};
+
+export const usageSummary = {
+	llmTokensIn: 128_400,
+	llmTokensOut: 41_200,
+	embeddingTokens: 9_800,
+	sessionsCount: 31,
+	estimatedCostCents: 412,
+	periodStart: '2026-01-01T00:00:00Z',
+	periodEnd: '2026-01-15T00:00:00Z'
+};
+
+const analyticsSummary = {
+	sessions: 31,
+	aiRequests: 214,
+	tokensIn: 128_400,
+	tokensOut: 41_200,
+	captures: 62,
+	retrievals: 188,
+	estimatedCostUsdMicros: 4_120_000
+};
+
+export const analyticsOverview = {
+	scope: 'active',
+	vaultId: PERSONAL_VAULT_ID,
+	range: '30d',
+	periodStart: '2025-12-16T00:00:00Z',
+	periodEnd: '2026-01-15T00:00:00Z',
+	summary: analyticsSummary,
+	daily: [
+		{
+			date: '2026-01-14',
+			sessions: 3,
+			aiRequests: 18,
+			tokens: 12_400,
+			captures: 5,
+			retrievals: 14,
+			estimatedCostUsdMicros: 310_000
+		},
+		{
+			date: DAY,
+			sessions: 2,
+			aiRequests: 11,
+			tokens: 8_900,
+			captures: 6,
+			retrievals: 9,
+			estimatedCostUsdMicros: 210_000
+		}
+	],
+	memoryHealth: {
+		score: 82,
+		totalMemories: 412,
+		staleCount: 14,
+		neverRetrievedCount: 31,
+		unorganizedCount: 8,
+		pendingReviewCount: 3,
+		components: [
+			{ key: 'freshness', title: 'Freshness', score: 88, weight: 0.4 },
+			{ key: 'coverage', title: 'Coverage', score: 74, weight: 0.6 }
+		]
+	},
+	recommendations: []
+};
+
+export const modelEffectiveness = {
+	range: '30d',
+	models: [
+		{
+			provider: 'anthropic',
+			model: 'claude-opus-5',
+			requests: 140,
+			successRate: 0.98,
+			fallbackRate: 0.02,
+			averageLatencyMs: 1240,
+			p95LatencyMs: 2600,
+			tokens: 96_000,
+			estimatedCostUsdMicros: 3_100_000,
+			positiveFeedback: 22,
+			negativeFeedback: 1,
+			satisfactionRate: 0.95
+		}
+	]
+};
+
+export const teamAnalytics = {
+	vaultId: PERSONAL_VAULT_ID,
+	range: '30d',
+	summary: analyticsSummary,
+	members: []
+};
+
+export const activityFeed = {
+	items: [
+		{
+			id: 'act-1',
+			kind: 'memory',
+			title: 'Captured “Migration write-up”',
+			subtitle: 'from Vault',
+			occurredAt: NOW
+		},
+		{
+			id: 'act-2',
+			kind: 'achievement',
+			title: 'Unlocked Archivist',
+			occurredAt: EARLIER
+		}
+	]
+};
+
+export const retrievalHealth = {
+	hitRate: 0.86,
+	meanTopDistance: 0.24,
+	eventsCount: 188,
+	leakCount: 0,
+	trend: 'improving'
+};
+
+/* -------------------------------------------------------------- today --- */
+
+export const memories = [
+	{
+		id: 'mem-1',
+		content: 'The migration write-up is the through-line of this quarter.',
+		tags: ['migration', 'quarter'],
+		score: 0.91,
+		accessCount: 12,
+		queryHitCount: 7,
+		lastAccessedAt: NOW,
+		createdAt: EARLIER,
+		updatedAt: NOW,
+		reviewState: 'approved'
+	},
+	{
+		id: 'mem-2',
+		content: 'Hermes gateways need a health introspection endpoint.',
+		tags: ['hermes'],
+		score: 0.72,
+		accessCount: 3,
+		queryHitCount: 1,
+		createdAt: EARLIER,
+		updatedAt: EARLIER,
+		reviewState: 'pending'
+	}
+];
+
+export const achievements = [
+	{
+		key: 'archivist',
+		title: 'Archivist',
+		description: 'Capture 400 memories.',
+		tier: 'gold',
+		progressCount: 412,
+		targetCount: 400,
+		unlockedAt: EARLIER
+	},
+	{
+		key: 'streaker',
+		title: 'Streaker',
+		description: 'Nine days in a row.',
+		tier: 'silver',
+		progressCount: 9,
+		targetCount: 14
+	}
+];
+
+export const meToday = {
+	date: DAY,
+	memories,
+	achievements: [achievements[0]],
+	soulExcerpt: 'Direct, concrete, and allergic to filler.',
+	suggestedActions: ['Review the two pending memories', 'Publish the migration write-up']
+};
+
+export const skillOutputs = {
+	outputs: [
+		{
+			id: 'out-1',
+			skillName: 'daily-brief',
+			source: 'builtin',
+			kind: 'daily_brief',
+			headline: 'Daily brief for 15 January',
+			body: SKILL_OUTPUT_MARKDOWN,
+			createdAt: NOW
+		}
+	],
+	streakDays: 9,
+	activeRun: false
+};
+
+export const healthEvents = {
+	events: [
+		{
+			id: 'health-1',
+			eventType: 'steps',
+			valueNumeric: 8241,
+			unit: 'count',
+			recordedAt: NOW,
+			source: 'iPhone'
+		}
+	],
+	limit: 50,
+	offset: 0
+};
+
+export const healthDaily = {
+	type: 'steps',
+	days: [
+		{ date: '2026-01-14', total: 7_912, average: 7_912, count: 1 },
+		{ date: DAY, total: 8_241, average: 8_241, count: 1 }
+	]
+};
+
+/* -------------------------------------------------------------- brain --- */
+
+export const memoryGraph = {
+	nodes: [
+		{
+			id: 'mem-1',
+			title: 'Migration write-up',
+			tags: ['migration'],
+			createdAt: EARLIER,
+			score: 0.91,
+			kind: 'memory',
+			activity: 12
+		},
+		{
+			id: 'mem-2',
+			title: 'Hermes introspection',
+			tags: ['hermes'],
+			createdAt: EARLIER,
+			score: 0.72,
+			kind: 'memory',
+			activity: 3
+		}
+	],
+	edges: [{ from: 'mem-1', to: 'mem-2', kind: 'semantic', similarity: 0.61, weight: 0.61 }],
+	generatedAt: NOW
+};
+
+export const memoryFacets = {
+	providers: [{ value: 'anthropic', count: 140 }],
+	models: [{ value: 'claude-opus-5', count: 140 }],
+	sources: [{ value: 'vault', count: 412 }],
+	oldestAt: '2025-06-01T00:00:00Z',
+	newestAt: NOW
+};
+
+const evidence = [
+	{
+		id: 'ev-1',
+		memoryID: 'mem-1',
+		quote: 'The migration write-up is the through-line of this quarter.'
+	}
+];
+
+export const knowledgeGraph = {
+	nodes: [
+		{
+			id: 'kn-1',
+			kind: 'claim',
+			label: 'The migration is the quarter’s through-line',
+			summary: 'Recurring across sessions.',
+			occurredAt: EARLIER,
+			confidence: 0.82,
+			evidence
+		},
+		{
+			id: 'kn-2',
+			kind: 'entity',
+			label: 'Hermes',
+			confidence: 0.94,
+			evidence
+		}
+	],
+	edges: [
+		{
+			id: 'ke-1',
+			from: 'kn-1',
+			to: 'kn-2',
+			predicate: 'related_to',
+			state: 'suggested',
+			confidence: 0.58,
+			rationale: 'Both appear in the same four sessions.',
+			evidence
+		}
+	],
+	generatedAt: NOW
+};
+
+/* ---------------------------------------------------------- knowledge --- */
+
+export const memoryList = { memories, limit: 50, offset: 0 };
+export const memorySearch = { memories, query: 'migration' };
+export const memoryLineage = { memory: memories[0], ancestors: [], descendants: [] };
+
+export const spaces = [
+	{
+		id: 'space-1',
+		name: 'Work notes',
+		slug: 'work-notes',
+		description: 'Everything job-shaped.',
+		color: '#67e8f9',
+		icon: 'briefcase',
+		category: 'work',
+		noteCount: 42,
+		lastCompiledAt: EARLIER,
+		createdAt: EARLIER
+	}
+];
+
+export const vaultFiles = {
+	files: [
+		{
+			id: 'file-1',
+			path: 'notes/migration.md',
+			contentType: 'text/markdown',
+			sizeBytes: 2048,
+			sha256: 'a'.repeat(64),
+			processedAt: EARLIER,
+			createdAt: EARLIER
+		}
+	]
+};
+
+export const vaultFileBody = SKILL_OUTPUT_MARKDOWN;
+
+export const ingestionBatches = { batches: [] };
+
+export const hermesCapabilities = {
+	capabilities: {
+		maxFileBytes: 25_000_000,
+		acceptedContentTypes: ['text/*', 'application/pdf'],
+		chunkSizeBytes: 1_000_000
+	}
+};
+
+/* --------------------------------------------------------------- work --- */
+
+export const todos = {
+	todos: [
+		{ id: 'todo-1', title: 'Publish the write-up', done: false, createdAt: EARLIER },
+		{ id: 'todo-2', title: 'Reply to Hermes thread', done: true, createdAt: EARLIER }
+	]
+};
+
+export const projects = {
+	projects: [
+		{
+			id: 'proj-1',
+			name: 'Q1 migration',
+			description: 'Move the vault onto the new index.',
+			archived: false,
+			todoCount: 5,
+			createdAt: EARLIER
+		}
+	]
+};
+
+export const reminders = {
+	reminders: [
+		{
+			id: 'rem-1',
+			title: 'Weekly review',
+			body: 'Read the digest before standup.',
+			fireAt: '2026-01-16T08:00:00Z',
+			createdAt: EARLIER
+		}
+	]
+};
+
+export const sessions = {
+	sessions: [
+		{
+			id: 'sess-1',
+			title: 'Migration planning',
+			preview: 'What is left before we cut over?',
+			messageCount: 14,
+			lastMessageAt: NOW,
+			pinned: false,
+			archived: false
+		}
+	]
+};
+
+export const skills = {
+	skills: [
+		{
+			id: 'skill-1',
+			source: 'builtin',
+			name: 'daily-brief',
+			title: 'Daily brief',
+			descriptionText: 'Summarises the day every morning.',
+			capability: 'medium',
+			schedule: '0 7 * * *',
+			enabled: true,
+			lastRunAt: EARLIER,
+			lastStatus: 'success',
+			dailyRunCount: 1,
+			dailyRunCap: 4,
+			bodyExcerpt: 'Reads the last 24h of captures and writes a brief.'
+		}
+	]
+};
+
+export const chatInbox = {
+	items: [
+		{
+			id: 'conv-1',
+			title: 'Migration planning',
+			preview: 'What is left before we cut over?',
+			messageCount: 14,
+			lastMessageAt: NOW,
+			sourceLabel: 'Web',
+			providerID: 'anthropic',
+			model: 'claude-opus-5',
+			pinned: false,
+			archived: false
+		}
+	]
+};
+
+export const chatSuggestions = {
+	suggestions: ['Summarise this week', 'What did I decide about Hermes?']
+};
+
+/* ------------------------------------------------------------ studio --- */
+
+export const workflowTemplates = {
+	templates: [
+		{
+			id: 'tpl-1',
+			slug: 'daily-digest',
+			name: 'Daily digest',
+			descriptionText: 'Collect, summarise, send.',
+			category: 'automation'
+		}
+	]
+};
+
+export const workflowLimits = {
+	maxWorkflows: 20,
+	usedWorkflows: 1,
+	maxRunsPerDay: 100,
+	usedRunsToday: 3,
+	managedSpendUsdMicros: 120_000,
+	managedSpendLimitUsdMicros: 5_000_000
+};
+
+export const workflows = {
+	workflows: [
+		{
+			id: 'wf-1',
+			name: 'Daily digest',
+			descriptionText: 'Collect, summarise, send.',
+			enabled: true,
+			trigger: 'schedule',
+			draftRevision: 3,
+			publishedVersion: 2,
+			lastRunStatus: 'succeeded',
+			lastRunAt: EARLIER,
+			pendingApprovalCount: 0,
+			isLegacyJob: false,
+			createdAt: EARLIER,
+			updatedAt: NOW
+		}
+	]
+};
+
+export const workflowRuns = {
+	runs: [
+		{
+			id: 'run-1',
+			workflowID: 'wf-1',
+			workflowName: 'Daily digest',
+			version: 2,
+			status: 'succeeded',
+			trigger: 'schedule',
+			createdAt: EARLIER,
+			startedAt: EARLIER,
+			endedAt: NOW,
+			nodeRuns: []
+		}
+	]
+};
+
+export const workflowApprovals = { approvals: [] };
+
+export const boards = [
+	{ id: 'board-1', name: 'Roadmap', vaultID: PERSONAL_VAULT_ID, cardCount: 3, updatedAt: NOW }
+];
+
+export const board = {
+	id: 'board-1',
+	name: 'Roadmap',
+	vaultID: PERSONAL_VAULT_ID,
+	version: 4,
+	columns: [
+		{
+			id: 'col-1',
+			name: 'Now',
+			position: 0,
+			cards: [
+				{
+					id: 'card-1',
+					title: 'Cut over the index',
+					body: '',
+					position: 0,
+					columnID: 'col-1',
+					createdAt: EARLIER,
+					updatedAt: NOW
+				}
+			]
+		},
+		{ id: 'col-2', name: 'Next', position: 1, cards: [] }
+	],
+	createdAt: EARLIER,
+	updatedAt: NOW
+};
+
+/* ------------------------------------------------------------- router --- */
+
+const routerAction = {
+	kind: 'sequential',
+	routes: [{ provider: 'anthropic', model: 'claude-opus-5' }],
+	retryPolicy: 'fast'
+};
+
+export const routerProfiles = {
+	profiles: [
+		{
+			id: 'profile-balanced',
+			name: 'Balanced',
+			mode: 'managed',
+			isPreset: true,
+			objective: { quality: 50, cost: 25, latency: 25 },
+			budget: { softLimitUsdMicros: 5_000_000, hardLimitUsdMicros: 10_000_000 },
+			allowedProviders: ['anthropic', 'openai'],
+			blockedProviders: [],
+			defaultAction: routerAction,
+			rules: [
+				{
+					id: 'rule-1',
+					name: 'Coding goes to Opus',
+					enabled: true,
+					priority: 10,
+					taskTypes: ['coding'],
+					surfaces: ['chat'],
+					action: routerAction
+				}
+			],
+			routingPolicy: 'balanced',
+			revision: 3,
+			createdAt: EARLIER,
+			updatedAt: NOW
+		}
+	],
+	defaultProfileID: 'profile-balanced'
+};
+
+export const routerCatalog = {
+	models: [
+		{
+			provider: 'anthropic',
+			model: 'claude-opus-5',
+			displayName: 'Claude Opus 5',
+			taskQuality: { general: 96, coding: 98, reasoning: 97 },
+			inputPerMillionUsdMicros: 15_000_000,
+			outputPerMillionUsdMicros: 75_000_000,
+			defaultLatencyMs: 1200,
+			capabilities: ['tools', 'vision']
+		}
+	],
+	taskTypes: ['general', 'reasoning', 'coding', 'summarization'],
+	surfaces: ['chat', 'query', 'workflow'],
+	customProfilesAllowed: true,
+	ensemblesAllowed: true
+};
+
+export const routerDashboard = {
+	periodStart: '2026-01-01T00:00:00Z',
+	periodEnd: '2026-01-15T00:00:00Z',
+	requests: 214,
+	successfulRequests: 210,
+	fallbackCount: 4,
+	tokensIn: 128_400,
+	tokensOut: 41_200,
+	estimatedCostUsdMicros: 4_120_000,
+	averageLatencyMs: 1240,
+	monthlySoftLimitUsdMicros: 5_000_000,
+	monthlyHardLimitUsdMicros: 10_000_000
+};
+
+export const routerBindings = {
+	bindings: [{ id: 'bind-1', scope: 'user', scopeID: USER_ID, profileID: 'profile-balanced' }]
+};
+
+/* -------------------------------------------------------- marketplace --- */
+
+const publisher = {
+	id: 'pub-1',
+	handle: 'lumina',
+	displayName: 'Lumina Labs',
+	bio: 'First-party plugins.',
+	verified: true,
+	status: 'approved'
+};
+
+export const marketplacePlugins = {
+	items: [
+		{
+			slug: 'readwise',
+			name: 'Readwise',
+			summary: 'Pull highlights into the vault.',
+			description: 'Syncs Readwise highlights into your vault on a schedule.',
+			category: 'connector',
+			screenshots: [],
+			publisher,
+			latestVersion: {
+				id: 'ver-1',
+				version: '1.4.0',
+				status: 'approved',
+				runtimeKind: 'declarative',
+				permissions: ['vault.write', 'network.fetch'],
+				networkHosts: ['readwise.io'],
+				changelog: 'Faster incremental sync.',
+				publishedAt: EARLIER,
+				tools: []
+			},
+			featured: true,
+			ratingAverage: 4.6,
+			ratingCount: 38,
+			installCount: 1204,
+			configFields: [{ key: 'token', label: 'Access token', kind: 'secret', isRequired: true }]
+		}
+	]
+};
+
+export const pluginInstalls = {
+	items: [
+		{
+			id: 'install-1',
+			pluginSlug: 'readwise',
+			status: 'enabled',
+			hasConfig: true,
+			createdAt: EARLIER,
+			lastSyncAt: NOW,
+			marketplaceVersionId: 'ver-1',
+			grantedPermissions: ['vault.write', 'network.fetch']
+		}
+	]
+};
+
+export const pluginCatalog = {
+	items: [
+		{
+			slug: 'readwise',
+			name: 'Readwise',
+			summary: 'Pull highlights into the vault.',
+			description: 'Syncs Readwise highlights into your vault on a schedule.',
+			category: 'connector',
+			capabilityKind: 'connector',
+			iconSlug: 'readwise',
+			version: '1.4.0',
+			publisher: 'Lumina Labs',
+			verified: true,
+			configFields: [{ key: 'token', label: 'Access token', kind: 'secret', isRequired: true }]
+		}
+	]
+};
+
+/* ----------------------------------------------------------- settings --- */
+
+export const chatPreferences = {
+	preferences: { autoExpandThinking: false, sendOnReturn: true }
+};
+
+export const llmPreferences = {
+	mode: 'managed',
+	primaryProvider: 'anthropic',
+	primaryModel: 'claude-opus-5',
+	fallbackChain: [{ provider: 'openai', model: 'gpt-5' }],
+	allowedProviders: ['anthropic', 'openai'],
+	blockedProviders: []
+};
+
+export const hybridExecution = {
+	enabled: false,
+	localToolsEnabled: false,
+	deviceCount: 0
+};
+
+export const soul = {
+	markdown: '# Voice\n\nDirect, concrete, and allergic to filler.',
+	updatedAt: NOW
+};
+
+export const apnsCategories = {
+	chatEnabled: true,
+	nudgeEnabled: false,
+	digestEnabled: true
+};
+
+export const appleConsent = {
+	consents: [
+		{ domain: 'health', allowed: true, allowWrites: false, lastSyncAt: NOW },
+		{ domain: 'calendar', allowed: false, allowWrites: false },
+		{ domain: 'reminders', allowed: false, allowWrites: false },
+		{ domain: 'photos', allowed: false, allowWrites: false },
+		{ domain: 'files', allowed: true, allowWrites: true, lastSyncAt: EARLIER }
+	]
+};
+
+export const connectionsSummary = {
+	connections: [
+		{
+			id: 'conn-anthropic',
+			kind: 'llm_provider',
+			title: 'Anthropic',
+			subtitle: 'claude-opus-5',
+			health: 'connected',
+			providerID: 'anthropic',
+			lastCheckedAt: NOW
+		},
+		{
+			id: 'conn-hermes',
+			kind: 'hermes_server',
+			title: 'Hermes',
+			subtitle: 'Managed',
+			health: 'needs_setup',
+			lastCheckedAt: NOW,
+			statusDetail: 'No Hermes server linked yet.',
+			actionHint: 'configure_hermes'
+		}
+	],
+	checkedAt: NOW
+};
+
+export const connectionEvents = {
+	events: [
+		{
+			id: 'evt-1',
+			connectionID: 'conn-hermes',
+			kind: 'hermes_server',
+			outcome: 'failure',
+			message: 'No Hermes server linked yet.',
+			occurredAt: EARLIER
+		}
+	]
+};
+
+export const hermesConfig = {
+	baseUrl: 'https://hermes.luminavault.test',
+	hasAuthHeader: true,
+	verifiedAt: EARLIER
+};
+
+export const hermesGateways = {
+	items: [
+		{
+			id: 'telegram',
+			displayName: 'Telegram',
+			iconSlug: 'telegram',
+			description: 'Talk to Lumina from Telegram.',
+			requiredFields: [{ key: 'botToken', label: 'Bot token', kind: 'secret', isRequired: true }],
+			status: 'verified',
+			hasConfig: true,
+			verifiedAt: EARLIER
+		},
+		{
+			id: 'discord',
+			displayName: 'Discord',
+			iconSlug: 'discord',
+			description: 'Talk to Lumina from Discord.',
+			requiredFields: [{ key: 'botToken', label: 'Bot token', kind: 'secret', isRequired: true }],
+			status: 'not_configured',
+			hasConfig: false
+		}
+	]
+};
+
+export const agentConnections = {
+	connections: [
+		{
+			id: 'agent-1',
+			name: 'Claude Code — laptop',
+			clientKind: 'claude_code',
+			tokenPrefix: 'lv_ac_9f2',
+			createdAt: EARLIER,
+			lastUsedAt: NOW
+		}
+	]
+};
+
+export const agentConnectionPreview = {
+	kind: 'claude_code',
+	url: 'https://api.luminavault.test/v1/mcp',
+	token: 'lv_ac_9f2…',
+	configLabel: '.mcp.json',
+	configLang: 'json',
+	config: '{\n  "mcpServers": {}\n}',
+	safeLabel: null,
+	safeLang: null,
+	safe: null,
+	export: null,
+	safeNote: null,
+	prompt: 'Add the LuminaVault MCP server to this project.'
+};
+
+export const improvementStatus = {
+	settings: {
+		enabled: true,
+		curatorEnabled: true,
+		intervalHours: 168,
+		minimumIdleHours: 2,
+		consolidate: true,
+		pruneBuiltins: false,
+		backupKeep: 5,
+		soulReviewEnabled: true,
+		reviewComplexSessions: true,
+		soulReviewWindowDays: 14,
+		soulReviewCooldownHours: 24,
+		modelMode: 'economy'
+	},
+	availability: 'managed',
+	economyModelAvailable: true,
+	pendingChanges: 1,
+	lastCuratorReviewAt: EARLIER,
+	lastSoulReviewAt: EARLIER,
+	nextReviewAt: '2026-01-22T08:00:00Z'
+};
+
+export const improvementRuns = {
+	runs: [
+		{
+			id: 'imp-run-1',
+			kind: 'curator',
+			status: 'succeeded',
+			trigger: 'weekly',
+			dryRun: false,
+			modelUsed: 'claude-haiku-5',
+			reportMarkdown: 'Consolidated 4 memories.',
+			actionsApplied: 4,
+			actionsSkipped: 1,
+			createdAt: EARLIER
+		}
+	]
+};
+
+export const improvementChanges = {
+	changes: [
+		{
+			id: 'imp-change-1',
+			kind: 'soul',
+			state: 'pending',
+			title: 'Tighten the voice section',
+			summary: 'Drop two redundant sentences.',
+			createdAt: EARLIER
+		}
+	]
+};
+
+export const improvementResources = {
+	skills: [
+		{
+			name: 'daily-brief',
+			title: 'Daily brief',
+			kind: 'skill',
+			state: 'active',
+			pinned: true,
+			curatorManaged: false,
+			lastActivityAt: EARLIER
+		}
+	]
+};

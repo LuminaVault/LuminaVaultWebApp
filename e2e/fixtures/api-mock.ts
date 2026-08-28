@@ -1,0 +1,300 @@
+/**
+ * A strict, offline stand-in for LuminaVaultServer.
+ *
+ * The app's auth is entirely client-side (`src/routes/(app)/+layout.svelte`
+ * bootstraps the session in `onMount`), so a signed-in e2e run needs two
+ * things and nothing else:
+ *
+ *  1. a refresh token in `sessionStorage` under `lv_refresh_token`, which is
+ *     what `SessionStore.bootstrap()` looks for (see
+ *     `src/lib/stores/session.svelte.ts`), and
+ *  2. an API that answers `POST /v1/auth/refresh` and `GET /v1/auth/me`.
+ *
+ * The API is redirected at the app's own origin through the shipped
+ * `lv.apiBaseUrl` localStorage override (`src/lib/settings/api-base-url.ts`),
+ * which keeps every call same-origin and out of CORS. `isApiOnline()` in
+ * `src/lib/dashboard/health.ts` deliberately ignores that override and probes
+ * `PUBLIC_API_BASE_URL` directly, so the interceptor also covers that origin.
+ *
+ * Strictness is the point. Anything not in the table below is recorded and
+ * answered with 501, so a page that quietly grew a new fetch fails the suite
+ * instead of rendering a half-empty screen that still "passes".
+ */
+
+import type { Page, Route } from '@playwright/test';
+import * as p from './payloads';
+
+export interface RecordedCall {
+	method: string;
+	path: string;
+	search: string;
+}
+
+type Responder = (ctx: { params: Record<string, string>; url: URL }) => unknown;
+type Entry = unknown | Responder;
+
+const json = (value: unknown): Entry => value;
+
+/**
+ * `METHOD /path` → payload. `:name` matches exactly one path segment.
+ * Query strings never take part in matching — pages append `?limit=…` and
+ * `?range=…` freely and the payload does not depend on it.
+ */
+const ROUTES: Record<string, Entry> = {
+	/* auth + session bootstrap */
+	'POST /v1/auth/refresh': json(p.authResponse),
+	'POST /v1/auth/login': json(p.authResponse),
+	'POST /v1/auth/logout': json({}),
+	'GET /v1/auth/me': json(p.meResponse),
+	'GET /v1/vault/status': json(p.vaultStatus),
+	'POST /v1/vault/create': json(p.vaultStatus),
+
+	/* shell */
+	'GET /v1/teams': json(p.teams),
+	'GET /v1/vaults': json(p.vaults),
+	'GET /v1/vaults/:vaultID/members': json(p.vaultMembers),
+	'GET /v1/vaults/:vaultID/activity': json(p.vaultActivity),
+	'GET /v1/teams/:teamID/invitations': json([]),
+
+	/* /home */
+	'GET /v1/dashboard/stats': json(p.dashboardStats),
+	'GET /v1/dashboard/profile': json(p.dashboardProfile),
+	'GET /v1/dashboard/home': json(p.homeSummary),
+	'GET /v1/dashboard/activity': json(p.activityFeed),
+	'GET /v1/analytics/usage-summary': json(p.usageSummary),
+	'GET /v1/analytics/retrieval-health': json(p.retrievalHealth),
+
+	/* /today + tabs */
+	'GET /v1/me/today': json(p.meToday),
+	'GET /v1/skills/outputs': json(p.skillOutputs),
+	'GET /v1/achievements': json({ achievements: p.achievements }),
+	'GET /v1/achievements/recent': json({ unlocks: [p.achievements[0]] }),
+	'GET /v1/health': json(p.healthEvents),
+	'GET /v1/health/daily': json(p.healthDaily),
+
+	/* /insights */
+	'GET /v1/insights': json({ insights: p.insights }),
+	'GET /v1/insights/synthesis/latest': json(p.insights[0]),
+	'POST /v1/insights/:id/dismiss': json({}),
+
+	/* /brain */
+	'GET /v1/memory/graph': json(p.memoryGraph),
+	'GET /v1/memory/facets': json(p.memoryFacets),
+	'GET /v1/knowledge/graph': json(p.knowledgeGraph),
+
+	/* /memories */
+	'GET /v1/memory': json(p.memoryList),
+	'POST /v1/memory/search': json(p.memorySearch),
+	'GET /v1/memory/:id': json(p.memories[0]),
+	'GET /v1/memory/:id/lineage': json(p.memoryLineage),
+
+	/* /spaces */
+	'GET /v1/spaces': json({ spaces: p.spaces }),
+	'GET /v1/spaces/:id': json(p.spaces[0]),
+
+	/* /vault */
+	'GET /v1/vault/files': json(p.vaultFiles),
+	'GET /v1/vault/files/:path': json({ content: p.vaultFileBody }),
+
+	/* /import */
+	'GET /v1/me/hermes/capabilities': json(p.hermesCapabilities),
+	'GET /v1/ingestions': json(p.ingestionBatches),
+
+	/* /chat */
+	'GET /v1/chat/inbox': json(p.chatInbox),
+	'GET /v1/me/suggestions': json(p.chatSuggestions),
+
+	/* /studio */
+	'GET /v1/workflow-templates': json(p.workflowTemplates),
+	'GET /v1/workflows/limits': json(p.workflowLimits),
+	'GET /v1/workflows': json(p.workflows),
+	'GET /v1/workflows/runs': json(p.workflowRuns),
+	'GET /v1/workflows/approvals': json(p.workflowApprovals),
+
+	/* /tasks */
+	'GET /v1/tasks': json({ tasks: p.tasks }),
+	'GET /v1/todos': json(p.todos),
+	'GET /v1/projects': json(p.projects),
+	'GET /v1/reminders': json(p.reminders),
+	'GET /v1/sessions': json(p.sessions),
+
+	/* /skills */
+	'GET /v1/skills': json(p.skills),
+
+	/* /analytics */
+	'GET /v1/analytics/overview': json(p.analyticsOverview),
+	'GET /v1/analytics/models': json(p.modelEffectiveness),
+	'GET /v1/analytics/team': json(p.teamAnalytics),
+
+	/* /router */
+	'GET /v1/router': json(p.routerProfiles),
+	'GET /v1/router/catalog': json(p.routerCatalog),
+	'GET /v1/router/dashboard': json(p.routerDashboard),
+	'GET /v1/router/bindings': json(p.routerBindings),
+
+	/* /teams/boards */
+	'GET /v1/boards': json(p.boards),
+	'GET /v1/boards/:boardID': json(p.board),
+
+	/* /marketplace */
+	'GET /v1/marketplace/plugins': json(p.marketplacePlugins),
+	'GET /v1/plugins/installs': json(p.pluginInstalls),
+	'GET /v1/plugins/catalog': json(p.pluginCatalog),
+
+	/* /settings/* */
+	'GET /v1/me/chat-preferences': json(p.chatPreferences),
+	'GET /v1/me/preferences/llm': json(p.llmPreferences),
+	'GET /v1/me/preferences/hybrid-execution': json(p.hybridExecution),
+	'GET /v1/soul': json(p.soul),
+	'GET /v1/me/apns-categories': json(p.apnsCategories),
+	'GET /v1/apple/consent': json(p.appleConsent),
+	'GET /v1/me/connections': json(p.connectionsSummary),
+	'GET /v1/me/connections/events': json(p.connectionEvents),
+	'GET /v1/settings/hermes': json(p.hermesConfig),
+	'GET /v1/me/hermes-gateways': json(p.hermesGateways),
+	'GET /v1/me/agent-connections': json(p.agentConnections),
+	'GET /v1/me/agent-connections/preview': json(p.agentConnectionPreview),
+	'GET /v1/me/improvement': json(p.improvementStatus),
+	'GET /v1/me/improvement/runs': json(p.improvementRuns),
+	'GET /v1/me/improvement/changes': json(p.improvementChanges),
+	'GET /v1/me/improvement/resources': json(p.improvementResources)
+};
+
+const CORS_HEADERS: Record<string, string> = {
+	'access-control-allow-origin': '*',
+	'access-control-allow-headers': '*',
+	'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+	'access-control-expose-headers': '*',
+	'cache-control': 'no-store'
+};
+
+interface Compiled {
+	key: string;
+	method: string;
+	segments: string[];
+	wildcards: number;
+	entry: Entry;
+}
+
+const COMPILED: Compiled[] = Object.entries(ROUTES).map(([key, entry]) => {
+	const [method, path] = key.split(' ');
+	const segments = path.split('/').filter(Boolean);
+	return {
+		key,
+		method,
+		segments,
+		wildcards: segments.filter((s) => s.startsWith(':')).length,
+		entry
+	};
+});
+
+function resolveRoute(
+	method: string,
+	pathname: string
+): { entry: Entry; params: Record<string, string> } | null {
+	const parts = pathname.split('/').filter(Boolean);
+	let best: { entry: Entry; params: Record<string, string>; wildcards: number } | null = null;
+
+	for (const route of COMPILED) {
+		if (route.method !== method) continue;
+		if (route.segments.length !== parts.length) continue;
+
+		const params: Record<string, string> = {};
+		let ok = true;
+		for (let i = 0; i < parts.length; i++) {
+			const seg = route.segments[i];
+			if (seg.startsWith(':')) params[seg.slice(1)] = decodeURIComponent(parts[i]);
+			else if (seg !== parts[i]) {
+				ok = false;
+				break;
+			}
+		}
+		if (!ok) continue;
+		// Prefer the most literal match: `/v1/memory/graph` must beat `/v1/memory/:id`.
+		if (!best || route.wildcards < best.wildcards) {
+			best = { entry: route.entry, params, wildcards: route.wildcards };
+		}
+	}
+
+	return best ? { entry: best.entry, params: best.params } : null;
+}
+
+/** True for anything this mock owns, on either the app origin or the API origin. */
+export function isApiUrl(url: URL): boolean {
+	return url.pathname.startsWith('/v1/') || url.pathname === '/health';
+}
+
+export class ApiMock {
+	readonly calls: RecordedCall[] = [];
+	/** Requests that hit no table entry. Asserted empty at the end of every test. */
+	readonly unmatched: RecordedCall[] = [];
+
+	private readonly overrides = new Map<string, Entry>();
+
+	/** Replace one route's payload for a single test. Key format: `GET /v1/…`. */
+	override(key: string, payload: Entry): void {
+		this.overrides.set(key, payload);
+	}
+
+	describeUnmatched(): string {
+		return this.unmatched.map((c) => `${c.method} ${c.path}${c.search}`).join('\n');
+	}
+
+	async install(page: Page): Promise<void> {
+		await page.route(
+			(url) => isApiUrl(url),
+			async (route: Route) => this.handle(route)
+		);
+	}
+
+	private async handle(route: Route): Promise<void> {
+		const request = route.request();
+		const method = request.method();
+		const url = new URL(request.url());
+
+		if (method === 'OPTIONS') {
+			await route.fulfill({ status: 204, headers: CORS_HEADERS, body: '' });
+			return;
+		}
+
+		const call: RecordedCall = { method, path: url.pathname, search: url.search };
+		this.calls.push(call);
+
+		// `GET /health` is a plaintext liveness probe, not JSON.
+		if (url.pathname === '/health') {
+			await route.fulfill({
+				status: 200,
+				headers: { ...CORS_HEADERS, 'content-type': 'text/plain' },
+				body: 'ok'
+			});
+			return;
+		}
+
+		const override = this.overrides.get(`${method} ${url.pathname}`);
+		const resolved =
+			override !== undefined ? { entry: override, params: {} } : resolveRoute(method, url.pathname);
+
+		if (!resolved) {
+			this.unmatched.push(call);
+			await route.fulfill({
+				status: 501,
+				headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+				body: JSON.stringify({
+					error: `e2e mock has no entry for "${method} ${url.pathname}" — add one to e2e/fixtures/api-mock.ts`
+				})
+			});
+			return;
+		}
+
+		const payload =
+			typeof resolved.entry === 'function'
+				? (resolved.entry as Responder)({ params: resolved.params, url })
+				: resolved.entry;
+
+		await route.fulfill({
+			status: 200,
+			headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
+			body: JSON.stringify(payload ?? {})
+		});
+	}
+}
