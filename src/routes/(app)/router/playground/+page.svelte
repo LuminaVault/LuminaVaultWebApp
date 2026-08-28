@@ -148,7 +148,7 @@
 			</select>
 		</aside>
 
-		<main class="min-w-0 space-y-5">
+		<div class="min-w-0 space-y-5">
 			<section class="border-border bg-card/55 rounded-2xl border p-5">
 				<label class="text-sm font-semibold" for="prompt">Prompt</label>
 				<textarea
@@ -222,7 +222,7 @@
 					</div>
 				</section>
 			{/if}
-		</main>
+		</div>
 
 		<aside class="space-y-5">
 			<section class="border-border bg-card/55 rounded-2xl border p-4">

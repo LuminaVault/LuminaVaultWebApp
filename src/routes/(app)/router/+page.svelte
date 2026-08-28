@@ -121,7 +121,7 @@
 
 			{#if vm.selected}
 				{@const profile = vm.selected}
-				<main class="flex min-w-0 flex-col gap-5">
+				<div class="flex min-w-0 flex-col gap-5">
 					<section class="border-border bg-card/50 rounded-2xl border p-5">
 						<div class="flex items-center gap-3">
 							<Sparkles class="text-primary size-5" />
@@ -392,7 +392,7 @@
 							</div>
 						</div>
 					</section>
-				</main>
+				</div>
 			{/if}
 		</div>
 		{#if vm.error}<p class="text-destructive text-sm" role="alert">{vm.error}</p>{/if}

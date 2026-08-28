@@ -268,12 +268,12 @@
 				{/if}
 			</aside>
 
-			<main
+			<div
 				class:pointer-events-none={!canAuthor}
 				class="border-border bg-card/35 min-w-0 rounded-2xl border p-2"
 			>
 				<WorkflowCanvas {editor} />
-			</main>
+			</div>
 
 			<aside
 				class:pointer-events-none={!canAuthor}

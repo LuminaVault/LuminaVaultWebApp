@@ -144,7 +144,7 @@
 		</div>
 	{:else}
 		<div class="mt-6 grid gap-7 lg:grid-cols-[1fr_22rem]">
-			<main class="min-w-0">
+			<div class="min-w-0">
 				<PluginHeader {plugin} />
 				<PluginReviews
 					{plugin}
@@ -153,7 +153,7 @@
 					bind:body={reviewBody}
 					onSubmit={() => void submitRating()}
 				/>
-			</main>
+			</div>
 
 			<PluginInstallPanel
 				{plugin}
