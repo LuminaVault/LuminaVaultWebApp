@@ -31,6 +31,11 @@
 		border: 1px solid var(--lv-code-plate-stroke);
 		border-radius: 0.5rem;
 		padding: 0.75rem 1rem;
+		/* Tailwind Typography sets `--tw-prose-pre-code` to a light grey because
+		   it assumes a permanently dark code plate. Ours follows the theme, so
+		   the text has to as well: in light mode the default left fenced code at
+		   about 1.07:1 against the plate, which is invisible. */
+		color: var(--foreground);
 	}
 	:global(.prose code) {
 		color: var(--lv-primary);
