@@ -30,7 +30,10 @@
 					src="/brand/hermie-hero.webp"
 					alt="Hermie, the LuminaVault messenger"
 					class="h-36 w-36 object-contain drop-shadow-[0_0_24px_rgb(0_212_255/0.25)]"
+					width="687"
+					height="1024"
 					loading="lazy"
+					decoding="async"
 				/>
 			</div>
 			<ul class="flex flex-wrap justify-center gap-3 lg:justify-start" aria-label="Model providers">

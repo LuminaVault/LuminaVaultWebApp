@@ -60,7 +60,11 @@
 					<img
 						src="/brand/hermie-hero.webp"
 						alt=""
-						class="size-24 drop-shadow-[0_0_24px_rgb(0_212_255/0.35)]"
+						class="size-24 object-contain drop-shadow-[0_0_24px_rgb(0_212_255/0.35)]"
+						width="687"
+						height="1024"
+						loading="lazy"
+						decoding="async"
 					/>
 					<div>
 						<h2 class="text-xl font-semibold lv-display">{emptyHeadline}</h2>

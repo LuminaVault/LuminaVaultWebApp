@@ -69,7 +69,15 @@
 			class="border-border hidden w-64 shrink-0 flex-col border-r bg-black/20 backdrop-blur-md md:flex"
 		>
 			<div class="border-border flex items-center gap-3 border-b px-4 py-5">
-				<img src="/brand/winged-scroll-vault.webp" alt="" class="size-10" />
+				<img
+					src="/brand/winged-scroll-vault.webp"
+					alt=""
+					class="size-10 object-contain"
+					width="687"
+					height="1024"
+					loading="lazy"
+					decoding="async"
+				/>
 				<div>
 					<p class="text-sm font-semibold tracking-wide text-primary lv-display">LuminaVault</p>
 					<p class="text-muted-foreground truncate text-xs">{session.email ?? 'Signed in'}</p>

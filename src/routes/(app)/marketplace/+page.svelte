@@ -99,7 +99,15 @@
 				>
 					<div class="flex items-start justify-between gap-3">
 						{#if plugin.iconURL}
-							<img src={plugin.iconURL} alt="" class="size-11 rounded-xl object-cover" />
+							<img
+								src={plugin.iconURL}
+								alt=""
+								class="size-11 rounded-xl object-cover"
+								width="44"
+								height="44"
+								loading="lazy"
+								decoding="async"
+							/>
 						{:else}
 							<div class="bg-primary/10 text-primary grid size-11 place-items-center rounded-xl">
 								<PackageOpen class="size-5" aria-hidden="true" />

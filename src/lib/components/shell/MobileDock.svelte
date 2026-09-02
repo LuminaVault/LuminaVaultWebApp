@@ -10,11 +10,13 @@
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 
 	const dockItems = [
-		{ href: '/home', label: 'Home', icon: '/icons/tab/home.webp' },
-		{ href: '/chat', label: 'Chat', icon: '/icons/tab/think.webp' },
-		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp' },
-		{ href: '/brain', label: 'Brain', icon: '/icons/tab/brain.svg' },
-		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp' }
+		// `iconSize` is the file's intrinsic pixel size (static/icons/tab), so the
+		// browser reserves the box before the image arrives.
+		{ href: '/home', label: 'Home', icon: '/icons/tab/home.webp', iconSize: 512 },
+		{ href: '/chat', label: 'Chat', icon: '/icons/tab/think.webp', iconSize: 512 },
+		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp', iconSize: 512 },
+		{ href: '/brain', label: 'Brain', icon: '/icons/tab/brain.svg', iconSize: 24 },
+		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp', iconSize: 512 }
 	] as const;
 
 	let sheetOpen = $state(false);
@@ -38,7 +40,15 @@
 						: 'text-muted-foreground'}"
 					aria-current={active ? 'page' : undefined}
 				>
-					<img src={item.icon} alt="" class="size-6 opacity-90" />
+					<img
+						src={item.icon}
+						alt=""
+						class="size-6 object-contain opacity-90"
+						width={item.iconSize}
+						height={item.iconSize}
+						loading="lazy"
+						decoding="async"
+					/>
 					<span>{item.label}</span>
 				</a>
 			</li>

@@ -10,7 +10,15 @@
 
 <header class="flex items-start gap-4">
 	{#if plugin.iconURL}
-		<img src={plugin.iconURL} alt="" class="size-16 rounded-2xl object-cover" />
+		<img
+			src={plugin.iconURL}
+			alt=""
+			class="size-16 rounded-2xl object-cover"
+			width="64"
+			height="64"
+			loading="lazy"
+			decoding="async"
+		/>
 	{:else}
 		<div class="bg-primary/10 text-primary grid size-16 place-items-center rounded-2xl">
 			<LockKeyhole class="size-7" aria-hidden="true" />
@@ -35,6 +43,10 @@
 				src={screenshot}
 				alt={`${plugin.name} preview ${index + 1}`}
 				class="border-border max-h-96 min-w-[80%] snap-center rounded-2xl border object-cover"
+				width="1280"
+				height="800"
+				loading="lazy"
+				decoding="async"
 			/>
 		{/each}
 	</div>

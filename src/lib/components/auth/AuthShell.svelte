@@ -9,7 +9,15 @@
 >
 	<div class="lv-starfield pointer-events-none absolute inset-0" aria-hidden="true"></div>
 	<div class="mb-6 flex flex-col items-center gap-3 text-center">
-		<img src="/brand/winged-scroll-vault.webp" alt="" class="size-16 drop-shadow-lg" />
+		<img
+			src="/brand/winged-scroll-vault.webp"
+			alt=""
+			class="size-16 object-contain drop-shadow-lg"
+			width="687"
+			height="1024"
+			loading="lazy"
+			decoding="async"
+		/>
 		<div>
 			<h1 class="text-2xl font-semibold tracking-[-0.02em] text-primary lv-display">LuminaVault</h1>
 			<p class="text-muted-foreground text-sm">Infra brain for AI agents.</p>

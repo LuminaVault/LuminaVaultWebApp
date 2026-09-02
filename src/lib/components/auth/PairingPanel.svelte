@@ -12,6 +12,8 @@
 	let { onApproved }: Props = $props();
 
 	const POLL_MS = 2000;
+	/** Rendered and intrinsic size of the QR image — one number so the box never reflows. */
+	const QR_SIZE = 240;
 
 	let qrDataUrl = $state<string | null>(null);
 	let pairingId = $state<string | null>(null);
@@ -58,7 +60,7 @@
 			const payload = pairingQrPayload(start.pairingId, start.code);
 			qrDataUrl = await QRCode.toDataURL(payload, {
 				margin: 2,
-				width: 240,
+				width: QR_SIZE,
 				color: { dark: '#00D4FF', light: '#070D1E' }
 			});
 			status = 'waiting';
@@ -97,6 +99,10 @@
 			src={qrDataUrl}
 			alt="QR code for web sign-in"
 			class="rounded-lg border border-primary/30"
+			width={QR_SIZE}
+			height={QR_SIZE}
+			loading="lazy"
+			decoding="async"
 		/>
 		<p class="text-muted-foreground text-center text-xs">Waiting for approval…</p>
 		{#if expiresAt}

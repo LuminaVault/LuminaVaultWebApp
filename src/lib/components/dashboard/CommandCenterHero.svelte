@@ -63,7 +63,11 @@
 			<img
 				src="/brand/hermie-hero.webp"
 				alt=""
-				class="pointer-events-none absolute -right-2 -bottom-1 size-16 drop-shadow-[0_0_16px_rgb(0_212_255/0.4)] md:size-18"
+				class="pointer-events-none absolute -right-2 -bottom-1 size-16 object-contain drop-shadow-[0_0_16px_rgb(0_212_255/0.4)] md:size-18"
+				width="687"
+				height="1024"
+				loading="lazy"
+				decoding="async"
 			/>
 		</div>
 
