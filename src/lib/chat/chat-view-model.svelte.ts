@@ -17,6 +17,7 @@ import type {
 } from '$lib/chat/types';
 import { isStreamingPhase } from '$lib/chat/types';
 import { session } from '$lib/stores/session.svelte';
+import { telemetry } from '$lib/telemetry/posthog';
 import {
 	chooseExecution,
 	localEndpointAvailable,
@@ -542,6 +543,12 @@ export class ChatViewModel {
 				parallelExecutionID: this.parallelExecutionId ?? undefined
 			}
 		];
+		// The activation moment for the funnel: the first grounded answer this
+		// user has ever received on the web. Once per user per browser.
+		telemetry.captureOnce('web_chat_first_answer', {
+			sources: this.pendingSources.length,
+			execution: this.executionLabel ?? undefined
+		});
 		this.pendingAssistant = '';
 		this.pendingSources = [];
 		this.pendingFollowUps = [];

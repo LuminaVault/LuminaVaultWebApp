@@ -11,6 +11,7 @@
 		type PendingIngestionUpload
 	} from '$lib/ingestion/upload-store';
 	import { session } from '$lib/stores/session.svelte';
+	import { telemetry } from '$lib/telemetry/posthog';
 	import { onMount } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
@@ -199,6 +200,10 @@
 			await runUploads(uploads);
 			files = [];
 			urlsText = '';
+			telemetry.captureOnce('web_first_capture', {
+				files: files.length,
+				urls: urls.length
+			});
 			toast.success('Capture saved to the vault. Hermes processing started.');
 			await refresh();
 		} catch (cause) {

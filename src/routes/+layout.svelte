@@ -1,12 +1,21 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { locales, localizeHref } from '$lib/paraglide/runtime';
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import { Toaster } from '$lib/components/ui/sonner';
 	import { ModeWatcher } from 'mode-watcher';
+	import { telemetry } from '$lib/telemetry/posthog';
 
 	let { children } = $props();
+
+	// One `$pageview` per client-side navigation, including the first load
+	// (`afterNavigate` runs once on mount). The wrapper is a no-op during SSR
+	// and when `PUBLIC_POSTHOG_KEY` is empty, and loads the SDK lazily.
+	afterNavigate(() => {
+		telemetry.capture('$pageview');
+	});
 </script>
 
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>

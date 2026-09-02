@@ -38,6 +38,15 @@ SvelteKit loads `.env` at dev/build time. **`PUBLIC_*` vars are baked into the c
 | --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PUBLIC_API_BASE_URL` | Public (client) | Base URL of `LuminaVaultServer`, **no trailing slash**. Local: `http://127.0.0.1:8080`. Production: `https://api.luminavault.fyi` (or your VPS hostname). Used by `src/lib/api/client.ts` for all REST + SSE calls. |
 
+### Product analytics (PostHog, optional)
+
+| Variable              | Scope           | Description                                                                                                                                                                                               |
+| --------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_POSTHOG_KEY`  | Public (client) | PostHog project API key (`phc_…`). **Empty = analytics off**: `posthog-js` is never loaded and no request leaves the page. Set it in the Cloudflare/CI build environment for production.                  |
+| `PUBLIC_POSTHOG_HOST` | Public (client) | PostHog ingestion origin, default `https://eu.i.posthog.com`. Must be an origin (no path) — it is also added to the CSP `connect-src` by `src/hooks.server.ts`; mirror it in `_headers` if you change it. |
+
+`src/lib/telemetry/posthog.ts` loads the SDK with a dynamic `import()` from our bundle (no third-party `<script>`), identifies by user id only, sends `$pageview` on every navigation and the funnel events `web_register_started`, `web_register_completed`, `web_login_completed`, `web_vault_created`, `web_first_capture`, `web_chat_first_answer`.
+
 Example (`.env`):
 
 ```env

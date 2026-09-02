@@ -1,6 +1,8 @@
 import { sequence } from '@sveltejs/kit/hooks';
 import type { Handle } from '@sveltejs/kit';
 import { PUBLIC_API_BASE_URL } from '$env/static/public';
+import { env } from '$env/dynamic/public';
+import { normalizeHost } from '$lib/telemetry/posthog';
 import { getTextDirection } from '$lib/paraglide/runtime';
 import { paraglideMiddleware } from '$lib/paraglide/server';
 
@@ -22,10 +24,18 @@ function apiOrigin(): string {
 	}
 }
 
+// PostHog ingestion (`src/lib/telemetry/posthog.ts`). The SDK is bundled and
+// dynamically imported, so only connect-src needs this host — script-src is
+// untouched. Present even when the key is empty: the host is public and it
+// keeps the header identical between environments.
+function analyticsOrigin(): string {
+	return normalizeHost(env.PUBLIC_POSTHOG_HOST);
+}
+
 const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);
 	const api = apiOrigin();
-	const connect = ["'self'", api].filter(Boolean).join(' ');
+	const connect = ["'self'", api, analyticsOrigin()].filter(Boolean).join(' ');
 	// SvelteKit injects inline hydration scripts without a nonce (no svelte.config
 	// CSP config in this repo), so script-src permits 'unsafe-inline'. Stored/reflected
 	// script is already neutralised by DOMPurify; CSP's high-value contributions here
