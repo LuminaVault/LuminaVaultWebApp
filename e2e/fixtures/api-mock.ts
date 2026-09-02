@@ -35,6 +35,21 @@ type Entry = unknown | Responder;
 
 const json = (value: unknown): Entry => value;
 
+const STATUS = Symbol('status');
+interface StatusPayload {
+	[STATUS]: number;
+	body: unknown;
+}
+
+/** A payload that answers with `status` instead of 200 — for 4xx/5xx specs. */
+export function withStatus(status: number, body: unknown = {}): StatusPayload {
+	return { [STATUS]: status, body };
+}
+
+function isStatusPayload(value: unknown): value is StatusPayload {
+	return typeof value === 'object' && value !== null && STATUS in value;
+}
+
 /**
  * `METHOD /path` → payload. `:name` matches exactly one path segment.
  * Query strings never take part in matching — pages append `?limit=…` and
@@ -44,6 +59,19 @@ const ROUTES: Record<string, Entry> = {
 	/* auth + session bootstrap */
 	'POST /v1/auth/refresh': json(p.authResponse),
 	'POST /v1/auth/login': json(p.authResponse),
+	// A brand-new account: signed in, but `vault_initialized` is false until
+	// `POST /v1/vault/create` — which is what `register.e2e.ts` walks through.
+	'POST /v1/auth/register': json({ ...p.authResponse, vaultInitialized: false }),
+	// Fire-and-forget after registering; 204 in production, `{}` is fine here.
+	'POST /v1/auth/email/send-verify': json({}),
+	// `/login` mounts the app-pairing tab eagerly (`PairingPanel` starts a
+	// pairing on mount) even while the Email tab is showing.
+	'POST /v1/auth/pairing/start': json({
+		pairingId: '00000000-0000-4000-8000-00000000pa1r',
+		code: '123456',
+		expiresAt: Date.now() + 5 * 60_000
+	}),
+	'GET /v1/auth/pairing/:pairingID': json({ approved: false }),
 	'POST /v1/auth/logout': json({}),
 	'GET /v1/auth/me': json(p.meResponse),
 	'GET /v1/vault/status': json(p.vaultStatus),
@@ -305,11 +333,14 @@ export class ApiMock {
 			typeof resolved.entry === 'function'
 				? (resolved.entry as Responder)({ params: resolved.params, url })
 				: resolved.entry;
+		const { status, body } = isStatusPayload(payload)
+			? { status: payload[STATUS], body: payload.body }
+			: { status: 200, body: payload };
 
 		await route.fulfill({
-			status: 200,
+			status,
 			headers: { ...CORS_HEADERS, 'content-type': 'application/json' },
-			body: JSON.stringify(payload ?? {})
+			body: JSON.stringify(body ?? {})
 		});
 	}
 }
