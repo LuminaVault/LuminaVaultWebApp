@@ -6,6 +6,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { redirectAfterAuth } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
+	import { telemetry } from '$lib/telemetry/posthog';
 
 	let code = $state('');
 	let error = $state<string | null>(null);
@@ -23,6 +24,7 @@
 		error = null;
 		try {
 			await session.verifyMfa(code.trim());
+			telemetry.capture('web_login_completed', { method: 'password_mfa' });
 			await redirectAfterAuth();
 		} catch (e) {
 			error = session.formatError(e);

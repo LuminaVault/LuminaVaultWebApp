@@ -8,6 +8,7 @@
 	import PairingPanel from '$lib/components/auth/PairingPanel.svelte';
 	import { redirectAfterAuth } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
+	import { telemetry } from '$lib/telemetry/posthog';
 
 	let email = $state('');
 	let password = $state('');
@@ -25,6 +26,7 @@
 				await goto(resolve('/login/mfa'));
 				return;
 			}
+			telemetry.capture('web_login_completed', { method: 'password' });
 			await redirectAfterAuth(page.url.searchParams.get('redirect'));
 		} catch (e) {
 			error = session.formatError(e);
@@ -34,6 +36,7 @@
 	}
 
 	async function onPairingApproved() {
+		telemetry.capture('web_login_completed', { method: 'app_pairing' });
 		await redirectAfterAuth(page.url.searchParams.get('redirect'));
 	}
 </script>
@@ -74,6 +77,13 @@
 				<Button type="submit" class="w-full" disabled={loading}>
 					{loading ? 'Signing in…' : 'Sign in'}
 				</Button>
+
+				<a
+					href={resolve('/forgot-password')}
+					class="text-muted-foreground text-center text-sm hover:underline"
+				>
+					Forgot password?
+				</a>
 			</form>
 		</Tabs.Content>
 
@@ -81,4 +91,9 @@
 			<PairingPanel onApproved={onPairingApproved} />
 		</Tabs.Content>
 	</Tabs.Root>
+
+	<p class="text-muted-foreground text-center text-sm">
+		New here?
+		<a href={resolve('/register')} class="text-foreground hover:underline">Create account</a>
+	</p>
 </div>

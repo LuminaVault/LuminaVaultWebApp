@@ -3,6 +3,7 @@ import { createApiClient, type ApiClient } from '$lib/api/client';
 import { APIError, apiErrorMessage, isAPIError } from '$lib/api/errors';
 import { TokenRefreshCoordinator } from '$lib/api/refresh-coordinator';
 import { getEffectiveApiBaseUrl } from '$lib/settings/api-base-url';
+import { setTelemetryUser, telemetry } from '$lib/telemetry/posthog';
 import {
 	MFA_CHALLENGE_STORAGE_KEY,
 	ME_REFRESH_INTERVAL_MS,
@@ -121,6 +122,9 @@ class SessionStore {
 		this.vaultInitialized = response.vaultInitialized;
 		this.restoreActiveVault();
 		this.clearMfaChallenge();
+		// Analytics identity is the opaque user id only — never the email.
+		setTelemetryUser(this.userId);
+		telemetry.identify(this.userId);
 
 		if (browser && this.refreshToken) {
 			sessionStorage.setItem(REFRESH_STORAGE_KEY, this.refreshToken);
@@ -161,6 +165,88 @@ class SessionStore {
 
 		this.handleAuthSuccess(response);
 		return { kind: 'success' };
+	}
+
+	/**
+	 * `POST /v1/auth/register` — the server issues tokens straight away, so a
+	 * successful call signs the new user in exactly like `signIn` does. The
+	 * username is normalised the way `UsernamePolicy` does before sending.
+	 */
+	async register(email: string, username: string, password: string): Promise<void> {
+		const response = await this.unauthenticatedApi().request<AuthResponse>('/v1/auth/register', {
+			method: 'POST',
+			body: { email, username, password },
+			requiresAuth: false,
+			skipsAuthRefresh: true
+		});
+		this.handleAuthSuccess(response);
+	}
+
+	/** `POST /v1/auth/forgot-password` — always 204; never reveals whether the email exists. */
+	async forgotPassword(email: string): Promise<void> {
+		await this.unauthenticatedApi().request<void>('/v1/auth/forgot-password', {
+			method: 'POST',
+			body: { email },
+			requiresAuth: false,
+			skipsAuthRefresh: true
+		});
+	}
+
+	/** `POST /v1/auth/resend-reset` — a fresh code for the same email. */
+	async resendReset(email: string): Promise<void> {
+		await this.unauthenticatedApi().request<void>('/v1/auth/resend-reset', {
+			method: 'POST',
+			body: { email },
+			requiresAuth: false,
+			skipsAuthRefresh: true
+		});
+	}
+
+	/**
+	 * `POST /v1/auth/reset-password` — on success the server revokes every
+	 * refresh token and answers with a new session, so the user lands signed in.
+	 */
+	async resetPassword(email: string, code: string, newPassword: string): Promise<void> {
+		const response = await this.unauthenticatedApi().request<Partial<AuthResponse>>(
+			'/v1/auth/reset-password',
+			{
+				method: 'POST',
+				body: { email, code, newPassword },
+				requiresAuth: false,
+				skipsAuthRefresh: true
+			}
+		);
+		if (response.accessToken && response.userId) {
+			this.handleAuthSuccess({
+				accessToken: response.accessToken,
+				refreshToken: response.refreshToken,
+				expiresIn: response.expiresIn,
+				userId: response.userId,
+				username: response.username,
+				email: response.email ?? email,
+				vaultInitialized: response.vaultInitialized ?? false
+			});
+		}
+	}
+
+	/** `POST /v1/auth/email/send-verify` — idempotent; a no-op once verified. */
+	async sendEmailVerification(email: string): Promise<void> {
+		await this.api.request<void>('/v1/auth/email/send-verify', {
+			method: 'POST',
+			body: { email },
+			requiresAuth: this.isAuthenticated,
+			skipsAuthRefresh: true
+		});
+	}
+
+	/** `POST /v1/auth/email/confirm` — 401 when the code is wrong or expired. */
+	async confirmEmail(email: string, code: string): Promise<void> {
+		await this.api.request<void>('/v1/auth/email/confirm', {
+			method: 'POST',
+			body: { email, code },
+			requiresAuth: this.isAuthenticated,
+			skipsAuthRefresh: true
+		});
 	}
 
 	async verifyMfa(code: string): Promise<void> {
@@ -268,6 +354,8 @@ class SessionStore {
 		this.activeVaultId = null;
 		this.lastMeFetchAt = null;
 		this.clearMfaChallenge();
+		setTelemetryUser(null);
+		telemetry.reset();
 
 		if (browser) {
 			sessionStorage.removeItem(REFRESH_STORAGE_KEY);

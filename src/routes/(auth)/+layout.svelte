@@ -11,7 +11,17 @@
 	let { children } = $props();
 	let ready = $state(false);
 
-	const publicPaths = ['/login', '/login/mfa', '/login/pair'];
+	// Signed-in users are bounced off these to the app. `/verify` is absent on
+	// purpose: it is reachable both straight after registering (signed in) and
+	// from a mailed link (signed out).
+	const publicPaths = [
+		'/login',
+		'/login/mfa',
+		'/login/pair',
+		'/register',
+		'/forgot-password',
+		'/reset-password'
+	];
 
 	onMount(() => {
 		void (async () => {
@@ -28,7 +38,7 @@
 				} else if (publicPaths.includes(path)) {
 					await goto(resolve(postAuthPath(session.vaultInitialized)));
 					return;
-				} else if (!session.vaultInitialized) {
+				} else if (!session.vaultInitialized && path !== '/verify') {
 					await goto(resolve('/vault/create'));
 					return;
 				}

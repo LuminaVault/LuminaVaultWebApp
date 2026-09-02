@@ -3,6 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '$lib/components/ui/button';
 	import { session } from '$lib/stores/session.svelte';
+	import { telemetry } from '$lib/telemetry/posthog';
 
 	let error = $state<string | null>(null);
 	let loading = $state(false);
@@ -12,6 +13,7 @@
 		error = null;
 		try {
 			await session.createVault();
+			telemetry.capture('web_vault_created');
 			await goto(resolve('/home'));
 		} catch (e) {
 			error = session.formatError(e);
@@ -22,7 +24,15 @@
 </script>
 
 <div class="flex flex-col gap-6 text-center">
-	<img src="/brand/hermie-hero.webp" alt="" class="mx-auto size-24" />
+	<img
+		src="/brand/hermie-hero.webp"
+		alt=""
+		class="mx-auto size-24 object-contain"
+		width="687"
+		height="1024"
+		loading="lazy"
+		decoding="async"
+	/>
 
 	<div>
 		<h2 class="text-lg font-semibold">Create your vault</h2>
