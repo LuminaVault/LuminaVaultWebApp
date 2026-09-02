@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { KICKERS } from '$lib/brand/copy';
+	import { CTA, KICKERS } from '$lib/brand/copy';
 </script>
 
 <section id="brain" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
@@ -9,8 +9,11 @@
 			<img
 				src="/brand/neural-network.webp"
 				alt="The constellation view — captured memories rendered as a connected 3D graph"
-				class="w-full rounded-lg"
+				class="h-auto w-full rounded-lg"
+				width="687"
+				height="1024"
 				loading="lazy"
+				decoding="async"
 			/>
 		</div>
 		<div>
@@ -28,10 +31,10 @@
 				screen.
 			</p>
 			<a
-				href={resolve('/login')}
+				href={resolve(CTA.constellation.href)}
 				class="lv-kicker mt-8 inline-block transition-opacity hover:opacity-70"
 			>
-				Open the constellation
+				{CTA.constellation.label}
 			</a>
 		</div>
 	</div>

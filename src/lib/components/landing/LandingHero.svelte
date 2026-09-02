@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { BRAND, KICKERS } from '$lib/brand/copy';
+	import { BRAND, CTA, KICKERS } from '$lib/brand/copy';
 
 	// Hero graphic: baseline static render until a constellation candidate is
 	// picked. Compare the three candidates at /dev/hero-compare (dev only),
@@ -22,10 +22,10 @@
 			<p class="mt-6 max-w-xl text-lg text-muted-foreground">{BRAND.subline}</p>
 			<div class="mt-9 flex flex-wrap items-center gap-4">
 				<a
-					href={resolve('/login')}
+					href={resolve(CTA.primary.href)}
 					class="lv-lumen-ring rounded-full px-6 py-3 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5"
 				>
-					Open your vault
+					{CTA.primary.label}
 				</a>
 				<a href="#brain" class="lv-kicker py-3 transition-opacity hover:opacity-70">
 					See the constellation
@@ -36,8 +36,11 @@
 			<img
 				src="/brand/splash-hero.webp"
 				alt="LuminaVault — a luminous vault of connected memories"
-				class="w-full rounded-lg"
+				class="h-auto w-full rounded-lg"
+				width="832"
+				height="1248"
 				fetchpriority="high"
+				decoding="async"
 			/>
 		</div>
 	</div>
