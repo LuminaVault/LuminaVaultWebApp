@@ -31,6 +31,22 @@ export const KICKERS = {
 	cta: 'The vault is open'
 } as const;
 
+/**
+ * Where the landing page sends people. A stranger has no account, so every
+ * primary call to action creates one; "Sign in" stays in the nav and footer
+ * for people who already have a vault.
+ */
+export const CTA = {
+	primary: { label: 'Create your vault', href: '/register' },
+	signIn: { label: 'Sign in', href: '/login' },
+	constellation: { label: 'Open the constellation', href: '/register' }
+} as const;
+
+export const LEGAL_LINKS = [
+	{ label: 'Privacy', href: '/privacy' },
+	{ label: 'Terms', href: '/terms' }
+] as const;
+
 export const LANDING = {
 	pipeline: [
 		{

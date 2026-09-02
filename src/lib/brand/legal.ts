@@ -1,0 +1,246 @@
+/**
+ * Privacy Policy and Terms of Service — plain-language, structured so the
+ * pages render from data and a later Paraglide migration touches one file.
+ *
+ * Facts are drawn from the repo, not invented:
+ * - README.md "Privacy-first": per-tenant encryption (AES-GCM), encrypted backups, JWT multi-tenancy
+ * - docs/GTM_PACKAGING.md: SaaS (hosted API + managed Hermes) vs Bundle/BYO
+ * - LuminaVaultServer/docs/hetzner-deployment.md: EU data residency (Falkenstein, Germany)
+ * - LuminaVaultServer/docs/backup.md: age-encrypted off-site backups, 7 daily / 4 weekly / 6 monthly
+ * - LuminaVaultServer/Sources/App/Auth/AuthService.swift: 14-day trial on registration
+ * - LuminaVaultClient/docs/APP-STORE-SUBMISSION.md §2: SDKs — Sentry, PostHog, RevenueCat, Apple/Google sign-in, HealthKit
+ * - LuminaVaultClient/.../Utilities/Config.swift: support email
+ *
+ * `{{LEGAL_ENTITY}}` is the one deliberate placeholder: the repo does not name
+ * the legal entity that operates the service. Replace it once, here.
+ */
+
+export interface LegalSection {
+	heading: string;
+	paragraphs?: string[];
+	bullets?: string[];
+	/** Paragraphs rendered after the bullets. */
+	after?: string[];
+}
+
+export interface LegalDocument {
+	/** Page title — used in `<title>` and the `<h1>`. */
+	title: string;
+	/** One sentence for `<meta name="description">` and the page lede. */
+	summary: string;
+	sections: LegalSection[];
+}
+
+export const LEGAL = {
+	/** ISO date; rendered as prose on the page. */
+	effectiveDate: '2026-09-02',
+	supportEmail: 'support@luminavault.fyi',
+	/** Operator of the service. Not named anywhere in the repo — see file comment. */
+	entity: '{{LEGAL_ENTITY}}',
+	product: 'LuminaVault'
+} as const;
+
+const entity = `${LEGAL.product} (operated by ${LEGAL.entity})`;
+
+export const PRIVACY: LegalDocument = {
+	title: 'Privacy Policy',
+	summary:
+		'What LuminaVault stores, where it lives, who else touches it, and how to get it back or delete it.',
+	sections: [
+		{
+			heading: 'Who is responsible',
+			paragraphs: [
+				`${entity} runs the LuminaVault service: the hosted API, the web app, the iOS app and the managed Hermes agents. Questions about this policy go to ${LEGAL.supportEmail}.`,
+				'If you run LuminaVault yourself — your own server, your own Hermes box, or both — you are the operator of that installation and this policy applies only to the parts we host for you, such as the web app itself.'
+			]
+		},
+		{
+			heading: 'What we store',
+			paragraphs: ['Everything below exists so the product works. We do not sell any of it.'],
+			bullets: [
+				'Account: your email address, username, a hash of your password (never the password), sign-in method, and whether two-factor authentication is on.',
+				'Your vault: notes, links, files, photos, voice transcripts and anything else you capture, plus the embeddings, wiki links and knowledge graph we derive from them so you can recall and ask questions about them.',
+				'Conversations: your chat with your agent, including the answers and the vault excerpts it cited.',
+				'Configuration: Spaces, skills, scheduled jobs, your SOUL.md and the settings behind them. If you bring your own LLM keys, we store them encrypted and use them only for your requests.',
+				'Gateways: the identifiers needed to connect a messaging service you choose (WhatsApp, Telegram, Matrix, Slack, Discord, ntfy, Mattermost, email) and the messages you route through it.',
+				'Health: only if you connect Apple Health in the iOS app, the categories you allow. Health data is never used for advertising or sold.',
+				'Devices and sessions: refresh tokens, web-pairing codes, push notification tokens, and the IP address and timestamp of sign-ins for security and rate limiting.',
+				'Billing: your subscription tier and its expiry. Payment itself happens through Apple and RevenueCat; we never see your card.',
+				'Diagnostics: crash reports and performance traces, and product analytics events (which screens and actions, tied to your user id, never the content of your vault).'
+			]
+		},
+		{
+			heading: 'Where it lives',
+			bullets: [
+				'The hosted API, database, vault files and managed Hermes agents run on Hetzner servers in the European Union (Falkenstein, Germany).',
+				'The web app is served by Cloudflare. It talks to the API directly from your browser; Cloudflare does not proxy your vault traffic.',
+				'Each account is its own tenant. Vault content and keys are encrypted at rest with a per-tenant key (AES-GCM), and all traffic is over TLS.',
+				'Backups are encrypted before they leave the server and stored off-site. They rotate on a 7 daily / 4 weekly / 6 monthly schedule, so deleted data can persist in an encrypted backup for up to six months.',
+				'Bring-your-own installations keep the data on your infrastructure. We only see what your clients send to the parts we host.'
+			]
+		},
+		{
+			heading: 'AI providers you choose',
+			paragraphs: [
+				'To answer a question, your agent sends the relevant excerpts of your vault together with your prompt to a large language model. Which provider depends on you:',
+				'With your own keys, requests go straight to the provider you configured — Anthropic, OpenAI, Google Gemini, xAI, NVIDIA, Nous, OpenRouter, or a local Ollama model that never leaves your machine. Their terms and privacy policies apply to what they receive.',
+				'On the managed tier we route requests through the providers we have contracted; we do not use your vault to train models, and we choose providers that commit to the same.'
+			]
+		},
+		{
+			heading: 'Other services we rely on',
+			bullets: [
+				'Hetzner — server hosting (EU).',
+				'Cloudflare — hosting and delivery of the web app.',
+				'PostHog (EU region) — product analytics: which screens and actions, keyed to your user id. No vault content, no cross-site tracking, no advertising identifiers.',
+				'Sentry — crash and performance reports from the apps and the server.',
+				'RevenueCat and Apple — subscriptions bought in the iOS app.',
+				'Resend — the emails we send you: verification codes, password resets, two-factor codes.',
+				'Apple and Google — only if you sign in with them; we receive your email address and an account identifier.'
+			],
+			after: [
+				'Each of them processes data on our behalf and under their own agreements. We do not share your data with anyone else unless the law requires it or you ask us to.'
+			]
+		},
+		{
+			heading: 'How long we keep it',
+			bullets: [
+				'Account and vault data: as long as your account exists. Delete something and it is gone from the live service immediately and from backups within six months.',
+				'Sessions and pairing codes: until they expire or you sign out.',
+				'Sign-in and rate-limit records: up to 90 days.',
+				'Diagnostics and analytics: up to 12 months.',
+				'Emails we send you: not retained beyond the provider’s delivery logs.'
+			]
+		},
+		{
+			heading: 'Your choices and rights',
+			paragraphs: [
+				`You can export your vault and delete your account from the apps, or by writing to ${LEGAL.supportEmail}. If you are in the EU, UK or another place with data-protection rights, you can also ask us to access, correct, restrict or move your data, and complain to your supervisory authority. We answer within 30 days.`,
+				'You can turn off analytics events in the iOS app settings; the web app sends none when it is built without an analytics key.'
+			]
+		},
+		{
+			heading: 'Security',
+			paragraphs: [
+				'Per-tenant encryption at rest, TLS in transit, short-lived signed tokens, optional two-factor authentication, rate limiting on every sign-in path and outbound request filtering on the server. No system is perfect: if we learn of a breach that affects you, we tell you without undue delay.'
+			]
+		},
+		{
+			heading: 'Children',
+			paragraphs: [
+				'LuminaVault is not directed at children. Do not create an account if you are under 16, or under the age at which you can consent to data processing where you live.'
+			]
+		},
+		{
+			heading: 'Changes',
+			paragraphs: [
+				'When this policy changes we update the effective date at the top of this page. For a change that affects what we collect or share, we also tell you by email or in the app before it takes effect.'
+			]
+		}
+	]
+};
+
+export const TERMS: LegalDocument = {
+	title: 'Terms of Service',
+	summary:
+		'The agreement between you and LuminaVault for using the apps, the hosted service and the managed agents.',
+	sections: [
+		{
+			heading: 'Who you are agreeing with',
+			paragraphs: [
+				`These terms are between you and ${entity}. By creating an account or using LuminaVault you accept them, together with the Privacy Policy. If you use LuminaVault for an organisation, you confirm you can accept them on its behalf.`
+			]
+		},
+		{
+			heading: 'Your account',
+			bullets: [
+				'Give us a real email address; codes for password resets and two-factor sign-in go there.',
+				'Keep your password and any LLM keys you add to yourself. What happens under your account is your responsibility until you tell us it has been compromised.',
+				'Usernames are lowercase letters, digits and hyphens, and a few names are reserved. We may reclaim a username that impersonates someone.',
+				'One person, one account. You must be at least 16.'
+			]
+		},
+		{
+			heading: 'What LuminaVault is',
+			paragraphs: [
+				'LuminaVault is a vault for what you capture, a knowledge graph built from it, and an agent (Hermes) that can answer, act and run jobs on top of it. It comes in two packagings:'
+			],
+			bullets: [
+				'Hosted: we run the API, storage and a managed Hermes agent for you.',
+				'Bring your own: you point the same apps at a Hermes box, and optionally a LuminaVault server, that you run. You are responsible for that infrastructure, its security and its costs.'
+			]
+		},
+		{
+			heading: 'Trial, plans and payment',
+			bullets: [
+				'New accounts start on a free trial of 14 days. When it ends, features above the free tier need a subscription.',
+				'Subscriptions are bought and managed through the App Store on iOS. Apple’s terms govern billing, renewal, refunds and cancellation; cancel at least 24 hours before renewal to avoid the next charge.',
+				'We may change prices or what a plan includes. Changes apply from your next renewal, and we tell you first.',
+				'Bring-your-own LLM keys are billed to you by that provider, not by us.'
+			]
+		},
+		{
+			heading: 'Your content',
+			paragraphs: [
+				'What you put in your vault stays yours. You give us only the permission we need to store it, index it, back it up, send the relevant parts to the AI provider you chose, and show it back to you — and to nobody else. We do not use your content to train models.',
+				'You are responsible for having the right to capture and process what you upload, including messages from other people that arrive through a gateway you connect.'
+			]
+		},
+		{
+			heading: 'AI answers',
+			paragraphs: [
+				'Answers, summaries, insights and actions are produced by large language models. They can be wrong, incomplete or out of date, even when they cite your vault. Check anything that matters before you rely on it, and do not use LuminaVault as a substitute for professional medical, legal or financial advice.',
+				'Where your agent can act — send messages, run jobs, call skills — you decide what it is allowed to do and you own the outcome.'
+			]
+		},
+		{
+			heading: 'Acceptable use',
+			paragraphs: ['Do not use LuminaVault to:'],
+			bullets: [
+				'break the law, or store or send content that is illegal where you or we are;',
+				'harass, spam or deceive people through a gateway;',
+				'probe, overload or interfere with the service, other tenants, or the isolation between them;',
+				'resell access or build a competing service by scraping ours;',
+				'circumvent plan limits, rate limits or safety measures.'
+			],
+			after: [
+				'We may suspend or close an account that does any of these, with notice unless the harm is immediate.'
+			]
+		},
+		{
+			heading: 'Availability and changes',
+			paragraphs: [
+				'We aim for the service to be available all the time, but it is provided as it is and we do not promise uninterrupted operation. We may change, add or retire features. If we discontinue the hosted service we give you at least 30 days’ notice and a way to export your vault.',
+				'Keep your own copy of anything you cannot afford to lose. Backups exist for disaster recovery, not as your archive.'
+			]
+		},
+		{
+			heading: 'Ending the agreement',
+			paragraphs: [
+				`You can delete your account at any time from the apps or by writing to ${LEGAL.supportEmail}; your data is removed as described in the Privacy Policy. We can end it if you break these terms or if we shut the service down, as described above.`
+			]
+		},
+		{
+			heading: 'Liability',
+			paragraphs: [
+				'To the extent the law allows: we are not liable for indirect or consequential loss, for lost data you did not back up, for the output of AI models, for third-party services you connect, or for infrastructure you run yourself; and our total liability for anything arising from these terms is limited to what you paid us in the twelve months before the claim. Nothing here limits liability that cannot be limited by law, including for fraud or for death or personal injury caused by negligence.'
+			]
+		},
+		{
+			heading: 'Governing law',
+			paragraphs: [
+				'These terms are governed by the law of the country in which the operator named above is established, and disputes go to its courts — without affecting protections you have as a consumer under the law of the country where you live.'
+			]
+		},
+		{
+			heading: 'Changes to these terms',
+			paragraphs: [
+				'When these terms change we update the effective date at the top of this page and, for material changes, tell you by email or in the app at least 14 days before they apply. Using LuminaVault after that date means you accept the new terms.'
+			]
+		},
+		{
+			heading: 'Contact',
+			paragraphs: [`${LEGAL.supportEmail}`]
+		}
+	]
+};

@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { BRAND, KICKERS } from '$lib/brand/copy';
+	import { BRAND, CTA, KICKERS, LEGAL_LINKS } from '$lib/brand/copy';
 
 	const year = new Date().getFullYear();
 </script>
@@ -16,10 +16,10 @@
 			Free to start. Your vault, your keys, your infra — from the first capture.
 		</p>
 		<a
-			href={resolve('/login')}
+			href={resolve(CTA.primary.href)}
 			class="lv-lumen-ring mt-9 inline-block rounded-full px-8 py-3.5 text-sm font-semibold text-foreground transition-transform hover:-translate-y-0.5"
 		>
-			Open your vault
+			{CTA.primary.label}
 		</a>
 	</div>
 </section>
@@ -30,17 +30,33 @@
 		class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 pt-8 sm:flex-row sm:px-6"
 	>
 		<div class="flex items-center gap-2.5">
-			<img src="/brand/winged-scroll-vault.webp" alt="" class="h-5 w-5" />
+			<img
+				src="/brand/winged-scroll-vault.webp"
+				alt=""
+				class="h-5 w-5 object-contain"
+				width="687"
+				height="1024"
+				loading="lazy"
+				decoding="async"
+			/>
 			<span class="text-sm text-muted-foreground">{BRAND.name} — {BRAND.motto}</span>
 		</div>
-		<div class="flex items-center gap-6">
+		<nav class="flex items-center gap-6" aria-label="Legal and account">
+			{#each LEGAL_LINKS as link (link.href)}
+				<a
+					href={resolve(link.href)}
+					class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+				>
+					{link.label}
+				</a>
+			{/each}
 			<a
-				href={resolve('/login')}
+				href={resolve(CTA.signIn.href)}
 				class="text-sm text-muted-foreground transition-colors hover:text-foreground"
 			>
-				Sign in
+				{CTA.signIn.label}
 			</a>
 			<span class="text-sm text-muted-foreground">© {year}</span>
-		</div>
+		</nav>
 	</div>
 </footer>
