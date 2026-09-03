@@ -128,6 +128,7 @@
 		<CronsPreviewPanel
 			jobs={home?.cronJobs ?? []}
 			count={home?.cronJobsCount ?? home?.cronJobs?.length ?? 0}
+			mirror={cardValue(vm.mirrorJobs) ?? null}
 			loading={isCardLoading(vm.home)}
 		/>
 		<SkillsPreviewPanel

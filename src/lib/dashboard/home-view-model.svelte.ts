@@ -1,3 +1,4 @@
+import { listMirroredJobs, type HermesMirroredJobsResponse } from '$lib/api/hermes-mirror';
 import { failedState, loadedState, loadingState, type CardState } from '$lib/dashboard/card-state';
 import { friendlyLoadError } from '$lib/dashboard/format';
 import { isApiOnline } from '$lib/dashboard/health';
@@ -25,6 +26,8 @@ export class HomeViewModel {
 	overview = $state<CardState<AnalyticsOverviewResponse>>(loadingState());
 	activity = $state<CardState<ActivityFeedItemDTO[]>>(loadingState());
 	retrievalHealth = $state<CardState<RetrievalHealthResponse>>(loadingState());
+	/** Jobs from the user's Hermes (live, or the last snapshot). Failure is fine: the summary's jobs still show. */
+	mirrorJobs = $state<CardState<HermesMirroredJobsResponse>>(loadingState());
 	isOnline = $state(true);
 	isRefreshing = $state(false);
 	period = $state<'today' | 'yesterday' | 'week' | 'month'>('today');
@@ -47,6 +50,7 @@ export class HomeViewModel {
 		this.overview = loadingState();
 		this.activity = loadingState();
 		this.retrievalHealth = loadingState();
+		this.mirrorJobs = loadingState();
 
 		await Promise.all([
 			this.loadStats(),
@@ -58,6 +62,7 @@ export class HomeViewModel {
 			this.loadOverview(),
 			this.loadActivity(),
 			this.loadRetrievalHealth(),
+			this.loadMirrorJobs(),
 			this.checkHealth()
 		]);
 
@@ -157,6 +162,14 @@ export class HomeViewModel {
 			this.retrievalHealth = loadedState(value);
 		} catch (error) {
 			this.retrievalHealth = failedState(friendlyLoadError(error));
+		}
+	}
+
+	private async loadMirrorJobs(): Promise<void> {
+		try {
+			this.mirrorJobs = loadedState(await listMirroredJobs(session.api));
+		} catch (error) {
+			this.mirrorJobs = failedState(friendlyLoadError(error));
 		}
 	}
 
