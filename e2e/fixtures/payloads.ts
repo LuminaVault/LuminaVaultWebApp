@@ -607,6 +607,20 @@ export const skills = {
 			dailyRunCount: 1,
 			dailyRunCap: 4,
 			bodyExcerpt: 'Reads the last 24h of captures and writes a brief.'
+		},
+		// Mirrored from the user's own Hermes: `source: "hermes"`, id `hermes-<name>`,
+		// runs there and not here (`/run` answers 400 `hermes_skill_runs_on_hermes`).
+		{
+			id: 'hermes-kb-compile',
+			source: 'hermes',
+			name: 'kb-compile',
+			title: 'kb-compile',
+			descriptionText: 'Compiles raw notes into the wiki on your Hermes.',
+			capability: 'medium',
+			enabled: true,
+			dailyRunCount: 0,
+			dailyRunCap: 0,
+			bodyExcerpt: 'Runs on Hermes.'
 		}
 	]
 };
@@ -961,6 +975,75 @@ export const hermesConfig = {
 	baseUrl: 'https://hermes.luminavault.test',
 	hasAuthHeader: true,
 	verifiedAt: EARLIER
+};
+
+/**
+ * `GET /v1/hermes/mirror/status` for a BYO Hermes whose dashboard takes the
+ * token — the healthy card. Specs derive the oauth_only variant from it.
+ */
+export const hermesMirrorStatus = {
+	transport: 'remote',
+	lastSyncAt: EARLIER,
+	lastStatus: 'ok',
+	skillsCount: 4,
+	jobsCount: 2,
+	vaultFilesCount: 120,
+	vaultPath: '/home/hermes/knowledge',
+	vaultState: 'detected',
+	sessionsImported: 12,
+	dashboard: {
+		reachable: true,
+		authMode: 'bearer',
+		skillsWrite: true,
+		cron: true,
+		fs: true,
+		sessions: true,
+		version: '0.9.3',
+		kbVaultPath: '/home/hermes/knowledge'
+	}
+};
+
+export const hermesMirrorStatusOauthOnly = {
+	...hermesMirrorStatus,
+	lastStatus: 'partial',
+	lastError: 'jobs: hermes_dashboard_auth_mode_unsupported',
+	dashboard: {
+		...hermesMirrorStatus.dashboard,
+		authMode: 'oauth_only',
+		skillsWrite: false,
+		cron: false,
+		fs: false,
+		sessions: false
+	}
+};
+
+/** `POST /v1/hermes/mirror/sync` — one more skill than before, so a spec can see the refresh. */
+export const hermesMirrorStatusAfterSync = {
+	...hermesMirrorStatus,
+	lastSyncAt: NOW,
+	skillsCount: 5
+};
+
+/** `GET /v1/hermes/mirror/jobs` — the live answer that feeds the /home Crons card. */
+export const hermesMirrorJobs = {
+	source: 'live',
+	jobs: [
+		{
+			hermesJobID: 'hj-1',
+			name: 'Nightly compile',
+			schedule: '0 3 * * *',
+			prompt: 'Compile the knowledge base.',
+			paused: false,
+			lastRunAt: EARLIER,
+			nextRunAt: NOW
+		},
+		{
+			hermesJobID: 'hj-2',
+			name: 'Weekly review',
+			schedule: '0 9 * * 1',
+			paused: true
+		}
+	]
 };
 
 export const hermesGateways = {

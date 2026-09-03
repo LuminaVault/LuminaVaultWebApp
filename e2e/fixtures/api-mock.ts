@@ -182,6 +182,16 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/me/connections': json(p.connectionsSummary),
 	'GET /v1/me/connections/events': json(p.connectionEvents),
 	'GET /v1/settings/hermes': json(p.hermesConfig),
+	/* Hermes mirror: the settings card, the /home Crons card and the /skills group */
+	'GET /v1/hermes/mirror/status': json(p.hermesMirrorStatus),
+	'POST /v1/hermes/mirror/sync': json(p.hermesMirrorStatusAfterSync),
+	'GET /v1/hermes/mirror/jobs': json(p.hermesMirrorJobs),
+	'PUT /v1/hermes/mirror/skills/:name': ({ params }) => ({
+		name: params.name,
+		description: 'Toggled from the web.',
+		enabled: false,
+		source: 'custom'
+	}),
 	'GET /v1/me/hermes-gateways': json(p.hermesGateways),
 	'GET /v1/me/agent-connections': json(p.agentConnections),
 	'GET /v1/me/agent-connections/preview': json(p.agentConnectionPreview),
