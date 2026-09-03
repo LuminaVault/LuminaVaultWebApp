@@ -1482,6 +1482,177 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/hermes/mirror/status': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Mirror status for the tenant's Hermes (counts, last sync, vault state, dashboard probe). */
+		get: operations['hermesMirrorStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/sync': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Sync skills, cron jobs and vault detection from the tenant's Hermes.
+		 * @description Each scope runs independently; failures are recorded on the status
+		 *     (`lastStatus` `partial` / `failed`, `lastError`) rather than thrown.
+		 *     An empty or absent `scope` syncs everything.
+		 */
+		post: operations['hermesMirrorSync'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/skills': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Skills mirrored from the tenant's Hermes (last sync). */
+		get: operations['hermesMirrorSkillsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/skills/{name}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/** Enable or disable a skill on the tenant's Hermes (dashboard `/api/skills/toggle`). */
+		put: operations['hermesMirrorSkillToggle'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/jobs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Cron jobs on the tenant's Hermes — live when reachable, else the last snapshot. */
+		get: operations['hermesMirrorJobsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/jobs/install-compile': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Install the nightly `luminavault-nightly-compile` kb-compile job on the tenant's Hermes (idempotent by name). */
+		post: operations['hermesMirrorInstallCompileJob'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/vault/import': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Import the KB vault on the tenant's Hermes into LuminaVault (markdown only, resumable).
+		 * @description Detects the vault (`.kb/manifest.json`, or `raw/` + `wiki/`, under the
+		 *     dashboard working directory; `kb-config.json` pointer) unless
+		 *     `vaultPath` is given. Caps: 5000 files, 2 MiB each, 200 files per call
+		 *     — `truncated: true` means call again (or let the refresh worker
+		 *     continue) from `cursor`. Paths containing `..` are rejected.
+		 */
+		post: operations['hermesMirrorVaultImport'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/vault/create': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Create the KB skeleton (`raw/`, `wiki/`, `.kb/`) on the tenant's Hermes and install the kb-* skills. */
+		post: operations['hermesMirrorVaultCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/vault/import-sessions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Import past Hermes sessions as markdown transcripts and compile them into memory.
+		 * @description Newest-first; empty sessions are skipped; each transcript lands under
+		 *     the "Hermes Sessions" space as `sessions/<date>-<id>.md`. Caps 2000
+		 *     sessions / 1 MiB each / 100 per call — `truncated: true` means call
+		 *     again from `cursor`. A high-water mark keeps later runs incremental.
+		 */
+		post: operations['hermesMirrorImportSessions'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/improvement': {
 		parameters: {
 			query?: never;
@@ -5902,8 +6073,11 @@ export interface components {
 		ImprovementSkillPinRequest: {
 			pinned: boolean;
 		};
-		/** @enum {string} */
-		SkillSource: 'builtin' | 'vault';
+		/**
+		 * @description `hermes` = mirrored from the tenant's own Hermes (id `hermes-<name>`); runs on Hermes, `/run` answers 400 `hermes_skill_runs_on_hermes`.
+		 * @enum {string}
+		 */
+		SkillSource: 'builtin' | 'vault' | 'hermes';
 		/** @enum {string} */
 		SkillRunStatus: 'pending' | 'running' | 'success' | 'error';
 		/** @enum {string} */
@@ -6949,6 +7123,7 @@ export interface components {
 			/** Format: int64 */
 			ingestionMaxSourceBytes?: number;
 			ingestionRemoteSourceURL?: boolean;
+			dashboard?: components['schemas']['HermesDashboardCapabilitiesDTO'];
 		};
 		HermesCapabilitiesResponse: {
 			capabilities: components['schemas']['HermesCapabilities'];
@@ -6971,6 +7146,114 @@ export interface components {
 		HermesConfigTestResponse: {
 			/** Format: date-time */
 			verifiedAt: string;
+		};
+		/**
+		 * @description `bearer` = dashboard accepts the static token (loopback bind behind your own proxy/tunnel); `oauth_only` = dashboard is behind the OAuth/password gate and cannot be driven by LuminaVault; `unauthorized` = token rejected; `unreachable` = no answer.
+		 * @enum {string}
+		 */
+		HermesDashboardAuthMode: 'bearer' | 'oauth_only' | 'unauthorized' | 'unreachable';
+		HermesDashboardCapabilitiesDTO: {
+			reachable: boolean;
+			authMode: components['schemas']['HermesDashboardAuthMode'];
+			skillsWrite: boolean;
+			cron: boolean;
+			fs: boolean;
+			sessions: boolean;
+			version?: string;
+			kbVaultPath?: string;
+		};
+		/** @enum {string} */
+		HermesMirrorSyncScope: 'skills' | 'jobs' | 'vault';
+		HermesMirrorSyncRequest: {
+			scope?: components['schemas']['HermesMirrorSyncScope'][];
+		};
+		/** @enum {string} */
+		HermesMirrorSyncStatus: 'never' | 'ok' | 'partial' | 'failed';
+		/** @enum {string} */
+		HermesMirrorVaultState: 'absent' | 'detected' | 'created' | 'imported';
+		/** @enum {string} */
+		HermesMirrorTransportKind: 'managed' | 'remote' | 'none';
+		HermesMirrorStatusDTO: {
+			transport: components['schemas']['HermesMirrorTransportKind'];
+			/** Format: date-time */
+			lastSyncAt?: string;
+			lastStatus: components['schemas']['HermesMirrorSyncStatus'];
+			lastError?: string;
+			skillsCount: number;
+			jobsCount: number;
+			vaultFilesCount: number;
+			vaultPath?: string;
+			vaultState: components['schemas']['HermesMirrorVaultState'];
+			sessionsImported: number;
+			compileJobID?: string;
+			dashboard?: components['schemas']['HermesDashboardCapabilitiesDTO'];
+		};
+		/** @enum {string} */
+		HermesMirroredSkillSource: 'builtin' | 'hub' | 'custom';
+		HermesMirroredSkillDTO: {
+			name: string;
+			description: string;
+			enabled: boolean;
+			source: components['schemas']['HermesMirroredSkillSource'];
+			/** Format: date-time */
+			updatedAt?: string;
+		};
+		HermesMirroredSkillsResponse: {
+			skills: components['schemas']['HermesMirroredSkillDTO'][];
+		};
+		HermesMirroredSkillToggleRequest: {
+			enabled: boolean;
+		};
+		HermesMirroredJobDTO: {
+			hermesJobID: string;
+			name?: string;
+			schedule?: string;
+			prompt?: string;
+			paused: boolean;
+			/** Format: date-time */
+			lastRunAt?: string;
+			/** Format: date-time */
+			nextRunAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+		};
+		/** @enum {string} */
+		HermesMirroredJobsSource: 'live' | 'snapshot';
+		HermesMirroredJobsResponse: {
+			source: components['schemas']['HermesMirroredJobsSource'];
+			jobs: components['schemas']['HermesMirroredJobDTO'][];
+		};
+		HermesVaultImportRequest: {
+			/** @description Absolute path on the Hermes host; overrides detection. */
+			vaultPath?: string;
+		};
+		HermesVaultImportResultDTO: {
+			vaultPath: string;
+			scanned: number;
+			imported: number;
+			skipped: number;
+			failed: number;
+			truncated: boolean;
+			cursor?: string;
+		};
+		HermesVaultCreateResultDTO: {
+			vaultPath: string;
+			alreadyExisted: boolean;
+			createdDirectories: string[];
+			installedSkills: string[];
+		};
+		HermesSessionsImportResultDTO: {
+			sessionsImported: number;
+			sessionsSkipped: number;
+			filesWritten: number;
+			truncated: boolean;
+			cursor?: string;
+			compileTriggered: boolean;
+		};
+		HermesCompileJobInstallResultDTO: {
+			jobID: string;
+			schedule: string;
+			created: boolean;
 		};
 		/**
 		 * @description Wire identifier for an external LLM provider the user can attach
@@ -11561,6 +11844,277 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['HermesCapabilitiesResponse'];
+				};
+			};
+		};
+	};
+	hermesMirrorStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Current mirror state; `dashboard` carries the cached dashboard probe when a dashboard URL is linked. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirrorStatusDTO'];
+				};
+			};
+		};
+	};
+	hermesMirrorSync: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['HermesMirrorSyncRequest'];
+			};
+		};
+		responses: {
+			/** @description Refreshed status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirrorStatusDTO'];
+				};
+			};
+		};
+	};
+	hermesMirrorSkillsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Mirrored skills. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirroredSkillsResponse'];
+				};
+			};
+		};
+	};
+	hermesMirrorSkillToggle: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				name: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesMirroredSkillToggleRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated skill. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirroredSkillDTO'];
+				};
+			};
+			/** @description Skill not in the mirror (`hermes_skill_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/**
+			 * @description Hermes refused or was unreachable. `message` is a stable code:
+			 *     `hermes_dashboard_auth_mode_unsupported` (dashboard behind the OAuth gate —
+			 *     bind it to loopback behind your own TLS proxy or tunnel),
+			 *     `hermes_dashboard_unauthorized`, `hermes_dashboard_unreachable`,
+			 *     `hermes_mirror_upstream_error`.
+			 */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesMirrorJobsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Jobs with `source` = `live` or `snapshot`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirroredJobsResponse'];
+				};
+			};
+		};
+	};
+	hermesMirrorInstallCompileJob: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Job id and schedule; `created` is false when it already existed. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesCompileJobInstallResultDTO'];
+				};
+			};
+			/** @description Hermes refused or was unreachable (stable code in `message`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesMirrorVaultImport: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['HermesVaultImportRequest'];
+			};
+		};
+		responses: {
+			/** @description Import counts for this run. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesVaultImportResultDTO'];
+				};
+			};
+			/** @description `hermes_mirror_invalid_path` or `hermes_vault_path_not_found`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No vault detected (`hermes_vault_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description An import for this tenant is already running (`hermes_mirror_busy`). */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesMirrorVaultCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Created (or already existing) vault; `installedSkills` lists skills added this call. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesVaultCreateResultDTO'];
+				};
+			};
+			/** @description Hermes refused or was unreachable (stable code in `message`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesMirrorImportSessions: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Sessions imported this run and whether a compile was triggered. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesSessionsImportResultDTO'];
+				};
+			};
+			/** @description An import for this tenant is already running (`hermes_mirror_busy`). */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Hermes refused or was unreachable (stable code in `message`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
 				};
 			};
 		};
