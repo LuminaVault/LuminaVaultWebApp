@@ -70,7 +70,10 @@ export function validatePassword(password: string): string | null {
 	return null;
 }
 
-export function validatePasswordConfirmation(password: string, confirmation: string): string | null {
+export function validatePasswordConfirmation(
+	password: string,
+	confirmation: string
+): string | null {
 	if (confirmation.length === 0) return 'Repeat your password.';
 	if (password !== confirmation) return 'The passwords do not match.';
 	return null;

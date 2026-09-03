@@ -36,7 +36,16 @@ describe('validateUsername', () => {
 	});
 
 	it('rejects the reserved names the server rejects', () => {
-		for (const name of ['admin', 'root', 'hermes', 'system', 'support', 'api', 'www', 'luminavault']) {
+		for (const name of [
+			'admin',
+			'root',
+			'hermes',
+			'system',
+			'support',
+			'api',
+			'www',
+			'luminavault'
+		]) {
 			expect(validateUsername(name)).toMatch(/reserved/);
 		}
 		expect(validateUsername('Admin')).toMatch(/reserved/);
