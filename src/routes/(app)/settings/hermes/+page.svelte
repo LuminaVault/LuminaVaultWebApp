@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import MirrorStatusCard from '$lib/components/hermes/MirrorStatusCard.svelte';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -89,6 +90,8 @@
 				</Button>
 			</div>
 		</SettingsSection>
+
+		<MirrorStatusCard />
 	{:else if vm.viewState.kind === 'editing'}
 		<SettingsSection title="Hermes connection">
 			<div class="flex flex-col gap-3">
