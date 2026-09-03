@@ -16,6 +16,9 @@
  * M-04): `web_register_started`, `web_register_completed`,
  * `web_login_completed`, `web_vault_created`, `web_first_capture`,
  * `web_chat_first_answer`, plus `$pageview` on every client navigation.
+ * The Hermes mirror actions add `web_mirror_sync`, `web_mirror_vault_import`,
+ * `web_mirror_vault_create`, `web_mirror_sessions_import` and
+ * `web_mirror_compile_installed`, each fired once the server confirmed.
  */
 
 import { browser } from '$app/environment';
@@ -34,7 +37,12 @@ export type TelemetryEvent =
 	| 'web_login_completed'
 	| 'web_vault_created'
 	| 'web_first_capture'
-	| 'web_chat_first_answer';
+	| 'web_chat_first_answer'
+	| 'web_mirror_sync'
+	| 'web_mirror_vault_import'
+	| 'web_mirror_vault_create'
+	| 'web_mirror_sessions_import'
+	| 'web_mirror_compile_installed';
 
 export type TelemetryProperties = Record<string, string | number | boolean | null | undefined>;
 
