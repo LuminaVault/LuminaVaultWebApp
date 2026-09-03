@@ -2,10 +2,12 @@
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
+	import { Switch } from '$lib/components/ui/switch';
 	import MetricTile from '$lib/components/parity/MetricTile.svelte';
 	import PageHeader from '$lib/components/parity/PageHeader.svelte';
 	import SectionPanel from '$lib/components/parity/SectionPanel.svelte';
 	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import { describeHermesMirrorError, setMirroredSkillEnabled } from '$lib/api/hermes-mirror';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import { formatDateTime } from '$lib/parity/format';
 	import type { Skill, SkillListResponse } from '$lib/parity/types';
@@ -19,10 +21,17 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 	let resources = $state<ImprovementResource[]>([]);
+	/** Name of the Hermes skill whose toggle is in flight, so it cannot be flipped twice. */
+	let toggling = $state<string | null>(null);
 
 	const enabled = $derived(skills.filter((skill) => skill.enabled).length);
 	const builtin = $derived(skills.filter((skill) => skill.source === 'builtin').length);
 	const vaultAuthored = $derived(skills.filter((skill) => skill.source === 'vault').length);
+	// `GET /v1/skills` appends the skills mirrored from the user's own Hermes
+	// with `source: "hermes"`. They run on Hermes, so they get their own group
+	// and a toggle instead of run controls.
+	const ownSkills = $derived(skills.filter((skill) => skill.source !== 'hermes'));
+	const hermesSkills = $derived(skills.filter((skill) => skill.source === 'hermes'));
 	const selectedResource = $derived(
 		resources.find((resource) => resource.kind === 'skill' && resource.name === selected?.name)
 	);
@@ -62,10 +71,51 @@
 		}
 	}
 
+	async function setHermesSkillEnabled(skill: Skill, value: boolean) {
+		if (toggling) return;
+		toggling = skill.name;
+		try {
+			const updated = await setMirroredSkillEnabled(session.api, skill.name, value);
+			skills = skills.map((item) =>
+				item.id === skill.id ? { ...item, enabled: updated.enabled } : item
+			);
+			if (selected?.id === skill.id) selected = { ...skill, enabled: updated.enabled };
+			toast.success(
+				updated.enabled
+					? `${skill.title} enabled on your Hermes.`
+					: `${skill.title} disabled on your Hermes.`
+			);
+		} catch (err) {
+			toast.error(describeHermesMirrorError(err, `Could not update ${skill.title}.`));
+		} finally {
+			toggling = null;
+		}
+	}
+
 	onMount(() => {
 		void load();
 	});
 </script>
+
+{#snippet skillRow(skill: Skill)}
+	<button
+		type="button"
+		class="hover:bg-muted/40 flex w-full flex-col gap-2 px-3 py-3 text-left {selected?.id ===
+		skill.id
+			? 'bg-primary/10 text-primary'
+			: ''}"
+		aria-current={selected?.id === skill.id ? 'true' : undefined}
+		onclick={() => (selected = skill)}
+	>
+		<div class="flex justify-between gap-2">
+			<p class="font-medium">{skill.title}</p>
+			<Badge variant={skill.enabled ? 'secondary' : 'outline'}
+				>{skill.enabled ? 'Enabled' : 'Off'}</Badge
+			>
+		</div>
+		<p class="text-muted-foreground line-clamp-2 text-sm">{skill.descriptionText}</p>
+	</button>
+{/snippet}
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
 	<PageHeader
@@ -100,24 +150,37 @@
 
 		<div class="grid gap-4 lg:grid-cols-[minmax(18rem,28rem)_1fr]">
 			<div class="border-border/70 bg-card/30 max-h-[42rem] overflow-auto rounded-lg border">
-				{#each skills as skill (skill.id)}
-					<button
-						type="button"
-						class="hover:bg-muted/40 flex w-full flex-col gap-2 border-b border-border/40 px-3 py-3 text-left {selected?.id ===
-						skill.id
-							? 'bg-primary/10 text-primary'
-							: ''}"
-						onclick={() => (selected = skill)}
-					>
-						<div class="flex justify-between gap-2">
-							<p class="font-medium">{skill.title}</p>
-							<Badge variant={skill.enabled ? 'secondary' : 'outline'}
-								>{skill.enabled ? 'Enabled' : 'Off'}</Badge
-							>
-						</div>
-						<p class="text-muted-foreground line-clamp-2 text-sm">{skill.descriptionText}</p>
-					</button>
-				{/each}
+				<ul class="divide-border/40 divide-y" aria-label="LuminaVault skills">
+					{#each ownSkills as skill (skill.id)}
+						<li>{@render skillRow(skill)}</li>
+					{/each}
+				</ul>
+
+				{#if hermesSkills.length > 0}
+					<section aria-labelledby="hermes-skills-heading" data-testid="hermes-skills-section">
+						<h2
+							id="hermes-skills-heading"
+							class="lv-kicker border-border/40 bg-muted/20 border-y px-3 py-2"
+						>
+							From your Hermes ({hermesSkills.length})
+						</h2>
+						<ul class="divide-border/40 divide-y">
+							{#each hermesSkills as skill (skill.id)}
+								<li class="flex items-stretch">
+									<div class="min-w-0 flex-1">{@render skillRow(skill)}</div>
+									<div class="flex items-center pr-3">
+										<Switch
+											checked={skill.enabled}
+											disabled={toggling !== null}
+											aria-label={`${skill.title} enabled on Hermes`}
+											onCheckedChange={(value) => void setHermesSkillEnabled(skill, value)}
+										/>
+									</div>
+								</li>
+							{/each}
+						</ul>
+					</section>
+				{/if}
 			</div>
 
 			<div class="rounded-lg border border-border/70 bg-card/40 p-4">
@@ -129,21 +192,44 @@
 									<h2 class="text-lg font-semibold">{selected.title}</h2>
 									<p class="text-muted-foreground text-xs">{selected.name}</p>
 								</div>
-								<Badge variant="outline" class="capitalize">{selected.capability}</Badge>
+								<div class="flex flex-wrap gap-2">
+									{#if selected.source === 'hermes'}
+										<Badge variant="secondary">Runs on your Hermes</Badge>
+									{/if}
+									<Badge variant="outline" class="capitalize">{selected.capability}</Badge>
+								</div>
 							</div>
 							<p class="text-muted-foreground mt-3 text-sm leading-relaxed">
 								{selected.descriptionText}
 							</p>
 						</div>
 
-						<div class="grid gap-3 sm:grid-cols-3">
-							<MetricTile
-								label="Daily runs"
-								value={`${selected.dailyRunCount}/${selected.dailyRunCap}`}
-							/>
-							<MetricTile label="Last status" value={selected.lastStatus ?? 'None'} />
-							<MetricTile label="Last run" value={formatDateTime(selected.lastRunAt)} />
-						</div>
+						{#if selected.source === 'hermes'}
+							<SectionPanel title="On your Hermes">
+								<label class="flex items-center justify-between gap-4 text-sm">
+									<span
+										><span class="block font-medium">Enabled</span><span
+											class="text-muted-foreground text-xs"
+											>Runs and schedules stay on Hermes; LuminaVault only mirrors the switch.</span
+										></span
+									>
+									<Switch
+										checked={selected.enabled}
+										disabled={toggling !== null}
+										onCheckedChange={(value) => void setHermesSkillEnabled(selected!, value)}
+									/>
+								</label>
+							</SectionPanel>
+						{:else}
+							<div class="grid gap-3 sm:grid-cols-3">
+								<MetricTile
+									label="Daily runs"
+									value={`${selected.dailyRunCount}/${selected.dailyRunCap}`}
+								/>
+								<MetricTile label="Last status" value={selected.lastStatus ?? 'None'} />
+								<MetricTile label="Last run" value={formatDateTime(selected.lastRunAt)} />
+							</div>
+						{/if}
 
 						{#if selectedResource}
 							<SectionPanel title="Curator protection">
