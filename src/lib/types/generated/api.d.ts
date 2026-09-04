@@ -1051,7 +1051,17 @@ export interface paths {
 			path?: never;
 			cookie?: never;
 		};
-		/** Today-tab skill outputs feed (HER-177). Empty until skill dispatch lands (HER-169). */
+		/**
+		 * Today-tab skill outputs feed (HER-177) — local skill runs and collected Hermes job runs, newest first.
+		 * @description Unions `skill_run_log` runs that produced markdown with the
+		 *     `hermes_job_runs` collected from the tenant's Hermes (Phase 2), newest
+		 *     first. Hermes runs are mirrored into `skill_run_log` for the skill
+		 *     surfaces; the feed reads them from the job-runs side instead, which
+		 *     also carries `vaultFilePath`. A failed run with no markdown falls back
+		 *     to its error text. `since` and `before` are both exclusive; page
+		 *     backwards by passing the previous response's `nextCursor` as `before`
+		 *     (present only when the page was full).
+		 */
 		get: operations['skillOutputs'];
 		put?: never;
 		post?: never;
@@ -1482,6 +1492,39 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/hermes/cron/config': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Link the tenant's own Hermes dashboard (URL + token) for BYO cron.
+		 * @description Stores the BYO Hermes **dashboard** endpoint and its static bearer
+		 *     token, then immediately lists the tenant's cron jobs through it — so
+		 *     the response doubles as a probe of the credentials just saved.
+		 *
+		 *     `dashboardToken` is write-only: it is sealed with `SecretBox` into the
+		 *     `cron_dashboard` columns and never returned by any read endpoint. To
+		 *     change it, send the pair again.
+		 *
+		 *     The dashboard only honours a static bearer when it is **bound to
+		 *     loopback behind the operator's own TLS proxy or tunnel**. A
+		 *     non-loopback bind falls back to an OAuth/password gate that has no
+		 *     bearer path, and this route answers
+		 *     `502 hermes_dashboard_auth_mode_unsupported` — the credentials are
+		 *     saved, but nothing can be driven through them until the bind changes.
+		 */
+		put: operations['hermesCronConfigPut'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/hermes/mirror/status': {
 		parameters: {
 			query?: never;
@@ -1565,6 +1608,125 @@ export interface paths {
 		/** Cron jobs on the tenant's Hermes — live when reachable, else the last snapshot. */
 		get: operations['hermesMirrorJobsList'];
 		put?: never;
+		/**
+		 * Create a cron job on the tenant's Hermes.
+		 * @description The full Hermes `CronJobCreate` body. `schedule` accepts a cron
+		 *     expression, an interval (`every 2h`) or a one-shot time; `deliver`
+		 *     follows Hermes' grammar (`origin`, `local`, `all`,
+		 *     `platform[:chat_id[:thread]]`, comma-separated). The job is created on
+		 *     Hermes first and mirrored from the response, so a rejected create
+		 *     leaves the mirror untouched.
+		 */
+		post: operations['hermesMirrorJobCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/jobs/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Partially update a mirrored cron job on the tenant's Hermes.
+		 * @description Only the fields present in the body are sent to Hermes as `updates`;
+		 *     an empty body is refused (`hermes_job_update_empty`) rather than sent
+		 *     on as a no-op write. `enabled: false` pauses without clearing the
+		 *     schedule — prefer the `pause` / `resume` routes for that.
+		 */
+		put: operations['hermesMirrorJobUpdate'];
+		post?: never;
+		/**
+		 * Delete a cron job on the tenant's Hermes.
+		 * @description Deletes upstream first, then drops the mirrored row. Runs already
+		 *     collected into `hermes_job_runs` are kept — the outputs are in the
+		 *     vault and on the Today feed, and deleting a schedule is not a request
+		 *     to forget what it produced.
+		 */
+		delete: operations['hermesMirrorJobDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/jobs/{id}/pause': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Pause a mirrored cron job on the tenant's Hermes. */
+		post: operations['hermesMirrorJobPause'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/jobs/{id}/resume': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Resume a paused cron job on the tenant's Hermes. */
+		post: operations['hermesMirrorJobResume'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/jobs/{id}/trigger': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Run a mirrored cron job on Hermes' next scheduler tick.
+		 * @description Returns as soon as Hermes has scheduled the run; it does not wait for
+		 *     output. The run is collected the usual way — poll
+		 *     `/v1/hermes/mirror/jobs/{id}/runs`, or let the refresh worker collect it.
+		 */
+		post: operations['hermesMirrorJobTrigger'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/jobs/{id}/runs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Runs LuminaVault has collected for this job, newest first.
+		 * @description Reads stored `hermes_job_runs` rows only, so it answers while the
+		 *     tenant's Hermes is offline. `vaultFilePath` is the file the run's
+		 *     output was filed as; `collectedAt` is when the collector last pulled
+		 *     this job. Use `POST /v1/hermes/mirror/jobs/{id}/collect` to refresh
+		 *     before reading.
+		 */
+		get: operations['hermesMirrorJobRuns'];
+		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
@@ -1583,6 +1745,34 @@ export interface paths {
 		put?: never;
 		/** Install the nightly `luminavault-nightly-compile` kb-compile job on the tenant's Hermes (idempotent by name). */
 		post: operations['hermesMirrorInstallCompileJob'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/jobs/{id}/collect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Pull this job's finished runs from the tenant's Hermes now.
+		 * @description Idempotent — runs already stored (matched on Hermes' own run key) are
+		 *     skipped, so calling this repeatedly costs one listing and no output
+		 *     reads. Each new run's non-empty output is written to the vault as
+		 *     `raw/jobs/<job-slug>/<yyyy-MM-dd-HHmm>.md` (provenance `hermes-job`)
+		 *     and logged as a `hermes` skill run so it appears on the Today feed.
+		 *     Caps: 50 runs per job per call, 256 KiB of stored output per run —
+		 *     `truncated: true` means the listing filled the cap. Runs still in
+		 *     flight are left for a later call. The background refresh worker runs
+		 *     the same pass every tick; this route only shortens the wait.
+		 */
+		post: operations['hermesMirrorCollectJobRuns'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -1647,6 +1837,189 @@ export interface paths {
 		 *     again from `cursor`. A high-water mark keeps later runs incremental.
 		 */
 		post: operations['hermesMirrorImportSessions'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/webhook': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** The tenant's inbound push credential (without the secret). */
+		get: operations['hermesMirrorWebhookGet'];
+		put?: never;
+		/**
+		 * Mint (or replace) the inbound push credential for the tenant's Hermes.
+		 * @description Returns the signing `secret` exactly once — LuminaVault seals it and
+		 *     never hands it back. Store it, and the `path`, on the tenant's Hermes.
+		 *
+		 *     Requires that Hermes to report `admin_config_rw`: without it the user
+		 *     cannot save the URL and secret on their own side, so a credential
+		 *     would be a dead end. Tenants on the managed Hermes always qualify;
+		 *     anything else degrades to `hermes_admin_config_rw_required` and keeps
+		 *     polling, which is the source of truth either way.
+		 */
+		post: operations['hermesMirrorWebhookRotate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/mirror/webhook/{token}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Push endpoint for the tenant's Hermes — collect this job now.
+		 * @description Unauthenticated by construction: the sender is the user's own Hermes
+		 *     and holds no LuminaVault session, so the token in the path plus
+		 *     `X-Webhook-Signature-V2` — `hex(HMAC-SHA256(secret, "<timestamp>.<body>"))`
+		 *     over the raw body, with `X-Webhook-Timestamp` in unix seconds and a
+		 *     300 s window — is the whole gate. An unknown token, a bad signature
+		 *     and a stale or missing timestamp all answer the same 401 so a sender
+		 *     cannot probe for live tokens.
+		 *
+		 *     This only shortens the wait: the push runs the same idempotent
+		 *     collect the background worker runs, keyed on Hermes' own run key, so
+		 *     a webhook that never arrives, arrives late or arrives twice changes
+		 *     latency and nothing else. A collect that could not run answers 200
+		 *     with zero counts rather than an error, because a 5xx would invite a
+		 *     retry loop over work the poller will do anyway.
+		 */
+		post: operations['hermesMirrorWebhookPush'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/runs': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List the tenant's Hermes runs, newest first. */
+		get: operations['hermesRunList'];
+		put?: never;
+		/**
+		 * Start an agent run on the tenant's Hermes.
+		 * @description Proxies `POST /v1/runs` on the tenant's Hermes gateway and persists
+		 *     the run — LuminaVault owns run history because the gateway keeps runs
+		 *     in memory for 300 s only. Returns as soon as Hermes has accepted the
+		 *     run; a server-side watcher then follows its SSE feed, persists every
+		 *     event, and pushes an `approval` notification when a tool call needs a
+		 *     decision. `501 hermes_runs_unsupported` when the tenant's Hermes does
+		 *     not report both `approval_events` and `run_events_sse`.
+		 */
+		post: operations['hermesRunStart'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/runs/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		/** Read one run, including any pending approval. */
+		get: operations['hermesRunGet'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/runs/{id}/events': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		/**
+		 * Server-sent events for one run — persisted replay, then live.
+		 * @description `text/event-stream`. Every record is `event: hermes.run.event` with a
+		 *     JSON `HermesRunEvent` on the `data:` line; `: keepalive` comments hold
+		 *     the connection open while a run is thinking. Persisted events with
+		 *     `seq > after` are replayed first, so a client reconnecting with the
+		 *     `lastSeq` it already holds loses nothing and sees nothing twice. The
+		 *     stream closes once the run is terminal and fully drained.
+		 */
+		get: operations['hermesRunEvents'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/runs/{id}/approval': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Answer the tool-call approval a run is waiting on.
+		 * @description Forwards the choice to `POST /v1/runs/{hermesRunID}/approval` and
+		 *     clears the pending approval. `409 hermes_approval_not_pending` when
+		 *     nothing is waiting (including when the approval was already answered
+		 *     on another surface).
+		 */
+		post: operations['hermesRunApprove'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/runs/{id}/stop': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Stop a running agent run.
+		 * @description Hermes answers `stopping`; the terminal `run.cancelled` arrives on the
+		 *     watcher, so the returned run may still read `running`. When Hermes has
+		 *     already forgotten the run, LuminaVault marks it `stopped` itself.
+		 */
+		post: operations['hermesRunStop'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -7147,6 +7520,32 @@ export interface components {
 			/** Format: date-time */
 			verifiedAt: string;
 		};
+		HermesCronConfigRequest: {
+			/**
+			 * Format: uri
+			 * @description Base URL of the Hermes **dashboard** (not the `api_server` on 8642). Validated by `SSRFGuard` before it is stored.
+			 */
+			dashboardUrl: string;
+			/** @description Static bearer the dashboard accepts. Write-only — sealed at rest and never returned by any read endpoint. */
+			dashboardToken: string;
+		};
+		HermesCronJob: {
+			id: string;
+			name?: string;
+			schedule?: string;
+			deliver?: string;
+			lastRun?: string;
+			status?: string;
+			mode?: string;
+		};
+		HermesCronListResponse: {
+			/**
+			 * @description Where the jobs came from — a managed container or the linked dashboard.
+			 * @enum {string}
+			 */
+			source: 'managed' | 'byo';
+			jobs: components['schemas']['HermesCronJob'][];
+		};
 		/**
 		 * @description `bearer` = dashboard accepts the static token (loopback bind behind your own proxy/tunnel); `oauth_only` = dashboard is behind the OAuth/password gate and cannot be driven by LuminaVault; `unauthorized` = token rejected; `unreachable` = no answer.
 		 * @enum {string}
@@ -7254,6 +7653,217 @@ export interface components {
 			jobID: string;
 			schedule: string;
 			created: boolean;
+		};
+		/**
+		 * @description Lifecycle as LuminaVault tracks it. Hermes' own `cancelled` maps to `stopped`; `lost` is LuminaVault-only — the run watcher could not re-attach after a restart because Hermes had already expired the run from its 300 s in-memory store.
+		 * @enum {string}
+		 */
+		HermesRunStatus:
+			| 'queued'
+			| 'running'
+			| 'waiting_for_approval'
+			| 'completed'
+			| 'failed'
+			| 'stopped'
+			| 'lost';
+		/**
+		 * @description `once` allows this one command, `session` allows it for the rest of the run's session, `always` allows it permanently on that Hermes.
+		 * @enum {string}
+		 */
+		HermesApprovalChoice: 'once' | 'session' | 'always' | 'deny';
+		/** @description The tool call Hermes is waiting on. `command` is redacted upstream by Hermes. */
+		HermesRunPendingApproval: {
+			command?: string | null;
+			choices: components['schemas']['HermesApprovalChoice'][];
+			/** Format: date-time */
+			requestedAt: string;
+			/** @description Any other fields from the `approval.request` event (tool name, risk hints). */
+			extra?: {
+				[key: string]: unknown;
+			} | null;
+		};
+		HermesRun: {
+			/**
+			 * Format: uuid
+			 * @description LuminaVault row id — the id used in every `/v1/hermes/runs/{id}` path.
+			 */
+			id: string;
+			/** @description Hermes-side `run_id`, for cross-referencing Hermes logs. */
+			hermesRunID: string;
+			status: components['schemas']['HermesRunStatus'];
+			prompt: string;
+			sessionID?: string | null;
+			model?: string | null;
+			/** Format: uuid */
+			conversationID?: string | null;
+			/** Format: date-time */
+			startedAt: string;
+			/** Format: date-time */
+			finishedAt?: string | null;
+			/** @description Name of the last Hermes event seen (`tool.started`, `approval.request`, …). */
+			lastEvent?: string | null;
+			/** @description Highest persisted event `seq`; pass as `?after=` to resume the events feed. */
+			lastSeq: number;
+			pendingApproval?: components['schemas']['HermesRunPendingApproval'] | null;
+			summary?: string | null;
+			error?: string | null;
+		};
+		/** @description One persisted Hermes event. `payload` is the event object exactly as Hermes sent it. Delivered as the `data:` line of the run SSE feed under the SSE event name `hermes.run.event`. */
+		HermesRunEvent: {
+			/** Format: uuid */
+			runID: string;
+			/** @description Monotonic per run */
+			seq: number;
+			/** @description `run.started`, `message.delta`, `tool.started`, `tool.completed`, `approval.request`, `approval.responded`, `run.completed`, `run.failed`, `run.cancelled`, `error`, or a `watcher.*` event synthesised by LuminaVault for a terminal state Hermes never sent. */
+			event: string;
+			/** @description Raw Hermes event object. */
+			payload: unknown;
+			/** Format: date-time */
+			at: string;
+		};
+		HermesRunListResponse: {
+			runs: components['schemas']['HermesRun'][];
+		};
+		HermesRunStartRequest: {
+			prompt: string;
+			/** @description Hermes session to continue; a fresh one is created when absent. */
+			sessionID?: string | null;
+			model?: string | null;
+			/**
+			 * Format: uuid
+			 * @description When set, a system message linking to the run is appended to that conversation.
+			 */
+			conversationID?: string | null;
+		};
+		HermesRunApprovalRequest: {
+			choice: components['schemas']['HermesApprovalChoice'];
+		};
+		/**
+		 * @description Hermes' own `CronJobCreate` body. Absent fields are left out of the
+		 *     upstream request so Hermes applies its own defaults.
+		 */
+		HermesJobCreateRequest: {
+			name: string;
+			/** @description Cron expression, interval (`every 2h`) or one-shot time. */
+			schedule: string;
+			prompt?: string;
+			/** @description `origin`, `local`, `all`, or `platform[:chat_id[:thread]]`; comma-separated. */
+			deliver?: string;
+			skills?: string[];
+			model?: string;
+			provider?: string;
+			baseURL?: string;
+			script?: string;
+			contextFrom?: string[];
+			enabledToolsets?: string[];
+			workdir?: string;
+			noAgent?: boolean;
+		};
+		/**
+		 * @description Partial update — only present fields are sent to Hermes. An empty
+		 *     body is refused (`hermes_job_update_empty`).
+		 */
+		HermesJobUpdateRequest: {
+			name?: string;
+			schedule?: string;
+			prompt?: string;
+			deliver?: string;
+			skills?: string[];
+			model?: string;
+			provider?: string;
+			baseURL?: string;
+			script?: string;
+			contextFrom?: string[];
+			enabledToolsets?: string[];
+			workdir?: string;
+			noAgent?: boolean;
+			/** @description `false` pauses without clearing the schedule. */
+			enabled?: boolean;
+		};
+		/** @enum {string} */
+		HermesJobRunStatus: 'running' | 'ok' | 'error';
+		HermesJobRunTokensDTO: {
+			input?: number;
+			output?: number;
+		};
+		HermesJobRunDTO: {
+			/** Format: uuid */
+			id: string;
+			hermesJobID: string;
+			/** @description Hermes' own identity for the run; unique per tenant and the collector's idempotency key. */
+			runKey: string;
+			status: components['schemas']['HermesJobRunStatus'];
+			/** Format: date-time */
+			startedAt: string;
+			/** Format: date-time */
+			finishedAt?: string;
+			/** @description Markdown the run produced, truncated at 256 KiB. The vault file holds the same body. */
+			output?: string;
+			error?: string;
+			tokens?: components['schemas']['HermesJobRunTokensDTO'];
+			/** @description `raw/jobs/<job-slug>/<yyyy-MM-dd-HHmm>.md` when the output was filed. */
+			vaultFilePath?: string;
+			/** Format: uuid */
+			skillRunLogID?: string;
+			/** Format: date-time */
+			collectedAt?: string;
+		};
+		HermesJobRunsResponse: {
+			hermesJobID: string;
+			runs: components['schemas']['HermesJobRunDTO'][];
+			/**
+			 * Format: date-time
+			 * @description When the collector last pulled runs for this job.
+			 */
+			collectedAt?: string;
+		};
+		HermesMirrorWebhookDTO: {
+			/** @description Route to POST to, e.g. `/v1/hermes/mirror/webhook/<token>`. */
+			path: string;
+			token: string;
+			/** @description Returned only by the rotate route, once. LuminaVault seals it and never returns it again. */
+			secret?: string;
+			/** @description Header carrying `hex(HMAC-SHA256(secret, "<timestamp>.<body>"))`. */
+			signatureHeader: string;
+			/** @description Header carrying the unix-seconds timestamp bound into the signature. */
+			timestampHeader: string;
+			/** @description How long a signed request stays valid. */
+			replayWindowSeconds: number;
+			/** Format: date-time */
+			rotatedAt?: string;
+		};
+		/**
+		 * @description Body the tenant's Hermes posts when a cron job finishes. Only
+		 *     `job_id` is acted on today — it names the job to collect now.
+		 */
+		HermesJobWebhookPayload: {
+			job_id: string;
+			run_key?: string;
+			status?: components['schemas']['HermesJobRunStatus'];
+			output?: string;
+			error?: string;
+			/** Format: date-time */
+			started_at?: string;
+			/** Format: date-time */
+			finished_at?: string;
+		};
+		HermesJobCollectResultDTO: {
+			hermesJobID: string;
+			/** @description Runs Hermes listed for this job, bounded by the per-call cap of 50. */
+			fetched: number;
+			/** @description New `hermes_job_runs` rows written by this call. */
+			inserted: number;
+			/** @description Runs already collected (same run key) or still in flight. */
+			skipped: number;
+			/** @description Vault files written under `raw/jobs/<job-slug>/`. */
+			filesWritten: number;
+			/** @description The listing filled the per-call cap; the job is busier than one pass. */
+			truncated: boolean;
+			/**
+			 * Format: date-time
+			 * @description Start time of the newest finished run collected so far.
+			 */
+			highWaterMark?: string;
 		};
 		/**
 		 * @description Wire identifier for an external LLM provider the user can attach
@@ -11257,7 +11867,10 @@ export interface operations {
 	skillOutputs: {
 		parameters: {
 			query?: {
+				/** @description Exclusive lower bound — return only outputs newer than this. */
 				since?: string;
+				/** @description Exclusive upper bound — the previous page's `nextCursor`. */
+				before?: string;
 				limit?: number;
 			};
 			header?: never;
@@ -11848,6 +12461,80 @@ export interface operations {
 			};
 		};
 	};
+	hermesCronConfigPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesCronConfigRequest'];
+			};
+		};
+		responses: {
+			/**
+			 * @description Credentials stored and accepted. Body is the now-listable jobs,
+			 *     with `source` = `managed` when a managed container exists for the
+			 *     tenant (it wins over BYO) or `byo` otherwise.
+			 */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesCronListResponse'];
+				};
+			};
+			/** @description Body missing or not decodable as `HermesCronConfigRequest`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/**
+			 * @description `dashboardUrl` failed `SSRFGuard.validate` (bad URL, disallowed
+			 *     scheme, missing host, loopback / private / link-local / unresolvable
+			 *     address). The guard's rejection is not translated here, so it
+			 *     surfaces as an untyped 500 rather than the
+			 *     `invalid_base_url:<reason>` 400 that `PUT /v1/settings/hermes`
+			 *     returns.
+			 */
+			500: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/**
+			 * @description Saved, but the follow-up list against the dashboard failed.
+			 *     `message` is a stable code:
+			 *     `hermes_dashboard_auth_mode_unsupported` (dashboard behind its
+			 *     OAuth/password gate — bind it to loopback behind your own TLS proxy
+			 *     or tunnel), `byo_cron_http_401` (token rejected),
+			 *     `byo_cron_http_<status>` (any other upstream status),
+			 *     `hermes_dashboard_unreachable`, `hermes_mirror_invalid_response`,
+			 *     `hermes_mirror_body_too_large`, `hermes_mirror_unsupported`.
+			 */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
 	hermesMirrorStatus: {
 		parameters: {
 			query?: never;
@@ -11980,6 +12667,256 @@ export interface operations {
 			};
 		};
 	};
+	hermesMirrorJobCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesJobCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description The job as Hermes stores it. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirroredJobDTO'];
+				};
+			};
+			/** @description `hermes_job_name_required` or `hermes_job_schedule_required`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Hermes refused or was unreachable (stable code in `message`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesMirrorJobUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesJobUpdateRequest'];
+			};
+		};
+		responses: {
+			/** @description The job as Hermes stores it afterwards. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirroredJobDTO'];
+				};
+			};
+			/** @description `hermes_mirror_invalid_path` or `hermes_job_update_empty`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description The job is not mirrored for this tenant (`hermes_job_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Hermes refused or was unreachable (stable code in `message`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesMirrorJobDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `hermes_mirror_invalid_path`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description The job is not mirrored for this tenant (`hermes_job_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Hermes refused or was unreachable (stable code in `message`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesMirrorJobPause: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The job with `paused: true`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirroredJobDTO'];
+				};
+			};
+			/** @description The job is not mirrored for this tenant (`hermes_job_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesMirrorJobResume: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The job with `paused: false`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirroredJobDTO'];
+				};
+			};
+			/** @description The job is not mirrored for this tenant (`hermes_job_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesMirrorJobTrigger: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The job as Hermes stores it afterwards. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirroredJobDTO'];
+				};
+			};
+			/** @description The job is not mirrored for this tenant (`hermes_job_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesMirrorJobRuns: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Collected runs, newest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesJobRunsResponse'];
+				};
+			};
+			/** @description `hermes_mirror_invalid_path`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
 	hermesMirrorInstallCompileJob: {
 		parameters: {
 			query?: never;
@@ -11997,6 +12934,58 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['HermesCompileJobInstallResultDTO'];
 				};
+			};
+			/** @description Hermes refused or was unreachable (stable code in `message`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesMirrorCollectJobRuns: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Counts for this pass and the job's new high-water mark. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesJobCollectResultDTO'];
+				};
+			};
+			/** @description `hermes_job_id_required` or `hermes_mirror_invalid_path`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description The job is not mirrored for this tenant (`hermes_job_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Another mirror operation is running for this tenant (`hermes_mirror_busy`). */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 			/** @description Hermes refused or was unreachable (stable code in `message`). */
 			502: {
@@ -12116,6 +13105,315 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
+			};
+		};
+	};
+	hermesMirrorWebhookGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Path, token and signing envelope. `secret` is never returned here. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirrorWebhookDTO'];
+				};
+			};
+			/** @description No webhook has been minted for this tenant (`hermes_webhook_not_configured`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesMirrorWebhookRotate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The new credential, including the one-time `secret`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesMirrorWebhookDTO'];
+				};
+			};
+			/** @description The tenant's Hermes does not report `admin_config_rw` (`hermes_admin_config_rw_required`). */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesMirrorWebhookPush: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				token: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesJobWebhookPayload'];
+			};
+		};
+		responses: {
+			/** @description Counts for the collect this push triggered; zeroes when it was deferred to the poller. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesJobCollectResultDTO'];
+				};
+			};
+			/** @description `hermes_webhook_invalid_payload` or `hermes_mirror_invalid_path`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unknown token, bad signature, or a stale/missing timestamp (`hermes_webhook_unauthorized`). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesRunList: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Persisted runs. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesRunListResponse'];
+				};
+			};
+		};
+	};
+	hermesRunStart: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesRunStartRequest'];
+			};
+		};
+		responses: {
+			/** @description Run accepted by Hermes and persisted. */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesRun'];
+				};
+			};
+			/** @description Empty prompt (`prompt_required`). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Chat entitlement required. */
+			402: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Referenced conversation not found (`conversation_not_found`). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Rate limited, or too many concurrent runs (`hermes_runs_limit`). */
+			429: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description This Hermes has no runs API (`hermes_runs_unsupported`). */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Hermes gateway error (`hermes_runs_upstream_error`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesRunGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The run. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesRun'];
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	hermesRunEvents: {
+		parameters: {
+			query?: {
+				/** @description Resume cursor — the highest `seq` the client already has. */
+				after?: number;
+			};
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description SSE stream of run events. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': string;
+				};
+			};
+			404: components['responses']['NotFound'];
+		};
+	};
+	hermesRunApprove: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['HermesRunApprovalRequest'];
+			};
+		};
+		responses: {
+			/** @description Choice accepted; the run resumes. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesRun'];
+				};
+			};
+			404: components['responses']['NotFound'];
+			/** @description No approval pending (`hermes_approval_not_pending`). */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Hermes expired the run (`hermes_run_expired`). */
+			410: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Hermes gateway error (`hermes_runs_upstream_error`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesRunStop: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Stop requested (or the run was already terminal). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesRun'];
+				};
+			};
+			404: components['responses']['NotFound'];
+			/** @description Hermes gateway error (`hermes_runs_upstream_error`). */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};

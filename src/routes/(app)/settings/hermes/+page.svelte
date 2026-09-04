@@ -1,14 +1,19 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import DashboardLinkCard from '$lib/components/hermes/DashboardLinkCard.svelte';
 	import MirrorStatusCard from '$lib/components/hermes/MirrorStatusCard.svelte';
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { formatRelativeTime } from '$lib/dashboard/format';
 	import { createHermesConfigViewModel } from '$lib/settings/hermes-config.svelte';
+	import { createHermesMirrorViewModel } from '$lib/settings/hermes-mirror.svelte';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createHermesConfigViewModel();
+	// Owned here rather than inside the card so linking a dashboard can refresh
+	// the mirror beneath it — the two are one flow on this page.
+	const mirror = createHermesMirrorViewModel();
 
 	onMount(() => {
 		void vm.load();
@@ -91,7 +96,9 @@
 			</div>
 		</SettingsSection>
 
-		<MirrorStatusCard />
+		<DashboardLinkCard onLinked={() => void mirror.load()} />
+
+		<MirrorStatusCard vm={mirror} />
 	{:else if vm.viewState.kind === 'editing'}
 		<SettingsSection title="Hermes connection">
 			<div class="flex flex-col gap-3">

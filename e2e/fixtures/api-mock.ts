@@ -182,6 +182,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/me/connections': json(p.connectionsSummary),
 	'GET /v1/me/connections/events': json(p.connectionEvents),
 	'GET /v1/settings/hermes': json(p.hermesConfig),
+	/* Linking a BYO Hermes dashboard — the credential entry above the mirror card */
+	'PUT /v1/me/hermes/cron/config': json(p.hermesCronConfigAccepted),
 	/* Hermes mirror: the settings card, the /home Crons card and the /skills group */
 	'GET /v1/hermes/mirror/status': json(p.hermesMirrorStatus),
 	'POST /v1/hermes/mirror/sync': json(p.hermesMirrorStatusAfterSync),

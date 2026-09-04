@@ -1046,6 +1046,27 @@ export const hermesMirrorJobs = {
 	]
 };
 
+/**
+ * `PUT /v1/me/hermes/cron/config` — the 200 the server sends after it seals the
+ * dashboard credentials *and* successfully lists cron jobs through them. That
+ * list is the probe: getting this back is what proves the bearer was honoured.
+ */
+export const hermesCronConfigAccepted = {
+	source: 'byo',
+	jobs: [
+		{
+			id: 'hj-1',
+			name: 'Nightly compile',
+			schedule: '0 3 * * *',
+			deliver: 'origin',
+			lastRun: EARLIER,
+			status: 'ok',
+			mode: 'prompt'
+		},
+		{ id: 'hj-2', name: 'Weekly review', schedule: '0 9 * * 1', status: 'paused' }
+	]
+};
+
 export const hermesGateways = {
 	items: [
 		{

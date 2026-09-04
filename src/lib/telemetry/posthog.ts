@@ -18,7 +18,10 @@
  * `web_chat_first_answer`, plus `$pageview` on every client navigation.
  * The Hermes mirror actions add `web_mirror_sync`, `web_mirror_vault_import`,
  * `web_mirror_vault_create`, `web_mirror_sessions_import` and
- * `web_mirror_compile_installed`, each fired once the server confirmed.
+ * `web_mirror_compile_installed`, each fired once the server confirmed, and
+ * `web_hermes_dashboard_linked` when a BYO dashboard is linked — that one
+ * carries the probe outcome (`mode`, `ok`) and deliberately nothing else: the
+ * dashboard URL and token never reach telemetry.
  */
 
 import { browser } from '$app/environment';
@@ -42,7 +45,10 @@ export type TelemetryEvent =
 	| 'web_mirror_vault_import'
 	| 'web_mirror_vault_create'
 	| 'web_mirror_sessions_import'
-	| 'web_mirror_compile_installed';
+	| 'web_mirror_compile_installed'
+	// Linking a BYO Hermes dashboard. Carries the probe outcome only — never
+	// the URL, the host or any part of the token.
+	| 'web_hermes_dashboard_linked';
 
 export type TelemetryProperties = Record<string, string | number | boolean | null | undefined>;
 
