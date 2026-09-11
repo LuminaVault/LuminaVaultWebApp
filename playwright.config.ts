@@ -28,7 +28,17 @@ export default defineConfig({
 	use: {
 		baseURL: BASE_URL,
 		trace: 'retain-on-failure',
-		screenshot: 'only-on-failure'
+		screenshot: 'only-on-failure',
+		// SvelteKit auto-registers the service worker, so left at Playwright's
+		// default ('allow') every page here would acquire a controlling worker
+		// mid-test. Requests made *inside* a service worker are invisible to
+		// page.route() — which is how e2e/fixtures/api-mock.ts intercepts
+		// everything and asserts `unmatched` is empty at the end of every test.
+		// This suite doesn't test the service worker; block it so a run here
+		// succeeds or fails for reasons about the code under test, not about
+		// whether a worker raced the mock. Do not remove this to "test the real
+		// thing" — that belongs in a dedicated service-worker spec, not here.
+		serviceWorkers: 'block'
 	},
 
 	fullyParallel: true,
