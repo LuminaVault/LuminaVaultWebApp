@@ -56,6 +56,9 @@ export function createAccountViewModel() {
 				});
 				// The account is gone; the tokens are worthless. Clear locally
 				// rather than calling /logout against a user that no longer exists.
+				// (Known gap, deferred: if the 204 itself is lost after the server
+				// has already deleted the account, this line never runs and the
+				// user stays signed in against an account that no longer exists.)
 				session.clearLocalSession();
 				await goto(resolve('/'));
 			} catch (cause) {
