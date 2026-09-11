@@ -93,64 +93,74 @@
 		let disposed = false;
 
 		const start = async () => {
-			// Dynamic imports keep three.js out of the SSR/Workers bundle and reuse
-			// the chunk already code-split for /brain.
-			const THREE = await import('three');
-			// The component can unmount while this import is in flight.
-			if (disposed || !container) return;
-			const ForceGraph3D = (await import('3d-force-graph')).default;
-			if (disposed || !container) return;
+			try {
+				// Dynamic imports keep three.js out of the SSR/Workers bundle and
+				// reuse the chunk already code-split for /brain.
+				const THREE = await import('three');
+				// The component can unmount while this import is in flight.
+				if (disposed || !container) return;
+				const ForceGraph3D = (await import('3d-force-graph')).default;
+				if (disposed || !container) return;
 
-			const palette = brainPalette();
-			const sample = [...nodes].sort((a, b) => b.activity - a.activity).slice(0, maxNodes);
-			const renderNodes = sample.map((node) => ({
-				...node,
-				fx: node.x * POSITION_SCALE,
-				fy: node.y * POSITION_SCALE,
-				fz: node.z * POSITION_SCALE
-			}));
-			const renderLinks = links ?? nearestNeighborLinks(sample);
+				const palette = brainPalette();
+				const sample = [...nodes].sort((a, b) => b.activity - a.activity).slice(0, maxNodes);
+				const renderNodes = sample.map((node) => ({
+					...node,
+					fx: node.x * POSITION_SCALE,
+					fy: node.y * POSITION_SCALE,
+					fz: node.z * POSITION_SCALE
+				}));
+				const renderLinks = links ?? nearestNeighborLinks(sample);
 
-			const sphere = new THREE.SphereGeometry(1, 10, 10);
-			const asNode = (o: unknown) => o as MiniGraphNode;
+				const sphere = new THREE.SphereGeometry(1, 10, 10);
+				const asNode = (o: unknown) => o as MiniGraphNode;
 
-			// No bloom pass here on purpose — the preview must stay cheap.
-			const g = new ForceGraph3D(container, { controlType: 'orbit' })
-				.width(container.clientWidth || height)
-				.height(height)
-				.backgroundColor('rgba(0,0,0,0)')
-				.showNavInfo(false)
-				.enableNodeDrag(false)
-				.enablePointerInteraction(interactive)
-				.cooldownTicks(0)
-				.nodeLabel((n) => (interactive ? (asNode(n).label ?? '') : ''))
-				.nodeThreeObject((n) => {
-					const node = asNode(n);
-					const mesh = new THREE.Mesh(
-						sphere,
-						new THREE.MeshBasicMaterial({
-							color: activityColor(node.activity, palette),
-							transparent: true,
-							opacity: 0.95
-						})
-					);
-					mesh.scale.setScalar(2.2 + node.activity * 2.8);
-					return mesh;
-				})
-				.linkColor(() => `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.3)`)
-				.linkOpacity(0.35)
-				.linkWidth(0.4)
-				.graphData({ nodes: renderNodes, links: renderLinks });
+				// No bloom pass here on purpose — the preview must stay cheap.
+				const g = new ForceGraph3D(container, { controlType: 'orbit' })
+					.width(container.clientWidth || height)
+					.height(height)
+					.backgroundColor('rgba(0,0,0,0)')
+					.showNavInfo(false)
+					.enableNodeDrag(false)
+					.enablePointerInteraction(interactive)
+					.cooldownTicks(0)
+					.nodeLabel((n) => (interactive ? (asNode(n).label ?? '') : ''))
+					.nodeThreeObject((n) => {
+						const node = asNode(n);
+						const mesh = new THREE.Mesh(
+							sphere,
+							new THREE.MeshBasicMaterial({
+								color: activityColor(node.activity, palette),
+								transparent: true,
+								opacity: 0.95
+							})
+						);
+						mesh.scale.setScalar(2.2 + node.activity * 2.8);
+						return mesh;
+					})
+					.linkColor(() => `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.3)`)
+					.linkOpacity(0.35)
+					.linkWidth(0.4)
+					.graphData({ nodes: renderNodes, links: renderLinks });
 
-			g.cameraPosition({ x: 0, y: 0, z: POSITION_SCALE * 3.2 });
+				g.cameraPosition({ x: 0, y: 0, z: POSITION_SCALE * 3.2 });
 
-			// Gentle idle auto-rotate. When non-interactive the wrapper blocks all
-			// pointer events, so the controls never leave their idle state.
-			const controls = g.controls() as { autoRotate: boolean; autoRotateSpeed: number };
-			controls.autoRotateSpeed = 0.6;
-			controls.autoRotate = true;
+				// Gentle idle auto-rotate. When non-interactive the wrapper blocks all
+				// pointer events, so the controls never leave their idle state.
+				const controls = g.controls() as { autoRotate: boolean; autoRotateSpeed: number };
+				controls.autoRotateSpeed = 0.6;
+				controls.autoRotate = true;
 
-			graph = g as unknown as { _destructor?: () => void };
+				graph = g as unknown as { _destructor?: () => void };
+			} catch (error) {
+				// A dropped chunk request (flaky network, blocked asset) would
+				// otherwise be a silent unhandled rejection, leaving an empty
+				// container on screen. Every other failure path here already
+				// falls back to the static sphere, so this one should too.
+				if (disposed) return;
+				console.error('Failed to load the 3D preview', error);
+				fallback = true;
+			}
 		};
 
 		// Even on a device that wants it, nothing loads until the graph is on
