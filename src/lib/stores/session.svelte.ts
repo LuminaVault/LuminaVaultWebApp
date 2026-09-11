@@ -30,7 +30,8 @@ export const REFRESH_STORAGE_KEY = 'lv_refresh_token';
 /**
  * The same key under `sessionStorage`, read once so a user who is mid-session
  * on the previous build is not signed out by this change shipping.
- * Remove this and `migrateLegacyRefreshToken` once the deploy is a few weeks old.
+ * Remove this, and the migration branch in `readPersistedRefreshToken`, once
+ * the deploy is a few weeks old.
  */
 export const MIGRATION_SOURCE_KEY = REFRESH_STORAGE_KEY;
 
@@ -176,7 +177,13 @@ class SessionStore {
 		setTelemetryUser(this.userId);
 		telemetry.identify(this.userId);
 
-		if (browser) {
+		// Guarded, not unconditional: `handlePairingSuccess` can route an
+		// empty-string refresh token through here (`poll.refreshToken ?? ''`,
+		// and the field is optional on `PairingPollResponse`). Persisting a
+		// falsy token would clear a good one that is already stored — a new
+		// unexpected sign-out, which is the bug this whole change exists to
+		// remove. Explicit clearing still goes through `clearLocalSession`.
+		if (browser && this.refreshToken) {
 			persistRefreshToken(this.refreshToken);
 		}
 	}

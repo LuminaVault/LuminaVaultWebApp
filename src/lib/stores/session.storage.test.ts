@@ -19,7 +19,8 @@ import {
 	MIGRATION_SOURCE_KEY,
 	REFRESH_STORAGE_KEY,
 	persistRefreshToken,
-	readPersistedRefreshToken
+	readPersistedRefreshToken,
+	session
 } from './session.svelte';
 
 class MemoryStorage implements Storage {
@@ -47,6 +48,8 @@ class MemoryStorage implements Storage {
 beforeEach(() => {
 	vi.stubGlobal('localStorage', new MemoryStorage());
 	vi.stubGlobal('sessionStorage', new MemoryStorage());
+	session.clearLocalSession();
+	session.resetApiClient();
 });
 
 describe('refresh token persistence', () => {
@@ -80,5 +83,36 @@ describe('refresh token persistence', () => {
 
 	it('returns null when nothing is stored', () => {
 		expect(readPersistedRefreshToken()).toBeNull();
+	});
+});
+
+describe('a falsy refresh token from an auth response must not erase a stored one', () => {
+	// Regression: `handlePairingSuccess` passes `refreshToken: poll.refreshToken ?? ''`
+	// (`PairingPollResponse.refreshToken` is optional), so an approved pairing
+	// whose payload omits a refresh token reaches `handleAuthSuccess` with
+	// `this.refreshToken === ''`. Persisting that unconditionally would clear
+	// whatever good token this browser already had — a new unexpected
+	// sign-out, which is the bug this whole change exists to remove.
+	it('leaves the stored refresh token alone when a pairing payload omits one', () => {
+		localStorage.setItem(REFRESH_STORAGE_KEY, 'already-stored');
+
+		session.handlePairingSuccess({
+			approved: true,
+			accessToken: 'new-access-token',
+			userId: 'user-1',
+			vaultInitialized: true
+			// refreshToken deliberately omitted
+		});
+
+		expect(localStorage.getItem(REFRESH_STORAGE_KEY)).toBe('already-stored');
+	});
+
+	it('clearLocalSession still clears the stored token via an explicit null', () => {
+		localStorage.setItem(REFRESH_STORAGE_KEY, 'already-stored');
+		session.refreshToken = 'already-stored';
+
+		session.clearLocalSession();
+
+		expect(localStorage.getItem(REFRESH_STORAGE_KEY)).toBeNull();
 	});
 });
