@@ -65,12 +65,26 @@
 		return result;
 	}
 
+	/**
+	 * Whether this device wants a 403 KB gz WebGL scene for a 200px decoration.
+	 *
+	 * Reduced motion was the only gate, so every visit to /home paid for
+	 * three.js + 3d-force-graph before the page was interactive (audit W-06).
+	 * A coarse pointer is the tell for a phone, where the preview is smallest
+	 * and the download most expensive, and Save-Data is an explicit ask.
+	 */
+	function wantsHeavyScene(): boolean {
+		if (typeof window.matchMedia !== 'function') return false;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+		if (window.matchMedia('(pointer: coarse)').matches) return false;
+		const connection = (navigator as { connection?: { saveData?: boolean } }).connection;
+		if (connection?.saveData) return false;
+		return true;
+	}
+
 	onMount(() => {
 		if (!browser) return;
-		const reduce =
-			typeof window.matchMedia === 'function' &&
-			window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (reduce || nodes.length === 0 || !container) {
+		if (!wantsHeavyScene() || nodes.length === 0 || !container) {
 			fallback = true;
 			return;
 		}
@@ -78,10 +92,12 @@
 		let graph: { _destructor?: () => void } | null = null;
 		let disposed = false;
 
-		(async () => {
+		const start = async () => {
 			// Dynamic imports keep three.js out of the SSR/Workers bundle and reuse
 			// the chunk already code-split for /brain.
 			const THREE = await import('three');
+			// The component can unmount while this import is in flight.
+			if (disposed || !container) return;
 			const ForceGraph3D = (await import('3d-force-graph')).default;
 			if (disposed || !container) return;
 
@@ -135,10 +151,25 @@
 			controls.autoRotate = true;
 
 			graph = g as unknown as { _destructor?: () => void };
-		})();
+		};
+
+		// Even on a device that wants it, nothing loads until the graph is on
+		// screen: the hero can sit below the fold on a short viewport, and a
+		// user who never scrolls to it should never pay for it.
+		const target = container;
+		const observer = new IntersectionObserver(
+			(entries) => {
+				if (!entries.some((entry) => entry.isIntersecting)) return;
+				observer.disconnect();
+				void start();
+			},
+			{ rootMargin: '200px' }
+		);
+		observer.observe(target);
 
 		return () => {
 			disposed = true;
+			observer.disconnect();
 			graph?._destructor?.();
 		};
 	});
