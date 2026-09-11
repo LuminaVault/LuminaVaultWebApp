@@ -11,6 +11,7 @@
 		validateEmail
 	} from '$lib/auth/forms';
 	import { session } from '$lib/stores/session.svelte';
+	import { hasCompletedFunnel } from '$lib/onboarding/funnel';
 	import { postAuthPath } from '$lib/types/auth';
 
 	// Reachable signed in (straight after registering) or signed out (from a
@@ -25,7 +26,9 @@
 	let verified = $state(false);
 
 	const continuePath = $derived(
-		session.isAuthenticated ? postAuthPath(session.vaultInitialized) : '/login'
+		session.isAuthenticated
+			? postAuthPath(session.vaultInitialized, hasCompletedFunnel())
+			: '/login'
 	);
 
 	async function submit(event: SubmitEvent) {

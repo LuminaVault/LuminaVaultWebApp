@@ -2,6 +2,7 @@ import { goto } from '$app/navigation';
 import type { PathnameWithSearchOrHash } from '$app/types';
 import { resolveRoute } from '$lib/navigation/resolve-route';
 import { session } from '$lib/stores/session.svelte';
+import { hasCompletedFunnel } from '$lib/onboarding/funnel';
 import { postAuthPath } from '$lib/types/auth';
 
 let bootstrapPromise: Promise<void> | null = null;
@@ -22,7 +23,7 @@ export function ensureSessionBootstrapped(): Promise<void> {
  * protocol-relative URL that resolves to another origin, so it is rejected too.
  */
 export async function redirectAfterAuth(redirectTo?: string | null): Promise<void> {
-	const fallback = postAuthPath(session.vaultInitialized);
+	const fallback = postAuthPath(session.vaultInitialized, hasCompletedFunnel());
 	const isInternal = Boolean(
 		redirectTo && redirectTo.startsWith('/') && !redirectTo.startsWith('//')
 	);
