@@ -67,7 +67,15 @@ A static file cannot read an env var, so a staging deploy advertises production'
 - **The bun/npm lockfile consolidation.** The plan had Task 10 delete `package-lock.json` and rewrite `package.json` scripts to `bun run`. bun is not installed on this machine, so neither direction could be verified locally — and I would not ship an unverified package-manager switch into the workflow that is already your launch blocker. Both lockfiles remain; audit finding W-09 is unchanged from today.
 - **Removing `sanitize-html` from `package.json`.** Removing a dependency changes `package.json` so `bun.lock` no longer matches, and CI runs `bun install --frozen-lockfile`. I can't regenerate `bun.lock` without bun, so the entry stays. It costs nothing at runtime — once nothing imports it, rollup drops it from the client bundle, which is where the weight was. Prune it when you're somewhere with bun.
 
-**4. `src/lib/brand/legal.ts` still contains `{{LEGAL_ENTITY}}`.**
+**4. The `sanitize-html` → DOMPurify swap was deferred, and deliberately so.**
+
+The plan's Task 9 swaps the chat sanitizer to DOMPurify (which is already a dependency, imported nowhere) and drops ~66 KB gz from the chunk that rides chat, brain, today and vault.
+
+I did not run it. DOMPurify needs a real DOM, so its tests can only live in the vitest `client` project — which cannot launch Chromium on this machine — and the swap also breaks the existing node-mode markdown tests, which call `renderChatMarkdown` finalized. That combination means changing your **XSS sanitization boundary** with nothing executable verifying it, immediately before a merge. The size win is real but secondary: that chunk is on authenticated pages, not the landing or `/home` path this branch already cut by 84%.
+
+The full task text — code, tests, and the `DOMPurify.isSupported` guard that stops it degrading into a silent passthrough when there is no DOM — is written out in `docs/superpowers/plans/2026-09-11-web-usability-slices.md` under "Task 9". Run it once Chromium works again. Note that removing `sanitize-html` from `package.json` is still blocked by the lockfile problem described above.
+
+**5. `src/lib/brand/legal.ts` still contains `{{LEGAL_ENTITY}}`.**
 
 Untouched, as agreed — it needs your registered entity name. The privacy and terms pages ship with that literal string until you fill it in.
 
