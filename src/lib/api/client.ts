@@ -98,6 +98,27 @@ export class ApiClient {
 		}
 	}
 
+	/**
+	 * For endpoints that answer with bytes rather than JSON — today only
+	 * `GET /v1/vault/export`, which streams a ZIP. Shares `send`, so it gets
+	 * the same bearer header, 401→refresh retry and error mapping.
+	 */
+	async requestBlob(path: string, options: RequestOptions = {}): Promise<Blob> {
+		try {
+			return await this.requestBlobOnce(path, options);
+		} catch (error) {
+			if (
+				isAPIError(error) &&
+				error.kind === 'unauthorized' &&
+				this.shouldRetryAfterRefresh(options)
+			) {
+				await this.performRefreshOrSignOut();
+				return await this.requestBlobOnce(path, options);
+			}
+			throw error;
+		}
+	}
+
 	async requestStream(path: string, options: StreamRequestOptions = {}): Promise<void> {
 		let didRefresh = false;
 
@@ -154,6 +175,11 @@ export class ApiClient {
 	private async requestTextOnce(path: string, options: RequestOptions): Promise<string> {
 		const response = await this.send(path, options);
 		return response.text();
+	}
+
+	private async requestBlobOnce(path: string, options: RequestOptions): Promise<Blob> {
+		const response = await this.send(path, options);
+		return response.blob();
 	}
 
 	private async requestStreamOnce(path: string, options: StreamRequestOptions): Promise<void> {
