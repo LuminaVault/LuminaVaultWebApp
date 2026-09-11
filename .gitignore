@@ -31,3 +31,8 @@ project.inlang/cache/
 storybook-static
 # SQLite
 *.db
+
+# Agent worktrees. Each is its own git checkout — tracking one here commits a
+# gitlink to a repo nobody else can resolve. Ignored in LuminaVaultServer and
+# LuminaVaultClient for the same reason; this repo was simply missing the rule.
+.claude/worktrees/
