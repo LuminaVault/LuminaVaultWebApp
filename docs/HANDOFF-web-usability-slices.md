@@ -82,7 +82,22 @@ Verified here:
 
 **Not verified — re-run these:**
 
-- **The Playwright e2e suite** and **the vitest `client` (browser) project.** Chromium could not launch on this machine for most of this session: `FATAL:mach_port_rendezvous_mac.cc`, caused by a load average above 30 from other concurrent work. It is a machine condition, not a code defect — both suites ran fine earlier in the same session. Run `npm run test:e2e` on a quiet machine, or let CI do it.
+- **The Playwright e2e suite** and **the vitest `client` (browser) project.** Chromium could not launch on this machine for most of this session:
+
+  ```
+  FATAL:base/apple/mach_port_rendezvous_mac.cc:159 Check failed: kr == KERN_SUCCESS.
+  bootstrap_check_in org.chromium.Chromium.MachPortRendezvousServer.<pid>: unknown error code (141)
+  ```
+
+  It is a machine condition, not a code defect — both suites ran fine earlier in the same session, on this same code. I first assumed system load (it peaked above 30), but it kept failing after the load fell back to single digits, so it is a stuck macOS bootstrap namespace rather than contention. **A reboot should clear it.** After you restart, run:
+
+  ```sh
+  npm run test:e2e                                    # Playwright
+  PUBLIC_API_BASE_URL=http://127.0.0.1:8080 \
+    npx vitest run --project client                   # browser-mode unit tests
+  ```
+
+  If they pass, the branch is fully verified. If something fails there, it is a genuine finding — this is the one area nobody has executed.
 
 **A real gap in the project's test setup, independent of this branch:** `npm run test:unit` **exits 0 even when the browser project fails to launch and runs nothing.** One run here reported "Test Files 32 passed (38)" and "225 passed" with six files never executed and a zero exit code. Any CI step running `bun run test:unit` will go green having never run them. Worth fixing on its own.
 
