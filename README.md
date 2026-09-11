@@ -12,6 +12,10 @@ Monorepo context: lives beside `LuminaVaultServer/`, `LuminaVaultClient/`, and `
 
 ## Local development
 
+CI and Cloudflare install from `bun.lock`; local development uses `npm` (see
+`package-lock.json`) — the two are not yet consolidated onto one package
+manager.
+
 ```bash
 npm install --legacy-peer-deps   # openapi-typescript peer dep vs TS 6
 cp .env.example .env
@@ -24,6 +28,7 @@ Useful commands:
 | ---------------------------- | ---------------------------------------------------------- |
 | `npm run check`              | Wrangler types + `svelte-check`                            |
 | `npm run test:unit -- --run` | Vitest (SSE parser, format helpers, etc.)                  |
+| `npm run test:e2e`           | Playwright e2e suite (also runs in CI)                     |
 | `npm run gen:api`            | Regenerate `src/lib/types/generated/api.d.ts` from OpenAPI |
 | `npm run build`              | Production build for Cloudflare Workers/Pages              |
 | `npm run preview`            | Preview production worker locally                          |
@@ -37,6 +42,7 @@ SvelteKit loads `.env` at dev/build time. **`PUBLIC_*` vars are baked into the c
 | Variable              | Scope           | Description                                                                                                                                                                                                         |
 | --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PUBLIC_API_BASE_URL` | Public (client) | Base URL of `LuminaVaultServer`, **no trailing slash**. Local: `http://127.0.0.1:8080`. Production: `https://api.luminavault.fyi` (or your VPS hostname). Used by `src/lib/api/client.ts` for all REST + SSE calls. |
+| `PUBLIC_SITE_URL`     | Public (client) | Canonical origin of this deployment, **no trailing slash**. Drives `<link rel="canonical">`, `og:image` and `/sitemap.xml`. Empty falls back to `https://app.luminavault.fyi`.                                      |
 
 ### Product analytics (PostHog, optional)
 

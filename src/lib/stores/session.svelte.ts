@@ -15,7 +15,88 @@ import {
 import type { AuthResponse } from '$lib/types/auth';
 import type { PairingPollResponse, PairingStartResponse } from '$lib/types/pairing';
 
-const REFRESH_STORAGE_KEY = 'lv_refresh_token';
+/**
+ * The refresh token's home. `localStorage`, not `sessionStorage`: the token is
+ * what turns a cold tab into a signed-in one, and a per-tab token meant every
+ * new tab and every browser restart dead-ended at /login (audit W-04).
+ *
+ * The exfiltration argument for `sessionStorage` does not survive contact with
+ * the threat model here — an injected script runs in the tab that already holds
+ * a live access token, so the CSP `connect-src` allowlist in `src/hooks.server.ts`
+ * is the control that matters, not the storage bucket.
+ */
+export const REFRESH_STORAGE_KEY = 'lv_refresh_token';
+
+/**
+ * The same key under `sessionStorage`, read once so a user who is mid-session
+ * on the previous build is not signed out by this change shipping.
+ * Remove this, and the migration branch in `readPersistedRefreshToken`, once
+ * the deploy is a few weeks old.
+ */
+export const MIGRATION_SOURCE_KEY = REFRESH_STORAGE_KEY;
+
+/** Reads the persisted refresh token, draining the pre-migration location. */
+export function readPersistedRefreshToken(): string | null {
+	if (!browser) return null;
+	try {
+		const current = localStorage.getItem(REFRESH_STORAGE_KEY);
+		if (current) return current;
+		const legacy = sessionStorage.getItem(MIGRATION_SOURCE_KEY);
+		if (!legacy) return null;
+		localStorage.setItem(REFRESH_STORAGE_KEY, legacy);
+		sessionStorage.removeItem(MIGRATION_SOURCE_KEY);
+		return legacy;
+	} catch {
+		// Private mode / blocked site data: behave like a signed-out visitor.
+		return null;
+	}
+}
+
+/** Writes the refresh token, or clears it from both stores when null. */
+export function persistRefreshToken(token: string | null): void {
+	if (!browser) return;
+	try {
+		if (token) {
+			localStorage.setItem(REFRESH_STORAGE_KEY, token);
+		} else {
+			localStorage.removeItem(REFRESH_STORAGE_KEY);
+		}
+		sessionStorage.removeItem(MIGRATION_SOURCE_KEY);
+	} catch {
+		// Nothing to do — the in-memory session still works for this tab.
+	}
+}
+
+/**
+ * Reads the persisted MFA challenge id. Same shape as
+ * `readPersistedRefreshToken`: a browser with site data blocked (private
+ * mode, a locked-down profile) throws on a plain `sessionStorage.getItem`
+ * call, and this constructs at module load, so an uncaught throw here used
+ * to take the whole app down to a white screen rather than degrade.
+ */
+export function readPersistedMfaChallengeId(): string | null {
+	if (!browser) return null;
+	try {
+		return sessionStorage.getItem(MFA_CHALLENGE_STORAGE_KEY);
+	} catch {
+		return null;
+	}
+}
+
+/** Writes the MFA challenge id, or clears it when null. Same tolerance as `persistRefreshToken`. */
+export function persistMfaChallengeId(challengeId: string | null): void {
+	if (!browser) return;
+	try {
+		if (challengeId) {
+			sessionStorage.setItem(MFA_CHALLENGE_STORAGE_KEY, challengeId);
+		} else {
+			sessionStorage.removeItem(MFA_CHALLENGE_STORAGE_KEY);
+		}
+	} catch {
+		// Nothing to do — the in-memory challenge id still works for this tab.
+	}
+}
+
 const sharedRefreshCoordinator = new TokenRefreshCoordinator();
 
 class SessionStore {
@@ -36,8 +117,8 @@ class SessionStore {
 
 	constructor() {
 		if (browser) {
-			this.refreshToken = sessionStorage.getItem(REFRESH_STORAGE_KEY);
-			this.mfaChallengeId = sessionStorage.getItem(MFA_CHALLENGE_STORAGE_KEY);
+			this.refreshToken = readPersistedRefreshToken();
+			this.mfaChallengeId = readPersistedMfaChallengeId();
 		}
 	}
 
@@ -87,8 +168,8 @@ class SessionStore {
 
 	hydrateFromStorage(): void {
 		if (!browser || this.isHydrated) return;
-		this.refreshToken = sessionStorage.getItem(REFRESH_STORAGE_KEY);
-		this.mfaChallengeId = sessionStorage.getItem(MFA_CHALLENGE_STORAGE_KEY);
+		this.refreshToken = readPersistedRefreshToken();
+		this.mfaChallengeId = readPersistedMfaChallengeId();
 		this.isHydrated = true;
 	}
 
@@ -126,8 +207,14 @@ class SessionStore {
 		setTelemetryUser(this.userId);
 		telemetry.identify(this.userId);
 
+		// Guarded, not unconditional: `handlePairingSuccess` can route an
+		// empty-string refresh token through here (`poll.refreshToken ?? ''`,
+		// and the field is optional on `PairingPollResponse`). Persisting a
+		// falsy token would clear a good one that is already stored — a new
+		// unexpected sign-out, which is the bug this whole change exists to
+		// remove. Explicit clearing still goes through `clearLocalSession`.
 		if (browser && this.refreshToken) {
-			sessionStorage.setItem(REFRESH_STORAGE_KEY, this.refreshToken);
+			persistRefreshToken(this.refreshToken);
 		}
 	}
 
@@ -157,9 +244,7 @@ class SessionStore {
 				throw APIError.decodingFailed(new Error('MFA required but challenge id missing'));
 			}
 			this.mfaChallengeId = challengeId;
-			if (browser) {
-				sessionStorage.setItem(MFA_CHALLENGE_STORAGE_KEY, challengeId);
-			}
+			persistMfaChallengeId(challengeId);
 			return { kind: 'mfaRequired', challengeId };
 		}
 
@@ -281,8 +366,7 @@ class SessionStore {
 	}
 
 	async refreshIfNeeded(): Promise<string> {
-		const token =
-			this.refreshToken ?? (browser ? sessionStorage.getItem(REFRESH_STORAGE_KEY) : null);
+		const token = this.refreshToken ?? readPersistedRefreshToken();
 		if (!token) throw APIError.unauthorized();
 
 		const response = await this.unauthenticatedApi().request<AuthResponse>('/v1/auth/refresh', {
@@ -358,15 +442,13 @@ class SessionStore {
 		telemetry.reset();
 
 		if (browser) {
-			sessionStorage.removeItem(REFRESH_STORAGE_KEY);
+			persistRefreshToken(null);
 		}
 	}
 
 	private clearMfaChallenge(): void {
 		this.mfaChallengeId = null;
-		if (browser) {
-			sessionStorage.removeItem(MFA_CHALLENGE_STORAGE_KEY);
-		}
+		persistMfaChallengeId(null);
 	}
 
 	formatError(error: unknown): string {

@@ -119,6 +119,21 @@ export const settingsGroups: SettingsGroup[] = [
 		]
 	},
 	{
+		group: 'Account',
+		items: [
+			{
+				href: '/settings/billing',
+				title: 'Plan',
+				description: 'What your account is on, and where to change it.'
+			},
+			{
+				href: '/settings/account',
+				title: 'Account',
+				description: 'Your sign-in details, a full export, and deleting everything.'
+			}
+		]
+	},
+	{
 		group: 'Tools',
 		items: [
 			{

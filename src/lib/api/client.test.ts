@@ -121,6 +121,23 @@ describe('ApiClient.requestText', () => {
 	});
 });
 
+describe('ApiClient.requestBlob', () => {
+	it('returns the raw response body as a blob without JSON decoding', async () => {
+		const fetchImpl = vi.fn(
+			async () => new Response(new Blob(['PK'], { type: 'application/zip' }), { status: 200 })
+		) as unknown as typeof fetch;
+		const client = new ApiClient({
+			baseUrl: 'https://api.example.test',
+			fetchImpl
+		});
+
+		const blob = await client.requestBlob('/v1/vault/export');
+		expect(blob.type).toBe('application/zip');
+		await expect(blob.text()).resolves.toBe('PK');
+		expect(fetchImpl).toHaveBeenCalledOnce();
+	});
+});
+
 function makeCapturingFetch(captured: { init?: RequestInit }): typeof fetch {
 	return (async (_input: RequestInfo | URL, init?: RequestInit) => {
 		captured.init = init;

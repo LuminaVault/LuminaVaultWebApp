@@ -1,0 +1,28 @@
+{
+	"name": "LuminaVault",
+	"short_name": "LuminaVault",
+	"description": "A vault that remembers. Agents that act.",
+	"id": "/",
+	"start_url": "/home",
+	"scope": "/",
+	"display": "standalone",
+	"orientation": "any",
+	"background_color": "#070D1E",
+	"theme_color": "#070D1E",
+	"categories": ["productivity", "utilities"],
+	"icons": [
+		{ "src": "/icons/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+		{ "src": "/icons/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+		{
+			"src": "/icons/pwa-maskable-512.png",
+			"sizes": "512x512",
+			"type": "image/png",
+			"purpose": "maskable"
+		}
+	],
+	"shortcuts": [
+		{ "name": "Think", "url": "/chat" },
+		{ "name": "Today", "url": "/today" },
+		{ "name": "Vault", "url": "/vault" }
+	]
+}

@@ -27,6 +27,7 @@ jobs:
         run: bun run build
         env:
           PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
+          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
       - name: Deploy staging worker
         run: bunx wrangler deploy --config wrangler.staging.jsonc
         env:
@@ -47,6 +48,7 @@ jobs:
         run: bun run build
         env:
           PUBLIC_API_BASE_URL: https://api.luminavault.fyi
+          PUBLIC_SITE_URL: https://app.luminavault.fyi
       - name: Deploy production worker + custom domain
         run: bunx wrangler deploy
         env:

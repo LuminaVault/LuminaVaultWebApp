@@ -19,6 +19,7 @@ test.describe('account creation', () => {
 	test.beforeEach(async ({ page }) => {
 		await page.addInitScript(() => {
 			try {
+				localStorage.removeItem('lv_refresh_token');
 				sessionStorage.removeItem('lv_refresh_token');
 			} catch {
 				// about:blank has no storage; nothing to undo there.

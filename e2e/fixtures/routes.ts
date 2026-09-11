@@ -141,6 +141,8 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 	// so the shell heading matches the picker label, capitalisation included.
 	{ href: '/settings/data-access', title: 'Data access', heading: 'Data access', group: 'Data' },
 	{ href: '/settings/plugins', title: 'Plugins', heading: 'Plugins', group: 'Data' },
+	{ href: '/settings/billing', title: 'Plan', heading: 'Plan', group: 'Account' },
+	{ href: '/settings/account', title: 'Account', heading: 'Account', group: 'Account' },
 	{
 		href: '/settings/setup',
 		title: 'Setup with Lumina',

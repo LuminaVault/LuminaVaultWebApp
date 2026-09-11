@@ -9,5 +9,10 @@
 		"directory": ".svelte-kit/cloudflare"
 	},
 	"workers_dev": true,
-	"preview_urls": true
+	"preview_urls": true,
+	// See wrangler.jsonc — this is the staging counterpart, and must not
+	// resolve to the production origin (app.luminavault.fyi).
+	"vars": {
+		"PUBLIC_SITE_URL": "https://app-staging.luminavault.fyi"
+	}
 }

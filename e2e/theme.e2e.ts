@@ -26,7 +26,7 @@ import {
 	expectRootIsDark,
 	gotoApp,
 	readColors,
-	readToken,
+	readTokens,
 	setThemeViaUi,
 	shellTitle,
 	test,
@@ -150,6 +150,17 @@ test.describe('theme', () => {
 	});
 
 	test('/brain follows the theme instead of being dark-only', async ({ page }) => {
+		// This is the only test that loads /brain, and it loads it twice. The
+		// route builds a WebGL scene, which a CI runner has to rasterise in
+		// software; with the suite's two workers both doing heavy work the page
+		// is an order of magnitude slower there than on a developer machine
+		// (~4s locally against ~34s on CI). The default 30s budget sat just
+		// under that line, so the run failed on the clock rather than on any
+		// assertion. Nothing here is waiting on a condition that could hang —
+		// every step is web-first — so a wider budget costs nothing on a fast
+		// machine and stops a slow one from reporting a false failure.
+		test.setTimeout(120_000);
+
 		const tokens: Record<ThemeMode, Record<string, string>> = {} as never;
 		const surfaces: Record<ThemeMode, [number, number, number]> = {} as never;
 
@@ -177,9 +188,7 @@ test.describe('theme', () => {
 
 			surfaces[mode] = background;
 
-			const read: Record<string, string> = {};
-			for (const token of GRAPH_TOKENS) read[token] = await readToken(page, token);
-			tokens[mode] = read;
+			tokens[mode] = await readTokens(page, GRAPH_TOKENS);
 		}
 
 		expect(

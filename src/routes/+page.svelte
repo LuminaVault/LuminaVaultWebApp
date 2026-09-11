@@ -31,8 +31,8 @@
 	<meta property="og:title" content="{BRAND.name} — {BRAND.motto}" />
 	<meta property="og:description" content={description} />
 	<meta property="og:type" content="website" />
-	<meta property="og:image" content="/brand/splash-hero.webp" />
-	<meta name="twitter:card" content="summary_large_image" />
+	<!-- og:image, twitter:image, twitter:card: owned by +layout.svelte, which
+	     emits the absolute, environment-correct versions for every route. -->
 </svelte:head>
 
 <div class="lv-aurora-bg lv-aurora-animated min-h-dvh text-foreground">

@@ -7,11 +7,12 @@
 	import MetricTile from '$lib/components/parity/MetricTile.svelte';
 	import PageHeader from '$lib/components/parity/PageHeader.svelte';
 	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import ExportVaultButton from '$lib/components/vault/ExportVaultButton.svelte';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import { formatBytes, formatDateTime, truncateMiddle } from '$lib/parity/format';
 	import type { VaultFile, VaultListResponse } from '$lib/parity/types';
 	import { session } from '$lib/stores/session.svelte';
-	import { Download, RefreshCw, Search } from '@lucide/svelte';
+	import { RefreshCw, Search } from '@lucide/svelte';
 
 	let files = $state<VaultFile[]>([]);
 	let selected = $state<VaultFile | null>(null);
@@ -114,10 +115,7 @@
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
 	<PageHeader title="Vault" description="Browse, read, and export every note in your vault.">
-		<Button variant="outline" size="sm" class="gap-1" href={parityEndpoints.vault.export()}>
-			<Download class="size-3.5" />
-			Export
-		</Button>
+		<ExportVaultButton label="Export vault" />
 		<Button
 			variant="outline"
 			size="sm"
