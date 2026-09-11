@@ -86,6 +86,50 @@ describe('refresh token persistence', () => {
 	});
 });
 
+/** Every accessor throws, the way `localStorage`/`sessionStorage` do in a
+ * browser with site data blocked (a locked-down profile, some private-mode
+ * configurations) rather than simply being empty. */
+class ThrowingStorage implements Storage {
+	get length(): number {
+		throw new Error('storage blocked');
+	}
+	clear(): void {
+		throw new Error('storage blocked');
+	}
+	getItem(): string | null {
+		throw new Error('storage blocked');
+	}
+	key(): string | null {
+		throw new Error('storage blocked');
+	}
+	removeItem(): void {
+		throw new Error('storage blocked');
+	}
+	setItem(): void {
+		throw new Error('storage blocked');
+	}
+}
+
+describe('constructing the session store in a storage-blocked browser', () => {
+	// `export const session = new SessionStore()` runs at module load, so a
+	// throwing storage accessor inside the constructor takes down the whole
+	// module — and every page that imports it — rather than degrading to a
+	// signed-out session. This has to import the module fresh (with the
+	// throwing storage already stubbed in) to exercise that module-load path;
+	// the `session` singleton imported at the top of this file is already
+	// constructed against the MemoryStorage stubs above.
+	it('does not throw when sessionStorage and localStorage both throw on every call', async () => {
+		vi.stubGlobal('localStorage', new ThrowingStorage());
+		vi.stubGlobal('sessionStorage', new ThrowingStorage());
+		vi.resetModules();
+
+		const mod = await import('./session.svelte');
+
+		expect(mod.session.refreshToken).toBeNull();
+		expect(mod.session.mfaChallengeId).toBeNull();
+	});
+});
+
 describe('a falsy refresh token from an auth response must not erase a stored one', () => {
 	// Regression: `handlePairingSuccess` passes `refreshToken: poll.refreshToken ?? ''`
 	// (`PairingPollResponse.refreshToken` is optional), so an approved pairing

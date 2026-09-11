@@ -67,6 +67,36 @@ export function persistRefreshToken(token: string | null): void {
 	}
 }
 
+/**
+ * Reads the persisted MFA challenge id. Same shape as
+ * `readPersistedRefreshToken`: a browser with site data blocked (private
+ * mode, a locked-down profile) throws on a plain `sessionStorage.getItem`
+ * call, and this constructs at module load, so an uncaught throw here used
+ * to take the whole app down to a white screen rather than degrade.
+ */
+export function readPersistedMfaChallengeId(): string | null {
+	if (!browser) return null;
+	try {
+		return sessionStorage.getItem(MFA_CHALLENGE_STORAGE_KEY);
+	} catch {
+		return null;
+	}
+}
+
+/** Writes the MFA challenge id, or clears it when null. Same tolerance as `persistRefreshToken`. */
+export function persistMfaChallengeId(challengeId: string | null): void {
+	if (!browser) return;
+	try {
+		if (challengeId) {
+			sessionStorage.setItem(MFA_CHALLENGE_STORAGE_KEY, challengeId);
+		} else {
+			sessionStorage.removeItem(MFA_CHALLENGE_STORAGE_KEY);
+		}
+	} catch {
+		// Nothing to do — the in-memory challenge id still works for this tab.
+	}
+}
+
 const sharedRefreshCoordinator = new TokenRefreshCoordinator();
 
 class SessionStore {
@@ -88,7 +118,7 @@ class SessionStore {
 	constructor() {
 		if (browser) {
 			this.refreshToken = readPersistedRefreshToken();
-			this.mfaChallengeId = sessionStorage.getItem(MFA_CHALLENGE_STORAGE_KEY);
+			this.mfaChallengeId = readPersistedMfaChallengeId();
 		}
 	}
 
@@ -139,7 +169,7 @@ class SessionStore {
 	hydrateFromStorage(): void {
 		if (!browser || this.isHydrated) return;
 		this.refreshToken = readPersistedRefreshToken();
-		this.mfaChallengeId = sessionStorage.getItem(MFA_CHALLENGE_STORAGE_KEY);
+		this.mfaChallengeId = readPersistedMfaChallengeId();
 		this.isHydrated = true;
 	}
 
@@ -214,9 +244,7 @@ class SessionStore {
 				throw APIError.decodingFailed(new Error('MFA required but challenge id missing'));
 			}
 			this.mfaChallengeId = challengeId;
-			if (browser) {
-				sessionStorage.setItem(MFA_CHALLENGE_STORAGE_KEY, challengeId);
-			}
+			persistMfaChallengeId(challengeId);
 			return { kind: 'mfaRequired', challengeId };
 		}
 
@@ -420,9 +448,7 @@ class SessionStore {
 
 	private clearMfaChallenge(): void {
 		this.mfaChallengeId = null;
-		if (browser) {
-			sessionStorage.removeItem(MFA_CHALLENGE_STORAGE_KEY);
-		}
+		persistMfaChallengeId(null);
 	}
 
 	formatError(error: unknown): string {
