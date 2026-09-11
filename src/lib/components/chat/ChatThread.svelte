@@ -143,6 +143,20 @@
 				{#if failedMessage}
 					<div class="flex flex-col gap-2" role="alert">
 						<p class="text-destructive text-sm">{failedMessage}</p>
+						{#if vm.recoveryRetryAfterSeconds !== null && vm.recoveryRetryAfterSeconds > 0}
+							<p class="text-muted-foreground text-xs">
+								{vm.recoveryRetryAfterSeconds >= 3600
+									? `Resets in ${Math.floor(vm.recoveryRetryAfterSeconds / 3600)}h.`
+									: `Resets in ${Math.max(1, Math.floor(vm.recoveryRetryAfterSeconds / 60))} min.`}
+							</p>
+						{/if}
+						<!--
+							No `upgrade` button here on purpose, even though the server sends
+							that CTA: subscriptions are bought through StoreKit in the iOS app
+							and this app has no billing route, so the button would be a dead
+							end. The server's own message already says upgrading is an option;
+							"Add API key" is the CTA that is actually actionable on the web.
+						-->
 						{#if vm.recoveryActions.length > 0}
 							<div class="flex flex-wrap gap-2">
 								{#if vm.recoveryActions.includes('add_key')}
