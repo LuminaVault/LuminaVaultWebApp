@@ -1,15 +1,33 @@
 # Deploy the web app to Cloudflare Workers.
 #   main push  → staging worker (luminavaultwebapp-staging), auto.
-#   production → gated by the GitHub `production` Environment (required
-#                reviewer), deploys the prod worker + app.luminavault.fyi.
-# Requires repo secrets CLOUDFLARE_API_TOKEN (Workers Scripts:Edit + DNS:Edit)
-# and CLOUDFLARE_ACCOUNT_ID.
+#   production → manual only. `workflow_dispatch` with deploy_production=true.
+#
+# The production job used to claim a GitHub Environment with a required
+# reviewer as its gate. That environment never existed, and it cannot be
+# created on this repo's plan — the API refuses with "Please ensure the
+# billing plan supports the required reviewers protection rule". The job was
+# only ever safe because `needs: staging` and staging always failed; the first
+# green staging run would have deployed production unguarded.
+#
+# So the gate is the dispatch itself: production cannot run from a push at
+# all, only from someone deliberately asking for it.
+# Requires repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
+# Staging needs only Account -> Workers Scripts:Edit + Account Settings:Read.
+# The zone scopes (DNS:Edit, Workers Routes:Edit) only become grantable once
+# luminavault.fyi is hosted in Cloudflare -- it is on Namecheap nameservers
+# today, which is also why the production custom domain cannot resolve yet.
+# See docs/DEPLOYING-THE-WEB-APP.md.
 name: Deploy
 
 on:
   push:
     branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: 'Also deploy production (app.luminavault.fyi)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -36,8 +54,9 @@ jobs:
 
   production:
     needs: staging
+    # A push to main never reaches here — only an explicit dispatch that opts in.
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_production
     runs-on: ubuntu-latest
-    environment: production # GitHub Environment "production" required reviewer = the human gate
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
