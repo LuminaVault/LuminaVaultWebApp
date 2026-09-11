@@ -9,13 +9,17 @@ export default defineConfig({
 
 	// A cold `vite build` for this app takes ~280s on a developer laptop, and
 	// `wrangler dev` still has to boot the worker afterwards. The 60s default
-	// meant `bun run test:e2e` could never pass from a clean tree.
+	// meant `npm run test:e2e` could never pass from a clean tree.
+	//
+	// `PW_NO_BUILD=1` skips the build for a caller that has already made one —
+	// CI builds once for the deploy artifact and would otherwise pay for a
+	// second identical build here.
 	webServer: {
-		command: 'npm run build && npm run preview',
+		command: process.env.PW_NO_BUILD ? 'npm run preview' : 'npm run build && npm run preview',
 		port: PORT,
 		timeout: 600_000,
 		// Locally, reuse whatever is already serving 4173 so iterating on a spec
-		// does not pay for a rebuild each time. CI always builds from scratch.
+		// does not pay for a rebuild each time. CI always starts its own.
 		reuseExistingServer: !process.env.CI,
 		stdout: 'pipe',
 		stderr: 'pipe'
