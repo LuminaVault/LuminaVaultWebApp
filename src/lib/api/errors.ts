@@ -1,6 +1,16 @@
 import { structuredErrorMessage } from '$lib/api/structured-error';
+import type { components } from '$lib/types/generated/api';
 
-export type UserTier = 'free' | 'pro' | 'team' | 'enterprise';
+/**
+ * Sourced from the generated spec rather than restated here.
+ *
+ * The hand-written union this replaces was `'free' | 'pro' | 'team' |
+ * 'enterprise'` — it shared exactly one member with the server's enum and
+ * named two tiers that have never existed. It went unnoticed because the
+ * server never actually sent `requiredTier`; now that it does, a literal copy
+ * would have rendered "This feature requires the Team plan."
+ */
+export type UserTier = components['schemas']['MeBillingResponse']['tier'];
 
 export type APIError =
 	| { kind: 'invalidURL' }

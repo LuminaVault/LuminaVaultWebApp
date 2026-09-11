@@ -2236,6 +2236,32 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/providers/catalog': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Static per-provider facts for rendering a BYO key form.
+		 * @description Display name, default base URL, whether a base URL or an API key is
+		 *     actually required, an example key format, and where keys are issued.
+		 *
+		 *     Carries no tenant state — pair it with `GET /v1/me/providers`, which
+		 *     says what this user has stored. `available` is false when this
+		 *     deployment has no adapter registered for the provider, so a client
+		 *     should not offer to collect a key that nothing here can spend.
+		 */
+		get: operations['providersCatalog'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/providers/{provider}': {
 		parameters: {
 			query?: never;
@@ -3396,6 +3422,35 @@ export interface paths {
 		post?: never;
 		/** Delete a conversation and its messages (HER-37). */
 		delete: operations['conversationDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/conversations/{id}/traces': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		/**
+		 * What each turn in this thread actually did.
+		 * @description The expansion behind the summary on `ConversationMessageDTO`: which
+		 *     tools ran, whether the preferred provider failed and we fell over to
+		 *     another, tokens, cost and latency.
+		 *
+		 *     A separate call so opening a thread does not pay for detail nobody has
+		 *     asked to see. `toolNames` may be empty while `toolCallCount` is not —
+		 *     the streaming path observes tool invocations without seeing their
+		 *     names.
+		 */
+		get: operations['conversationTraces'];
+		put?: never;
+		post?: never;
+		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -6294,9 +6349,24 @@ export interface components {
 			 */
 			mnemosyneEnabled?: boolean;
 		};
+		/**
+		 * @description Body of every `402` raised by `EntitlementMiddleware`.
+		 *
+		 *     `requiredTier` is the lowest tier a user could *buy* to clear the gate
+		 *     — never `free` or `trial`, which are not purchasable. Clients decoded
+		 *     this field long before the server sent it, so a missing value must
+		 *     stay tolerable: decode it as optional and fall back to generic copy.
+		 */
+		PaywallResponse: {
+			paywall: boolean;
+			/** @enum {string} */
+			paywallId: 'default' | 'ultimate_upsell';
+			/** @enum {string} */
+			requiredTier: 'pro' | 'ultimate';
+		};
 		MeBillingResponse: {
 			/** @enum {string} */
-			tier: 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
+			tier: 'free' | 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
 			/** Format: date-time */
 			tierExpiresAt?: string;
 			tierOverride: string;
@@ -6863,7 +6933,7 @@ export interface components {
 		};
 		WorkflowLimitsDTO: {
 			/** @enum {string} */
-			tier: 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
+			tier: 'free' | 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
 			canAuthor: boolean;
 			activeRuns: number;
 			activeRunLimit: number;
@@ -6938,11 +7008,18 @@ export interface components {
 			chatEnabled: boolean;
 			nudgeEnabled: boolean;
 			digestEnabled: boolean;
+			/** @description Phase 1 `approval` pushes — the actionable prompt asking the user to approve or deny a tool call. Off means the run waits for an answer given in the app instead. */
+			approvalEnabled: boolean;
+			/** @description Phase 1 `runCompleted` pushes — the terminal banner for a run. */
+			runCompletedEnabled: boolean;
 		};
+		/** @description Sparse: an omitted field is left unchanged. Sending an empty object is a no-op that returns the current settings. */
 		APNSCategoryPrefsPutRequest: {
 			chatEnabled?: boolean;
 			nudgeEnabled?: boolean;
 			digestEnabled?: boolean;
+			approvalEnabled?: boolean;
+			runCompletedEnabled?: boolean;
 		};
 		SessionDTO: {
 			/** Format: uuid */
@@ -7900,11 +7977,46 @@ export interface components {
 			 * @description Stable code from the last failed /test or runtime failover:
 			 *     `credit_exhausted` / `rate_limit` / `upstream_error` /
 			 *     `upstream_rejected` / `network` / `tls_error` / `timeout`.
+			 *
+			 *     Only set by an actual auth rejection (401/403) or credit
+			 *     exhaustion. A rate limit, a 5xx or a timeout is evidence about
+			 *     the provider's health, not about the key, and does not stamp it.
 			 */
 			lastFailureCode?: string;
+			/**
+			 * @description Whether this endpoint was observed to honour tool calls.
+			 *
+			 *     Three-valued: `true` the probe saw a tool call, `false` the
+			 *     endpoint answered without calling one, and **absent/null** means
+			 *     unprobed or no verdict reached. Null must be read as permissive —
+			 *     it does not mean "no tools".
+			 *
+			 *     A credential that authenticates is not the same as an endpoint
+			 *     that works: an OpenAI-compatible gateway can accept a `tools`
+			 *     block, ignore it, and answer from the model's own knowledge.
+			 */
+			supportsTools?: boolean | null;
+			/**
+			 * Format: date-time
+			 * @description When the tool probe last reached this credential.
+			 */
+			toolsProbedAt?: string | null;
 		};
 		ProviderCredentialsListResponse: {
 			providers: components['schemas']['ProviderCredentialDTO'][];
+		};
+		ProviderCatalogEntryDTO: {
+			provider: components['schemas']['ProviderID'];
+			displayName: string;
+			defaultBaseURL?: string | null;
+			requiresBaseURL: boolean;
+			requiresAPIKey: boolean;
+			keyHint?: string | null;
+			keysURL?: string | null;
+			available: boolean;
+		};
+		ProviderCatalogResponse: {
+			providers: components['schemas']['ProviderCatalogEntryDTO'][];
 		};
 		LLMModelInfo: {
 			/** @description Wire model id sent to the provider (e.g. `stepfun/step-3.7-flash:free`). */
@@ -9209,8 +9321,57 @@ export interface components {
 			sourceMemoryIDs?: string[];
 			/** Format: uuid */
 			parallelExecutionID?: string;
+			/** @description Which provider produced this turn. Absent on user turns. */
+			provider?: components['schemas']['ProviderID'] | null;
+			/**
+			 * @description Which model produced this turn.
+			 *
+			 *     Previously the wire carried neither this nor `toolCallCount`, so a
+			 *     client could show a model badge only for turns the device itself
+			 *     produced and a thread reopened elsewhere lost it.
+			 */
+			model?: string | null;
+			/**
+			 * @description How many tools the assistant invoked. Zero is a real answer — the
+			 *     turn ran without tools — and null means unknown.
+			 */
+			toolCallCount?: number | null;
 			/** Format: date-time */
 			createdAt: string;
+		};
+		AgentTurnTraceDTO: {
+			/** Format: uuid */
+			id: string;
+			/**
+			 * Format: uuid
+			 * @description Null for routed calls that are not conversation turns — skill runs,
+			 *     workflow nodes, one-shot classifiers.
+			 */
+			conversationMessageId?: string | null;
+			provider: components['schemas']['ProviderID'];
+			model: string;
+			/** @description Tool names in call order; may be empty when only a count is known. */
+			toolNames: string[];
+			toolCallCount: number;
+			/**
+			 * @description Candidates tried before this one succeeded. Greater than zero means
+			 *     the preferred provider failed and we fell over.
+			 */
+			failoverCount: number;
+			tokensIn: number;
+			tokensOut: number;
+			/**
+			 * @description Micro-USD. Whose money depends on `credentialMode` — ours for
+			 *     `managed`, the user's own provider balance for `byok`.
+			 */
+			estimatedCostUsdMicros: number;
+			latencyMs: number;
+			credentialMode?: components['schemas']['LLMBrainMode'] | null;
+			/** Format: date-time */
+			occurredAt: string;
+		};
+		AgentTurnTracesResponse: {
+			traces: components['schemas']['AgentTurnTraceDTO'][];
 		};
 		ConversationCreateRequest: {
 			title?: string;
@@ -10136,7 +10297,7 @@ export interface components {
 		};
 		TierOverrideRequest: {
 			/** @enum {string} */
-			override: 'none' | 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
+			override: 'none' | 'pro' | 'ultimate';
 			/** Format: date-time */
 			expiresAt?: string;
 		};
@@ -11242,7 +11403,9 @@ export interface operations {
 				headers: {
 					[name: string]: unknown;
 				};
-				content?: never;
+				content: {
+					'application/json': components['schemas']['PaywallResponse'];
+				};
 			};
 		};
 	};
@@ -13258,7 +13421,9 @@ export interface operations {
 				headers: {
 					[name: string]: unknown;
 				};
-				content?: never;
+				content: {
+					'application/json': components['schemas']['PaywallResponse'];
+				};
 			};
 			/** @description Referenced conversation not found (`conversation_not_found`). */
 			404: {
@@ -13705,6 +13870,26 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['ProviderCredentialsListResponse'];
+				};
+			};
+		};
+	};
+	providersCatalog: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The provider catalog for this deployment. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProviderCatalogResponse'];
 				};
 			};
 		};
@@ -14973,7 +15158,9 @@ export interface operations {
 				headers: {
 					[name: string]: unknown;
 				};
-				content?: never;
+				content: {
+					'application/json': components['schemas']['PaywallResponse'];
+				};
 			};
 			/**
 			 * @description Policy block before upstream LLM call. When BYOK mode is active and
@@ -15719,6 +15906,35 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content?: never;
+			};
+			/** @description Conversation not found. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	conversationTraces: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Traces for this conversation's turns, oldest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentTurnTracesResponse'];
+				};
 			};
 			/** @description Conversation not found. */
 			404: {
@@ -16929,7 +17145,9 @@ export interface operations {
 				headers: {
 					[name: string]: unknown;
 				};
-				content?: never;
+				content: {
+					'application/json': components['schemas']['PaywallResponse'];
+				};
 			};
 		};
 	};
@@ -17885,7 +18103,9 @@ export interface operations {
 				headers: {
 					[name: string]: unknown;
 				};
-				content?: never;
+				content: {
+					'application/json': components['schemas']['PaywallResponse'];
+				};
 			};
 			/** @description Unknown skill. */
 			404: {
@@ -17925,7 +18145,9 @@ export interface operations {
 				headers: {
 					[name: string]: unknown;
 				};
-				content?: never;
+				content: {
+					'application/json': components['schemas']['PaywallResponse'];
+				};
 			};
 			/** @description Unknown skill. */
 			404: {
