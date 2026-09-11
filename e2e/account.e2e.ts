@@ -8,8 +8,11 @@ import { gotoApp, expect, test } from './fixtures/app';
 test.describe('billing', () => {
 	test('shows the tier and says purchases happen on iOS', async ({ page }) => {
 		await gotoApp(page, '/settings/billing');
-		await expect(page.getByText('Your plan')).toBeVisible();
-		await expect(page.getByText('Changing your plan')).toBeVisible();
+		// Both section titles render as <h2>, and 'Your plan' is a substring of
+		// 'Changing your plan' — a plain getByText matches both and trips strict
+		// mode. Match the headings themselves, exactly.
+		await expect(page.getByRole('heading', { name: 'Your plan', exact: true })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Changing your plan' })).toBeVisible();
 	});
 });
 
