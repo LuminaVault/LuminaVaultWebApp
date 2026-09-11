@@ -5,7 +5,7 @@
  * bootstraps the session in `onMount`), so a signed-in e2e run needs two
  * things and nothing else:
  *
- *  1. a refresh token in `sessionStorage` under `lv_refresh_token`, which is
+ *  1. a refresh token in `localStorage` under `lv_refresh_token`, which is
  *     what `SessionStore.bootstrap()` looks for (see
  *     `src/lib/stores/session.svelte.ts`), and
  *  2. an API that answers `POST /v1/auth/refresh` and `GET /v1/auth/me`.

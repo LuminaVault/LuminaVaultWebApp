@@ -3,25 +3,30 @@ import { MFA_CHALLENGE_STORAGE_KEY } from '$lib/types/auth';
 
 vi.mock('$app/environment', () => ({ browser: true }));
 
-const storage = new Map<string, string>();
+// Two independent maps: sessionStorage and localStorage are distinct stores
+// in a real browser, and the refresh token now lives in the latter while the
+// MFA challenge stays in the former — a single shared map would let a write
+// to one collide with a delete on the other under the same key name.
+const sessionStorageMap = new Map<string, string>();
+const localStorageMap = new Map<string, string>();
 
 vi.stubGlobal('sessionStorage', {
-	getItem: (key: string) => storage.get(key) ?? null,
+	getItem: (key: string) => sessionStorageMap.get(key) ?? null,
 	setItem: (key: string, value: string) => {
-		storage.set(key, value);
+		sessionStorageMap.set(key, value);
 	},
 	removeItem: (key: string) => {
-		storage.delete(key);
+		sessionStorageMap.delete(key);
 	}
 });
 
 vi.stubGlobal('localStorage', {
-	getItem: (key: string) => storage.get(key) ?? null,
+	getItem: (key: string) => localStorageMap.get(key) ?? null,
 	setItem: (key: string, value: string) => {
-		storage.set(key, value);
+		localStorageMap.set(key, value);
 	},
 	removeItem: (key: string) => {
-		storage.delete(key);
+		localStorageMap.delete(key);
 	}
 });
 
@@ -36,7 +41,8 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 describe('session auth flows', () => {
 	beforeEach(() => {
-		storage.clear();
+		sessionStorageMap.clear();
+		localStorageMap.clear();
 		session.clearLocalSession();
 		session.bootstrapComplete = false;
 		session.resetApiClient();
@@ -65,7 +71,9 @@ describe('session auth flows', () => {
 			challengeId: '00000000-0000-4000-8000-000000000099'
 		});
 		expect(session.mfaChallengeId).toBe('00000000-0000-4000-8000-000000000099');
-		expect(storage.get(MFA_CHALLENGE_STORAGE_KEY)).toBe('00000000-0000-4000-8000-000000000099');
+		expect(sessionStorageMap.get(MFA_CHALLENGE_STORAGE_KEY)).toBe(
+			'00000000-0000-4000-8000-000000000099'
+		);
 		expect(session.isAuthenticated).toBe(false);
 	});
 
@@ -89,12 +97,12 @@ describe('session auth flows', () => {
 		expect(session.accessToken).toBe('access-123');
 		expect(session.refreshToken).toBe('refresh-456');
 		expect(session.vaultInitialized).toBe(true);
-		expect(storage.get('lv_refresh_token')).toBe('refresh-456');
+		expect(localStorageMap.get('lv_refresh_token')).toBe('refresh-456');
 	});
 
 	it('verifyMfa clears challenge and stores tokens', async () => {
 		session.mfaChallengeId = '00000000-0000-4000-8000-000000000099';
-		storage.set(MFA_CHALLENGE_STORAGE_KEY, '00000000-0000-4000-8000-000000000099');
+		sessionStorageMap.set(MFA_CHALLENGE_STORAGE_KEY, '00000000-0000-4000-8000-000000000099');
 
 		vi.stubGlobal(
 			'fetch',
@@ -112,11 +120,11 @@ describe('session auth flows', () => {
 
 		expect(session.accessToken).toBe('mfa-access');
 		expect(session.mfaChallengeId).toBeNull();
-		expect(storage.get(MFA_CHALLENGE_STORAGE_KEY)).toBeUndefined();
+		expect(sessionStorageMap.get(MFA_CHALLENGE_STORAGE_KEY)).toBeUndefined();
 	});
 
 	it('bootstrap restores session from refresh token', async () => {
-		storage.set('lv_refresh_token', 'stored-refresh');
+		localStorageMap.set('lv_refresh_token', 'stored-refresh');
 
 		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
 			const url = String(input);

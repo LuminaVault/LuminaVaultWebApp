@@ -51,8 +51,9 @@ export const test = base.extend<Options & Fixtures>({
 					try {
 						// `SessionStore` reads this in its constructor and again in
 						// `hydrateFromStorage()`; it is the only thing standing between a
-						// cold tab and an authenticated one.
-						sessionStorage.setItem('lv_refresh_token', refreshToken);
+						// cold tab and an authenticated one. `localStorage` since the
+						// W-04 fix — a per-tab token signed users out on every new tab.
+						localStorage.setItem('lv_refresh_token', refreshToken);
 						// `restoreActiveVault()` keys the active vault on the user id.
 						localStorage.setItem(`lv_active_vault_${userId}`, vaultId);
 						// Point the shipped runtime override at our own origin so every
