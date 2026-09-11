@@ -78,11 +78,11 @@
 			{/if}
 		</div>
 
-		<p class="text-muted-foreground text-sm">
-			Full vault browser for this space ships in Phase 2. For now, use Think or the iOS app to
-			browse notes.
-		</p>
-
-		<Button variant="ghost" href={resolve('/spaces')}>← All spaces</Button>
+		<div class="flex flex-wrap gap-3">
+			<Button href="{resolve('/vault')}?space={encodeURIComponent(space.slug)}">
+				Browse notes
+			</Button>
+			<Button variant="ghost" href={resolve('/spaces')}>← All spaces</Button>
+		</div>
 	{/if}
 </div>

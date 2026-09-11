@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -28,6 +29,14 @@
 	 * a hit that says "lines 40-58" is only checkable against the source — the
 	 * view flips automatically when a line is requested.
 	 */
+	/**
+	 * `?space=<slug>` scopes the listing to one Space. Arriving here from a Space
+	 * is the whole reason the Space page no longer tells people to go and use the
+	 * iOS app. The server filters by slug; `inbox` is its reserved value for
+	 * unfiled notes.
+	 */
+	const spaceFilter = $derived(page.url.searchParams.get('space'));
+
 	let viewMode = $state<'rendered' | 'source'>('rendered');
 	let focusLine = $state<number | null>(null);
 
@@ -48,7 +57,11 @@
 		error = null;
 		try {
 			const response = await session.api.request<VaultListResponse>(
-				parityEndpoints.vault.files({ q: query.trim() || undefined, limit: 100 })
+				parityEndpoints.vault.files({
+					space: spaceFilter ?? undefined,
+					q: query.trim() || undefined,
+					limit: 100
+				})
 			);
 			files = response.files ?? [];
 			if (selected && !files.some((file) => file.path === selected?.path)) {
@@ -105,11 +118,33 @@
 		if (focusLine !== null) await revealFocusLine();
 	}
 
-	onMount(() => {
-		void (async () => {
-			await loadFiles();
-			await openFromQuery();
-		})();
+	/**
+	 * Load on mount, and again whenever `?space=` changes — clearing the filter
+	 * is a same-route navigation, so the component is reused and nothing would
+	 * refetch on its own.
+	 *
+	 * Both flags are plain `let`, not `$state`: writing them must not feed back
+	 * into this effect. `untrack` keeps the dependency list to `spaceFilter`
+	 * alone — `loadFiles` reads `query` synchronously while building the
+	 * request, which would otherwise refetch the whole listing on every
+	 * keystroke in the search box.
+	 */
+	let citationHandled = false;
+	let loadedSpace: string | null | undefined;
+
+	async function syncListing() {
+		await loadFiles();
+		// The citation deep-link is a one-shot for the navigation that carried it.
+		if (citationHandled) return;
+		citationHandled = true;
+		await openFromQuery();
+	}
+
+	$effect(() => {
+		const space = spaceFilter;
+		if (space === loadedSpace) return;
+		loadedSpace = space;
+		untrack(() => void syncListing());
 	});
 </script>
 
@@ -127,6 +162,18 @@
 			Refresh
 		</Button>
 	</PageHeader>
+
+	{#if spaceFilter}
+		<div
+			class="border-border/80 bg-card/50 flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-sm"
+		>
+			<span class="text-muted-foreground">Showing notes in</span>
+			<span class="font-mono font-medium">{spaceFilter}</span>
+			<Button variant="ghost" size="sm" class="ml-auto" href={resolve('/vault')}>
+				Show all notes
+			</Button>
+		</div>
+	{/if}
 
 	<div class="grid gap-3 sm:grid-cols-3">
 		<MetricTile label="Files" value={files.length} />

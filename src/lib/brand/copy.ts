@@ -42,6 +42,39 @@ export const CTA = {
 	constellation: { label: 'Open the constellation', href: '/register' }
 } as const;
 
+/**
+ * The native apps, for the landing page.
+ *
+ * `href: null` means "render this muted as coming soon" — neither store listing
+ * exists yet, and a button pointing at a dead URL is worse than one that admits
+ * it is not ready. Filling in an href is the only change needed to make a
+ * button live; `AppLinks.svelte` needs no edit.
+ *
+ * iOS ships through TestFlight first, so its label says beta rather than
+ * pretending to be an App Store listing.
+ */
+export type AppLink = {
+	platform: 'ios' | 'android';
+	label: string;
+	pendingLabel: string;
+	href: string | null;
+};
+
+export const APP_LINKS: AppLink[] = [
+	{
+		platform: 'ios',
+		label: 'Join the iOS beta',
+		pendingLabel: 'iOS — coming soon',
+		href: null
+	},
+	{
+		platform: 'android',
+		label: 'Get it on Google Play',
+		pendingLabel: 'Android — coming soon',
+		href: null
+	}
+];
+
 export const LEGAL_LINKS = [
 	{ label: 'Privacy', href: '/privacy' },
 	{ label: 'Terms', href: '/terms' }

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { BRAND, CTA, KICKERS } from '$lib/brand/copy';
+	import AppLinks from './AppLinks.svelte';
 
 	// Hero graphic: baseline static render until a constellation candidate is
 	// picked. Compare the three candidates at /dev/hero-compare (dev only),
@@ -31,6 +32,7 @@
 					See the constellation
 				</a>
 			</div>
+			<AppLinks />
 		</div>
 		<div class="lv-glass-card lv-constellation relative p-6">
 			<img
