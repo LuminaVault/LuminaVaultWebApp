@@ -17,5 +17,13 @@
 	"preview_urls": true,
 	// Prod custom domain. Activates once the luminavault.fyi zone is on
 	// Cloudflare; until then the gated `production` deploy job won't run.
-	"routes": [{ "pattern": "app.luminavault.fyi", "custom_domain": true }]
+	"routes": [{ "pattern": "app.luminavault.fyi", "custom_domain": true }],
+	// `$env/dynamic/public` resolves at request time from these bindings, not
+	// from deploy.yml's build-time env — that only reaches prerendered pages.
+	// `/` is not prerendered, so without this the landing page's canonical/
+	// og:url tags would fall back to the hardcoded production origin even on
+	// staging. See src/lib/brand/site.ts.
+	"vars": {
+		"PUBLIC_SITE_URL": "https://app.luminavault.fyi"
+	}
 }
