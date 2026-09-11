@@ -30,12 +30,14 @@ jobs:
       - run: bun run check
         env:
           PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
+          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
 
       - name: Build
         run: bun run build
         env:
           # Preview builds point at staging so the PR app talks to a safe API.
           PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
+          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
 
       # Part of the vitest workspace runs in browser mode, which needs a real
       # Chromium on the runner.
@@ -48,6 +50,7 @@ jobs:
       - run: bun run test:unit
         env:
           PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
+          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
 
       - name: Upload preview version
         id: preview

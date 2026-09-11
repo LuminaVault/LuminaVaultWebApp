@@ -37,6 +37,7 @@ SvelteKit loads `.env` at dev/build time. **`PUBLIC_*` vars are baked into the c
 | Variable              | Scope           | Description                                                                                                                                                                                                         |
 | --------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PUBLIC_API_BASE_URL` | Public (client) | Base URL of `LuminaVaultServer`, **no trailing slash**. Local: `http://127.0.0.1:8080`. Production: `https://api.luminavault.fyi` (or your VPS hostname). Used by `src/lib/api/client.ts` for all REST + SSE calls. |
+| `PUBLIC_SITE_URL`     | Public (client) | Canonical origin of this deployment, **no trailing slash**. Drives `<link rel="canonical">`, `og:image` and `/sitemap.xml`. Empty falls back to `https://app.luminavault.fyi`.                                      |
 
 ### Product analytics (PostHog, optional)
 
