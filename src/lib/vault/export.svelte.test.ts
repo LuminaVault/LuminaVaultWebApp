@@ -76,14 +76,23 @@ describe('downloadVaultExport', () => {
 		expect(revokeObjectURL).toHaveBeenCalledWith('blob:lv/1');
 	});
 
-	it('still revokes the object URL when triggering the download fails', async () => {
+	it('still revokes the object URL and removes the anchor when triggering the download fails', async () => {
 		const blob = new Blob(['PK'], { type: 'application/zip' });
 		const api = { requestBlob: vi.fn().mockResolvedValue(blob) };
 
 		const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
 		vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:lv/2');
+
+		const createdAnchors: HTMLAnchorElement[] = [];
+		const realCreateElement = document.createElement.bind(document);
+		vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
+			const element = realCreateElement(tagName);
+			if (tagName === 'a') createdAnchors.push(element as HTMLAnchorElement);
+			return element;
+		});
 		// Simulate the click itself failing (e.g. a browser popup blocker) —
-		// the blob was already fetched, so it must not be leaked either way.
+		// the blob was already fetched, so neither it nor the anchor node it
+		// was attached to may be leaked.
 		vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {
 			throw new Error('click blocked');
 		});
@@ -93,5 +102,7 @@ describe('downloadVaultExport', () => {
 		).rejects.toThrow('click blocked');
 
 		expect(revokeObjectURL).toHaveBeenCalledWith('blob:lv/2');
+		expect(createdAnchors).toHaveLength(1);
+		expect(createdAnchors[0].isConnected).toBe(false);
 	});
 });
