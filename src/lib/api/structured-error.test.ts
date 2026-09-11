@@ -18,6 +18,43 @@ describe('parseStructuredAPIError', () => {
 		expect(parsed?.cta).toEqual(['add_key', 'switch_to_managed']);
 	});
 
+	/// The exact envelope `FreeLaneExhaustedError` sends when a free user's
+	/// daily allowance is spent. `upgrade` used to be filtered out of `cta`
+	/// because the union did not know the token, so the one CTA that names the
+	/// way out never reached the UI.
+	it('keeps the upgrade CTA and the reset time from a free-lane 429', () => {
+		const body = new TextEncoder().encode(
+			JSON.stringify({
+				error: {
+					code: 'free_lane_exhausted',
+					message: "You've used today's free messages.",
+					cta: ['upgrade', 'add_key'],
+					retryAfterSeconds: 7200
+				}
+			})
+		);
+		const parsed = parseStructuredAPIError(body);
+		expect(parsed?.code).toBe('free_lane_exhausted');
+		expect(parsed?.cta).toEqual(['upgrade', 'add_key']);
+		expect(parsed?.retryAfterSeconds).toBe(7200);
+	});
+
+	it('drops CTA tokens it does not understand', () => {
+		const body = new TextEncoder().encode(
+			JSON.stringify({
+				error: { code: 'x', message: 'y', cta: ['add_key', 'teleport'] }
+			})
+		);
+		expect(parseStructuredAPIError(body)?.cta).toEqual(['add_key']);
+	});
+
+	it('leaves retryAfterSeconds null when the envelope omits it', () => {
+		const body = new TextEncoder().encode(
+			JSON.stringify({ error: { code: 'byok_keys_required', message: 'Need a key.' } })
+		);
+		expect(parseStructuredAPIError(body)?.retryAfterSeconds).toBeNull();
+	});
+
 	it('falls back to top-level message', () => {
 		const body = new TextEncoder().encode(JSON.stringify({ message: 'router_profile_not_found' }));
 		const parsed = parseStructuredAPIError(body);

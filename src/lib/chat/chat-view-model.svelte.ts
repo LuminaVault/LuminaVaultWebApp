@@ -54,6 +54,8 @@ export class ChatViewModel {
 	parallelOutputs = $state<LiveParallelOutput[]>([]);
 	error = $state<string | null>(null);
 	recoveryActions = $state<StructuredAPIErrorCta[]>([]);
+	/** Seconds until an exhausted free-lane allowance resets, when the server says so. */
+	recoveryRetryAfterSeconds = $state<number | null>(null);
 	conversationId = $state<string | null>(null);
 	isLoading = $state(false);
 	hybridProfile = $state<HybridExecutionProfile>('balanced');
@@ -90,10 +92,12 @@ export class ChatViewModel {
 		if (isAPIError(err) && err.kind === 'httpError') {
 			const structured = parseStructuredAPIError(err.data);
 			this.recoveryActions = structured?.cta ?? [];
+			this.recoveryRetryAfterSeconds = structured?.retryAfterSeconds ?? null;
 			this.phase = { failed: structured?.message ?? friendlyLoadError(err) };
 			return;
 		}
 		this.recoveryActions = [];
+		this.recoveryRetryAfterSeconds = null;
 		this.phase = { failed: friendlyLoadError(err) };
 	}
 
@@ -110,6 +114,7 @@ export class ChatViewModel {
 			});
 			bumpLlmConfigVersion();
 			this.recoveryActions = [];
+			this.recoveryRetryAfterSeconds = null;
 			this.phase = 'idle';
 		} catch (err) {
 			this.applySendFailure(err);
@@ -156,6 +161,7 @@ export class ChatViewModel {
 		this.parallelOutputs = [];
 		this.error = null;
 		this.recoveryActions = [];
+		this.recoveryRetryAfterSeconds = null;
 		this.phase = 'idle';
 		this.conversationId = null;
 	}
@@ -190,6 +196,7 @@ export class ChatViewModel {
 		this.pendingFollowUps = [];
 		this.error = null;
 		this.recoveryActions = [];
+		this.recoveryRetryAfterSeconds = null;
 
 		this.messages = [...this.messages, { id: newMessageId(), role: 'user', content }];
 		this.composer = '';

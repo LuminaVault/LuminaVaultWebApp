@@ -1,3 +1,4 @@
+import { parseStructuredAPIError } from '$lib/api/structured-error';
 import { PUBLIC_API_BASE_URL } from '$env/static/public';
 import { APIError, type PaymentRequiredBody, isAPIError } from './errors';
 import { decodeHvJson, encodeHvJson } from './json-keys';
@@ -331,6 +332,17 @@ export class ApiClient {
 		}
 
 		if (status === 429) {
+			// A structured body wins. The server answers an exhausted free-lane
+			// allowance with
+			// `{"error":{"code":"free_lane_exhausted","cta":["upgrade","add_key"]}}`
+			// and copy naming both ways out — and this branch used to discard the
+			// body unread, so the UI rendered a flat "You've hit today's limit.
+			// Try again later." and offered neither. A plain rate limit carries no
+			// envelope and still takes the old path.
+			const data = new Uint8Array(await response.arrayBuffer());
+			if (parseStructuredAPIError(data)) {
+				throw APIError.httpError(status, data);
+			}
 			const retryAfterHeader = response.headers.get('Retry-After');
 			const retryAfter = retryAfterHeader ? Number(retryAfterHeader) : null;
 			throw APIError.rateLimited(Number.isFinite(retryAfter) ? retryAfter : null);
