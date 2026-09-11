@@ -28,59 +28,59 @@
 
 **Slice 1 — stranger path**
 
-| File | Responsibility |
-|---|---|
-| `src/lib/stores/session.svelte.ts` (modify) | Owns token persistence. Gains a `localStorage`-first read with a one-time `sessionStorage` migration. |
-| `src/lib/stores/session.storage.test.ts` (create) | Locks the storage contract: where the refresh token is written, that MFA stays per-tab, that migration drains the old key. |
-| `e2e/fixtures/app.ts`, `e2e/fixtures/api-mock.ts`, `e2e/register.e2e.ts` (modify) | Seed and clear the token from its new home. |
-| `static/manifest.webmanifest` (create) | PWA identity + icons. |
-| `static/icons/pwa-192.png`, `static/icons/pwa-512.png`, `static/icons/pwa-maskable-512.png` (create) | Manifest icons, derived from `static/brand/mascot_premium_1.png`. |
-| `src/service-worker.ts` (create) | SvelteKit-native SW: precache the build, network-first navigation, never cache `/v1/*`. |
-| `src/app.html` (modify) | `<link rel="manifest">` + `theme-color`. |
-| `src/lib/brand/site.ts` (create) | One source of truth for the canonical origin and the og:image path. |
-| `src/routes/+layout.svelte` (modify) | Canonical link + absolute `og:image` / `twitter:image`. |
-| `src/routes/sitemap.xml/+server.ts` (create) | Prerendered sitemap over the public routes × locales. |
-| `static/robots.txt` (modify) | Point at the sitemap. |
+| File                                                                                                 | Responsibility                                                                                                             |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/lib/stores/session.svelte.ts` (modify)                                                          | Owns token persistence. Gains a `localStorage`-first read with a one-time `sessionStorage` migration.                      |
+| `src/lib/stores/session.storage.test.ts` (create)                                                    | Locks the storage contract: where the refresh token is written, that MFA stays per-tab, that migration drains the old key. |
+| `e2e/fixtures/app.ts`, `e2e/fixtures/api-mock.ts`, `e2e/register.e2e.ts` (modify)                    | Seed and clear the token from its new home.                                                                                |
+| `static/manifest.webmanifest` (create)                                                               | PWA identity + icons.                                                                                                      |
+| `static/icons/pwa-192.png`, `static/icons/pwa-512.png`, `static/icons/pwa-maskable-512.png` (create) | Manifest icons, derived from `static/brand/mascot_premium_1.png`.                                                          |
+| `src/service-worker.ts` (create)                                                                     | SvelteKit-native SW: precache the build, network-first navigation, never cache `/v1/*`.                                    |
+| `src/app.html` (modify)                                                                              | `<link rel="manifest">` + `theme-color`.                                                                                   |
+| `src/lib/brand/site.ts` (create)                                                                     | One source of truth for the canonical origin and the og:image path.                                                        |
+| `src/routes/+layout.svelte` (modify)                                                                 | Canonical link + absolute `og:image` / `twitter:image`.                                                                    |
+| `src/routes/sitemap.xml/+server.ts` (create)                                                         | Prerendered sitemap over the public routes × locales.                                                                      |
+| `static/robots.txt` (modify)                                                                         | Point at the sitemap.                                                                                                      |
 
 **Slice 2 — account surfaces**
 
-| File | Responsibility |
-|---|---|
-| `src/lib/api/client.ts` (modify) | Gains `requestBlob` — the ZIP export has no JSON path today. |
-| `src/lib/api/client.blob.test.ts` (create) | Locks `requestBlob` auth headers + error mapping. |
-| `src/lib/vault/export.ts` (create) | Turns the export response into a browser download; owns the filename. |
-| `src/lib/vault/export.test.ts` (create) | Filename derivation + object-URL lifecycle. |
-| `src/routes/(app)/vault/+page.svelte` (modify) | "Export vault" button in the page header. |
-| `src/lib/settings/billing.svelte.ts` (create) | Billing view model: fetch `GET /v1/auth/me/billing`, derive the human label. |
-| `src/lib/settings/billing.test.ts` (create) | Label + enforcement copy per tier. |
-| `src/routes/(app)/settings/billing/+page.svelte` (create) | Plan page. Read-only; states plainly that purchase happens on iOS. |
-| `src/lib/settings/account.svelte.ts` (create) | Account view model: typed confirmation + `DELETE /v1/account`. |
-| `src/lib/settings/account.test.ts` (create) | Guards that deletion cannot fire without an exact-match confirmation. |
-| `src/routes/(app)/settings/account/+page.svelte` (create) | Account page: email/username, export link, delete-account flow. |
-| `src/lib/settings/sections.ts` (modify) | Registers both pages so they are reachable from sidebar + overview. |
-| `e2e/account.e2e.ts` (create) | Billing renders, deletion needs confirmation, export triggers a download. |
+| File                                                      | Responsibility                                                               |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `src/lib/api/client.ts` (modify)                          | Gains `requestBlob` — the ZIP export has no JSON path today.                 |
+| `src/lib/api/client.blob.test.ts` (create)                | Locks `requestBlob` auth headers + error mapping.                            |
+| `src/lib/vault/export.ts` (create)                        | Turns the export response into a browser download; owns the filename.        |
+| `src/lib/vault/export.test.ts` (create)                   | Filename derivation + object-URL lifecycle.                                  |
+| `src/routes/(app)/vault/+page.svelte` (modify)            | "Export vault" button in the page header.                                    |
+| `src/lib/settings/billing.svelte.ts` (create)             | Billing view model: fetch `GET /v1/auth/me/billing`, derive the human label. |
+| `src/lib/settings/billing.test.ts` (create)               | Label + enforcement copy per tier.                                           |
+| `src/routes/(app)/settings/billing/+page.svelte` (create) | Plan page. Read-only; states plainly that purchase happens on iOS.           |
+| `src/lib/settings/account.svelte.ts` (create)             | Account view model: typed confirmation + `DELETE /v1/account`.               |
+| `src/lib/settings/account.test.ts` (create)               | Guards that deletion cannot fire without an exact-match confirmation.        |
+| `src/routes/(app)/settings/account/+page.svelte` (create) | Account page: email/username, export link, delete-account flow.              |
+| `src/lib/settings/sections.ts` (modify)                   | Registers both pages so they are reachable from sidebar + overview.          |
+| `e2e/account.e2e.ts` (create)                             | Billing renders, deletion needs confirmation, export triggers a download.    |
 
 **Slice 3 — CI hardening**
 
-| File | Responsibility |
-|---|---|
-| `playwright.config.ts` (modify) | Skip the rebuild when the caller already built. |
-| `.github/workflows/ci.yml` (modify) | Run e2e against the build the job already produced. |
-| `e2e/bundle-budget.e2e.ts` (create) | Gzipped size ceilings on the landing entry and the `/home` node. |
-| `package-lock.json`, `src/lib/vitest-examples/` (delete) | Duplicate lockfile and scaffold tests. |
-| `.gitignore`, `README.md`, `package.json` (modify) | bun is the one package manager. |
+| File                                                     | Responsibility                                                   |
+| -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `playwright.config.ts` (modify)                          | Skip the rebuild when the caller already built.                  |
+| `.github/workflows/ci.yml` (modify)                      | Run e2e against the build the job already produced.              |
+| `e2e/bundle-budget.e2e.ts` (create)                      | Gzipped size ceilings on the landing entry and the `/home` node. |
+| `package-lock.json`, `src/lib/vitest-examples/` (delete) | Duplicate lockfile and scaffold tests.                           |
+| `.gitignore`, `README.md`, `package.json` (modify)       | bun is the one package manager.                                  |
 
 **Slice 4 — bundle weight**
 
-| File | Responsibility |
-|---|---|
-| `src/lib/components/dashboard/DashboardChart.svelte` (modify) | chart.js moves behind a dynamic import. |
-| `src/lib/components/brain/MiniForceGraph.svelte` (modify) | three.js loads only when visible, on a device that wants it. |
-| `src/lib/chat/markdown.ts` (modify) | `sanitize-html` → `dompurify`, with a hard failure when no DOM is present. |
-| `src/lib/chat/markdown.test.ts` (modify) | Runs under jsdom; gains an `isSupported` regression test. |
-| `src/lib/components/chat/MarkdownContent.svelte` (modify) | Comment names the real sanitizer. |
-| `src/hooks.server.ts` (modify) | Same — the CSP comment claims DOMPurify today and is wrong. |
-| `package.json` (modify) | Drop `sanitize-html` + `@types/sanitize-html`; add `jsdom` as a devDependency. |
+| File                                                          | Responsibility                                                                 |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| `src/lib/components/dashboard/DashboardChart.svelte` (modify) | chart.js moves behind a dynamic import.                                        |
+| `src/lib/components/brain/MiniForceGraph.svelte` (modify)     | three.js loads only when visible, on a device that wants it.                   |
+| `src/lib/chat/markdown.ts` (modify)                           | `sanitize-html` → `dompurify`, with a hard failure when no DOM is present.     |
+| `src/lib/chat/markdown.test.ts` (modify)                      | Runs under jsdom; gains an `isSupported` regression test.                      |
+| `src/lib/components/chat/MarkdownContent.svelte` (modify)     | Comment names the real sanitizer.                                              |
+| `src/hooks.server.ts` (modify)                                | Same — the CSP comment claims DOMPurify today and is wrong.                    |
+| `package.json` (modify)                                       | Drop `sanitize-html` + `@types/sanitize-html`; add `jsdom` as a devDependency. |
 
 ---
 
@@ -89,11 +89,13 @@
 The refresh token lives in `sessionStorage`, which is per-tab. Opening any app link in a second tab, or reopening the browser, lands on `/login` with no explanation. This is the first thing a stranger hits after signing up.
 
 **Files:**
+
 - Modify: `src/lib/stores/session.svelte.ts:18,38-42,88-93,129-131,283-286,360-363`
 - Test: `src/lib/stores/session.storage.test.ts` (create)
 - Modify: `e2e/fixtures/app.ts:49-79`, `e2e/fixtures/api-mock.ts:1-22`, `e2e/register.e2e.ts:20-30`
 
 **Interfaces:**
+
 - Consumes: nothing from earlier tasks.
 - Produces: `readPersistedRefreshToken(): string | null`, `persistRefreshToken(token: string | null): void`, and the exported constant `REFRESH_STORAGE_KEY = 'lv_refresh_token'` — all from `src/lib/stores/session.svelte.ts`. Task 12's e2e fixtures depend on the key name being unchanged.
 
@@ -283,24 +285,24 @@ Then replace the five call sites in the same file:
 `:129-131` (inside `handleAuthSuccess`):
 
 ```ts
-		if (browser) {
-			persistRefreshToken(this.refreshToken);
-		}
+if (browser) {
+	persistRefreshToken(this.refreshToken);
+}
 ```
 
 `:283-286` (inside `refreshIfNeeded`):
 
 ```ts
-		const token = this.refreshToken ?? readPersistedRefreshToken();
-		if (!token) throw APIError.unauthorized();
+const token = this.refreshToken ?? readPersistedRefreshToken();
+if (!token) throw APIError.unauthorized();
 ```
 
 `:360-363` (inside `clearLocalSession`):
 
 ```ts
-		if (browser) {
-			persistRefreshToken(null);
-		}
+if (browser) {
+	persistRefreshToken(null);
+}
 ```
 
 - [ ] **Step 4: Run test to verify it passes**
@@ -317,35 +319,35 @@ Expected: PASS.
 In `e2e/fixtures/app.ts:55`, replace:
 
 ```ts
-						sessionStorage.setItem('lv_refresh_token', refreshToken);
+sessionStorage.setItem('lv_refresh_token', refreshToken);
 ```
 
 with:
 
 ```ts
-						localStorage.setItem('lv_refresh_token', refreshToken);
+localStorage.setItem('lv_refresh_token', refreshToken);
 ```
 
 and update the comment two lines above it to read:
 
 ```ts
-							// `SessionStore` reads this in its constructor and again in
-							// `hydrateFromStorage()`; it is the only thing standing between a
-							// cold tab and an authenticated one. `localStorage` since the
-							// W-04 fix — a per-tab token signed users out on every new tab.
+// `SessionStore` reads this in its constructor and again in
+// `hydrateFromStorage()`; it is the only thing standing between a
+// cold tab and an authenticated one. `localStorage` since the
+// W-04 fix — a per-tab token signed users out on every new tab.
 ```
 
 In `e2e/register.e2e.ts:22-28`, replace the init script body:
 
 ```ts
-		await page.addInitScript(() => {
-			try {
-				localStorage.removeItem('lv_refresh_token');
-				sessionStorage.removeItem('lv_refresh_token');
-			} catch {
-				// about:blank has no storage; nothing to undo there.
-			}
-		});
+await page.addInitScript(() => {
+	try {
+		localStorage.removeItem('lv_refresh_token');
+		sessionStorage.removeItem('lv_refresh_token');
+	} catch {
+		// about:blank has no storage; nothing to undo there.
+	}
+});
 ```
 
 In `e2e/fixtures/api-mock.ts`, update the doc comment at lines 9-11:
@@ -381,10 +383,12 @@ once so nobody mid-session is signed out by this shipping."
 `README.md:3` calls this app a PWA. There is no manifest, no service worker, and no app icon — the claim is false and the app cannot be added to a home screen.
 
 **Files:**
+
 - Create: `static/manifest.webmanifest`, `static/icons/pwa-192.png`, `static/icons/pwa-512.png`, `static/icons/pwa-maskable-512.png`, `src/service-worker.ts`
 - Modify: `src/app.html:5-17`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: a service worker registered by SvelteKit at `/service-worker.js`; `static/manifest.webmanifest` served at `/manifest.webmanifest`.
 
@@ -450,11 +454,11 @@ Create `static/manifest.webmanifest`. `#070D1E` is `--lv-background-base` from `
 In `src/app.html`, insert after the `text-scale` meta at line 9:
 
 ```html
-		<link rel="manifest" href="/manifest.webmanifest" />
-		<meta name="theme-color" content="#070D1E" />
-		<meta name="apple-mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-		<link rel="apple-touch-icon" href="/icons/pwa-192.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta name="theme-color" content="#070D1E" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="apple-touch-icon" href="/icons/pwa-192.png" />
 ```
 
 - [ ] **Step 4: Write the service worker**
@@ -500,7 +504,9 @@ sw.addEventListener('activate', (event) => {
 	event.waitUntil(
 		caches
 			.keys()
-			.then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+			.then((keys) =>
+				Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))
+			)
 			.then(() => sw.clients.claim())
 	);
 });
@@ -516,9 +522,7 @@ sw.addEventListener('fetch', (event) => {
 
 	// Precached build output is content-hashed — safe to serve from cache first.
 	if (PRECACHE.includes(url.pathname)) {
-		event.respondWith(
-			caches.match(request).then((hit) => hit ?? fetch(request))
-		);
+		event.respondWith(caches.match(request).then((hit) => hit ?? fetch(request)));
 		return;
 	}
 
@@ -584,11 +588,13 @@ cached at all — those responses are bearer-scoped."
 Link previews resolve `og:image` against the page URL, and a relative path breaks every share. There is also no sitemap, and `robots.txt` does not point at one.
 
 **Files:**
+
 - Create: `src/lib/brand/site.ts`, `src/routes/sitemap.xml/+server.ts`
 - Modify: `src/routes/+layout.svelte:1-24`, `static/robots.txt`, `.env.example`, `README.md`, `.github/workflows/ci.yml`, `.github/workflows/deploy.yml`
 - Test: `src/lib/brand/site.test.ts` (create)
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `siteOrigin(): string` and `absoluteUrl(path: string): string` from `src/lib/brand/site.ts`; the env var `PUBLIC_SITE_URL`.
 
@@ -630,7 +636,9 @@ describe('normalizeOrigin', () => {
 
 describe('absoluteUrl', () => {
 	it('joins a root-relative path onto the origin', () => {
-		expect(absoluteUrl('/brand/hermie-hero.png')).toMatch(/^https?:\/\/[^/]+\/brand\/hermie-hero\.png$/);
+		expect(absoluteUrl('/brand/hermie-hero.png')).toMatch(
+			/^https?:\/\/[^/]+\/brand\/hermie-hero\.png$/
+		);
 	});
 
 	it('does not double the slash', () => {
@@ -701,7 +709,7 @@ Expected: PASS, 7 tests.
 In `src/routes/+layout.svelte`, add to the imports after line 9:
 
 ```ts
-	import { OG_IMAGE_PATH, absoluteUrl } from '$lib/brand/site';
+import { OG_IMAGE_PATH, absoluteUrl } from '$lib/brand/site';
 ```
 
 and replace line 21:
@@ -817,11 +825,13 @@ environment so staging never advertises production."
 `GET /v1/vault/export` streams the whole vault as a ZIP and has existed since HER-91. Nothing in the web app calls it. "Own your brain" positioning needs a working export, and `ApiClient` has no binary path today.
 
 **Files:**
+
 - Modify: `src/lib/api/client.ts:85-99` (add `requestBlob` beside `requestText`)
 - Create: `src/lib/vault/export.ts`, `src/lib/vault/export.test.ts`
 - Modify: `src/routes/(app)/vault/+page.svelte`
 
 **Interfaces:**
+
 - Consumes: `session.api` (`ApiClient`) from `src/lib/stores/session.svelte.ts`.
 - Produces: `ApiClient.requestBlob(path, options): Promise<Blob>`; `vaultExportFilename(now: Date): string` and `downloadVaultExport(api: ApiClient, now?: Date): Promise<void>` from `src/lib/vault/export.ts`. Task 6 calls `downloadVaultExport`.
 
@@ -979,22 +989,22 @@ Expected: PASS, 3 tests.
 Read `src/routes/(app)/vault/+page.svelte` and find the header block that contains the search `Input` at line 146. Add to the script section:
 
 ```ts
-	import { downloadVaultExport } from '$lib/vault/export';
-	import { toast } from 'svelte-sonner';
+import { downloadVaultExport } from '$lib/vault/export';
+import { toast } from 'svelte-sonner';
 
-	let exporting = $state(false);
+let exporting = $state(false);
 
-	async function exportVault() {
-		exporting = true;
-		try {
-			await downloadVaultExport(session.api);
-			toast.success('Export started.');
-		} catch (error) {
-			toast.error(session.formatError(error));
-		} finally {
-			exporting = false;
-		}
+async function exportVault() {
+	exporting = true;
+	try {
+		await downloadVaultExport(session.api);
+		toast.success('Export started.');
+	} catch (error) {
+		toast.error(session.formatError(error));
+	} finally {
+		exporting = false;
 	}
+}
 ```
 
 (`session` is already imported on that page; confirm the import name before adding, and reuse the existing `toast` import if one is present.)
@@ -1032,10 +1042,12 @@ pinned in memory."
 `GET /v1/auth/me/billing` returns tier, trial state and whether enforcement is even on. The web app shows none of it, so a web user cannot tell what they are paying for. Purchase stays on iOS (RevenueCat + App Store); this page is read-only and says so.
 
 **Files:**
+
 - Create: `src/lib/settings/billing.svelte.ts`, `src/lib/settings/billing.test.ts`, `src/routes/(app)/settings/billing/+page.svelte`
 - Modify: `src/lib/settings/sections.ts:106-120`
 
 **Interfaces:**
+
 - Consumes: `session.api`, `session.formatError` from `src/lib/stores/session.svelte.ts`.
 - Produces: `createBillingViewModel()` returning `{ isLoading, error, billing, tierLabel, statusLine, load() }`; the pure helpers `tierLabel(tier)` and `statusLine(billing)`. Task 6's page links to `/settings/billing`.
 
@@ -1300,10 +1312,12 @@ Hold this commit and make it together with Task 6.
 Apple requires in-app account deletion for any app with account creation, and the web is now an account-creation surface. `DELETE /v1/account` exists (HER-92, GDPR erasure) and takes an optional password for re-auth.
 
 **Files:**
+
 - Create: `src/lib/settings/account.svelte.ts`, `src/lib/settings/account.test.ts`, `src/routes/(app)/settings/account/+page.svelte`
 - Modify: `src/lib/settings/sections.ts` (already edited in Task 5)
 
 **Interfaces:**
+
 - Consumes: `session` from `src/lib/stores/session.svelte.ts`; `downloadVaultExport` from `src/lib/vault/export.ts` (Task 4).
 - Produces: `createAccountViewModel()` returning `{ confirmation, password, canDelete, isDeleting, error, deleteAccount() }`, and `DELETE_CONFIRMATION_PHRASE`.
 
@@ -1501,11 +1515,15 @@ Create `src/routes/(app)/settings/account/+page.svelte`:
 	>
 		<div class="flex flex-col gap-3">
 			<label class="flex flex-col gap-1 text-sm">
-				<span class="text-muted-foreground">Type <strong>{DELETE_CONFIRMATION_PHRASE}</strong> to confirm</span>
+				<span class="text-muted-foreground"
+					>Type <strong>{DELETE_CONFIRMATION_PHRASE}</strong> to confirm</span
+				>
 				<Input bind:value={vm.confirmation} autocomplete="off" aria-label="Deletion confirmation" />
 			</label>
 			<label class="flex flex-col gap-1 text-sm">
-				<span class="text-muted-foreground">Password (leave blank if you sign in with Apple or Google)</span>
+				<span class="text-muted-foreground"
+					>Password (leave blank if you sign in with Apple or Google)</span
+				>
 				<Input
 					type="password"
 					bind:value={vm.password}
@@ -1618,9 +1636,11 @@ never claims a limit the server is not applying."
 `/home` statically bundles chart.js (73 KB gz inside `nodes/20`) through `MixDonutCard` and `ActivityChartCard`, so it is parsed before the first card paints.
 
 **Files:**
+
 - Modify: `src/lib/components/dashboard/DashboardChart.svelte:1-32,56-82`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: unchanged public props (`type`, `data`, `options`, `ariaLabel`) — `MixDonutCard` and `ActivityChartCard` need no edits.
 
@@ -1719,7 +1739,7 @@ Replace lines 56-82 (the `render` function, `onMount` and `$effect`) with:
 and change the `chart` declaration on line 47 to use the type import:
 
 ```ts
-	let chart: ChartClass | undefined;
+let chart: ChartClass | undefined;
 ```
 
 - [ ] **Step 2b: Run the checks**
@@ -1762,9 +1782,11 @@ because they are erased at build time."
 `CommandCenterHero` mounts `MiniForceGraph`, which dynamically imports `three` + `3d-force-graph` — 403 KB gz — for a 200px decorative preview, on every `/home` visit. The only opt-out today is `prefers-reduced-motion`.
 
 **Files:**
+
 - Modify: `src/lib/components/brain/MiniForceGraph.svelte:68-80`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: unchanged props. `BrainCoreSphere` remains the fallback, as it already is for reduced-motion.
 
@@ -1870,9 +1892,11 @@ view. /brain is untouched — there the graph is the page."
 `dompurify` is in `package.json` and imported nowhere; `sanitize-html` ships instead and drags `htmlparser2` + `postcss` into a 74 KB gz chunk loaded by chat, brain, today and vault. Two comments already claim DOMPurify is the sanitizer.
 
 **Files:**
+
 - Modify: `src/lib/chat/markdown.ts:1-2,32-62`, `src/lib/chat/markdown.test.ts`, `src/lib/components/chat/MarkdownContent.svelte:15`, `src/hooks.server.ts:14-18,39-43`, `package.json`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `renderChatMarkdown(source, options)` keeps its exact signature and behaviour. No caller changes.
 
@@ -1899,7 +1923,9 @@ describe('sanitization', () => {
 	});
 
 	it('keeps the markdown constructs chat actually uses', () => {
-		const html = renderChatMarkdown('# Title\n\n- a\n- b\n\n`code` and **bold**\n\n| h |\n| - |\n| c |');
+		const html = renderChatMarkdown(
+			'# Title\n\n- a\n- b\n\n`code` and **bold**\n\n| h |\n| - |\n| c |'
+		);
 		expect(html).toContain('<h1');
 		expect(html).toContain('<li');
 		expect(html).toContain('<code');
@@ -1944,23 +1970,46 @@ import { marked } from 'marked';
 and replace the `sanitizeHtml(...)` call at lines 32-62 with:
 
 ```ts
-	const parsed = marked.parse(source, { async: false }) as string;
-	assertSanitizerSupported(DOMPurify.isSupported);
-	const sanitized = DOMPurify.sanitize(parsed, {
-		ALLOWED_TAGS: [
-			'a', 'b', 'blockquote', 'br', 'code', 'del', 'em', 'hr',
-			'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-			'i', 'li', 'ol', 'p', 'pre', 'strong',
-			'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul'
-		],
-		ALLOWED_ATTR: ['href', 'title', 'class', 'align'],
-		ALLOWED_URI_REGEXP: /^(?:https?|mailto|tel):/i,
-		// `marked` produces a plain fragment; keeping the whole document would
-		// let a crafted input smuggle <html>/<body> wrappers into the bubble.
-		WHOLE_DOCUMENT: false,
-		RETURN_DOM: false,
-		RETURN_DOM_FRAGMENT: false
-	});
+const parsed = marked.parse(source, { async: false }) as string;
+assertSanitizerSupported(DOMPurify.isSupported);
+const sanitized = DOMPurify.sanitize(parsed, {
+	ALLOWED_TAGS: [
+		'a',
+		'b',
+		'blockquote',
+		'br',
+		'code',
+		'del',
+		'em',
+		'hr',
+		'h1',
+		'h2',
+		'h3',
+		'h4',
+		'h5',
+		'h6',
+		'i',
+		'li',
+		'ol',
+		'p',
+		'pre',
+		'strong',
+		'table',
+		'tbody',
+		'td',
+		'th',
+		'thead',
+		'tr',
+		'ul'
+	],
+	ALLOWED_ATTR: ['href', 'title', 'class', 'align'],
+	ALLOWED_URI_REGEXP: /^(?:https?|mailto|tel):/i,
+	// `marked` produces a plain fragment; keeping the whole document would
+	// let a crafted input smuggle <html>/<body> wrappers into the bubble.
+	WHOLE_DOCUMENT: false,
+	RETURN_DOM: false,
+	RETURN_DOM_FRAGMENT: false
+});
 ```
 
 and add near the top of the file, after the cache declarations:
@@ -2031,10 +2080,12 @@ no DOM, so the module now refuses rather than degrading to a no-op."
 `ci.yml` runs `check`, `build` and `test:unit`. The e2e specs — including the stranger path and everything added above — have never run in CI. Two lockfiles disagree about the dependency tree, and the scaffold tests are still counted.
 
 **Files:**
+
 - Modify: `playwright.config.ts:13-22`, `.github/workflows/ci.yml`, `package.json:19-22`, `.gitignore`, `README.md`
 - Delete: `package-lock.json`, `src/lib/vitest-examples/`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: the env var `PW_NO_BUILD`, honoured by `playwright.config.ts`.
 
@@ -2067,25 +2118,25 @@ In `playwright.config.ts`, replace lines 13-22 with:
 In `.github/workflows/ci.yml`, after the existing `bun run test:unit` step, add:
 
 ```yaml
-      # The e2e suite has never run in CI, so the stranger path, the settings
-      # redirects and the bundle-hygiene assertions could all break on main
-      # without anything going red. Chromium is already installed above for
-      # the browser-mode unit tests; PW_NO_BUILD reuses the Build step's
-      # output instead of paying for a second ~280s build.
-      - name: E2E
-        run: bun run test:e2e
-        env:
-          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
-          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
-          PW_NO_BUILD: '1'
+# The e2e suite has never run in CI, so the stranger path, the settings
+# redirects and the bundle-hygiene assertions could all break on main
+# without anything going red. Chromium is already installed above for
+# the browser-mode unit tests; PW_NO_BUILD reuses the Build step's
+# output instead of paying for a second ~280s build.
+- name: E2E
+  run: bun run test:e2e
+  env:
+    PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
+    PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
+    PW_NO_BUILD: '1'
 
-      - name: Upload Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
+- name: Upload Playwright report
+  if: failure()
+  uses: actions/upload-artifact@v4
+  with:
+    name: playwright-report
+    path: playwright-report/
+    retention-days: 7
 ```
 
 `npm run test:e2e` runs `playwright install chromium` first, which is a no-op once the earlier step has installed it.
@@ -2149,9 +2200,11 @@ package-lock.json and the vitest scaffold examples."
 Nothing stops the next static import from putting 200 KB back on the landing page. `bundle-hygiene.e2e.ts` already establishes the pattern of asserting against build output; this adds size ceilings, set from the numbers after Tasks 7–9.
 
 **Files:**
+
 - Create: `e2e/bundle-budget.e2e.ts`
 
 **Interfaces:**
+
 - Consumes: the built client at `.svelte-kit/output/client`, same as `bundle-hygiene.e2e.ts`.
 - Produces: nothing.
 
@@ -2226,7 +2279,10 @@ function gzippedKb(file: string): number {
 /** SvelteKit names route nodes `<id>.<hash>.js`; the id is stable across builds. */
 function routeNode(id: number): string {
 	const matches = readdirSync(NODES).filter((f) => f.startsWith(`${id}.`) && f.endsWith('.js'));
-	expect(matches, `expected exactly one node file for route ${id}, got ${matches.join(', ')}`).toHaveLength(1);
+	expect(
+		matches,
+		`expected exactly one node file for route ${id}, got ${matches.join(', ')}`
+	).toHaveLength(1);
 	return join(NODES, matches[0]);
 }
 
@@ -2250,7 +2306,10 @@ test.describe('bundle budget', () => {
 	test('total client JavaScript stays under the ratchet', () => {
 		const files = walk(IMMUTABLE).filter((f) => f.endsWith('.js'));
 		// Guard against a vacuous pass on a broken or missing build.
-		expect(files.length, 'no JavaScript in the build — the output looks wrong, not small').toBeGreaterThan(20);
+		expect(
+			files.length,
+			'no JavaScript in the build — the output looks wrong, not small'
+		).toBeGreaterThan(20);
 		const totalMb = files.reduce((sum, f) => sum + gzippedKb(f), 0) / 1024;
 		expect(
 			totalMb,
