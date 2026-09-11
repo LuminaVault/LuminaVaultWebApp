@@ -1,3 +1,4 @@
+import type { components } from '$lib/types/generated/api';
 export type WorkflowTriggerKind = 'manual' | 'chat' | 'schedule' | 'webhook';
 export type WorkflowNodeKind =
 	| 'trigger'
@@ -169,7 +170,12 @@ export interface WorkflowTemplateDTO {
 	definition: WorkflowDefinitionDTO;
 }
 export interface WorkflowLimitsDTO {
-	tier: 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
+	/**
+	 * Sourced from the generated spec, so a new tier cannot silently go
+	 * missing here — TypeScript has no exhaustiveness check to catch a stale
+	 * literal union the way Swift's `switch` does on the other two clients.
+	 */
+	tier: components['schemas']['WorkflowLimitsDTO']['tier'];
 	canAuthor: boolean;
 	activeRuns: number;
 	activeRunLimit: number;

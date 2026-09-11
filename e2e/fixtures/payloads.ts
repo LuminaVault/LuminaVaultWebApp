@@ -380,6 +380,15 @@ export const meToday = {
 	suggestedActions: ['Review the two pending memories', 'Publish the migration write-up']
 };
 
+/** `GET /v1/auth/me/billing` — a trial account with enforcement on. */
+export const billingResponse = {
+	tier: 'trial',
+	tierOverride: '',
+	inTrial: true,
+	daysRemaining: 9,
+	enforcementEnabled: true
+};
+
 export const skillOutputs = {
 	outputs: [
 		{

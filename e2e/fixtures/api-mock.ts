@@ -74,6 +74,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/auth/pairing/:pairingID': json({ approved: false }),
 	'POST /v1/auth/logout': json({}),
 	'GET /v1/auth/me': json(p.meResponse),
+	'GET /v1/auth/me/billing': json(p.billingResponse),
+	'DELETE /v1/account': withStatus(204),
 	'GET /v1/vault/status': json(p.vaultStatus),
 	'POST /v1/vault/create': json(p.vaultStatus),
 
