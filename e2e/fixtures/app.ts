@@ -136,12 +136,23 @@ export async function expectRootIsDark(page: Page, isDark: boolean): Promise<voi
 		.toBe(isDark);
 }
 
-/** Reads a CSS custom property off the root element. */
-export function readToken(page: Page, name: string): Promise<string> {
-	return page.evaluate(
-		(prop) => getComputedStyle(document.documentElement).getPropertyValue(prop).trim(),
-		name
-	);
+/**
+ * Reads CSS custom properties off the root element, all in one round-trip.
+ *
+ * Each `page.evaluate` has to be scheduled on the page's main thread, and on
+ * `/brain` that thread is busy driving a `3d-force-graph` render loop. On a CI
+ * runner there is no GPU, so WebGL falls back to software rasterisation and
+ * every frame is expensive enough that evaluates queue behind it. Reading five
+ * tokens one at a time meant five of those waits per theme; one batched read
+ * costs a single slot.
+ */
+export function readTokens(page: Page, names: string[]): Promise<Record<string, string>> {
+	return page.evaluate((props) => {
+		const styles = getComputedStyle(document.documentElement);
+		const out: Record<string, string> = {};
+		for (const prop of props) out[prop] = styles.getPropertyValue(prop).trim();
+		return out;
+	}, names);
 }
 
 /**
