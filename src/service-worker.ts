@@ -4,12 +4,23 @@
  *
  * Two rules, and they matter more than the caching:
  *
- *  1. **Never cache the API.** Every `/v1/*` call carries a bearer token and
- *     returns another user's-eyes-only data. A cache entry would outlive the
- *     session and could be served to the next person on a shared machine.
- *     They are not same-origin in production anyway (the API is on
- *     `api.luminavault.fyi`), but the guard is explicit rather than incidental
- *     because `lv.apiBaseUrl` can point the client at its own origin.
+ *  1. **Never cache the API — enforced as an allowlist, not a denylist.**
+ *     Every `/v1/*` call carries a bearer token and returns another user's
+ *     eyes-only data. A cache entry would outlive the session and could be
+ *     served to the next person on a shared machine. A `startsWith('/v1/')`
+ *     denylist alone is not enough: `src/lib/settings/api-base-url.ts` lets
+ *     `lv.apiBaseUrl` be overridden to any well-formed `https` URL *with a
+ *     path*, and that file's own doc comment treats a malicious override as
+ *     a live token-exfil concern. An override of
+ *     `https://<this origin>/api` turns bearer-scoped `/v1/...` calls into
+ *     same-origin `/api/v1/...` requests a path-prefix check would miss.
+ *     So the thing that actually decides what's cacheable is
+ *     `request.destination`: only `document` / `style` / `script` / `image`
+ *     / `font` requests are ever candidates below. An API call made via
+ *     `fetch()` — including through an overridden base URL — has destination
+ *     `''`, never one of those, and is therefore never a candidate no matter
+ *     what path it lands on. The literal `/v1/` check stays too, belt and
+ *     braces, but it is not the guarantee.
  *  2. **Network-first for navigation.** A cache-first shell would pin users to
  *     a stale build for a full deploy cycle; the app already assumes it can
  *     talk to a server it was built against.
@@ -44,6 +55,9 @@ const APP_SHELL = build.filter((path) =>
 	/\/entry\/|\/nodes\/0\.[^/]+\.(js|css)$|\/assets\/0\.[^/]+\.css$/.test(path)
 );
 const PRECACHE = new Set(APP_SHELL);
+
+/** The allowlist that decides Rule 1. See the header comment. */
+const CACHEABLE_DESTINATIONS = new Set(['document', 'style', 'script', 'image', 'font']);
 
 const sw = self as unknown as ServiceWorkerGlobalScope;
 
@@ -83,8 +97,14 @@ sw.addEventListener('fetch', (event) => {
 
 	const url = new URL(request.url);
 	if (url.origin !== sw.location.origin) return;
-	// Rule 1. Also covers the SSE stream paths, which must never be buffered.
+	// Rule 1, belt-and-braces half. Also covers the SSE stream paths, which
+	// must never be buffered. The allowlist below is what actually decides.
 	if (url.pathname.startsWith('/v1/')) return;
+	// Rule 1, the guarantee. Not a static-asset request (a document, a
+	// stylesheet, a script, an image, a font) → never touches the cache,
+	// full stop — regardless of path, including one an overridden
+	// `lv.apiBaseUrl` sent here.
+	if (!CACHEABLE_DESTINATIONS.has(request.destination)) return;
 
 	// Precached build output is content-hashed — safe to serve from cache first.
 	if (PRECACHE.has(url.pathname)) {
@@ -92,7 +112,8 @@ sw.addEventListener('fetch', (event) => {
 		return;
 	}
 
-	// Rule 2. Everything else: network, falling back to whatever we have.
+	// Rule 2. Everything else that passed the allowlist above: network,
+	// falling back to whatever we have.
 	event.respondWith(
 		fetch(request)
 			.then((response) => {
