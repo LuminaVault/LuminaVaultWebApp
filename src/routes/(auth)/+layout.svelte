@@ -6,6 +6,7 @@
 	import AuthShell from '$lib/components/auth/AuthShell.svelte';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
+	import { hasCompletedFunnel } from '$lib/onboarding/funnel';
 	import { postAuthPath } from '$lib/types/auth';
 
 	let { children } = $props();
@@ -36,10 +37,10 @@
 						return;
 					}
 				} else if (publicPaths.includes(path)) {
-					await goto(resolve(postAuthPath(session.vaultInitialized)));
+					await goto(resolve(postAuthPath(session.vaultInitialized, hasCompletedFunnel())));
 					return;
 				} else if (!session.vaultInitialized && path !== '/verify') {
-					await goto(resolve('/vault/create'));
+					await goto(resolve(postAuthPath(false, hasCompletedFunnel())));
 					return;
 				}
 			} else if (path === '/vault/create') {

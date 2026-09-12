@@ -3,8 +3,9 @@
  *
  * Before this branch the only way in was `/login` with credentials that
  * already existed (audit W-02 / M-02). This walks the whole first-run path:
- * landing CTA → `/register` → `POST /v1/auth/register` → `/vault/create` →
- * `POST /v1/vault/create` → `/home`, with the API mocked by `page.route`.
+ * landing CTA → `/register` → `POST /v1/auth/register` → the onboarding funnel
+ * → `/vault/create` → `POST /v1/vault/create` → `/home`, with the API mocked by
+ * `page.route`.
  *
  * The shared `api` fixture seeds a refresh token so `(app)` specs start
  * signed in; a registration test must start signed out, so the seed is
@@ -56,11 +57,44 @@ test.describe('account creation', () => {
 		await page.getByLabel('Username').fill('Ada-Lovelace');
 		await page.getByRole('button', { name: 'Create account' }).click();
 
-		// Registration signs the user in; a fresh account has no vault yet.
-		await expect(page).toHaveURL(/\/vault\/create$/);
+		// Registration signs the user in. A fresh account is sent through the
+		// onboarding funnel first — personalise, then provision — rather than
+		// straight at a "create your vault" button it has no context for.
+		await expect(page).toHaveURL(/\/welcome\/welcome$/);
 		const register = api.calls.find((c) => c.path === '/v1/auth/register');
 		expect(register?.method).toBe('POST');
 
+		// Walked with the funnel's own controls, never `page.goto`: this spec's
+		// init script strips the refresh token on every navigation to start
+		// signed out, so a full reload here would log the new user straight back
+		// out. Clicking through is also the honest end-to-end — it proves the
+		// whole funnel is traversable, not just that its last screen renders.
+		await page.getByRole('button', { name: 'Show me how →' }).click();
+
+		await page.getByRole('radio', { name: /Capture ideas/ }).click();
+		await page.getByRole('button', { name: 'Continue' }).click();
+
+		await page.getByRole('checkbox', { name: /5 different apps/ }).click();
+		await page.getByRole('button', { name: 'Continue' }).click();
+
+		await page.getByRole('button', { name: 'Continue' }).click(); // social proof
+
+		for (const statement of ["That's me", 'Not me', 'Not me', 'Not me']) {
+			await page.getByRole('button', { name: statement, exact: true }).click();
+		}
+		await page.getByRole('button', { name: 'Continue' }).click();
+
+		await page.getByRole('button', { name: 'Show me more' }).click(); // solution
+
+		await page.getByRole('checkbox', { name: /Manual notes/ }).click();
+		await page.getByRole('button', { name: 'Continue' }).click();
+
+		// The processing beat reveals its own button when it settles.
+		await page.getByRole('button', { name: 'Continue' }).click();
+
+		await page.getByRole('button', { name: 'Create my vault →' }).click();
+
+		await expect(page).toHaveURL(/\/vault\/create$/);
 		await page.getByRole('button', { name: 'Create My Vault' }).click();
 		await expect(page).toHaveURL(/\/home$/);
 		await expect(shellTitle(page)).toBeVisible();
