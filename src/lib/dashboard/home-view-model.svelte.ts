@@ -39,18 +39,26 @@ export class HomeViewModel {
 		return local || 'there';
 	}
 
-	async refresh(): Promise<void> {
-		this.isRefreshing = true;
-		this.stats = loadingState();
-		this.profile = loadingState();
-		this.home = loadingState();
-		this.tasks = loadingState();
-		this.insights = loadingState();
-		this.usage = loadingState();
-		this.overview = loadingState();
-		this.activity = loadingState();
-		this.retrievalHealth = loadingState();
-		this.mirrorJobs = loadingState();
+	/**
+	 * `silent` skips the reset to skeletons and the refreshing flag, so a
+	 * background revalidation replaces each card's data in place instead of
+	 * blanking the whole dashboard. Every `load*` below already overwrites its
+	 * own card, so the reset only exists to show progress the reader asked for.
+	 */
+	async refresh({ silent = false }: { silent?: boolean } = {}): Promise<void> {
+		if (!silent) {
+			this.isRefreshing = true;
+			this.stats = loadingState();
+			this.profile = loadingState();
+			this.home = loadingState();
+			this.tasks = loadingState();
+			this.insights = loadingState();
+			this.usage = loadingState();
+			this.overview = loadingState();
+			this.activity = loadingState();
+			this.retrievalHealth = loadingState();
+			this.mirrorJobs = loadingState();
+		}
 
 		await Promise.all([
 			this.loadStats(),
@@ -66,7 +74,9 @@ export class HomeViewModel {
 			this.checkHealth()
 		]);
 
-		this.isRefreshing = false;
+		// Only the refresh that raised the flag may lower it — a silent poll
+		// finishing mid-way through a manual one must not stop its spinner.
+		if (!silent) this.isRefreshing = false;
 	}
 
 	private async loadStats(): Promise<void> {

@@ -71,6 +71,31 @@ describe('HomeViewModel.refresh', () => {
 		expect(vm.isRefreshing).toBe(false);
 	});
 
+	it('leaves loaded cards on screen during a silent refresh', async () => {
+		request.mockImplementation(async (path: string) => {
+			if (path === '/v1/dashboard/stats') return { memoriesToday: 1, memoriesTotal: 10 };
+			if (path === '/v1/dashboard/profile') return { powerLevel: 1 };
+			if (path.startsWith('/v1/dashboard/home')) return { skills: [] };
+			if (path.startsWith('/v1/tasks')) return { tasks: [] };
+			if (path.startsWith('/v1/insights')) return { insights: [] };
+			if (path === '/v1/analytics/usage-summary') return { monthToDateTokens: 0 };
+			return {};
+		});
+
+		const vm = new HomeViewModel();
+		await vm.refresh();
+
+		const silent = vm.refresh({ silent: true });
+
+		// A background poll must not blank the dashboard behind the reader.
+		expect(vm.stats.status).toBe('loaded');
+		expect(vm.isRefreshing).toBe(false);
+
+		await silent;
+
+		expect(vm.stats.status).toBe('loaded');
+	});
+
 	it('reloads home when the period changes', async () => {
 		request.mockImplementation(async (path: string) => {
 			if (path.startsWith('/v1/dashboard/home')) {

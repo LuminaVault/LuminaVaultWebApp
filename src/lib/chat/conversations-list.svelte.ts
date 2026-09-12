@@ -11,8 +11,12 @@ class ConversationsListViewModel {
 		return this.items;
 	}
 
-	async load(): Promise<void> {
-		this.isLoading = true;
+	/**
+	 * `silent` leaves the rendered list alone while it refetches — a background
+	 * revalidation must not put the sidebar into its loading state.
+	 */
+	async load({ silent = false }: { silent?: boolean } = {}): Promise<void> {
+		if (!silent) this.isLoading = true;
 		this.error = null;
 		try {
 			const response = await session.api.request<{ items: ChatInboxItemDTO[] }>('/v1/chat/inbox');

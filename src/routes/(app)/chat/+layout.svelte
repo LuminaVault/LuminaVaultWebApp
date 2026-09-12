@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { startRevalidation } from '$lib/api/revalidate';
 	import ConversationList from '$lib/components/chat/ConversationList.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
@@ -12,6 +13,12 @@
 	onMount(() => {
 		void conversationsListVm.load();
 	});
+
+	/**
+	 * A conversation started on the phone should appear in this sidebar without
+	 * a reload. Silent, so the list never drops into its skeleton behind you.
+	 */
+	$effect(() => startRevalidation(() => conversationsListVm.load({ silent: true })).stop);
 </script>
 
 <div class="-mx-4 -mb-6 flex min-h-[calc(100dvh-5.5rem)] flex-col md:-mx-6">
