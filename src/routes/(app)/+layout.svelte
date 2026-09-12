@@ -6,6 +6,8 @@
 	import { onMount } from 'svelte';
 	import AppCommandHeader from '$lib/components/shell/AppCommandHeader.svelte';
 	import MobileDock from '$lib/components/shell/MobileDock.svelte';
+	import CaptureSheet from '$lib/components/capture/CaptureSheet.svelte';
+	import { Plus } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
@@ -16,6 +18,10 @@
 	import { flyUp } from '$lib/motion';
 
 	let { children } = $props();
+
+	// Capture is reachable from every screen, the way the iOS button is —
+	// the whole point is not having to navigate somewhere first.
+	let captureOpen = $state(false);
 
 	let ready = $state(false);
 
@@ -133,7 +139,18 @@
 				class="border-border lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
 			>
 				<AppCommandHeader eyebrow={chrome.eyebrow} title={chrome.title} />
-				<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
+				<div class="flex items-center gap-1">
+					<Button
+						variant="outline"
+						size="sm"
+						class="hidden gap-1.5 md:inline-flex"
+						onclick={() => (captureOpen = true)}
+					>
+						<Plus class="size-3.5" />
+						Capture
+					</Button>
+					<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
+				</div>
 			</header>
 
 			<main
@@ -154,6 +171,15 @@
 			</main>
 		</div>
 
+		<button
+			type="button"
+			onclick={() => (captureOpen = true)}
+			aria-label="Quick capture"
+			class="bg-primary text-primary-foreground fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full shadow-lg transition-transform active:scale-95 md:hidden"
+		>
+			<Plus class="size-6" />
+		</button>
+
 		<MobileDock />
 	</div>
 {:else}
@@ -161,3 +187,5 @@
 		<p class="text-muted-foreground text-sm">Loading…</p>
 	</div>
 {/if}
+
+<CaptureSheet bind:open={captureOpen} />

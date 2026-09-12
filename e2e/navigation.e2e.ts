@@ -35,6 +35,14 @@ test.describe('navigation', () => {
 
 	for (const destination of NAV_DESTINATIONS) {
 		test(`${destination.href} renders and the shell names it`, async ({ page }) => {
+			// /brain builds a WebGL scene, which a CI runner has to rasterise in
+			// software — the same cost that made the /brain theme spec time out at
+			// ~34s against the default 30s budget. Nothing here waits on a
+			// condition that could hang (every step is web-first), so headroom
+			// costs a fast machine nothing and stops a slow one reporting a false
+			// failure. See the note in e2e/theme.e2e.ts.
+			if (destination.href === '/brain') test.setTimeout(120_000);
+
 			await gotoApp(page, destination.href);
 
 			// Landed where we asked, and not on an error page.
