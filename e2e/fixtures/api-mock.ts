@@ -126,6 +126,10 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vault/files': json(p.vaultFiles),
 	'GET /v1/vault/files/:path': json({ content: p.vaultFileBody }),
 
+	/* /memos */
+	'GET /v1/memos': json({ memos: p.memos }),
+	'POST /v1/memos': json(p.memoGenerated),
+
 	/* /import */
 	'GET /v1/me/hermes/capabilities': json(p.hermesCapabilities),
 	'GET /v1/ingestions': json(p.ingestionBatches),

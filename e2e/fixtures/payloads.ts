@@ -544,6 +544,23 @@ export const vaultFileBody = SKILL_OUTPUT_MARKDOWN;
 
 export const ingestionBatches = { batches: [] };
 
+/** `GET /v1/memos` — Lumina's notebook. */
+export const memos = [
+	{
+		id: 'memo-1',
+		title: 'What the migration actually changed',
+		path: 'memos/2026-09-11/migration.md',
+		createdAt: EARLIER,
+		summary: 'Three things moved; one of them was load-bearing.'
+	}
+];
+
+/** `POST /v1/memos` — a freshly written memo comes back inline. */
+export const memoGenerated = {
+	vaultFileId: '11111111-2222-3333-4444-555555555555',
+	markdown: '# Written just now\n\nThe through-line was the migration write-up.'
+};
+
 export const hermesCapabilities = {
 	capabilities: {
 		maxFileBytes: 25_000_000,
