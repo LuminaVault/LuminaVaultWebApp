@@ -161,6 +161,8 @@ const ROUTES: Record<string, Entry> = {
 
 	/* /skills */
 	'GET /v1/skills': json(p.skills),
+	// /reflect runs the synth-cluster skills through the same endpoint.
+	'POST /v1/skills/:name/run': json(p.skillRun),
 
 	/* /analytics */
 	// The page reports a view event on mount; it is fire-and-forget, but the

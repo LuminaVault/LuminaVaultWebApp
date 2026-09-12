@@ -27,6 +27,7 @@ import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 import Route from '@lucide/svelte/icons/route';
 import Settings from '@lucide/svelte/icons/settings';
 import Sparkles from '@lucide/svelte/icons/sparkles';
+import Telescope from '@lucide/svelte/icons/telescope';
 import Store from '@lucide/svelte/icons/store';
 import Users from '@lucide/svelte/icons/users';
 import Vault from '@lucide/svelte/icons/vault';
@@ -56,7 +57,8 @@ export const navGroups: NavGroup[] = [
 		items: [
 			{ href: '/home', label: 'Home', icon: House },
 			{ href: '/today', label: 'Today', icon: CalendarDays },
-			{ href: '/insights', label: 'Insights', icon: Lightbulb }
+			{ href: '/insights', label: 'Insights', icon: Lightbulb },
+			{ href: '/reflect', label: 'Reflect', icon: Telescope }
 		]
 	},
 	{
