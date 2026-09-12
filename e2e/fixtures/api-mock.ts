@@ -159,6 +159,9 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/reminders': json(p.reminders),
 	'GET /v1/sessions': json(p.sessions),
 
+	// Voice input in the chat composer.
+	'POST /v1/transcribe': json(p.transcription),
+
 	/* /skills */
 	'GET /v1/skills': json(p.skills),
 	// /reflect runs the synth-cluster skills through the same endpoint.

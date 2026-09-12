@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
+	import VoiceInputButton from './VoiceInputButton.svelte';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
 	import { springPresets } from '$lib/motion';
 	import { Spring } from 'svelte/motion';
@@ -71,6 +72,14 @@
 					style:transform="scale({sendSpring.current})"
 					class={vm.canSend && !vm.isStreaming ? 'lv-composer-send-pulse rounded-md' : 'rounded-md'}
 				>
+					<VoiceInputButton
+						disabled={vm.isStreaming}
+						onTranscript={(text) => {
+							// Appended, not replaced: dictation is usually added to
+							// something already half-typed.
+							vm.composer = vm.composer ? `${vm.composer.trimEnd()} ${text}` : text;
+						}}
+					/>
 					<Button size="sm" disabled={!vm.canSend} onclick={() => void vm.send()}>Send</Button>
 				</div>
 			</div>
