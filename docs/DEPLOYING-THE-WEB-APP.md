@@ -153,6 +153,13 @@ production job stops attempting something that cannot succeed.
 `app.luminavault.fyi`, and the config is already written for it. The real cost
 is the email-forwarding migration, not the DNS move.
 
+> **Update (2026-09-12):** the production gate described below has landed —
+> `deploy.yml` now runs production only from an explicit `workflow_dispatch`
+> with `deploy_production=true`. The section is kept for the reasoning.
+>
+> See [`LAUNCH-RUNBOOK.md`](./LAUNCH-RUNBOOK.md) for the full ordered sequence
+> to launch, including OAuth, passkeys and the remaining parity work.
+
 ## Step 3 — Gate production before it can run
 
 `deploy.yml` claims the production job is gated by a GitHub Environment with a
@@ -213,3 +220,7 @@ Delete the stale "required reviewer" comment at the top of the file with it.
   using it has ever authenticated. Verify it with the `workers/scripts` call in
   Step 1 rather than assuming it is fine.
 - A deferred DOMPurify swap is recorded in `HANDOFF-web-usability-slices.md`.
+- `api-staging.luminavault.fyi` returns **404 from Traefik even with TLS
+  bypassed** — no Ingress claims that host, so the staging API is not deployed.
+  The self-signed cert is a symptom, not the cause. A staging web deploy would
+  therefore fail every API call in the browser; see `LAUNCH-RUNBOOK.md` D0.
