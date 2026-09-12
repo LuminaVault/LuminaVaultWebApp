@@ -13,9 +13,9 @@ describe('favicon', () => {
 	// on a rendered head: the bug was a stale import, and an import is what
 	// this catches.
 	it('does not ship the SvelteKit scaffold logo', () => {
-		expect(
-			existsSync(fileURLToPath(new URL('../assets/favicon.svg', import.meta.url)))
-		).toBe(false);
+		expect(existsSync(fileURLToPath(new URL('../assets/favicon.svg', import.meta.url)))).toBe(
+			false
+		);
 		expect(layout).not.toContain('$lib/assets/favicon.svg');
 	});
 
