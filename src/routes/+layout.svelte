@@ -4,7 +4,6 @@
 	import { locales, localizeHref } from '$lib/paraglide/runtime';
 	import { OG_IMAGE_PATH, absoluteUrl } from '$lib/brand/site';
 	import './layout.css';
-	import favicon from '$lib/assets/favicon.svg';
 	import { Toaster } from '$lib/components/ui/sonner';
 	import { ModeWatcher } from 'mode-watcher';
 	import { telemetry } from '$lib/telemetry/posthog';
@@ -20,7 +19,7 @@
 </script>
 
 <svelte:head>
-	<link rel="icon" href={favicon} />
+	<link rel="icon" href="/icons/pwa-192.png" />
 	<link rel="canonical" href={absoluteUrl(page.url.pathname)} />
 	<meta property="og:url" content={absoluteUrl(page.url.pathname)} />
 	<meta property="og:image" content={absoluteUrl(OG_IMAGE_PATH)} />
