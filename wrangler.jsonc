@@ -41,8 +41,8 @@
 	"vars": {
 		"PUBLIC_SITE_URL": "https://app.luminavault.fyi",
 		// Third-party sign-in. Each button renders only once its id is set here
-		// AND that same id is in the server's OAUTH_GOOGLE_CLIENTID /
-		// OAUTH_APPLE_CLIENTID csv — the exchange 404s otherwise, so a button
+		// AND that same id is in the server's OAUTH_GOOGLE_CLIENT_ID /
+		// OAUTH_APPLE_CLIENT_ID csv — the exchange 404s otherwise, so a button
 		// without the server half could only ever fail.
 		// Google: the WEB OAuth client id, not the iOS one in Config.Release.xcconfig.
 		// Apple: the Services ID, which also needs its return URL and
