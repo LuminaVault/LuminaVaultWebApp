@@ -13,6 +13,6 @@
 	// See wrangler.jsonc — this is the staging counterpart, and must not
 	// resolve to the production origin (app.luminavault.fyi).
 	"vars": {
-		"PUBLIC_SITE_URL": "https://luminavaultwebapp-staging.fernandocorreia316.workers.dev"
+		"PUBLIC_SITE_URL": "https://app-staging.luminavault.fyi"
 	}
 }
