@@ -17,7 +17,22 @@
 	"preview_urls": true,
 	// Prod custom domain. Activates once the luminavault.fyi zone is on
 	// Cloudflare; until then the gated `production` deploy job won't run.
-	"routes": [{ "pattern": "app.luminavault.fyi", "custom_domain": true }],
+	// The apex is bound to this same Worker so it can serve
+	// /.well-known/apple-app-site-association (and, once the console step is
+	// done, Apple's domain-verification file). It is not a second copy of the
+	// app: src/hooks.server.ts redirects every other apex path to app.
+	// Static assets are answered by the ASSETS binding before the worker runs,
+	// so the .well-known paths are never redirected — which matters, because
+	// Apple does not follow redirects when fetching them.
+	//
+	// luminavault.fyi is the WebAuthn relying-party ID. A browser on
+	// app.luminavault.fyi may use the apex or its own host, never the sibling
+	// api.luminavault.fyi, so the apex has to be reachable for passkeys to work
+	// on web at all.
+	"routes": [
+		{ "pattern": "app.luminavault.fyi", "custom_domain": true },
+		{ "pattern": "luminavault.fyi", "custom_domain": true }
+	],
 	// `$env/dynamic/public` resolves at request time from these bindings, not
 	// from deploy.yml's build-time env — that only reaches prerendered pages.
 	// `/` is not prerendered, so without this the landing page's canonical/
