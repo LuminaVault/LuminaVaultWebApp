@@ -53,10 +53,7 @@ jobs:
           # Revert this line to `https://api-staging.luminavault.fyi` the moment
           # the staging Ingress exists. See docs/LAUNCH-RUNBOOK.md (D0).
           PUBLIC_API_BASE_URL: https://api.luminavault.fyi
-          # The branded staging host has no DNS record either. Until the zone
-          # moves to Cloudflare this is the origin the worker is actually served
-          # from, and canonical/og:url must say so rather than naming a dead host.
-          PUBLIC_SITE_URL: https://luminavaultwebapp-staging.fernandocorreia316.workers.dev
+          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
       - name: Deploy staging worker
         run: bunx wrangler deploy --config wrangler.staging.jsonc
         env:
