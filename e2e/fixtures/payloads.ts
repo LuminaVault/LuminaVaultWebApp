@@ -366,6 +366,18 @@ export const memoryPatched = {
 	reviewState: 'approved'
 };
 
+/** `POST /v1/skills/{name}/run` — a finished reflection. */
+export const skillRun = {
+	id: '99999999-8888-7777-6666-555555555555',
+	skillName: 'patterns',
+	status: 'succeeded',
+	markdown: '# Themes\n\nThe migration write-up keeps coming back.',
+	savedPath: 'reflections/2026-09-12/patterns-untitled.md',
+	modelUsed: 'claude-sonnet-5',
+	startedAt: EARLIER,
+	endedAt: NOW
+};
+
 export const achievements = [
 	{
 		key: 'archivist',

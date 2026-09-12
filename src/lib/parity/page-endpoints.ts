@@ -28,6 +28,7 @@ export const pageEndpoints: Record<string, string[]> = {
 		'GET /v1/reminders',
 		'GET /v1/sessions'
 	],
+	'/reflect': ['POST /v1/skills/{name}/run'],
 	'/memos': ['GET /v1/memos', 'POST /v1/memos'],
 	'/skills': ['GET /v1/skills', 'PATCH /v1/skills/{name}', 'GET /v1/skills/{name}/runs'],
 	'/memories': ['GET /v1/memory', 'POST /v1/memory/search', 'GET /v1/memory/{id}/lineage'],
