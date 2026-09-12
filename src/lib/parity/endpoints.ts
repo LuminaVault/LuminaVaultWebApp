@@ -181,6 +181,12 @@ export const parityEndpoints = {
 			return `/v1/import/${encodePathSegment(id)}/approve`;
 		}
 	},
+	vision: {
+		/** Limit is omitted rather than defaulted here — the server owns that. */
+		search(limit?: number) {
+			return withQuery('/v1/vision/search', { limit });
+		}
+	},
 	voice: {
 		transcribe() {
 			return '/v1/transcribe';

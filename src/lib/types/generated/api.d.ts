@@ -353,7 +353,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Begin WebAuthn passkey registration — returns PublicKeyCredentialCreationOptions. */
+		/**
+		 * Begin WebAuthn passkey registration — returns PublicKeyCredentialCreationOptions.
+		 * @description Authenticated. The credential is bound to the bearer token's user; `username` in the body is accepted for wire compatibility and must match that user, but is never used to look an account up.
+		 */
 		post: operations['authWebAuthnRegisterBegin'];
 		delete?: never;
 		options?: never;
@@ -370,7 +373,10 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Finalise WebAuthn credential registration. */
+		/**
+		 * Finalise WebAuthn credential registration.
+		 * @description Authenticated. See `authWebAuthnRegisterBegin` — the credential is bound to the bearer token's user.
+		 */
 		post: operations['authWebAuthnRegisterFinish'];
 		delete?: never;
 		options?: never;
@@ -2992,8 +2998,51 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Speech-to-text (HER-203). Multipart audio upload. */
+		/**
+		 * Speech-to-text (HER-203). Raw audio body, 10 MB cap.
+		 * @description Backed by the cluster's own transcription service by default (whisper.horus.svc.cluster.local), which is free per request and keeps audio inside the cluster. The provider is an OpenAI-compatible base URL, so moving to a hosted endpoint is configuration, not code.
+		 */
 		post: operations['llmTranscribe'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/audio/transcriptions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Speech-to-text in OpenAI's wire format. Lets a tenant's Hermes container point its OpenAI speech client at LuminaVault instead of at a provider directly, so voice spend passes through entitlement, rate limiting and usage metering.
+		 * @description Errors use OpenAI's envelope ({"error":{"message",...}}) rather than the LuminaVault error shape, because the OpenAI SDK reads error.message and callers surface it to end users. Audio format is resolved from the file part's filename extension first and its Content-Type second. Accepts up to 25 MB.
+		 */
+		post: operations['openAIAudioTranscriptions'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/audio/speech': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Text-to-speech in OpenAI's wire format. Not yet implemented.
+		 * @description Mounted but returns 501. Tenant containers are configured to send synthesis here on purpose: Hermes treats any unrecognised TTS provider name as its free, unmetered Edge TTS fallback, so pointing at a route that refuses cleanly is what makes "spoken replies are off" actually true.
+		 */
+		post: operations['openAIAudioSpeech'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -3028,6 +3077,31 @@ export interface paths {
 		put?: never;
 		/** Image embedding (HER-205). Returns a float vector. */
 		post: operations['llmVisionEmbed'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vision/search': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Find the memories nearest an image (HER-205 follow-up).
+		 * @description Embeds the image and runs its vector against `memories.embedding`,
+		 *     which `/v1/vision/embed` already documents itself as compatible with.
+		 *     No OCR step: image and memory vectors share a space by construction,
+		 *     so there is no text in the middle to mistranslate the picture.
+		 *
+		 *     Raw image body, same media types and 8 MB cap as `/v1/vision/embed`.
+		 */
+		post: operations['llmVisionSearch'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -7241,10 +7315,35 @@ export interface components {
 			sessionsCount: number;
 			/** @description Coarse blended estimate */
 			estimatedCostCents: number;
+			voice?: components['schemas']['VoiceUsageSummary'];
 			/** Format: date-time */
 			periodStart: string;
 			/** Format: date-time */
 			periodEnd: string;
+		};
+		/** @description Speech-to-text usage for the period, from the per-request usage_events rows. Absent when the caller has transcribed nothing — an empty block of zeroes would imply a feature that ran and did nothing. */
+		VoiceUsageSummary: {
+			calls: number;
+			/** @description Attempts whose outcome was not "ok". Counted because metering only successes makes a failing provider look like a drop in demand. */
+			failedCalls: number;
+			audioMinutes: number;
+			/** @description Money actually spent. Zero while transcription runs on the cluster's own whisper, which bills nothing per request. */
+			realCostCents: number;
+			/** @description What the same audio would have cost at a hosted provider's published rate, when one is configured. Not money owed, and never to be added to realCostCents — it is the self-hosting saving. */
+			imputedCostCents: number;
+			byChannel: components['schemas']['VoiceChannelUsage'][];
+		};
+		VoiceChannelUsage: {
+			/**
+			 * @description Platform the audio arrived on — telegram, discord, app, or "unknown" when the client did not say. See the X-Lumina-Channel request header.
+			 * @example telegram
+			 */
+			channel: string;
+			calls: number;
+			failedCalls: number;
+			audioMinutes: number;
+			realCostCents: number;
+			imputedCostCents: number;
 		};
 		/**
 		 * @default 30d
@@ -8721,14 +8820,55 @@ export interface components {
 			totalTokens?: number;
 		};
 		TranscribeMultipartRequest: {
-			/** Format: binary */
-			audio: string;
+			/**
+			 * Format: binary
+			 * @description Audio bytes. The filename matters: the format is resolved from its extension before the part's Content-Type, because upstream providers dispatch on the extension.
+			 */
+			file: string;
 			model?: string;
 			language?: string;
+			prompt?: string;
+			temperature?: number;
+			/**
+			 * @default json
+			 * @enum {string}
+			 */
+			response_format: 'json' | 'text' | 'verbose_json' | 'srt' | 'vtt';
 		};
 		TranscribeResponse: {
+			id: string;
 			text: string;
-			durationSec?: number;
+			language: string;
+			confidence: number;
+			duration_seconds: number;
+			segments?: {
+				start: number;
+				end: number;
+				text: string;
+			}[];
+		};
+		/** @description OpenAI's error shape. Load-bearing rather than cosmetic: the OpenAI SDK builds APIStatusError.message from error.message, and callers relay that text to end users. */
+		OpenAIErrorEnvelope: {
+			error: {
+				message: string;
+				type: string;
+				code?: string | null;
+				param?: string | null;
+			};
+		};
+		OpenAITranscriptionJSON: {
+			text: string;
+		};
+		OpenAISpeechRequest: {
+			model?: string;
+			input: string;
+			voice?: string;
+			/**
+			 * @default mp3
+			 * @enum {string}
+			 */
+			response_format: 'mp3' | 'opus';
+			speed?: number;
 		};
 		TTSRequest: {
 			text: string;
@@ -8752,6 +8892,20 @@ export interface components {
 		};
 		VisionEmbedResponse: {
 			embedding: number[];
+		};
+		VisionSearchResponse: {
+			hits: components['schemas']['VisionSearchHit'][];
+			/** @description Which provider answered; results are only comparable within one model. */
+			model: string;
+		};
+		VisionSearchHit: {
+			/** Format: uuid */
+			id: string;
+			content: string;
+			/** @description pgvector cosine distance — smaller is closer. */
+			distance: number;
+			/** Format: date-time */
+			createdAt?: string | null;
 		};
 		MemoryDTO: {
 			/** Format: uuid */
@@ -10441,6 +10595,8 @@ export interface components {
 		};
 	};
 	parameters: {
+		/** @description The messaging platform this audio arrived on ("telegram", "discord", …), used only to attribute usage metering. Advisory: an absent or unrecognised value is recorded as "unknown" and never rejects the request, because a voice note must not fail over attribution. The value is reduced to a bare [a-z0-9_-] token, truncated at the first character outside that set. /v1/transcribe defaults to "app" when the header is absent, since that route is the iOS microphone surface. */
+		LuminaChannelHeader: string;
 		TeamID: string;
 		VaultID: string;
 		UserID: string;
@@ -10938,6 +11094,20 @@ export interface operations {
 					'application/json': components['schemas']['WebAuthnOptions'];
 				};
 			};
+			/** @description Not authenticated. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Body `username` does not match the authenticated user. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
 			/** @description WebAuthn disabled (WEBAUTHN_ENABLED=false). */
 			503: {
 				headers: {
@@ -10968,6 +11138,20 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['WebAuthnFinishRegistrationResponse'];
 				};
+			};
+			/** @description Not authenticated. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Body `username` does not match the authenticated user. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
@@ -15213,13 +15397,24 @@ export interface operations {
 	llmTranscribe: {
 		parameters: {
 			query?: never;
-			header?: never;
+			header?: {
+				/** @description The messaging platform this audio arrived on ("telegram", "discord", …), used only to attribute usage metering. Advisory: an absent or unrecognised value is recorded as "unknown" and never rejects the request, because a voice note must not fail over attribution. The value is reduced to a bare [a-z0-9_-] token, truncated at the first character outside that set. /v1/transcribe defaults to "app" when the header is absent, since that route is the iOS microphone surface. */
+				'X-Lumina-Channel'?: components['parameters']['LuminaChannelHeader'];
+			};
 			path?: never;
 			cookie?: never;
 		};
 		requestBody: {
 			content: {
-				'multipart/form-data': components['schemas']['TranscribeMultipartRequest'];
+				'audio/m4a': string;
+				'audio/mp4': string;
+				'audio/wav': string;
+				'audio/mpeg': string;
+				'audio/mpga': string;
+				'audio/webm': string;
+				'audio/ogg': string;
+				'audio/opus': string;
+				'audio/flac': string;
 			};
 		};
 		responses: {
@@ -15230,6 +15425,99 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['TranscribeResponse'];
+				};
+			};
+			/** @description Audio body exceeded the 10 MB cap. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Content-Type was not an accepted audio format. */
+			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	openAIAudioTranscriptions: {
+		parameters: {
+			query?: never;
+			header?: {
+				/** @description The messaging platform this audio arrived on ("telegram", "discord", …), used only to attribute usage metering. Advisory: an absent or unrecognised value is recorded as "unknown" and never rejects the request, because a voice note must not fail over attribution. The value is reduced to a bare [a-z0-9_-] token, truncated at the first character outside that set. /v1/transcribe defaults to "app" when the header is absent, since that route is the iOS microphone surface. */
+				'X-Lumina-Channel'?: components['parameters']['LuminaChannelHeader'];
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'multipart/form-data': components['schemas']['TranscribeMultipartRequest'];
+			};
+		};
+		responses: {
+			/** @description Transcript. Shape follows the request's response_format: {"text": ...} for json, the verbose object for verbose_json, and a text/plain body for text, srt and vtt. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OpenAITranscriptionJSON'];
+					'text/plain': string;
+				};
+			};
+			/** @description Malformed multipart body, missing file part, or unsupported format. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OpenAIErrorEnvelope'];
+				};
+			};
+			/** @description Audio file exceeded the 25 MB cap. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OpenAIErrorEnvelope'];
+				};
+			};
+			/** @description Voice rate limit or daily allowance exhausted. */
+			429: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OpenAIErrorEnvelope'];
+				};
+			};
+		};
+	};
+	openAIAudioSpeech: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['OpenAISpeechRequest'];
+			};
+		};
+		responses: {
+			/** @description Spoken replies are not enabled. */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['OpenAIErrorEnvelope'];
 				};
 			};
 		};
@@ -15279,6 +15567,64 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['VisionEmbedResponse'];
 				};
+			};
+		};
+	};
+	llmVisionSearch: {
+		parameters: {
+			query?: {
+				/** @description 1–50, default 10. Out-of-range values are rejected rather than clamped. */
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'image/png': string;
+				'image/jpeg': string;
+				'image/webp': string;
+				'image/heic': string;
+			};
+		};
+		responses: {
+			/** @description Nearest memories, closest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VisionSearchResponse'];
+				};
+			};
+			/** @description limit out of range. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Image body exceeded the 8 MB cap. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unsupported image media type. */
+			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No vision embed provider configured. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};

@@ -159,6 +159,9 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/reminders': json(p.reminders),
 	'GET /v1/sessions': json(p.sessions),
 
+	// Visual search: image in, nearest memories out.
+	'POST /v1/vision/search': json(p.visionSearch),
+
 	// Voice input in the chat composer.
 	'POST /v1/transcribe': json(p.transcription),
 

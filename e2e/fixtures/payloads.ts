@@ -387,6 +387,19 @@ export const transcription = {
 	durationSeconds: 2.4
 };
 
+/** `POST /v1/vision/search` — memories nearest an image, closest first. */
+export const visionSearch = {
+	hits: [
+		{
+			id: 'mem-1',
+			content: 'The migration write-up is the through-line of this quarter.',
+			distance: 0.184,
+			createdAt: EARLIER
+		}
+	],
+	model: 'embed-image-v3.0'
+};
+
 export const achievements = [
 	{
 		key: 'archivist',

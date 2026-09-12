@@ -35,6 +35,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	// Knowledge
 	{ href: '/brain', label: 'Brain', group: 'Knowledge', title: 'Brain' },
 	{ href: '/memories', label: 'Memories', group: 'Knowledge', title: 'Memories' },
+	{ href: '/visual-search', label: 'Visual search', group: 'Knowledge', title: 'Visual search' },
 	{ href: '/spaces', label: 'Spaces', group: 'Knowledge', title: 'Spaces' },
 	{ href: '/vault', label: 'Vault', group: 'Knowledge', title: 'Vault' },
 	// /import's PageHeader title is the page's own name for itself.

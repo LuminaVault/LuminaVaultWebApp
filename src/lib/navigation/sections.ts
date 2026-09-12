@@ -18,6 +18,7 @@ import Brain from '@lucide/svelte/icons/brain';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import ChartLine from '@lucide/svelte/icons/chart-line';
 import House from '@lucide/svelte/icons/house';
+import ImageIcon from '@lucide/svelte/icons/image';
 import Import from '@lucide/svelte/icons/import';
 import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 import Lightbulb from '@lucide/svelte/icons/lightbulb';
@@ -66,6 +67,7 @@ export const navGroups: NavGroup[] = [
 		items: [
 			{ href: '/brain', label: 'Brain', icon: Brain },
 			{ href: '/memories', label: 'Memories', icon: Bookmark },
+			{ href: '/visual-search', label: 'Visual search', icon: ImageIcon },
 			{ href: '/spaces', label: 'Spaces', icon: LayoutGrid },
 			{ href: '/vault', label: 'Vault', icon: Vault },
 			{ href: '/import', label: 'Import', icon: Import }
