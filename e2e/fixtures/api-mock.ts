@@ -117,6 +117,9 @@ const ROUTES: Record<string, Entry> = {
 	'POST /v1/memory/search': json(p.memorySearch),
 	'GET /v1/memory/:id': json(p.memories[0]),
 	'GET /v1/memory/:id/lineage': json(p.memoryLineage),
+	// Editing and moderating a single memory.
+	'PATCH /v1/memory/:id': json(p.memoryPatched),
+	'DELETE /v1/memory/:id': withStatus(204),
 
 	/* /spaces */
 	'GET /v1/spaces': json({ spaces: p.spaces }),
@@ -127,6 +130,10 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vault/files/:path': json({ content: p.vaultFileBody }),
 	// Quick capture writes a note straight here, raw-body.
 	'POST /v1/vault/files': json(p.vaultUpload),
+
+	/* /memos */
+	'GET /v1/memos': json({ memos: p.memos }),
+	'POST /v1/memos': json(p.memoGenerated),
 
 	/* /import */
 	'GET /v1/me/hermes/capabilities': json(p.hermesCapabilities),

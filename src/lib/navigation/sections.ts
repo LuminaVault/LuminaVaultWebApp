@@ -23,6 +23,7 @@ import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 import Lightbulb from '@lucide/svelte/icons/lightbulb';
 import ListChecks from '@lucide/svelte/icons/list-checks';
 import MessageSquare from '@lucide/svelte/icons/message-square';
+import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 import Route from '@lucide/svelte/icons/route';
 import Settings from '@lucide/svelte/icons/settings';
 import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -72,6 +73,7 @@ export const navGroups: NavGroup[] = [
 		group: 'Work',
 		items: [
 			{ href: '/chat', label: 'Chat', icon: MessageSquare },
+			{ href: '/memos', label: 'Notebook', icon: NotebookPen },
 			{ href: '/studio', label: 'Studio', icon: Workflow },
 			{ href: '/tasks', label: 'Tasks', icon: ListChecks },
 			{ href: '/skills', label: 'Skills', icon: Sparkles }

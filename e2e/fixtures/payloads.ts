@@ -352,6 +352,20 @@ export const memories = [
 	}
 ];
 
+/** `PATCH /v1/memory/{id}` — the server echoes the updated row back. */
+export const memoryPatched = {
+	id: 'mem-1',
+	content: 'Edited: the migration write-up is the through-line.',
+	tags: ['migration', 'edited'],
+	score: 0.91,
+	accessCount: 12,
+	queryHitCount: 7,
+	lastAccessedAt: NOW,
+	createdAt: EARLIER,
+	updatedAt: NOW,
+	reviewState: 'approved'
+};
+
 export const achievements = [
 	{
 		key: 'archivist',
@@ -543,6 +557,23 @@ export const vaultFiles = {
 export const vaultFileBody = SKILL_OUTPUT_MARKDOWN;
 
 export const ingestionBatches = { batches: [] };
+
+/** `GET /v1/memos` — Lumina's notebook. */
+export const memos = [
+	{
+		id: 'memo-1',
+		title: 'What the migration actually changed',
+		path: 'memos/2026-09-11/migration.md',
+		createdAt: EARLIER,
+		summary: 'Three things moved; one of them was load-bearing.'
+	}
+];
+
+/** `POST /v1/memos` — a freshly written memo comes back inline. */
+export const memoGenerated = {
+	vaultFileId: '11111111-2222-3333-4444-555555555555',
+	markdown: '# Written just now\n\nThe through-line was the migration write-up.'
+};
 
 /** `POST /v1/vault/files` — what a captured note comes back as. */
 export const vaultUpload = {
