@@ -1,31 +1,26 @@
-# Deploy the web app to Cloudflare Workers.
-#   main push  → staging worker (luminavaultwebapp-staging), auto.
-#   production → manual only. `workflow_dispatch` with deploy_production=true.
+# Deploy the web app to Cloudflare Workers — production only.
 #
-# The production job used to claim a GitHub Environment with a required
-# reviewer as its gate. That environment never existed, and it cannot be
-# created on this repo's plan — the API refuses with "Please ensure the
-# billing plan supports the required reviewers protection rule". The job was
-# only ever safe because `needs: staging` and staging always failed; the first
-# green staging run would have deployed production unguarded.
+# Staging is deployed by **Cloudflare Workers Builds**, which is connected to
+# this repo and builds every push. Having both deploy
+# `luminavaultwebapp-staging` meant two pipelines racing for the same worker,
+# with whichever finished last silently winning; one owner is the fix.
 #
-# So the gate is the dispatch itself: production cannot run from a push at
-# all, only from someone deliberately asking for it.
+# Production stays here, and stays manual. It is reachable only through
+# `workflow_dispatch` with `deploy_production=true` — a push cannot deploy it.
+# That gate exists because the GitHub Environment that was supposed to provide
+# a required reviewer cannot be created on this repo's plan.
+#
 # Requires repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
-# Staging needs only Account -> Workers Scripts:Edit + Account Settings:Read.
-# The zone scopes (DNS:Edit, Workers Routes:Edit) only become grantable once
-# luminavault.fyi is hosted in Cloudflare -- it is on Namecheap nameservers
-# today, which is also why the production custom domain cannot resolve yet.
-# See docs/DEPLOYING-THE-WEB-APP.md.
+# Token needs Account -> Workers Scripts:Edit + Account Settings:Read, plus
+# Zone -> DNS:Edit and Workers Routes:Edit for the app.luminavault.fyi custom
+# domain. See docs/DEPLOYING-THE-WEB-APP.md.
 name: Deploy
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       deploy_production:
-        description: 'Also deploy production (app.luminavault.fyi)'
+        description: "Deploy production (app.luminavault.fyi)"
         type: boolean
         default: false
 
@@ -33,37 +28,10 @@ permissions:
   contents: read
 
 jobs:
-  staging:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-      - run: bun install --frozen-lockfile
-      - name: Build (staging)
-        run: bun run build
-        env:
-          # Points at the *production* API on purpose. `api-staging.luminavault.fyi`
-          # resolves but nothing serves it — Traefik answers 404 for that host even
-          # with TLS bypassed, so no Ingress claims it and the staging API is not
-          # deployed. A staging worker built against it would load and then fail
-          # every request in the browser.
-          #
-          # Revert this line to `https://api-staging.luminavault.fyi` the moment
-          # the staging Ingress exists. See docs/LAUNCH-RUNBOOK.md (D0).
-          PUBLIC_API_BASE_URL: https://api.luminavault.fyi
-          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
-      - name: Deploy staging worker
-        run: bunx wrangler deploy --config wrangler.staging.jsonc
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-
   production:
-    needs: staging
-    # A push to main never reaches here — only an explicit dispatch that opts in.
-    if: github.event_name == 'workflow_dispatch' && inputs.deploy_production
+    # The workflow only runs on dispatch, and the box still has to be ticked:
+    # opening the dispatch dialog by mistake should not deploy production.
+    if: inputs.deploy_production
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
