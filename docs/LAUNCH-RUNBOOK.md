@@ -230,6 +230,35 @@ and the device-command WebSocket.
 
 ---
 
+## How deploys actually work
+
+Three pipelines, settled after an incident on 2026-09-12 in which a Cloudflare
+build deployed production with staging's variables.
+
+| Target                           | Deployed by                                                   | Trigger                                           |
+| -------------------------------- | ------------------------------------------------------------- | ------------------------------------------------- |
+| `luminavaultwebapp-staging`      | Cloudflare Workers Builds, bound to the staging Worker        | every push to `main`                              |
+| `luminavaultwebapp` (production) | GitHub Actions `deploy.yml`                                   | `workflow_dispatch` with `deploy_production=true` |
+| —                                | Cloudflare Workers Builds, bound to the **production** Worker | builds only; its deploy command is an `echo`      |
+
+The third row is the important one. A Workers Build deploys **the Worker it is
+bound to**, not the one named in `--config` — the flag supplies variables, not
+the target. Binding one to the production Worker and pointing its config at
+staging is what produced a production deploy carrying
+`PUBLIC_SITE_URL=app-staging`. It is kept connected for the PR check and made
+inert by replacing its deploy command.
+
+Two consequences worth remembering:
+
+- **Never rename `wrangler.jsonc`.** Cloudflare may offer an auto-PR setting
+  `"name": "luminavaultwebapp-staging"` there. That file is the production
+  config and carries the `app.luminavault.fyi` and `luminavault.fyi` custom
+  domains; renaming it points production deploys at the staging Worker.
+- **Staging's build variables live in the Cloudflare dashboard**, not in this
+  repo, so they are invisible to code review. `PUBLIC_API_BASE_URL` there still
+  points at the _production_ API because `api-staging` has no Ingress — the one
+  place that fact is not visible in version control.
+
 ## Phase F — launch
 
 1. Set the TestFlight URL in `src/lib/brand/copy.ts` → `APP_LINKS`. The iOS
