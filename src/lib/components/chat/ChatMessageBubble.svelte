@@ -2,6 +2,7 @@
 	import { fly } from 'svelte/transition';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
 	import SourceChip from '$lib/components/chat/SourceChip.svelte';
+	import SpeakButton from '$lib/components/chat/SpeakButton.svelte';
 	import type { ChatMessage } from '$lib/chat/types';
 	import { slideInX } from '$lib/motion';
 
@@ -30,6 +31,15 @@
 				<p class="whitespace-pre-wrap">{message.content}</p>
 			{:else}
 				<MarkdownContent source={message.content} finalized={!pending} />
+			{/if}
+
+			{#if !isUser && !pending && message.content.trim().length > 0}
+				<!--
+					Only finished assistant answers: there is nothing to read out of a
+					half-streamed reply, and reading the user's own words back to them
+					is not a feature.
+				-->
+				<SpeakButton text={message.content} />
 			{/if}
 
 			{#if message.sources && message.sources.length > 0}
