@@ -352,6 +352,20 @@ export const memories = [
 	}
 ];
 
+/** `PATCH /v1/memory/{id}` — the server echoes the updated row back. */
+export const memoryPatched = {
+	id: 'mem-1',
+	content: 'Edited: the migration write-up is the through-line.',
+	tags: ['migration', 'edited'],
+	score: 0.91,
+	accessCount: 12,
+	queryHitCount: 7,
+	lastAccessedAt: NOW,
+	createdAt: EARLIER,
+	updatedAt: NOW,
+	reviewState: 'approved'
+};
+
 export const achievements = [
 	{
 		key: 'archivist',

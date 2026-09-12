@@ -8,6 +8,7 @@
 	import StatePanel from '$lib/components/parity/StatePanel.svelte';
 	import { Badge } from '$lib/components/ui/badge';
 	import { parityEndpoints } from '$lib/parity/endpoints';
+	import { toast } from 'svelte-sonner';
 	import { formatDateTime } from '$lib/parity/format';
 	import type {
 		Memory,
@@ -113,8 +114,106 @@
 		}
 	}
 
+	/**
+	 * Editing, moderating and deleting a single memory.
+	 *
+	 * `PATCH /v1/memory/{id}` takes content, tags and `reviewState`; the server
+	 * only allows `pending → approved|rejected` and answers 422 otherwise, so
+	 * the review buttons are shown only while the memory is pending rather than
+	 * offered and then rejected.
+	 *
+	 * `DELETE` is documented as a hard delete that does not archive, which is
+	 * why it is behind a second click rather than a single button.
+	 */
+	let editing = $state(false);
+	let draftContent = $state('');
+	let draftTags = $state('');
+	let saving = $state(false);
+	let confirmingDelete = $state(false);
+	let deleting = $state(false);
+
+	function startEditing() {
+		if (!selected) return;
+		draftContent = selected.content;
+		draftTags = (selected.tags ?? []).join(', ');
+		editing = true;
+	}
+
+	function parseTags(value: string): string[] {
+		return value
+			.split(',')
+			.map((tag) => tag.trim())
+			.filter((tag) => tag.length > 0);
+	}
+
+	/** Keep the row in the list in step with the detail pane. */
+	function applyLocally(updated: Memory) {
+		selected = updated;
+		memories = memories.map((memory) => (memory.id === updated.id ? updated : memory));
+	}
+
+	async function saveEdits() {
+		if (!selected || saving) return;
+		const trimmed = draftContent.trim();
+		if (!trimmed) return;
+		saving = true;
+		try {
+			const updated = await session.api.request<Memory>(
+				parityEndpoints.memories.detail(selected.id),
+				{ method: 'PATCH', body: { content: trimmed, tags: parseTags(draftTags) } }
+			);
+			applyLocally(updated);
+			editing = false;
+			toast.success('Memory updated.');
+		} catch (cause) {
+			toast.error(cause instanceof Error ? cause.message : 'Could not save that.');
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function review(reviewState: 'approved' | 'rejected') {
+		if (!selected || saving) return;
+		saving = true;
+		try {
+			const updated = await session.api.request<Memory>(
+				parityEndpoints.memories.detail(selected.id),
+				{ method: 'PATCH', body: { reviewState } }
+			);
+			applyLocally(updated);
+			toast.success(reviewState === 'approved' ? 'Kept.' : 'Rejected.');
+		} catch (cause) {
+			toast.error(cause instanceof Error ? cause.message : 'Could not record that.');
+		} finally {
+			saving = false;
+		}
+	}
+
+	async function deleteSelected() {
+		if (!selected || deleting) return;
+		const id = selected.id;
+		deleting = true;
+		try {
+			await session.api.request(parityEndpoints.memories.detail(id), { method: 'DELETE' });
+			memories = memories.filter((memory) => memory.id !== id);
+			confirmingDelete = false;
+			editing = false;
+			// Land on a neighbour rather than an empty pane.
+			selected = memories[0] ?? null;
+			if (selected) void selectMemory(selected);
+			else lineage = null;
+			toast.success('Memory deleted.');
+		} catch (cause) {
+			toast.error(cause instanceof Error ? cause.message : 'Could not delete that.');
+		} finally {
+			deleting = false;
+		}
+	}
+
 	async function selectMemory(memory: Memory) {
 		selected = memory;
+		editing = false;
+		confirmingDelete = false;
 		lineage = null;
 		lineageError = null;
 		loadingLineage = true;
@@ -237,16 +336,112 @@
 			<div class="border-border/70 bg-card/40 rounded-lg border p-4">
 				{#if selected}
 					<div class="flex flex-col gap-4">
-						<div>
-							<h2 class="text-lg font-semibold">Memory detail</h2>
-							<p class="text-muted-foreground mt-1 text-xs">{selected.id}</p>
+						<div class="flex items-start justify-between gap-3">
+							<div>
+								<h2 class="text-lg font-semibold">Memory detail</h2>
+								<p class="text-muted-foreground mt-1 text-xs">{selected.id}</p>
+							</div>
+							{#if !editing}
+								<div class="flex shrink-0 gap-1">
+									<Button variant="outline" size="sm" onclick={startEditing}>Edit</Button>
+									<Button
+										variant="ghost"
+										size="sm"
+										class="text-destructive"
+										onclick={() => (confirmingDelete = true)}
+									>
+										Delete
+									</Button>
+								</div>
+							{/if}
 						</div>
-						<p class="whitespace-pre-wrap text-sm leading-relaxed">{selected.content}</p>
-						{#if (selected.tags ?? []).length > 0}
-							<div class="flex flex-wrap gap-2">
-								{#each selected.tags ?? [] as tag (tag)}
-									<Badge variant="secondary">{tag}</Badge>
-								{/each}
+
+						{#if confirmingDelete}
+							<!--
+								Two steps on purpose: the endpoint is documented as a hard
+								delete that does not archive, so there is nothing to undo.
+							-->
+							<div class="border-destructive/40 bg-destructive/10 rounded-lg border p-3">
+								<p class="text-sm font-medium">Delete this memory permanently?</p>
+								<p class="text-muted-foreground mt-1 text-sm">
+									It is not archived, and it cannot be recovered.
+								</p>
+								<div class="mt-3 flex gap-2">
+									<Button
+										variant="destructive"
+										size="sm"
+										disabled={deleting}
+										onclick={() => void deleteSelected()}
+									>
+										{deleting ? 'Deleting…' : 'Delete permanently'}
+									</Button>
+									<Button variant="ghost" size="sm" onclick={() => (confirmingDelete = false)}>
+										Cancel
+									</Button>
+								</div>
+							</div>
+						{/if}
+
+						{#if editing}
+							<div class="flex flex-col gap-3">
+								<textarea
+									bind:value={draftContent}
+									rows="6"
+									aria-label="Memory content"
+									class="border-border/80 bg-card/40 focus-visible:ring-ring w-full resize-y rounded-lg border px-3 py-2 text-sm focus-visible:ring-2 focus-visible:outline-none"
+								></textarea>
+								<Input
+									bind:value={draftTags}
+									aria-label="Tags"
+									placeholder="comma, separated, tags"
+								/>
+								<div class="flex gap-2">
+									<Button
+										size="sm"
+										disabled={!draftContent.trim() || saving}
+										onclick={() => void saveEdits()}
+									>
+										{saving ? 'Saving…' : 'Save'}
+									</Button>
+									<Button variant="ghost" size="sm" onclick={() => (editing = false)}>Cancel</Button
+									>
+								</div>
+							</div>
+						{:else}
+							<p class="whitespace-pre-wrap text-sm leading-relaxed">{selected.content}</p>
+							{#if (selected.tags ?? []).length > 0}
+								<div class="flex flex-wrap gap-2">
+									{#each selected.tags ?? [] as tag (tag)}
+										<Badge variant="secondary">{tag}</Badge>
+									{/each}
+								</div>
+							{/if}
+						{/if}
+
+						{#if selected.reviewState === 'pending'}
+							<!--
+								Only a pending memory can be approved or rejected — the server
+								answers 422 for any other transition, so the choice is offered
+								only when it is legal.
+							-->
+							<div class="border-border/70 flex flex-wrap items-center gap-2 rounded-lg border p-3">
+								<p class="text-sm">Keep this memory?</p>
+								<Button
+									size="sm"
+									class="ml-auto"
+									disabled={saving}
+									onclick={() => void review('approved')}
+								>
+									Keep
+								</Button>
+								<Button
+									variant="outline"
+									size="sm"
+									disabled={saving}
+									onclick={() => void review('rejected')}
+								>
+									Reject
+								</Button>
 							</div>
 						{/if}
 
