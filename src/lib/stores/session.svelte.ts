@@ -253,6 +253,33 @@ class SessionStore {
 	}
 
 	/**
+	 * `POST /v1/auth/oauth/{provider}/exchange` — hands the provider's id token
+	 * to the server, which verifies it against that provider's audience list and
+	 * resolves it to an existing account or creates one.
+	 *
+	 * This is how an account created on the phone with Apple or Google gets onto
+	 * the web at all: it has no password, so the email form can never reach it.
+	 * The provider must be configured server-side (its client id present in the
+	 * audience list) or the exchange comes back 404 "unsupported provider".
+	 */
+	async signInWithOAuth(provider: 'apple' | 'google', idToken: string): Promise<void> {
+		const response = await this.unauthenticatedApi().request<AuthResponse>(
+			`/v1/auth/oauth/${provider}/exchange`,
+			{
+				method: 'POST',
+				body: { idToken },
+				// `hvJson` would snake_case this to `id_token`, which the server's
+				// camelCase decoder drops on the floor — the request then fails as
+				// a missing field rather than anything that names the cause.
+				bodyEncoding: 'json',
+				requiresAuth: false,
+				skipsAuthRefresh: true
+			}
+		);
+		this.handleAuthSuccess(response);
+	}
+
+	/**
 	 * `POST /v1/auth/register` — the server issues tokens straight away, so a
 	 * successful call signs the new user in exactly like `signIn` does. The
 	 * username is normalised the way `UsernamePolicy` does before sending.

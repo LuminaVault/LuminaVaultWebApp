@@ -11,6 +11,7 @@
 		validatePasswordConfirmation,
 		validateUsername
 	} from '$lib/auth/forms';
+	import OAuthButtons from '$lib/components/auth/OAuthButtons.svelte';
 	import { redirectAfterAuth } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
 	import { telemetry } from '$lib/telemetry/posthog';
@@ -68,6 +69,16 @@
 		} finally {
 			loading = false;
 		}
+	}
+
+	/**
+	 * Apple and Google accounts are created by the exchange itself — there is no
+	 * separate registration step, so this lands in the same place a password
+	 * sign-up does.
+	 */
+	async function onOAuthSignedIn(provider: 'google' | 'apple') {
+		telemetry.capture('web_register_completed', { method: provider });
+		await redirectAfterAuth();
 	}
 </script>
 
@@ -171,6 +182,8 @@
 			<a href={resolve('/privacy')} class="underline hover:text-foreground">Privacy Policy</a>.
 		</p>
 	</form>
+
+	<OAuthButtons onSignedIn={onOAuthSignedIn} />
 
 	<p class="text-muted-foreground text-center text-sm">
 		Already have an account?

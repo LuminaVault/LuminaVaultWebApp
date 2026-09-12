@@ -100,6 +100,35 @@ describe('session auth flows', () => {
 		expect(localStorageMap.get('lv_refresh_token')).toBe('refresh-456');
 	});
 
+	it('signInWithOAuth exchanges the provider id token and completes the session', async () => {
+		let requestedUrl = '';
+		let sentBody = '';
+		vi.stubGlobal(
+			'fetch',
+			vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+				requestedUrl = String(input);
+				sentBody = String(init?.body ?? '');
+				return jsonResponse({
+					access_token: 'google-access',
+					refresh_token: 'google-refresh',
+					user_id: '00000000-0000-4000-8000-000000000007',
+					email: 'user@example.com',
+					vault_initialized: true
+				});
+			})
+		);
+
+		await session.signInWithOAuth('google', 'the-id-token');
+
+		expect(requestedUrl).toContain('/v1/auth/oauth/google/exchange');
+		// The server decodes camelCase; `id_token` would be dropped silently.
+		expect(JSON.parse(sentBody)).toEqual({ idToken: 'the-id-token' });
+
+		expect(session.accessToken).toBe('google-access');
+		expect(session.userId).toBe('00000000-0000-4000-8000-000000000007');
+		expect(localStorageMap.get('lv_refresh_token')).toBe('google-refresh');
+	});
+
 	it('verifyMfa clears challenge and stores tokens', async () => {
 		session.mfaChallengeId = '00000000-0000-4000-8000-000000000099';
 		sessionStorageMap.set(MFA_CHALLENGE_STORAGE_KEY, '00000000-0000-4000-8000-000000000099');

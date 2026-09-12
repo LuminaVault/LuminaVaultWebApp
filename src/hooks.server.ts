@@ -32,10 +32,39 @@ function analyticsOrigin(): string {
 	return normalizeHost(env.PUBLIC_POSTHOG_HOST);
 }
 
+// Third-party sign-in SDKs, and only when a provider is actually configured
+// (`src/lib/auth/oauth-providers.ts` hides a button without its client id).
+// Keeping these out of the header on a deployment with no OAuth configured
+// means the allowance exists only where it is used.
+//
+// Google serves its SDK from accounts.google.com and talks back to the same
+// host; Apple serves appleid.cdn-apple.com and talks to appleid.apple.com. Both
+// sign in through a popup, so both need frame-src as well — a missing frame-src
+// renders the Google button as a blank box with nothing in the console.
+function oauthHosts(): { script: string[]; connect: string[]; frame: string[] } {
+	const google = env.PUBLIC_GOOGLE_CLIENT_ID?.trim();
+	const apple = env.PUBLIC_APPLE_SERVICES_ID?.trim();
+	const script: string[] = [];
+	const connect: string[] = [];
+	const frame: string[] = [];
+	if (google) {
+		script.push('https://accounts.google.com');
+		connect.push('https://accounts.google.com');
+		frame.push('https://accounts.google.com');
+	}
+	if (apple) {
+		script.push('https://appleid.cdn-apple.com');
+		connect.push('https://appleid.apple.com');
+		frame.push('https://appleid.apple.com');
+	}
+	return { script, connect, frame };
+}
+
 const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 	const response = await resolve(event);
 	const api = apiOrigin();
-	const connect = ["'self'", api, analyticsOrigin()].filter(Boolean).join(' ');
+	const oauth = oauthHosts();
+	const connect = ["'self'", api, analyticsOrigin(), ...oauth.connect].filter(Boolean).join(' ');
 	// SvelteKit injects inline hydration scripts without a nonce (no svelte.config
 	// CSP config in this repo), so script-src permits 'unsafe-inline'. Stored/reflected
 	// script is already neutralised by DOMPurify; CSP's high-value contributions here
@@ -43,11 +72,12 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 	// script-src via kit.csp once svelte.config.js is reinstated.
 	const csp = [
 		"default-src 'self'",
-		"script-src 'self' 'unsafe-inline'",
+		["script-src 'self' 'unsafe-inline'", ...oauth.script].join(' '),
 		"style-src 'self' 'unsafe-inline'",
 		"img-src 'self' data: https:",
 		"font-src 'self' data:",
 		`connect-src ${connect}`,
+		...(oauth.frame.length > 0 ? [`frame-src ${oauth.frame.join(' ')}`] : []),
 		"object-src 'none'",
 		"base-uri 'self'",
 		"form-action 'self'",
@@ -58,7 +88,17 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 	response.headers.set('X-Content-Type-Options', 'nosniff');
 	response.headers.set('X-Frame-Options', 'DENY');
 	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-	response.headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+	// `same-origin` severs the opener relationship outright, which breaks both
+	// sign-in popups: Google reads `window.closed` on the popup it opened and
+	// Apple posts its result back through the opener. `same-origin-allow-popups`
+	// keeps this document isolated from any window that opened *it* — the
+	// direction that matters for cross-origin attacks — while letting popups we
+	// open ourselves report back. Only relaxed where a provider is configured.
+	const allowsPopups = oauth.script.length > 0;
+	response.headers.set(
+		'Cross-Origin-Opener-Policy',
+		allowsPopups ? 'same-origin-allow-popups' : 'same-origin'
+	);
 	response.headers.set('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
 	response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 	return response;
