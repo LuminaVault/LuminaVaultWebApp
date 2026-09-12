@@ -23,6 +23,16 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
+      # Lint runs before the slow jobs: prettier and eslint take seconds, and a
+      # formatting failure should not cost a Chromium download and a 2-minute
+      # e2e run to discover.
+      #
+      # It is here because it was not, and `main` reached a state where
+      # `npm run lint` failed — CI gated on check, build and test only, so a
+      # file that prettier would reformat merged without anything objecting.
+      - name: Lint
+        run: bun run lint
+
       # svelte-check resolves `$env/static/public` from the environment, which
       # on CI has no .env to read — so the same public API base the build uses
       # has to be present here too, or every import of PUBLIC_API_BASE_URL is
