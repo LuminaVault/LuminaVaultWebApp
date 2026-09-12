@@ -36,6 +36,14 @@ export const parityEndpoints = {
 		file(path: string) {
 			return `/v1/vault/files/${encodePathSegment(path)}`;
 		},
+		/**
+		 * Raw upload. `path` is a query param rather than a path segment here —
+		 * the body is the file's bytes, so the destination cannot also be in the
+		 * URL path. `space_id` files the capture into a Space in the same call.
+		 */
+		upload(path: string, spaceID?: string) {
+			return withQuery('/v1/vault/files', { path, space_id: spaceID });
+		},
 		export() {
 			return '/v1/vault/export';
 		}

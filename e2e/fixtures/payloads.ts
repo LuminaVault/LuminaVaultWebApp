@@ -544,6 +544,30 @@ export const vaultFileBody = SKILL_OUTPUT_MARKDOWN;
 
 export const ingestionBatches = { batches: [] };
 
+/** `POST /v1/vault/files` — what a captured note comes back as. */
+export const vaultUpload = {
+	path: 'inbox/2026-09-12-14-30-05-captured.md',
+	size: 27,
+	contentType: 'text/markdown',
+	sha256: 'b'.repeat(64)
+};
+
+/** `POST /v1/ingestions` — a captured link becomes a one-item batch. */
+export const ingestionBatchCreated = {
+	id: 'batch-1',
+	status: 'pending',
+	createdAt: NOW,
+	items: [
+		{
+			id: 'item-1',
+			kind: 'url',
+			status: 'pending',
+			url: 'https://example.com/article',
+			uploadedBytes: 0
+		}
+	]
+};
+
 export const hermesCapabilities = {
 	capabilities: {
 		maxFileBytes: 25_000_000,

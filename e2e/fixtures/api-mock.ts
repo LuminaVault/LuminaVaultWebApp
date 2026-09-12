@@ -125,10 +125,14 @@ const ROUTES: Record<string, Entry> = {
 	/* /vault */
 	'GET /v1/vault/files': json(p.vaultFiles),
 	'GET /v1/vault/files/:path': json({ content: p.vaultFileBody }),
+	// Quick capture writes a note straight here, raw-body.
+	'POST /v1/vault/files': json(p.vaultUpload),
 
 	/* /import */
 	'GET /v1/me/hermes/capabilities': json(p.hermesCapabilities),
 	'GET /v1/ingestions': json(p.ingestionBatches),
+	// …and a captured link goes here instead, to be fetched server-side.
+	'POST /v1/ingestions': json(p.ingestionBatchCreated),
 
 	/* /chat */
 	'GET /v1/chat/inbox': json(p.chatInbox),
