@@ -47,7 +47,7 @@
 		// Google: the WEB OAuth client id, not the iOS one in Config.Release.xcconfig.
 		// Apple: the Services ID, which also needs its return URL and
 		// domain-association file registered in the Apple Developer console.
-		"PUBLIC_GOOGLE_CLIENT_ID": "",
+		"PUBLIC_GOOGLE_CLIENT_ID": "215273295640-lqgc7dbmu6rrpkjvk701mu8f04a4dubi.apps.googleusercontent.com",
 		"PUBLIC_APPLE_SERVICES_ID": ""
 	}
 }
