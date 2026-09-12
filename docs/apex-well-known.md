@@ -50,3 +50,24 @@ page's canonical and `og:url` come from `PUBLIC_SITE_URL`, which is
 Nothing about Apple verification depends on the redirect. The `.well-known`
 files are static assets, answered by the ASSETS binding before any hook runs,
 and both are verified to return 200 with no `Location` header.
+
+### Recommended: do the redirect in Cloudflare, not in the app
+
+Ruled out while investigating: `wrangler dev` does _not_ rewrite the Host
+header, with or without `--assets` — a bare probe worker sees
+`host: luminavault.fyi` and `request.url` of `http://luminavault.fyi/…` in both
+modes. So the discrepancy is somewhere inside SvelteKit's request handling, not
+in the dev server.
+
+Rather than keep chasing it, the redirect is better expressed as a Cloudflare
+**Single Redirect** rule on the zone:
+
+- when `http.host eq "luminavault.fyi"` or `"www.luminavault.fyi"`
+- and **not** `starts_with(http.request.uri.path, "/.well-known/")`
+- → 302 to `https://app.luminavault.fyi` with the path and query preserved
+
+Host-level canonicalisation is edge configuration by nature; putting it there
+keeps it out of the request path of every page render, and it is visible to
+anyone reading the zone rather than buried in a hook. `canonical-host.ts` then
+becomes the executable specification of that rule — its tests state exactly
+which hosts and which paths the rule must and must not match.
