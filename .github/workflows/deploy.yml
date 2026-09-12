@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy_production:
-        description: "Deploy production (app.luminavault.fyi)"
+        description: 'Deploy production (app.luminavault.fyi)'
         type: boolean
         default: false
 
