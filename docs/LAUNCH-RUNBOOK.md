@@ -185,8 +185,40 @@ Confirmed still missing on 2026-09-12. None is blocked by DNS or the server.
 | 2.4 | Voice mode                                | `/v1/transcribe`, `/v1/tts`                                              |
 | 2.5 | Reflect (patterns/contradictions/beliefs) | `/v1/skills/{name}/run`, `/v1/skills/outputs`                            |
 | 2.6 | Memos                                     | `/v1/memos`                                                              |
-| 2.7 | Visual search                             | `/v1/vision/embed`, `/v1/memory/search`                                  |
+| 2.7 | Visual search                             | **blocked — needs a server endpoint, see below**                         |
 | 2.8 | Memory editing                            | `/v1/memory/{id}`, `/review`, `/lineage`, `/provenance`                  |
+
+### 2.7 needs a server endpoint before it can be built
+
+iOS runs on-device Vision OCR over a screenshot and searches memories with the
+extracted text. The browser has no equivalent, and the two endpoints that look
+like they should cover it do not compose:
+
+- `POST /v1/vision/embed` returns a float vector.
+- `POST /v1/memory/search` accepts `query: string` and nothing else.
+
+There is nowhere to send the vector, so `/v1/vision/embed` currently has no
+caller that can use its output. Either of these unblocks the web:
+
+**Option A — an image-to-text endpoint.** The web uploads the image, the server
+OCRs it, and returns text the existing search can take.
+
+```
+POST /v1/vision/ocr
+  body: { image: <base64>, mimeType: image/png | image/jpeg | image/webp }
+  200:  { text: string }
+```
+
+**Option B — let memory search take an embedding.** Add an optional
+`embedding: number[]` to `MemorySearchRequest`, mutually exclusive with
+`query`. Smaller, and it gives `/v1/vision/embed` a purpose at last — but it
+only works if image and text embeddings share a vector space, which is worth
+confirming against the model before choosing it.
+
+Browser OCR (`tesseract.js`) was considered and rejected: it works, but pulls
+2-3 MB of wasm and language data that then needs self-hosting or a CSP
+exception on the Worker — for one screen, when the server already does OCR
+during ingestion.
 
 2.2 (onboarding funnel) is built and waiting in PR #26.
 
