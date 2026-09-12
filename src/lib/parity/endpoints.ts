@@ -181,6 +181,14 @@ export const parityEndpoints = {
 			return `/v1/import/${encodePathSegment(id)}/approve`;
 		}
 	},
+	voice: {
+		transcribe() {
+			return '/v1/transcribe';
+		},
+		tts() {
+			return '/v1/tts';
+		}
+	},
 	ingestions: {
 		list() {
 			return '/v1/ingestions';

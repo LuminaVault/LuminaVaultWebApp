@@ -378,6 +378,15 @@ export const skillRun = {
 	endedAt: NOW
 };
 
+/** `POST /v1/transcribe` — speech to text. */
+export const transcription = {
+	id: 'tr-1',
+	text: 'remember the traefik router',
+	language: 'en',
+	confidence: 0.97,
+	durationSeconds: 2.4
+};
+
 export const achievements = [
 	{
 		key: 'archivist',
