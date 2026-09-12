@@ -2,6 +2,7 @@
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { startRevalidation } from '$lib/api/revalidate';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -52,8 +53,13 @@
 			.length
 	);
 
-	async function loadFiles() {
-		loading = true;
+	/**
+	 * `silent` skips the spinner: a background revalidation must not blank a
+	 * listing you are reading, so the old rows stay put until the new ones
+	 * arrive.
+	 */
+	async function loadFiles({ silent = false }: { silent?: boolean } = {}) {
+		if (!silent) loading = true;
 		error = null;
 		try {
 			const response = await session.api.request<VaultListResponse>(
@@ -146,6 +152,13 @@
 		loadedSpace = space;
 		untrack(() => void syncListing());
 	});
+
+	/**
+	 * A note captured on the phone is on the server the moment it syncs; this is
+	 * what puts it in front of a tab that was already open. Silent, so a refresh
+	 * you did not ask for never flashes the listing.
+	 */
+	$effect(() => startRevalidation(() => loadFiles({ silent: true })).stop);
 </script>
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6">

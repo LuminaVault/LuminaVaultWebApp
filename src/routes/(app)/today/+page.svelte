@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { startRevalidation } from '$lib/api/revalidate';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
@@ -20,8 +21,9 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 
-	async function load() {
-		loading = true;
+	/** `silent` keeps the page rendered while a background refresh runs. */
+	async function load({ silent = false }: { silent?: boolean } = {}) {
+		if (!silent) loading = true;
 		error = null;
 		try {
 			const [todayResponse, outputResponse] = await Promise.all([
@@ -42,6 +44,9 @@
 	onMount(() => {
 		void load();
 	});
+
+	/** Captures and skill outputs land here from the phone; keep the tab current. */
+	$effect(() => startRevalidation(() => load({ silent: true })).stop);
 </script>
 
 <div class="flex flex-col gap-6">

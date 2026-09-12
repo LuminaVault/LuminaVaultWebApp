@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { startRevalidation } from '$lib/api/revalidate';
 	import ActiveJobsPanel from '$lib/components/dashboard/ActiveJobsPanel.svelte';
 	import ActivityChartCard from '$lib/components/dashboard/ActivityChartCard.svelte';
 	import ActivityFeedPanel from '$lib/components/dashboard/ActivityFeedPanel.svelte';
@@ -56,6 +57,9 @@
 	onMount(() => {
 		void vm.refresh();
 	});
+
+	/** Keep a dashboard left open in sync with what the phone is capturing. */
+	$effect(() => startRevalidation(() => vm.refresh({ silent: true })).stop);
 
 	async function refreshDashboard() {
 		await vm.refresh();
