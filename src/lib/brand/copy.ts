@@ -65,7 +65,9 @@ export const APP_LINKS: AppLink[] = [
 		platform: 'ios',
 		label: 'Join the iOS beta',
 		pendingLabel: 'iOS — coming soon',
-		href: null
+		// TestFlight, not the App Store: the app is in beta, so the label says
+		// beta and the button is honest about what it opens.
+		href: 'https://testflight.apple.com/join/s1qKaww4'
 	},
 	{
 		platform: 'android',
