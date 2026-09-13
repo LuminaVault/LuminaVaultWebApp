@@ -44,6 +44,13 @@ jobs:
         env:
           PUBLIC_API_BASE_URL: https://api.luminavault.fyi
           PUBLIC_SITE_URL: https://app.luminavault.fyi
+          # Third-party sign-in. Repo variables, not secrets: a client id is a
+          # public identifier that ships in the page anyway. Unset means the
+          # button does not render, which is the correct state until the id is
+          # also in the server's OAUTH_* audience csv. These reach prerendered
+          # pages; the runtime values come from `vars` in wrangler.jsonc.
+          PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.PUBLIC_GOOGLE_CLIENT_ID }}
+          PUBLIC_APPLE_SERVICES_ID: ${{ vars.PUBLIC_APPLE_SERVICES_ID }}
       - name: Deploy production worker + custom domain
         run: bunx wrangler deploy
         env:

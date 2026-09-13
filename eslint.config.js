@@ -42,12 +42,17 @@ export default defineConfig(
 	{
 		// `svelte/no-navigation-without-resolve` exists to stop in-app navigation
 		// skipping `resolve()`, and every internal link in this codebase should
-		// keep obeying it. `AppLinks` is the one component that links off-site —
-		// the App Store, Google Play, TestFlight — where `resolve()` is wrong.
-		// The href is a variable, so the rule cannot tell the two apart, and an
-		// inline disable comment does not apply inside the `{#if}` that wraps the
-		// anchor. Scoping the exemption to this file keeps it honest.
-		files: ['src/lib/components/landing/AppLinks.svelte'],
+		// keep obeying it. These two components link off-site — the App Store,
+		// Google Play, TestFlight — where `resolve()` is wrong. The href is a
+		// variable in both, so the rule cannot tell the two apart, and an inline
+		// disable comment does not apply inside the `{#if}` that wraps the anchor.
+		// `PairingPanel` reuses the same TestFlight link from `brand/copy`, for
+		// the person who is told to open an app they have not installed.
+		// Scoping the exemption to these files keeps it honest.
+		files: [
+			'src/lib/components/landing/AppLinks.svelte',
+			'src/lib/components/auth/PairingPanel.svelte'
+		],
 		rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] }
 	},
 	{

@@ -13,6 +13,10 @@
 	// See wrangler.jsonc — this is the staging counterpart, and must not
 	// resolve to the production origin (app.luminavault.fyi).
 	"vars": {
-		"PUBLIC_SITE_URL": "https://app-staging.luminavault.fyi"
+		"PUBLIC_SITE_URL": "https://app-staging.luminavault.fyi",
+		// See wrangler.jsonc. Staging needs its own ids: an OAuth client id is
+		// bound to its origins, so the production ones do not work here.
+		"PUBLIC_GOOGLE_CLIENT_ID": "",
+		"PUBLIC_APPLE_SERVICES_ID": ""
 	}
 }

@@ -5,6 +5,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import * as Tabs from '$lib/components/ui/tabs';
+	import OAuthButtons from '$lib/components/auth/OAuthButtons.svelte';
 	import PairingPanel from '$lib/components/auth/PairingPanel.svelte';
 	import { redirectAfterAuth } from '$lib/auth/session-init';
 	import { session } from '$lib/stores/session.svelte';
@@ -33,6 +34,11 @@
 		} finally {
 			loading = false;
 		}
+	}
+
+	async function onOAuthSignedIn(provider: 'google' | 'apple') {
+		telemetry.capture('web_login_completed', { method: provider });
+		await redirectAfterAuth(page.url.searchParams.get('redirect'));
 	}
 
 	async function onPairingApproved() {
@@ -85,6 +91,8 @@
 					Forgot password?
 				</a>
 			</form>
+
+			<OAuthButtons onSignedIn={onOAuthSignedIn} />
 		</Tabs.Content>
 
 		<Tabs.Content value="app" class="mt-4">

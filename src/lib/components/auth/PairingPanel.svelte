@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import QRCode from 'qrcode';
+	import { APP_LINKS } from '$lib/brand/copy';
 	import { Button } from '$lib/components/ui/button';
 	import { session } from '$lib/stores/session.svelte';
 	import { pairingQrPayload } from '$lib/types/pairing';
@@ -12,6 +13,13 @@
 	let { onApproved }: Props = $props();
 
 	const POLL_MS = 2000;
+	/**
+	 * This whole tab assumes the app is already on your phone. Without a way to
+	 * get it, someone who has not installed it yet reads an instruction they
+	 * cannot follow. Same source as the landing page's app links, so the beta
+	 * URL lives in exactly one place.
+	 */
+	const iosApp = APP_LINKS.find((link) => link.platform === 'ios' && link.href);
 	/** Rendered and intrinsic size of the QR image — one number so the box never reflows. */
 	const QR_SIZE = 240;
 
@@ -118,5 +126,18 @@
 	{:else if status === 'error' && error}
 		<p class="text-destructive text-sm" role="alert">{error}</p>
 		<Button variant="outline" onclick={() => startPairing()}>Try again</Button>
+	{/if}
+
+	{#if iosApp?.href}
+		<p class="text-muted-foreground text-center text-xs">
+			Don't have the app yet?
+			<!-- Absolute URL on another origin, so no resolve(); see eslint.config.js. -->
+			<a
+				href={iosApp.href}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="text-foreground hover:underline">Join the iOS beta</a
+			>
+		</p>
 	{/if}
 </div>

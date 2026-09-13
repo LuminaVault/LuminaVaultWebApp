@@ -1,17 +1,23 @@
 # Cloudflare Pages/Workers static-asset headers. The dynamic hook in
-# src/hooks.server.ts sets the authoritative CSP (connect-src is env-derived) on
-# SSR/worker responses; this file is a belt-and-suspenders fallback for static
-# assets served directly by the ASSETS binding. Keep connect-src in sync with the
-# prod PUBLIC_API_BASE_URL host below, and the PostHog host with
-# PUBLIC_POSTHOG_HOST (default https://eu.i.posthog.com).
+# src/hooks.server.ts sets the authoritative CSP (connect-src, the OAuth hosts
+# and COOP are all env-derived there) on SSR/worker responses; this file is a
+# belt-and-suspenders fallback for static assets served directly by the ASSETS
+# binding. Keep connect-src in sync with the prod PUBLIC_API_BASE_URL host below,
+# and the PostHog host with PUBLIC_POSTHOG_HOST (default
+# https://eu.i.posthog.com).
+#
+# The sign-in SDK hosts (accounts.google.com, appleid.cdn-apple.com /
+# appleid.apple.com) and the popup-friendly COOP appear here too: a static asset
+# never renders the login page, but keeping the two headers from diverging is
+# what stops a future asset-served route from silently blocking a button.
 /*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
   Permissions-Policy: geolocation=(), camera=(), microphone=()
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.luminavault.fyi https://eu.i.posthog.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://appleid.cdn-apple.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.luminavault.fyi https://eu.i.posthog.com https://accounts.google.com https://appleid.apple.com; frame-src https://accounts.google.com https://appleid.apple.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 # Apple fetches this with no redirect and expects JSON. The file is extension-less,
 # so without this it is served as application/octet-stream and verification fails.
