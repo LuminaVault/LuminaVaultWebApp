@@ -11,7 +11,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { startRevalidation } from '$lib/api/revalidate';
-	import type { SavedCapture } from '$lib/capture/capture';
+	import { isPlaceholderPath, type SavedCapture } from '$lib/capture/capture';
 	import HomeComposer from '$lib/components/capture/HomeComposer.svelte';
 	import RecentSavesFeed from '$lib/components/capture/RecentSavesFeed.svelte';
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
@@ -50,7 +50,13 @@
 
 		// The server has the row before its listing does; a short re-ask turns
 		// the placeholder into the real thing without waiting for the poll.
-		setTimeout(() => void feed.load({ silent: true }), 1_500);
+		setTimeout(async () => {
+			await feed.load({ silent: true });
+			// A placeholder cannot be reconciled by path — only the server knows
+			// where an ingested file landed — so it is dropped once the refetch
+			// that should contain it has happened.
+			if (isPlaceholderPath(saved.path)) feed.discard(saved.path);
+		}, 1_500);
 	}
 </script>
 

@@ -17,6 +17,7 @@
 		captureNote,
 		captureSafariLink,
 		detectSoleUrl,
+		placeholderPath,
 		type SavedCapture
 	} from '$lib/capture/capture';
 	import VoiceInputButton from '$lib/components/chat/VoiceInputButton.svelte';
@@ -72,10 +73,19 @@
 		try {
 			if (attachment) {
 				const file = attachment;
-				const { path } = await captureFile(file, spaceID);
-				onSaved?.({ path, kind: 'file', title: file.name, enriching: false });
+				const saved = await captureFile(file, spaceID);
+				onSaved?.({
+					// An ingested file's path is the server's to choose, so the
+					// row is a placeholder until the listing catches up.
+					path: saved.path ?? placeholderPath(),
+					kind: 'file',
+					title: file.name,
+					enriching: saved.enriched
+				});
 				attachment = null;
-				toast.success('Saved to your vault.');
+				toast.success(
+					saved.enriched ? 'Saved. Reading it now so you can search it.' : 'Saved to your vault.'
+				);
 			} else if (detectedUrl) {
 				const { path } = await captureSafariLink(detectedUrl, null, spaceID);
 				onSaved?.({ path, kind: 'link', title: hostOf(detectedUrl), enriching: true });

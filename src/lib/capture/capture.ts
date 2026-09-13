@@ -22,6 +22,8 @@
  * that can drift apart. `captureFile` here is the one-file case only.
  */
 
+import { isAPIError } from '$lib/api/errors';
+import { ingestFile } from '$lib/ingest/ingest';
 import { parityEndpoints } from '$lib/parity/endpoints';
 import type { CapturedLink } from '$lib/parity/types';
 import { session } from '$lib/stores/session.svelte';
@@ -184,24 +186,64 @@ export function filePath(name: string, now: Date = new Date()): string {
 	return ext ? `inbox/${stem}.${ext}` : `inbox/${stem}`;
 }
 
+/** What a captured file became. `path` is known only for a raw upload. */
+export interface CapturedFile {
+	/** True when the file went through ingestion and Hermes will read it. */
+	enriched: boolean;
+	path?: string;
+}
+
 /**
- * A single file straight into the vault as bytes.
+ * A single file into the vault.
  *
- * This stores the file and nothing more — no OCR, no transcript, no memory
- * row — so it is findable in the vault but not yet groundable in chat. That is
- * the honest trade for a one-gesture capture; `/import` is the path that runs
- * the full pipeline.
+ * Prefers ingestion, which stores the file *and* has Hermes read it, so a
+ * photo of a whiteboard or a PDF becomes searchable text that chat can ground
+ * on. The vault row is written when the upload completes rather than when
+ * Hermes finishes, so this is not slower to appear than a raw upload — the
+ * understanding arrives afterwards, the file does not.
+ *
+ * Falls back to a raw upload when ingestion is unavailable: a BYO-Hermes user
+ * whose Hermes has no multimodal support cannot ingest, and storing the file
+ * without OCR is much better than refusing the capture. The fallback only
+ * triggers on the batch-create call, before any bytes have moved, so a file is
+ * never half-sent down one path and restarted down the other.
  *
  * Unsupported types are refused here rather than at the server, so the user
  * gets a sentence instead of a 400.
  */
-export async function captureFile(file: File, spaceID?: string | null): Promise<CaptureResult> {
+export async function captureFile(file: File, spaceID?: string | null): Promise<CapturedFile> {
 	const ext = fileExtension(file.name);
 	const contentType = ext ? CAPTURE_CONTENT_TYPES[ext] : undefined;
 	if (!ext || !contentType) {
 		throw new Error(`The vault does not take ${ext ? `.${ext}` : 'that'} files.`);
 	}
 
+	try {
+		await ingestFile(session.api, file, spaceID);
+		return { enriched: true };
+	} catch (cause) {
+		if (!isIngestionUnavailable(cause)) throw cause;
+	}
+
+	return { enriched: false, path: await uploadFileRaw(file, contentType, spaceID) };
+}
+
+/**
+ * Only a refusal to start counts. A network failure mid-upload is a real
+ * failure and must surface, not silently downgrade the capture to an
+ * unreadable one.
+ */
+function isIngestionUnavailable(cause: unknown): boolean {
+	if (!isAPIError(cause) || cause.kind !== 'httpError') return false;
+	return [400, 403, 404, 501].includes(cause.statusCode);
+}
+
+/** Bytes only: findable in the vault, but nothing has read it. */
+async function uploadFileRaw(
+	file: File,
+	contentType: string,
+	spaceID?: string | null
+): Promise<string> {
 	const path = filePath(file.name);
 	await session.api.request(parityEndpoints.vault.upload(path, spaceID || undefined), {
 		method: 'POST',
@@ -209,16 +251,35 @@ export async function captureFile(file: File, spaceID?: string | null): Promise<
 		headers: { 'Content-Type': contentType },
 		idempotencyKey: crypto.randomUUID()
 	});
-
-	return { path };
+	return path;
 }
 
 /** What a completed capture tells the feed, so it can show the row at once. */
 export interface SavedCapture {
+	/**
+	 * The vault path, when the client chose it. An ingested file's path is
+	 * assigned by the server and not reported back, so this is a local
+	 * placeholder for those — see `isPlaceholderPath`.
+	 */
 	path: string;
 	kind: 'note' | 'link' | 'file';
 	/** The row's title until the server has a better one. */
 	title: string;
 	/** A link is a placeholder on the server until enrichment rewrites it. */
 	enriching: boolean;
+}
+
+const PLACEHOLDER_PREFIX = 'pending:';
+
+/** A handle for a row whose real path only the server knows. */
+export function placeholderPath(): string {
+	return `${PLACEHOLDER_PREFIX}${crypto.randomUUID()}`;
+}
+
+/**
+ * True for a row that can never be reconciled by path and has to be removed
+ * explicitly once the listing has caught up.
+ */
+export function isPlaceholderPath(path: string): boolean {
+	return path.startsWith(PLACEHOLDER_PREFIX);
 }
