@@ -51,7 +51,8 @@ export default defineConfig(
 		// Scoping the exemption to these files keeps it honest.
 		files: [
 			'src/lib/components/landing/AppLinks.svelte',
-			'src/lib/components/auth/PairingPanel.svelte'
+			'src/lib/components/auth/PairingPanel.svelte',
+			'src/routes/(auth)/pair/+page.svelte'
 		],
 		rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] }
 	},
