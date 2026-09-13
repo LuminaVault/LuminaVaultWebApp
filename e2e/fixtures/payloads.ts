@@ -574,6 +574,17 @@ export const spaces = [
 	}
 ];
 
+/**
+ * `POST /v1/capture/safari` — 202 with the real vault path already allocated.
+ * The path matches a row in `vaultFiles` so the feed's optimistic row can be
+ * seen reconciling against the listed one.
+ */
+export const captureSafari = {
+	id: 'capture-1',
+	path: 'inbox/2026-09-12-143005-example-com-ab12cd34.md',
+	status: 'accepted'
+};
+
 export const vaultFiles = {
 	files: [
 		{

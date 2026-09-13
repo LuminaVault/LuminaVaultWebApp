@@ -30,7 +30,21 @@ export const parityEndpoints = {
 		}
 	},
 	vault: {
-		files(options: { space?: string; unfiled?: boolean; q?: string; limit?: number } = {}) {
+		/**
+		 * `before`/`after` are the keyset cursor. The server pages on
+		 * `created_at` rather than an offset, so a feed that grows while you
+		 * read it does not shift rows under the cursor.
+		 */
+		files(
+			options: {
+				space?: string;
+				unfiled?: boolean;
+				q?: string;
+				limit?: number;
+				before?: string;
+				after?: string;
+			} = {}
+		) {
 			return withQuery('/v1/vault/files', options);
 		},
 		file(path: string) {
@@ -46,6 +60,17 @@ export const parityEndpoints = {
 		},
 		export() {
 			return '/v1/vault/export';
+		}
+	},
+	capture: {
+		/**
+		 * Link capture. Named for the iOS share-sheet extension that first used
+		 * it, but it is the general link path: the server writes a placeholder
+		 * note, returns 202 with the real vault path, and enriches the file
+		 * afterwards on its own time.
+		 */
+		safari() {
+			return '/v1/capture/safari';
 		}
 	},
 	memories: {

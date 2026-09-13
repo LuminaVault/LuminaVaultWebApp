@@ -10,7 +10,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { isProbablyUrl, notePath } from './capture';
+import { CAPTURE_CONTENT_TYPES, captureFile, detectSoleUrl, fileExtension, filePath, isProbablyUrl, notePath } from './capture';
 
 const AT = new Date('2026-09-12T14:30:05.000Z');
 
@@ -68,5 +68,88 @@ describe('isProbablyUrl', () => {
 		expect(isProbablyUrl('javascript:alert(1)')).toBe(false);
 		expect(isProbablyUrl('file:///etc/passwd')).toBe(false);
 		expect(isProbablyUrl('data:text/html,<script>')).toBe(false);
+	});
+});
+
+describe('detectSoleUrl', () => {
+	it('treats a field holding nothing but a link as a link', () => {
+		expect(detectSoleUrl('https://example.com/post')).toBe('https://example.com/post');
+		expect(detectSoleUrl('  https://example.com/post  ')).toBe('https://example.com/post');
+	});
+
+	it('keeps a thought about a link as a note', () => {
+		// The whole point of the strictness: filing this as a bare bookmark
+		// would throw away the sentence the user actually wrote.
+		expect(detectSoleUrl("check out https://example.com, it's great")).toBeNull();
+		expect(detectSoleUrl('https://example.com is the one')).toBeNull();
+	});
+
+	it('keeps a multi-line note a note even when a line is a link', () => {
+		expect(detectSoleUrl('read later\nhttps://example.com')).toBeNull();
+	});
+
+	it('does not promote a non-fetchable scheme', () => {
+		expect(detectSoleUrl('javascript:alert(1)')).toBeNull();
+		expect(detectSoleUrl('file:///etc/passwd')).toBeNull();
+	});
+
+	it('is null for an empty field', () => {
+		expect(detectSoleUrl('')).toBeNull();
+		expect(detectSoleUrl('   ')).toBeNull();
+	});
+});
+
+describe('fileExtension', () => {
+	it('reads the last extension, lowercased', () => {
+		expect(fileExtension('Photo.HEIC')).toBe('heic');
+		expect(fileExtension('archive.tar.gz')).toBe('gz');
+	});
+
+	it('is null when there is nothing to read', () => {
+		expect(fileExtension('README')).toBeNull();
+		expect(fileExtension('trailing.')).toBeNull();
+		// A dotfile is a name, not an extension.
+		expect(fileExtension('.gitignore')).toBeNull();
+	});
+});
+
+describe('filePath', () => {
+	it('keeps the extension, because the server validates the header against it', () => {
+		expect(filePath('Holiday Photo.jpg', AT)).toBe('inbox/2026-09-12-14-30-05-holiday-photo.jpg');
+	});
+
+	it('sorts alongside notes rather than clustering by kind', () => {
+		expect(filePath('a.png', AT).startsWith('inbox/2026-09-12-14-30-05')).toBe(true);
+	});
+
+	it('bounds the slug the same way a note does', () => {
+		const path = filePath(`${'x'.repeat(500)}.png`, AT);
+		expect(path.length).toBeLessThanOrEqual('inbox/2026-09-12-14-30-05-'.length + 48 + '.png'.length);
+	});
+
+	it('survives a name with nothing sluggable', () => {
+		expect(filePath('🎉.png', AT)).toBe('inbox/2026-09-12-14-30-05.png');
+	});
+});
+
+describe('captureFile', () => {
+	it('refuses a type the vault cannot store, before any request', async () => {
+		// A 400 from the server says nothing a user can act on; this says what
+		// is accepted. It must also never reach the network.
+		const file = new File(['x'], 'notes.docx', { type: 'application/vnd.openxmlformats' });
+		await expect(captureFile(file)).rejects.toThrow(/\.docx/);
+	});
+
+	it('refuses a name with no extension at all', async () => {
+		await expect(captureFile(new File(['x'], 'README'))).rejects.toThrow();
+	});
+
+	it('agrees with the server allowlist on the types browsers get wrong', () => {
+		// Browsers hand back '' for .heic and disagree on .m4a, so the
+		// extension has to pick the header. These are the pairs the server
+		// accepts in VaultController.allowedExtensions.
+		expect(CAPTURE_CONTENT_TYPES.heic).toBe('image/heic');
+		expect(CAPTURE_CONTENT_TYPES.m4a).toBe('audio/mp4');
+		expect(CAPTURE_CONTENT_TYPES.md).toBe('text/markdown');
 	});
 });

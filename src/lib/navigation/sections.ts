@@ -17,6 +17,7 @@ import Bookmark from '@lucide/svelte/icons/bookmark';
 import Brain from '@lucide/svelte/icons/brain';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import ChartLine from '@lucide/svelte/icons/chart-line';
+import Gauge from '@lucide/svelte/icons/gauge';
 import House from '@lucide/svelte/icons/house';
 import ImageIcon from '@lucide/svelte/icons/image';
 import Import from '@lucide/svelte/icons/import';
@@ -86,6 +87,7 @@ export const navGroups: NavGroup[] = [
 	{
 		group: 'Intelligence',
 		items: [
+			{ href: '/dashboard', label: 'Dashboard', icon: Gauge },
 			{ href: '/analytics', label: 'Analytics', icon: ChartLine },
 			{ href: '/router', label: 'Router', icon: Route }
 		]

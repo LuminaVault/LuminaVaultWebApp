@@ -49,6 +49,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	{ href: '/skills', label: 'Skills', group: 'Work', title: 'Skills' },
 
 	// Intelligence
+	{ href: '/dashboard', label: 'Dashboard', group: 'Intelligence', title: 'Dashboard' },
 	{ href: '/analytics', label: 'Analytics', group: 'Intelligence', title: 'Analytics' },
 	{ href: '/router', label: 'Router', group: 'Intelligence', title: 'Router' },
 

@@ -152,8 +152,9 @@ test.describe('the mirror elsewhere', () => {
 		).toHaveAttribute('aria-checked', 'false');
 	});
 
-	test('/home Crons prefers the live mirror and marks a snapshot', async ({ page, api }) => {
-		await gotoApp(page, '/home');
+	test('/dashboard Crons prefers the live mirror and marks a snapshot', async ({ page, api }) => {
+		// The KPI page moved off /home when home became the capture surface.
+		await gotoApp(page, '/dashboard');
 		const crons = page.locator('main').locator('[data-slot="card"]', {
 			has: page.locator('[data-slot="card-title"]', { hasText: /^Crons$/ })
 		});
