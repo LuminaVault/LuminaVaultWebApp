@@ -48,6 +48,6 @@
 		// Apple: the Services ID, which also needs its return URL and
 		// domain-association file registered in the Apple Developer console.
 		"PUBLIC_GOOGLE_CLIENT_ID": "215273295640-lqgc7dbmu6rrpkjvk701mu8f04a4dubi.apps.googleusercontent.com",
-		"PUBLIC_APPLE_SERVICES_ID": ""
+		"PUBLIC_APPLE_SERVICES_ID": "com.lumina.fernando.web"
 	}
 }
