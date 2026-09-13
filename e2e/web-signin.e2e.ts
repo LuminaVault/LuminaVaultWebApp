@@ -74,19 +74,32 @@ test.describe('web sign-in without a password', () => {
 		await expect(page).toHaveURL(/\/home$/);
 	});
 
-	test('no provider button renders when no client id is configured', async ({ page }) => {
+	/**
+	 * Deliberately does NOT assert which providers appear.
+	 *
+	 * The first version asserted that no button renders, which held only where
+	 * neither provider was configured; CI serves the app through `wrangler dev`,
+	 * which reads the real ids from wrangler.jsonc, so the button correctly
+	 * appeared and the spec failed. Coupling the button to the CSP instead was
+	 * no better — it holds in production but not under the preview server, so it
+	 * failed for a reason that had nothing to do with the app being wrong.
+	 *
+	 * Which providers exist is configuration, and `configuredProviders` unit
+	 * tests already pin the rule that a button needs its client id. What belongs
+	 * here is what must be true however this deployment is configured.
+	 */
+	test('the password form is the way in, whatever else is offered', async ({ page }) => {
 		await page.goto('/login');
 
-		await expect(page.getByRole('button', { name: /Continue with Apple/i })).toHaveCount(0);
-		// Google renders its own button inside the GSI iframe; with no client id
-		// the SDK is never even loaded.
-		await expect(page.locator('script[src*="accounts.google.com"]')).toHaveCount(0);
-		await expect(page.locator('script[src*="appleid.cdn-apple.com"]')).toHaveCount(0);
-
-		// The password form is still the way in, and must not have moved.
-		// By role, not label: the tabpanel is labelled "Email" too.
 		await expect(page.getByRole('textbox', { name: 'Email' })).toBeVisible();
+		await expect(page.getByLabel('Password')).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+
+		// If a provider button is offered it must be usable, not a dead control.
+		const appleButton = page.getByRole('button', { name: /Continue with Apple/i });
+		if (await appleButton.count()) {
+			await expect(appleButton).toBeEnabled();
+		}
 	});
 
 	test('a vault that is not initialised routes to creation, not home', async ({ page, api }) => {
