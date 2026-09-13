@@ -16,8 +16,9 @@
 	import { resolve } from '$app/paths';
 	import { APP_LINKS } from '$lib/brand/copy';
 
-	const code = $derived(page.url.searchParams.get('code'));
-	const hasPairing = $derived(Boolean(page.url.searchParams.get('id') && code));
+	// Only the pairing id travels in the link: the confirmation code stays on
+	// the screen that started the sign-in, so that approving requires seeing it.
+	const hasPairing = $derived(Boolean(page.url.searchParams.get('id')));
 	const iosApp = APP_LINKS.find((link) => link.platform === 'ios' && link.href);
 </script>
 
@@ -34,23 +35,16 @@
 	</div>
 
 	{#if hasPairing}
-		<!--
-			The code is shown, not hidden: the app asks you to confirm it matches
-			what the browser shows, which is what stops someone approving a
-			pairing they did not start.
-		-->
-		<div
-			class="border-primary/30 bg-card/50 flex flex-col items-center gap-2 rounded-lg border p-6"
-		>
-			<span class="text-muted-foreground text-xs uppercase">Confirmation code</span>
-			<span class="lv-display text-primary text-3xl tracking-[0.3em]">{code}</span>
-		</div>
-
 		<ol class="text-muted-foreground flex flex-col gap-2 text-sm">
 			<li>1. Open LuminaVault on your iPhone.</li>
 			<li>2. Go to Settings → Approve Web Sign-In.</li>
-			<li>3. Scan the code on the other screen, and check it matches the one above.</li>
+			<li>3. Scan the code, then type the six digits shown next to it.</li>
 		</ol>
+
+		<p class="text-muted-foreground text-sm">
+			Those six digits appear only on the screen that started this sign-in. If you did not start
+			one, close this page — approving would hand that browser your account.
+		</p>
 
 		{#if iosApp?.href}
 			<p class="text-muted-foreground text-center text-sm">
