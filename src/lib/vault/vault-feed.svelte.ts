@@ -17,6 +17,7 @@
  *    by path, which both clients can predict before the request is made.
  */
 
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type { ApiClient } from '$lib/api/client';
 import { parityEndpoints } from '$lib/parity/endpoints';
 import type { VaultFile } from '$lib/parity/types';
@@ -75,7 +76,7 @@ export class VaultFeed {
 	 * file in place, so a size that differs from the one we first saw is the
 	 * only signal available that the rewrite landed.
 	 */
-	#enriching = $state<Map<string, { since: number; size: number }>>(new Map());
+	#enriching = new SvelteMap<string, { since: number; size: number }>();
 
 	constructor(options: VaultFeedOptions) {
 		this.#options = options;
@@ -83,7 +84,7 @@ export class VaultFeed {
 
 	/** Optimistic rows first, then the server's, newest first. */
 	get files(): OptimisticRow[] {
-		const known = new Set(this.#server.map((file) => file.path));
+		const known = new SvelteSet(this.#server.map((file) => file.path));
 		const pending = this.#optimistic.filter((row) => !known.has(row.path));
 		return [...pending, ...this.#server];
 	}
@@ -136,7 +137,7 @@ export class VaultFeed {
 		try {
 			const page = await this.#fetch(this.#cursor ?? undefined);
 			const more = page.files ?? [];
-			const known = new Set(this.#server.map((file) => file.path));
+			const known = new SvelteSet(this.#server.map((file) => file.path));
 			this.#server = [...this.#server, ...more.filter((file) => !known.has(file.path))];
 			this.#cursor = page.nextBefore ?? null;
 			// A page that returns nothing new ends the feed even if the server
@@ -169,9 +170,7 @@ export class VaultFeed {
 	 * list response says which state a file is in.
 	 */
 	markEnriching(path: string, now: number = Date.now()): void {
-		const next = new Map(this.#enriching);
-		next.set(path, { since: now, size: -1 });
-		this.#enriching = next;
+		this.#enriching.set(path, { since: now, size: -1 });
 	}
 
 	/** True while we still believe the file is a placeholder. */
@@ -197,16 +196,12 @@ export class VaultFeed {
 
 	/** First sighting of a file fixes the size we compare later rewrites to. */
 	#noteSizes(files: VaultFile[]): void {
-		let changed = false;
-		const next = new Map(this.#enriching);
 		for (const file of files) {
-			const seen = next.get(file.path);
+			const seen = this.#enriching.get(file.path);
 			if (seen && seen.size < 0) {
-				next.set(file.path, { since: seen.since, size: file.sizeBytes });
-				changed = true;
+				this.#enriching.set(file.path, { since: seen.since, size: file.sizeBytes });
 			}
 		}
-		if (changed) this.#enriching = next;
 	}
 }
 
