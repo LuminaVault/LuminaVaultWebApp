@@ -50,26 +50,15 @@
 	<div class="relative flex flex-col items-center gap-3 text-center">
 		<p class="text-muted-foreground text-[11px] font-bold tracking-[0.24em]">LUMINA COMMAND</p>
 
-		<div class="relative">
-			<a href={resolveRoute(brainHref)} class="block" aria-label="Open knowledge graph">
-				{#if previewNodes.length > 0}
-					<div class="w-56 md:w-64">
-						<MiniForceGraph nodes={previewNodes} height={200} />
-					</div>
-				{:else}
-					<BrainCoreSphere size={200} />
-				{/if}
-			</a>
-			<img
-				src="/brand/hermie-hero.webp"
-				alt=""
-				class="pointer-events-none absolute -right-2 -bottom-1 size-16 object-contain drop-shadow-[0_0_16px_rgb(0_212_255/0.4)] md:size-18"
-				width="687"
-				height="1024"
-				loading="lazy"
-				decoding="async"
-			/>
-		</div>
+		<a href={resolveRoute(brainHref)} class="block" aria-label="Open knowledge graph">
+			{#if previewNodes.length > 0}
+				<div class="w-56 md:w-64">
+					<MiniForceGraph nodes={previewNodes} height={200} />
+				</div>
+			{:else}
+				<BrainCoreSphere size={200} />
+			{/if}
+		</a>
 
 		<div class="space-y-1">
 			<p class="text-primary max-w-[18rem] truncate text-sm font-semibold md:text-base">
