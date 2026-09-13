@@ -9,7 +9,7 @@
 		SheetHeader,
 		SheetTitle
 	} from '$lib/components/ui/sheet';
-	import { captureLink, captureNote, isProbablyUrl } from '$lib/capture/capture';
+	import { captureNote, captureSafariLink, isProbablyUrl } from '$lib/capture/capture';
 	import { toast } from 'svelte-sonner';
 	import { FileUp, Link as LinkIcon, NotebookPen } from '@lucide/svelte';
 
@@ -39,8 +39,9 @@
 				const { path } = await captureNote(noteText);
 				toast.success('Saved to your vault.', { description: path });
 			} else {
-				await captureLink(linkUrl);
-				toast.success('Link queued.', { description: 'Processing it into your vault now.' });
+				const { path } = await captureSafariLink(linkUrl);
+				// The file exists now; the page behind it is fetched afterwards.
+				toast.success('Link saved.', { description: path });
 			}
 			reset();
 			open = false;

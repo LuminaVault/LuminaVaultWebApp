@@ -6,6 +6,7 @@ export type MemoryGraphEdge = components['schemas']['MemoryGraphEdgeDTO'];
 export type MemoryEdgeKind = components['schemas']['MemoryEdgeKindDTO'];
 export type VaultFile = components['schemas']['VaultFileDTO'];
 export type VaultListResponse = components['schemas']['VaultListResponse'];
+export type CapturedLink = components['schemas']['CaptureSafariResponse'];
 export type Memory = components['schemas']['MemoryDTO'];
 export type MemoryListResponse = components['schemas']['MemoryListResponse'];
 export type MemorySearchResponse = components['schemas']['MemorySearchResponse'];

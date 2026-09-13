@@ -9203,13 +9203,13 @@ export interface components {
 			url: string;
 			notes?: string;
 			/** Format: uuid */
-			spaceId?: string;
+			space_id?: string;
 		};
 		CaptureSafariResponse: {
 			/** Format: uuid */
-			vaultFileId: string;
-			/** @enum {string} */
-			enrichmentStatus?: 'pending' | 'complete' | 'failed';
+			id: string;
+			path: string;
+			status: string;
 		};
 		QueryRequest: {
 			query: string;
@@ -9696,6 +9696,9 @@ export interface components {
 		};
 		VaultListResponse: {
 			files: components['schemas']['VaultFileDTO'][];
+			limit: number;
+			/** Format: date-time */
+			nextBefore?: string | null;
 		};
 		VaultUploadResponse: {
 			path: string;

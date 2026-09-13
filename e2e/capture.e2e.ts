@@ -7,9 +7,10 @@
  *
  * A note and a link take deliberately different routes into the backend: a
  * note is a raw upload to `/v1/vault/files` (the endpoint iOS's Capture tab
- * uses, with `space_id` filing it in one call), while a link is an ingestion
- * because the server has to fetch the page. Asserting the calls, not just the
- * toast, is what stops those two being quietly swapped.
+ * uses, with `space_id` filing it in one call), while a link goes to
+ * `/v1/capture/safari`, which files it immediately and fetches the page
+ * afterwards. Asserting the calls, not just the toast, is what stops those two
+ * being quietly swapped.
  */
 
 import { expect, gotoApp, test } from './fixtures/app';
@@ -38,7 +39,7 @@ test.describe('quick capture', () => {
 		expect(upload, 'a note should be a raw vault upload').toBeTruthy();
 	});
 
-	test('a link is queued for ingestion, not written as a note', async ({ page, api }) => {
+	test('a link is captured as a link, not written as a note', async ({ page, api }) => {
 		await gotoApp(page, '/home');
 		await page.getByRole('button', { name: 'Capture', exact: true }).click();
 
@@ -49,9 +50,13 @@ test.describe('quick capture', () => {
 		await expect(page.getByRole('dialog')).toBeHidden();
 
 		expect(
-			api.calls.some((call) => call.method === 'POST' && call.path === '/v1/ingestions'),
-			'a link should go to the ingestion pipeline'
+			api.calls.some((call) => call.method === 'POST' && call.path === '/v1/capture/safari'),
+			'a link should go to the capture pipeline, same as the composer and iOS'
 		).toBe(true);
+		expect(
+			api.calls.some((call) => call.path === '/v1/ingestions'),
+			'the sheet no longer uses the ingestion batch pipeline for a single link'
+		).toBe(false);
 		expect(
 			api.calls.some((call) => call.method === 'POST' && call.path === '/v1/vault/files'),
 			'a link must not be written as a note'

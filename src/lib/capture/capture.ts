@@ -9,12 +9,13 @@
  *  - **A note** is a raw upload to `POST /v1/vault/files`, the same endpoint
  *    the iOS Capture tab uses. `space_id` is what lets a first-tap capture land
  *    directly in a Space without a follow-up move call.
- *  - **A link** goes to `POST /v1/capture/safari`, which is what iOS uses. The
- *    server writes a placeholder note, answers 202 with the real vault path,
- *    and enriches the file afterwards. Getting the path back synchronously is
- *    the whole reason to prefer it over `POST /v1/ingestions`, which answers
- *    with a batch id and no path — with the path, an optimistic feed row can
- *    be reconciled against the real one by identity instead of by guesswork.
+ *  - **A link** goes to `POST /v1/capture/safari`, the same endpoint iOS uses.
+ *    The server writes a placeholder note, answers 202 with the real vault
+ *    path, and enriches the file afterwards. Getting the path back
+ *    synchronously is the whole reason to prefer it over `POST /v1/ingestions`,
+ *    which answers with a batch id and no path — with the path, an optimistic
+ *    feed row can be reconciled against the real one by identity instead of by
+ *    guesswork.
  *
  * Large or batched files still hand off to `/import`: that page does resumable
  * chunked upload with progress, and duplicating it would mean two upload paths
@@ -22,6 +23,7 @@
  */
 
 import { parityEndpoints } from '$lib/parity/endpoints';
+import type { CapturedLink } from '$lib/parity/types';
 import { session } from '$lib/stores/session.svelte';
 
 export type CaptureResult = { path: string };
@@ -62,40 +64,6 @@ export async function captureNote(text: string, spaceID?: string | null): Promis
 	});
 
 	return { path };
-}
-
-/**
- * The capture sheet's link path, still on the ingestion pipeline.
- *
- * Kept while the sheet and the home composer take different routes: migrating
- * the sheet is a deliberate change with its own test churn, not a side effect
- * of adding the composer. New callers want `captureSafariLink`.
- */
-export async function captureLink(url: string, spaceID?: string | null): Promise<void> {
-	const trimmed = url.trim();
-	if (!isProbablyUrl(trimmed)) throw new Error('That does not look like a link.');
-
-	await session.api.request(parityEndpoints.ingestions.create(), {
-		method: 'POST',
-		body: {
-			spaceID: spaceID || undefined,
-			items: [{ kind: 'url', url: trimmed }]
-		}
-	});
-}
-
-/**
- * The 202 body. Declared here rather than taken from
- * `components['schemas']['CaptureSafariResponse']` because the generated type
- * is wrong: the spec says `{vaultFileId, enrichmentStatus}` and the server
- * returns `{id, path, status}` (`LuminaVaultServer/Sources/App/Capture/
- * CaptureController.swift:28-32`). Delete this once the spec is corrected.
- */
-export interface CapturedLink {
-	id: string;
-	/** The real vault path, already allocated. Enrichment rewrites the file. */
-	path: string;
-	status: string;
 }
 
 /**
