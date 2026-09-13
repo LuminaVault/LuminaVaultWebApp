@@ -95,7 +95,16 @@
 			identity.auth.init({
 				clientId,
 				scope: 'name email',
-				redirectURI: `${window.location.origin}/login`,
+				// The page the button sits on, not a fixed path. With `usePopup`
+				// Apple switches `response_mode` to `web_message` and answers by
+				// postMessage rather than posting to this URL — but it still
+				// requires the *parent window's* URL to match a return URL
+				// registered on the Services ID. Hard-coding /login meant the
+				// button silently failed to post back from /register.
+				//
+				// Every page that mounts this must therefore be registered in the
+				// Apple Developer console: /login and /register today.
+				redirectURI: `${window.location.origin}${window.location.pathname}`,
 				usePopup: true
 			});
 			const result = await identity.auth.signIn();
