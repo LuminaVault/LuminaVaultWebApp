@@ -130,6 +130,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vault/files/:path': json({ content: p.vaultFileBody }),
 	// Quick capture writes a note straight here, raw-body.
 	'POST /v1/vault/files': json(p.vaultUpload),
+	// 202, like the real thing: the path is allocated, the page is not fetched yet.
+	'POST /v1/capture/safari': withStatus(202, p.captureSafari),
 
 	/* /memos */
 	'GET /v1/memos': json({ memos: p.memos }),

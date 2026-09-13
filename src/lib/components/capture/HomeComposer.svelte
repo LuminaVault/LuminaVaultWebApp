@@ -1,0 +1,187 @@
+<script lang="ts">
+	/**
+	 * The first thing you see, and the thing the product is for: one field that
+	 * takes whatever you have.
+	 *
+	 * One field rather than a mode picker. Paste a link and it becomes a link;
+	 * type a thought and it becomes a note. The only controls are for inputs a
+	 * text field genuinely cannot take — a microphone and a file.
+	 *
+	 * This is an additional entry point, not a replacement for the capture
+	 * sheet in the app shell. The sheet still handles capture from every other
+	 * page, and still owns the Space picker and the batch/file cases.
+	 */
+	import {
+		CAPTURE_FILE_EXTENSIONS,
+		captureFile,
+		captureNote,
+		captureSafariLink,
+		detectSoleUrl,
+		type SavedCapture
+	} from '$lib/capture/capture';
+	import VoiceInputButton from '$lib/components/chat/VoiceInputButton.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import { Link, Paperclip, X } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
+
+	let {
+		onSaved,
+		spaceID = null
+	}: {
+		onSaved?: (saved: SavedCapture) => void;
+		spaceID?: string | null;
+	} = $props();
+
+	let text = $state('');
+	let attachment = $state<File | null>(null);
+	let saving = $state(false);
+	let fileInput = $state<HTMLInputElement | null>(null);
+
+	const detectedUrl = $derived(detectSoleUrl(text));
+	const canSave = $derived(!saving && (text.trim().length > 0 || attachment !== null));
+
+	const accept = CAPTURE_FILE_EXTENSIONS.map((ext) => `.${ext}`).join(',');
+
+	/** The host is all we can honestly show before the server has fetched the page. */
+	function hostOf(url: string): string {
+		try {
+			return new URL(url).hostname.replace(/^www\./, '');
+		} catch {
+			return url;
+		}
+	}
+
+	function pickFile() {
+		fileInput?.click();
+	}
+
+	function onFileChosen(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		attachment = input.files?.[0] ?? null;
+		// Reset so choosing the same file twice in a row still fires a change.
+		input.value = '';
+	}
+
+	function firstLine(value: string): string {
+		return value.trim().split('\n', 1)[0] ?? '';
+	}
+
+	async function save() {
+		if (!canSave) return;
+		saving = true;
+		try {
+			if (attachment) {
+				const file = attachment;
+				const { path } = await captureFile(file, spaceID);
+				onSaved?.({ path, kind: 'file', title: file.name, enriching: false });
+				attachment = null;
+				toast.success('Saved to your vault.');
+			} else if (detectedUrl) {
+				const { path } = await captureSafariLink(detectedUrl, null, spaceID);
+				onSaved?.({ path, kind: 'link', title: hostOf(detectedUrl), enriching: true });
+				text = '';
+				toast.success('Link saved. Fetching the page…');
+			} else {
+				const body = text;
+				const { path } = await captureNote(body, spaceID);
+				onSaved?.({ path, kind: 'note', title: firstLine(body), enriching: false });
+				text = '';
+				toast.success('Saved to your vault.');
+			}
+		} catch (cause) {
+			// The text stays in the box on failure. Losing what someone just
+			// typed is worse than making them press the button again.
+			toast.error(cause instanceof Error ? cause.message : 'Could not save that.');
+		} finally {
+			saving = false;
+		}
+	}
+
+	function onKeydown(event: KeyboardEvent) {
+		// Enter saves, Shift+Enter is a newline — the same contract as the chat
+		// composer, so the muscle memory carries across the app.
+		if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+			event.preventDefault();
+			void save();
+		}
+	}
+</script>
+
+<section class="lv-glass-card rounded-2xl p-3 sm:p-4" aria-label="Capture">
+	<label class="sr-only" for="home-composer">What do you want to remember?</label>
+	<textarea
+		id="home-composer"
+		bind:value={text}
+		onkeydown={onKeydown}
+		disabled={saving}
+		rows={2}
+		placeholder="What do you want to remember?"
+		class="lv-composer-field text-foreground placeholder:text-muted-foreground w-full resize-none px-3 py-2.5 text-base outline-none sm:text-lg"
+	></textarea>
+
+	{#if detectedUrl}
+		<!-- The page has not been fetched yet, so the host is the only honest
+		     thing to show. The real title arrives with enrichment. -->
+		<div
+			class="border-border/60 bg-background/40 mt-2 flex items-center gap-2 rounded-xl border px-3 py-2"
+		>
+			<Link class="text-primary size-4 shrink-0" aria-hidden="true" />
+			<div class="min-w-0">
+				<p class="truncate text-sm font-medium">{hostOf(detectedUrl)}</p>
+				<p class="text-muted-foreground truncate text-xs">Saved as a link</p>
+			</div>
+		</div>
+	{/if}
+
+	{#if attachment}
+		<div
+			class="border-border/60 bg-background/40 mt-2 flex items-center gap-2 rounded-xl border px-3 py-2"
+		>
+			<Paperclip class="text-primary size-4 shrink-0" aria-hidden="true" />
+			<p class="min-w-0 flex-1 truncate text-sm">{attachment.name}</p>
+			<Button
+				variant="ghost"
+				size="sm"
+				onclick={() => (attachment = null)}
+				aria-label="Remove attachment"
+			>
+				<X class="size-4" />
+			</Button>
+		</div>
+	{/if}
+
+	<div class="mt-2 flex items-center gap-1">
+		<input
+			bind:this={fileInput}
+			type="file"
+			{accept}
+			class="hidden"
+			onchange={onFileChosen}
+			tabindex="-1"
+			aria-hidden="true"
+		/>
+		<Button
+			variant="ghost"
+			size="sm"
+			onclick={pickFile}
+			disabled={saving}
+			aria-label="Attach a photo or file"
+		>
+			<Paperclip class="size-4" />
+		</Button>
+		<VoiceInputButton
+			disabled={saving}
+			onTranscript={(transcript) => (text = text ? `${text} ${transcript}` : transcript)}
+		/>
+
+		<div class="flex-1"></div>
+
+		<Button
+			onclick={save}
+			disabled={!canSave}
+			class={canSave ? 'lv-composer-send-pulse' : undefined}
+		>
+			{saving ? 'Saving…' : 'Save'}
+		</Button>
+	</div>
+</section>
