@@ -135,9 +135,9 @@ describe('submitting', () => {
 
 		await field.fill('first line');
 		// Shift+Enter must not save — it is how you write a second line.
-		await field.element().dispatchEvent(
-			new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true })
-		);
+		await field
+			.element()
+			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true }));
 		expect(captureNote).not.toHaveBeenCalled();
 
 		await field
@@ -153,7 +153,9 @@ describe('submitting', () => {
 
 		await field
 			.element()
-			.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true }));
+			.dispatchEvent(
+				new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true })
+			);
 
 		expect(captureNote).not.toHaveBeenCalled();
 	});

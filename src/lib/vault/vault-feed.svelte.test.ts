@@ -185,7 +185,10 @@ describe('isEnriching', () => {
 	it('drops the badge once the file has actually been rewritten', async () => {
 		// Enrichment status never reaches the client, so a changed size is the
 		// only evidence available that the rewrite landed.
-		const { api, request } = apiReturning({ files: [file('inbox/link.md', 118)], nextBefore: null });
+		const { api, request } = apiReturning({
+			files: [file('inbox/link.md', 118)],
+			nextBefore: null
+		});
 		const feed = createVaultFeed({ api });
 		feed.markEnriching('inbox/link.md', START);
 		await feed.load();
