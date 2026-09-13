@@ -20,21 +20,7 @@
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type { ApiClient } from '$lib/api/client';
 import { parityEndpoints } from '$lib/parity/endpoints';
-import type { VaultFile } from '$lib/parity/types';
-
-/**
- * The list response as the server actually sends it.
- *
- * `VaultListResponse` in the generated types is `{files}` only, because the
- * openapi spec omits the two paging fields that `VaultController.list` returns
- * and `LuminaVaultShared` already declares. Delete this and use the generated
- * type once the spec is corrected.
- */
-interface VaultListPage {
-	files?: VaultFile[];
-	limit?: number;
-	nextBefore?: string | null;
-}
+import type { VaultFile, VaultListResponse } from '$lib/parity/types';
 
 /** A row that is in the vault but not yet in a listing. */
 export type OptimisticRow = VaultFile & {
@@ -62,6 +48,15 @@ export interface VaultFeedOptions {
 const ENRICHING_TTL_MS = 60_000;
 
 export class VaultFeed {
+	/**
+	 * The Space slug to scope to, or null for every Space. Mutable because the
+	 * vault page drives it from `?space=` while home's is fixed — assign, then
+	 * `load()`, which always restarts from the top of the listing.
+	 */
+	space = $state<string | null>(null);
+	/** Substring match on path. Same contract as `space`. */
+	query = $state<string | null>(null);
+
 	#options: VaultFeedOptions;
 	#server = $state<VaultFile[]>([]);
 	#optimistic = $state<OptimisticRow[]>([]);
@@ -80,6 +75,8 @@ export class VaultFeed {
 
 	constructor(options: VaultFeedOptions) {
 		this.#options = options;
+		this.space = options.space ?? null;
+		this.query = options.q ?? null;
 	}
 
 	/** Optimistic rows first, then the server's, newest first. */
@@ -183,11 +180,11 @@ export class VaultFeed {
 		return true;
 	}
 
-	async #fetch(before?: string): Promise<VaultListPage> {
-		return await this.#options.api.request<VaultListPage>(
+	async #fetch(before?: string): Promise<VaultListResponse> {
+		return await this.#options.api.request<VaultListResponse>(
 			parityEndpoints.vault.files({
-				space: this.#options.space ?? undefined,
-				q: this.#options.q?.trim() || undefined,
+				space: this.space ?? undefined,
+				q: this.query?.trim() || undefined,
 				limit: this.#options.limit ?? 30,
 				before
 			})

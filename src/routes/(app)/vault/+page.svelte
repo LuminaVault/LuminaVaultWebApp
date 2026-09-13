@@ -12,17 +12,20 @@
 	import ExportVaultButton from '$lib/components/vault/ExportVaultButton.svelte';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import { formatBytes, formatDateTime, truncateMiddle } from '$lib/parity/format';
-	import type { VaultFile, VaultListResponse } from '$lib/parity/types';
+	import type { VaultFile } from '$lib/parity/types';
 	import { session } from '$lib/stores/session.svelte';
+	import { createVaultFeed } from '$lib/vault/vault-feed.svelte';
 	import { RefreshCw, Search } from '@lucide/svelte';
 
-	let files = $state<VaultFile[]>([]);
+	// The listing is shared with the capture home; this page owns only the
+	// reader half. `limit: 100` keeps the previous page size.
+	const feed = createVaultFeed({ api: session.api, limit: 100 });
+	const files = $derived(feed.files);
+
 	let selected = $state<VaultFile | null>(null);
 	let body = $state('');
 	let query = $state('');
-	let loading = $state(true);
 	let reading = $state(false);
-	let error = $state<string | null>(null);
 	let readError = $state<string | null>(null);
 
 	/**
@@ -56,28 +59,16 @@
 	/**
 	 * `silent` skips the spinner: a background revalidation must not blank a
 	 * listing you are reading, so the old rows stay put until the new ones
-	 * arrive.
+	 * arrive. The feed owns that behaviour; what stays here is the reader's
+	 * reaction to a file that is no longer listed.
 	 */
 	async function loadFiles({ silent = false }: { silent?: boolean } = {}) {
-		if (!silent) loading = true;
-		error = null;
-		try {
-			const response = await session.api.request<VaultListResponse>(
-				parityEndpoints.vault.files({
-					space: spaceFilter ?? undefined,
-					q: query.trim() || undefined,
-					limit: 100
-				})
-			);
-			files = response.files ?? [];
-			if (selected && !files.some((file) => file.path === selected?.path)) {
-				selected = null;
-				body = '';
-			}
-		} catch (err) {
-			error = err instanceof Error ? err.message : 'Could not load vault files.';
-		} finally {
-			loading = false;
+		feed.space = spaceFilter;
+		feed.query = query.trim() || null;
+		await feed.load({ silent });
+		if (selected && !feed.files.some((file) => file.path === selected?.path)) {
+			selected = null;
+			body = '';
 		}
 	}
 
@@ -169,7 +160,7 @@
 			size="sm"
 			class="gap-1"
 			onclick={() => void loadFiles()}
-			disabled={loading}
+			disabled={feed.loading}
 		>
 			<RefreshCw class="size-3.5" />
 			Refresh
@@ -209,8 +200,8 @@
 	</form>
 
 	<StatePanel
-		{loading}
-		{error}
+		loading={feed.loading}
+		error={feed.error}
 		empty={files.length === 0}
 		emptyTitle="No vault files found"
 		onRetry={() => void loadFiles()}
