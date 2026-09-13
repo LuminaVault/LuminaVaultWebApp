@@ -49,7 +49,7 @@ export interface PairingPollResponse {
  * builds older than the one that added universal-link parsing understand only
  * the custom scheme. `PAIRING_QR_USES_UNIVERSAL_LINK` is the switch.
  */
-export const PAIRING_QR_USES_UNIVERSAL_LINK = false;
+export const PAIRING_QR_USES_UNIVERSAL_LINK = true;
 
 export function pairingQrPayload(pairingId: string, code: string, origin?: string): string {
 	if (!PAIRING_QR_USES_UNIVERSAL_LINK) {
