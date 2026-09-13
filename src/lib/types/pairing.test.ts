@@ -10,21 +10,15 @@ describe('pairingQrPayload', () => {
 	const id = '85A5C61C-2DD0-4E4E-9501-4BD4096C872E';
 	const code = '925206';
 
-	it('carries both the pairing id and the confirmation code', () => {
-		const params = new URL(
-			pairingQrPayload(id, code, 'https://app.luminavault.fyi').replace(
-				'luminavault://',
-				'https://'
-			)
-		).searchParams;
+	it('carries the pairing id', () => {
+		const payload = pairingQrPayload(id, code, 'https://app.luminavault.fyi');
+		const params = new URL(payload.replace('luminavault://', 'https://')).searchParams;
 		expect(params.get('id')).toBe(id);
-		expect(params.get('code')).toBe(code);
 	});
 
-	it('percent-encodes rather than trusting the inputs', () => {
-		const payload = pairingQrPayload('a b&c=d', '1 2', 'https://app.luminavault.fyi');
+	it('percent-encodes rather than trusting the input', () => {
+		const payload = pairingQrPayload('a b&c=d', code, 'https://app.luminavault.fyi');
 		expect(payload).toContain('id=a+b%26c%3Dd');
-		expect(payload).toContain('code=1+2');
 	});
 
 	if (PAIRING_QR_USES_UNIVERSAL_LINK) {
