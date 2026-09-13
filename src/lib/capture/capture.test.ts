@@ -10,7 +10,15 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { CAPTURE_CONTENT_TYPES, captureFile, detectSoleUrl, fileExtension, filePath, isProbablyUrl, notePath } from './capture';
+import {
+	CAPTURE_CONTENT_TYPES,
+	captureFile,
+	detectSoleUrl,
+	fileExtension,
+	filePath,
+	isProbablyUrl,
+	notePath
+} from './capture';
 
 const AT = new Date('2026-09-12T14:30:05.000Z');
 
@@ -124,7 +132,9 @@ describe('filePath', () => {
 
 	it('bounds the slug the same way a note does', () => {
 		const path = filePath(`${'x'.repeat(500)}.png`, AT);
-		expect(path.length).toBeLessThanOrEqual('inbox/2026-09-12-14-30-05-'.length + 48 + '.png'.length);
+		expect(path.length).toBeLessThanOrEqual(
+			'inbox/2026-09-12-14-30-05-'.length + 48 + '.png'.length
+		);
 	});
 
 	it('survives a name with nothing sluggable', () => {
