@@ -25,6 +25,8 @@
 
 	let qrDataUrl = $state<string | null>(null);
 	let pairingId = $state<string | null>(null);
+	/** Shown next to the QR: the app asks for it, and it is not in the code. */
+	let confirmationCode = $state<string | null>(null);
 	let expiresAt = $state<number | null>(null);
 	let status = $state<'starting' | 'waiting' | 'approved' | 'expired' | 'error'>('starting');
 	let error = $state<string | null>(null);
@@ -60,10 +62,12 @@
 		status = 'starting';
 		error = null;
 		qrDataUrl = null;
+		confirmationCode = null;
 
 		try {
 			const start = await session.startPairing();
 			pairingId = start.pairingId;
+			confirmationCode = start.code;
 			expiresAt = start.expiresAt;
 			const payload = pairingQrPayload(start.pairingId, start.code);
 			qrDataUrl = await QRCode.toDataURL(payload, {
@@ -99,7 +103,8 @@
 
 <div class="flex flex-col items-center gap-4">
 	<p class="text-muted-foreground text-center text-sm">
-		Open LuminaVault on your iPhone → Settings → Approve Web Sign-In, then scan this code.
+		Open LuminaVault on your iPhone → Settings → Approve Web Sign-In, scan this code, then enter the
+		six digits below.
 	</p>
 
 	{#if qrDataUrl && status === 'waiting'}
@@ -112,6 +117,19 @@
 			loading="lazy"
 			decoding="async"
 		/>
+		{#if confirmationCode}
+			<!--
+				The code lives here and nowhere else. It is not inside the QR on
+				purpose: a scanned code that carries its own confirmation proves
+				nothing, because an attacker's printed QR would carry an
+				attacker's pairing and a matching code. Typing this into the app
+				is what ties the approval to the person looking at this screen.
+			-->
+			<div class="flex flex-col items-center gap-1">
+				<span class="text-muted-foreground text-xs uppercase">Enter this code in the app</span>
+				<span class="lv-display text-primary text-3xl tracking-[0.3em]">{confirmationCode}</span>
+			</div>
+		{/if}
 		<p class="text-muted-foreground text-center text-xs">Waiting for approval…</p>
 		{#if expiresAt}
 			<p class="text-muted-foreground text-xs">

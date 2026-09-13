@@ -1,4 +1,21 @@
 {
+  "applinks": {
+    "details": [
+      {
+        "appIDs": [
+          "84X9WYBF36.com.lumina.fernando",
+          "84X9WYBF36.com.lumina.fernando.beta"
+        ],
+        "components": [
+          {
+            "/": "/pair",
+            "?": { "id": "?*", "code": "?*" },
+            "comment": "Web sign-in pairing. Scanning the QR opens the app straight at the approval screen; every other path stays in the browser."
+          }
+        ]
+      }
+    ]
+  },
   "webcredentials": {
     "apps": [
       "84X9WYBF36.com.lumina.fernando",
