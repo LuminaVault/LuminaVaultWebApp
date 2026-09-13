@@ -209,3 +209,136 @@ describe('isEnriching', () => {
 		expect(feed.isEnriching(file('inbox/link.md', 118), START + 61_000)).toBe(false);
 	});
 });
+
+describe('remove', () => {
+	/**
+	 * Delete is not undoable on the server — it also drops the memories derived
+	 * from the file (`VaultController.delete`). So "undo" here is a window
+	 * before the request is sent, not a request that puts anything back.
+	 */
+	it('hides the row immediately but has not asked the server yet', async () => {
+		const { api, request } = apiReturning({ files: [file('inbox/a.md')], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+
+		feed.remove('inbox/a.md');
+
+		expect(feed.files).toHaveLength(0);
+		expect(request).toHaveBeenCalledTimes(1); // still just the load
+	});
+
+	it('sends the delete once the window closes', async () => {
+		vi.useFakeTimers();
+		try {
+			const { api, request } = apiReturning({ files: [file('inbox/a.md')], nextBefore: null });
+			const feed = createVaultFeed({ api });
+			await feed.load();
+
+			request.mockResolvedValueOnce(undefined);
+			feed.remove('inbox/a.md', { delayMs: 5_000 });
+			await vi.advanceTimersByTimeAsync(5_000);
+
+			expect(request).toHaveBeenLastCalledWith('/v1/vault/files/inbox%2Fa.md', {
+				method: 'DELETE'
+			});
+			expect(feed.files).toHaveLength(0);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('undo inside the window puts the row back and never calls the server', async () => {
+		vi.useFakeTimers();
+		try {
+			const { api, request } = apiReturning({ files: [file('inbox/a.md')], nextBefore: null });
+			const feed = createVaultFeed({ api });
+			await feed.load();
+
+			feed.remove('inbox/a.md', { delayMs: 5_000 });
+			expect(feed.undoRemove('inbox/a.md')).toBe(true);
+			await vi.advanceTimersByTimeAsync(10_000);
+
+			expect(feed.files.map((f) => f.path)).toEqual(['inbox/a.md']);
+			expect(request).toHaveBeenCalledTimes(1);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
+	it('stays hidden while pending even when a background poll lists it again', async () => {
+		const { api, request } = apiReturning({ files: [file('inbox/a.md')], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		feed.remove('inbox/a.md', { delayMs: 60_000 });
+
+		// The 30s revalidate poll runs against a server that still has the file.
+		request.mockResolvedValueOnce({ files: [file('inbox/a.md')], nextBefore: null });
+		await feed.load({ silent: true });
+
+		expect(feed.files).toHaveLength(0);
+	});
+
+	it('puts the row back and says why when the delete is refused', async () => {
+		const { api, request } = apiReturning({ files: [file('inbox/a.md')], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+
+		request.mockRejectedValueOnce(new Error('vault file not found'));
+		feed.remove('inbox/a.md');
+		await feed.flushRemovals();
+
+		expect(feed.files.map((f) => f.path)).toEqual(['inbox/a.md']);
+		expect(feed.error).toBe('vault file not found');
+	});
+
+	it('flushes a pending delete on demand, for a page that is going away', async () => {
+		const { api, request } = apiReturning({ files: [file('inbox/a.md')], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+
+		request.mockResolvedValueOnce(undefined);
+		feed.remove('inbox/a.md', { delayMs: 60_000 });
+		await feed.flushRemovals();
+
+		expect(request).toHaveBeenLastCalledWith('/v1/vault/files/inbox%2Fa.md', { method: 'DELETE' });
+	});
+});
+
+describe('rename', () => {
+	it('moves the file and shows the row at its new path', async () => {
+		const { api, request } = apiReturning({ files: [file('inbox/draft.md')], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+
+		request.mockResolvedValueOnce(file('inbox/final.md'));
+		await feed.rename('inbox/draft.md', 'inbox/final.md');
+
+		expect(request).toHaveBeenLastCalledWith('/v1/vault/files/move', {
+			method: 'POST',
+			body: { path: 'inbox/draft.md', newPath: 'inbox/final.md' }
+		});
+		expect(feed.files.map((f) => f.path)).toEqual(['inbox/final.md']);
+	});
+
+	it('keeps the old row and surfaces the conflict when the destination exists', async () => {
+		const { api, request } = apiReturning({ files: [file('inbox/draft.md')], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+
+		request.mockRejectedValueOnce(new Error('destination path already exists'));
+		await feed.rename('inbox/draft.md', 'inbox/taken.md');
+
+		expect(feed.files.map((f) => f.path)).toEqual(['inbox/draft.md']);
+		expect(feed.error).toBe('destination path already exists');
+	});
+
+	it('does nothing when the name did not change', async () => {
+		const { api, request } = apiReturning({ files: [file('inbox/a.md')], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+
+		await feed.rename('inbox/a.md', 'inbox/a.md');
+
+		expect(request).toHaveBeenCalledTimes(1);
+	});
+});

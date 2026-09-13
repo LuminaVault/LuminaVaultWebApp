@@ -58,6 +58,14 @@ export const parityEndpoints = {
 		upload(path: string, spaceID?: string) {
 			return withQuery('/v1/vault/files', { path, space_id: spaceID });
 		},
+		/**
+		 * Rename or relocate within the tenant root. Body is `{path, newPath}`;
+		 * the server rejects an overwrite with 409 rather than clobbering.
+		 * It moves the file, not its Space — `spaceId` is fixed at upload.
+		 */
+		move() {
+			return '/v1/vault/files/move';
+		},
 		export() {
 			return '/v1/vault/export';
 		}
