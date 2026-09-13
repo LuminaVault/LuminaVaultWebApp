@@ -17,7 +17,7 @@
  *    by path, which both clients can predict before the request is made.
  */
 
-import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+import { SvelteSet } from 'svelte/reactivity';
 import type { ApiClient } from '$lib/api/client';
 import { parityEndpoints } from '$lib/parity/endpoints';
 import type { VaultFile, VaultListResponse } from '$lib/parity/types';
@@ -40,13 +40,6 @@ export interface VaultFeedOptions {
 	api: ApiClient;
 }
 
-/**
- * How long a link keeps its "Enriching…" badge before we stop claiming to
- * know. Enrichment is a detached task on the server with no status the client
- * can read, so this is a bounded guess, not a subscription.
- */
-const ENRICHING_TTL_MS = 60_000;
-
 export class VaultFeed {
 	/**
 	 * The Space slug to scope to, or null for every Space. Mutable because the
@@ -67,11 +60,11 @@ export class VaultFeed {
 	#exhausted = $state(false);
 
 	/**
-	 * path -> what we knew when the row first appeared. Enrichment rewrites the
-	 * file in place, so a size that differs from the one we first saw is the
-	 * only signal available that the rewrite landed.
+	 * Paths captured in this session that the listing has not caught up with
+	 * yet. Only needed for the gap between the 202 and the first refetch — once
+	 * a row is listed, `metadata.enrichmentStatus` is the authority.
 	 */
-	#enriching = new SvelteMap<string, { since: number; size: number }>();
+	#justCaptured = new SvelteSet<string>();
 
 	constructor(options: VaultFeedOptions) {
 		this.#options = options;
@@ -118,7 +111,7 @@ export class VaultFeed {
 			this.#server = page.files ?? [];
 			this.#cursor = page.nextBefore ?? null;
 			this.#exhausted = !page.nextBefore;
-			this.#noteSizes(this.#server);
+			this.#forgetListed(this.#server);
 		} catch (err) {
 			// A failed silent reload keeps what is on screen: losing a feed you
 			// were reading because a poll blipped is worse than stale rows.
@@ -140,7 +133,7 @@ export class VaultFeed {
 			// A page that returns nothing new ends the feed even if the server
 			// still hands back a cursor, so this cannot spin forever.
 			this.#exhausted = !page.nextBefore || more.length === 0;
-			this.#noteSizes(more);
+			this.#forgetListed(more);
 		} catch (err) {
 			this.#error = err instanceof Error ? err.message : 'Could not load more.';
 		} finally {
@@ -162,22 +155,26 @@ export class VaultFeed {
 	}
 
 	/**
-	 * Mark a just-captured link as still being fetched. The server answers 202
-	 * with a placeholder note and rewrites it afterwards, and nothing in the
-	 * list response says which state a file is in.
+	 * Note a link captured in this session, for the moment between the 202 and
+	 * the first refetch when the file exists but is not yet in the listing.
 	 */
-	markEnriching(path: string, now: number = Date.now()): void {
-		this.#enriching.set(path, { since: now, size: -1 });
+	markEnriching(path: string): void {
+		this.#justCaptured.add(path);
 	}
 
-	/** True while we still believe the file is a placeholder. */
-	isEnriching(file: VaultFile, now: number = Date.now()): boolean {
-		const seen = this.#enriching.get(file.path);
-		if (!seen) return false;
-		if (now - seen.since > ENRICHING_TTL_MS) return false;
-		// Size recorded, and it has since changed: the rewrite landed.
-		if (seen.size >= 0 && file.sizeBytes !== seen.size) return false;
-		return true;
+	/**
+	 * Whether the server is still fetching the page behind this link.
+	 *
+	 * `enrichmentStatus` is the server's own record — `pending` until the
+	 * rewrite lands, then `done` or `failed`. This used to be a 60-second timer
+	 * cleared on a size change, which was the only signal available before the
+	 * field reached clients, and was wrong in both directions.
+	 */
+	isEnriching(file: VaultFile): boolean {
+		const status = file.metadata?.enrichmentStatus;
+		if (status) return status === 'pending';
+		// Captured moments ago and not yet carrying metadata of its own.
+		return this.#justCaptured.has(file.path);
 	}
 
 	async #fetch(before?: string): Promise<VaultListResponse> {
@@ -191,13 +188,10 @@ export class VaultFeed {
 		);
 	}
 
-	/** First sighting of a file fixes the size we compare later rewrites to. */
-	#noteSizes(files: VaultFile[]): void {
+	/** Once a file is listed it carries its own status, so drop the stand-in. */
+	#forgetListed(files: VaultFile[]): void {
 		for (const file of files) {
-			const seen = this.#enriching.get(file.path);
-			if (seen && seen.size < 0) {
-				this.#enriching.set(file.path, { since: seen.since, size: file.sizeBytes });
-			}
+			if (file.metadata?.enrichmentStatus) this.#justCaptured.delete(file.path);
 		}
 	}
 }
