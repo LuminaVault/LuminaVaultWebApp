@@ -16,8 +16,10 @@ import {
 	detectSoleUrl,
 	fileExtension,
 	filePath,
+	isPlaceholderPath,
 	isProbablyUrl,
-	notePath
+	notePath,
+	placeholderPath
 } from './capture';
 
 const AT = new Date('2026-09-12T14:30:05.000Z');
@@ -161,5 +163,19 @@ describe('captureFile', () => {
 		expect(CAPTURE_CONTENT_TYPES.heic).toBe('image/heic');
 		expect(CAPTURE_CONTENT_TYPES.m4a).toBe('audio/mp4');
 		expect(CAPTURE_CONTENT_TYPES.md).toBe('text/markdown');
+	});
+});
+
+describe('placeholder paths', () => {
+	it('are recognisable, so a row that cannot be reconciled is cleared explicitly', () => {
+		const path = placeholderPath();
+		expect(isPlaceholderPath(path)).toBe(true);
+		// A real vault path must never be mistaken for one.
+		expect(isPlaceholderPath('inbox/2026-09-12-14-30-05-note.md')).toBe(false);
+		expect(isPlaceholderPath('work/photo.png')).toBe(false);
+	});
+
+	it('are unique per capture', () => {
+		expect(placeholderPath()).not.toBe(placeholderPath());
 	});
 });

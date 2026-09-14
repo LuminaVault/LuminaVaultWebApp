@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
 	import PageHeader from '$lib/components/parity/PageHeader.svelte';
+	import { completeItem, contentSHA256, uploadChunks } from '$lib/ingest/ingest';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import type { IngestionBatch, IngestionBatchList } from '$lib/parity/types';
 	import type { components } from '$lib/types/generated/api';
@@ -15,7 +16,6 @@
 	import { onMount } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
-	import { sha256 } from 'js-sha256';
 
 	type IngestionCapabilities = {
 		isUserOverride: boolean;
@@ -147,16 +147,6 @@
 			.finally(() => streamControllers.delete(batchID));
 	}
 
-	async function contentSHA256(file: File): Promise<string> {
-		const digest = sha256.create();
-		const chunkSize = 4 * 1024 * 1024;
-		for (let offset = 0; offset < file.size; offset += chunkSize) {
-			digest.update(new Uint8Array(await file.slice(offset, offset + chunkSize).arrayBuffer()));
-			await new Promise((resolve) => window.setTimeout(resolve, 0));
-		}
-		return digest.hex();
-	}
-
 	async function start() {
 		if (totalItems === 0 || captureBlocked) return;
 		working = true;
@@ -233,32 +223,18 @@
 			.flatMap((batch) => batch.items)
 			.find((item) => item.id === upload.itemID);
 		const uploadedBytes = remote?.uploadedBytes ?? 0;
-		let index = Math.floor(uploadedBytes / upload.chunkSize);
-		for (
-			let offset = index * upload.chunkSize;
-			offset < upload.file.size;
-			offset += upload.chunkSize, index += 1
-		) {
-			const chunk = upload.file.slice(
-				offset,
-				Math.min(upload.file.size, offset + upload.chunkSize)
-			);
-			await session.api.request(
-				parityEndpoints.ingestions.chunk(upload.batchID, upload.itemID, index),
-				{
-					method: 'PUT',
-					rawBody: chunk,
-					headers: { 'Content-Type': 'application/octet-stream' }
-				}
-			);
-			uploadProgress[upload.key] = Math.round(
-				(Math.min(upload.file.size, offset + chunk.size) / upload.file.size) * 100
-			);
-		}
-		await session.api.request<IngestionBatch>(
-			parityEndpoints.ingestions.complete(upload.batchID, upload.itemID),
-			{ method: 'POST' }
-		);
+		await uploadChunks(session.api, {
+			batchID: upload.batchID,
+			itemID: upload.itemID,
+			file: upload.file,
+			chunkSize: upload.chunkSize,
+			// Resume where the server says it got to, rather than resending.
+			startIndex: Math.floor(uploadedBytes / upload.chunkSize),
+			onProgress: (percent) => {
+				uploadProgress[upload.key] = percent;
+			}
+		});
+		await completeItem(session.api, upload.batchID, upload.itemID);
 		await removePendingUpload(upload.key);
 		delete uploadProgress[upload.key];
 	}
