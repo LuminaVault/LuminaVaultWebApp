@@ -20,6 +20,7 @@ import ChartLine from '@lucide/svelte/icons/chart-line';
 import Gauge from '@lucide/svelte/icons/gauge';
 import House from '@lucide/svelte/icons/house';
 import ImageIcon from '@lucide/svelte/icons/image';
+import Images from '@lucide/svelte/icons/images';
 import Import from '@lucide/svelte/icons/import';
 import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 import Lightbulb from '@lucide/svelte/icons/lightbulb';
@@ -33,6 +34,7 @@ import Telescope from '@lucide/svelte/icons/telescope';
 import Store from '@lucide/svelte/icons/store';
 import Users from '@lucide/svelte/icons/users';
 import Vault from '@lucide/svelte/icons/vault';
+import Timer from '@lucide/svelte/icons/timer';
 import Workflow from '@lucide/svelte/icons/workflow';
 
 export interface NavItem {
@@ -69,6 +71,7 @@ export const navGroups: NavGroup[] = [
 			{ href: '/brain', label: 'Brain', icon: Brain },
 			{ href: '/memories', label: 'Memories', icon: Bookmark },
 			{ href: '/visual-search', label: 'Visual search', icon: ImageIcon },
+			{ href: '/artifacts', label: 'Artifacts', icon: Images },
 			{ href: '/spaces', label: 'Spaces', icon: LayoutGrid },
 			{ href: '/vault', label: 'Vault', icon: Vault },
 			{ href: '/import', label: 'Import', icon: Import }
@@ -80,6 +83,7 @@ export const navGroups: NavGroup[] = [
 			{ href: '/chat', label: 'Chat', icon: MessageSquare },
 			{ href: '/memos', label: 'Notebook', icon: NotebookPen },
 			{ href: '/studio', label: 'Studio', icon: Workflow },
+			{ href: '/jobs', label: 'Jobs', icon: Timer },
 			{ href: '/tasks', label: 'Tasks', icon: ListChecks },
 			{ href: '/skills', label: 'Skills', icon: Sparkles }
 		]

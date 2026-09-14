@@ -34,7 +34,7 @@
 
 <SettingsSection
 	title="Hermes dashboard"
-	description="Skill writes, scheduled jobs and vault access go through your Hermes dashboard, which needs its own URL and token."
+	description="Optional. Listing skills and jobs uses the gateway you already connected. Link the dashboard only if you want skill toggles, vault import, or previews of files that live on the VPS disk."
 >
 	<form class="flex flex-col gap-4" onsubmit={submit} data-testid="dashboard-link-form">
 		<p class="text-muted-foreground text-sm">

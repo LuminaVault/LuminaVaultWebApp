@@ -24,7 +24,7 @@
 		 */
 		mirror = null,
 		loading = false,
-		href = '/studio'
+		href = '/jobs'
 	}: {
 		jobs?: CronJob[];
 		count?: number;
