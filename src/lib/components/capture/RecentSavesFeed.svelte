@@ -30,8 +30,8 @@
 	 * available until enrichment rewrites the file.
 	 */
 	function titleOf(file: VaultFile): string {
-		const metadata = file.metadata as { title?: string } | undefined;
-		if (typeof metadata?.title === 'string' && metadata.title.trim()) return metadata.title;
+		const title = file.metadata?.title;
+		if (title && title.trim()) return title;
 		return basename(file.path).replace(/\.[^.]+$/, '');
 	}
 

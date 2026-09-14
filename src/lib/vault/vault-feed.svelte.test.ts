@@ -166,47 +166,52 @@ describe('optimistic rows', () => {
 });
 
 describe('isEnriching', () => {
-	const START = 1_000_000;
-
-	it('is false for a file nobody marked', () => {
+	it('is false for a file with no enrichment status', () => {
+		// Notes and uploads are not links; nothing is being fetched for them.
 		const feed = createVaultFeed({ api: apiReturning().api });
-		expect(feed.isEnriching(file('inbox/a.md'), START)).toBe(false);
+		expect(feed.isEnriching(file('inbox/a.md'))).toBe(false);
 	});
 
-	it('holds the badge while the placeholder is unchanged', async () => {
-		const { api } = apiReturning({ files: [file('inbox/link.md', 118)], nextBefore: null });
-		const feed = createVaultFeed({ api });
-		feed.markEnriching('inbox/link.md', START);
-		await feed.load();
+	it('follows the server rather than a timer', () => {
+		const feed = createVaultFeed({ api: apiReturning().api });
+		const pending = { ...file('inbox/link.md'), metadata: { enrichmentStatus: 'pending' } };
+		const done = { ...file('inbox/link.md'), metadata: { enrichmentStatus: 'done' } };
 
-		expect(feed.isEnriching(file('inbox/link.md', 118), START + 2_000)).toBe(true);
+		expect(feed.isEnriching(pending)).toBe(true);
+		expect(feed.isEnriching(done)).toBe(false);
 	});
 
-	it('drops the badge once the file has actually been rewritten', async () => {
-		// Enrichment status never reaches the client, so a changed size is the
-		// only evidence available that the rewrite landed.
-		const { api, request } = apiReturning({
-			files: [file('inbox/link.md', 118)],
-			nextBefore: null
-		});
-		const feed = createVaultFeed({ api });
-		feed.markEnriching('inbox/link.md', START);
-		await feed.load();
+	it('stops claiming to enrich when the server says it failed', () => {
+		// The old heuristic could not see this at all: a failed enrichment
+		// looked identical to a slow one, so the badge kept spinning.
+		const feed = createVaultFeed({ api: apiReturning().api });
+		const failed = { ...file('inbox/link.md'), metadata: { enrichmentStatus: 'failed' } };
 
-		request.mockResolvedValueOnce({ files: [file('inbox/link.md', 2_400)], nextBefore: null });
+		expect(feed.isEnriching(failed)).toBe(false);
+	});
+
+	it('covers the gap between the 202 and the first refetch', async () => {
+		// The file exists the moment the server answers, but the listing has
+		// not caught up, so it carries no metadata yet.
+		const { api } = apiReturning({ files: [], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		feed.markEnriching('inbox/link.md');
+
+		expect(feed.isEnriching(file('inbox/link.md'))).toBe(true);
+	});
+
+	it('hands over to the server once the row is listed', async () => {
+		const { api, request } = apiReturning({ files: [], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		feed.markEnriching('inbox/link.md');
+
+		const listed = { ...file('inbox/link.md'), metadata: { enrichmentStatus: 'done' } };
+		request.mockResolvedValueOnce({ files: [listed], nextBefore: null });
 		await feed.load({ silent: true });
 
-		expect(feed.isEnriching(file('inbox/link.md', 2_400), START + 4_000)).toBe(false);
-	});
-
-	it('stops claiming to know after the TTL', async () => {
-		const { api } = apiReturning({ files: [file('inbox/link.md', 118)], nextBefore: null });
-		const feed = createVaultFeed({ api });
-		feed.markEnriching('inbox/link.md', START);
-		await feed.load();
-
-		// Enrichment can fail silently. A badge that never clears is a lie.
-		expect(feed.isEnriching(file('inbox/link.md', 118), START + 61_000)).toBe(false);
+		expect(feed.isEnriching(listed)).toBe(false);
 	});
 });
 

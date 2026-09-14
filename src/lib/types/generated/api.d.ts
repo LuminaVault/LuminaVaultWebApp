@@ -9690,9 +9690,16 @@ export interface components {
 			processedAt?: string;
 			/** Format: date-time */
 			createdAt?: string;
-			metadata?: {
-				[key: string]: unknown;
-			};
+			metadata?: components['schemas']['VaultNoteMetadataDTO'];
+		};
+		VaultNoteMetadataDTO: {
+			title?: string;
+			tags?: string[];
+			isTodo?: boolean;
+			done?: boolean;
+			/** Format: date-time */
+			dueAt?: string;
+			enrichmentStatus?: string;
 		};
 		VaultListResponse: {
 			files: components['schemas']['VaultFileDTO'][];
