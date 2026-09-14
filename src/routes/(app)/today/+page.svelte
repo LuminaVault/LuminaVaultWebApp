@@ -8,6 +8,7 @@
 	import PageHeader from '$lib/components/parity/PageHeader.svelte';
 	import SectionPanel from '$lib/components/parity/SectionPanel.svelte';
 	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import { friendlyLoadError } from '$lib/dashboard/format';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import { formatDateOnly, formatDateTime } from '$lib/parity/format';
 	import type { MeTodayResponse, SkillOutput, SkillOutputListResponse } from '$lib/parity/types';
@@ -35,7 +36,7 @@
 			streakDays = outputResponse.streakDays ?? 0;
 			activeRun = outputResponse.activeRun ?? false;
 		} catch (err) {
-			error = err instanceof Error ? err.message : 'Could not load today.';
+			error = friendlyLoadError(err, 'Could not load today.');
 		} finally {
 			loading = false;
 		}

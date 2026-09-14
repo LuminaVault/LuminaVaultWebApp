@@ -130,6 +130,9 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vault/files/:path': json({ content: p.vaultFileBody }),
 	// Quick capture writes a note straight here, raw-body.
 	'POST /v1/vault/files': json(p.vaultUpload),
+	// Rename is a move; the server answers with the row at its new path.
+	'POST /v1/vault/files/move': json(p.vaultFileMoved),
+	'DELETE /v1/vault/files/:path': json({}),
 	// 202, like the real thing: the path is allocated, the page is not fetched yet.
 	'POST /v1/capture/safari': withStatus(202, p.captureSafari),
 

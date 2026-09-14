@@ -599,6 +599,12 @@ export const vaultFiles = {
 	]
 };
 
+/** `POST /v1/vault/files/move` — the same row, at the name you asked for. */
+export const vaultFileMoved = {
+	...vaultFiles.files[0],
+	path: 'notes/renamed.md'
+};
+
 export const vaultFileBody = SKILL_OUTPUT_MARKDOWN;
 
 export const ingestionBatches = { batches: [] };

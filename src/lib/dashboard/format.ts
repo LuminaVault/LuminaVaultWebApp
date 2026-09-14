@@ -1,6 +1,15 @@
 import { isAPIError, apiErrorMessage } from '$lib/api/errors';
 
-export function friendlyLoadError(error: unknown): string {
+/**
+ * `fallback` names the thing that failed, for the one case where nothing else
+ * is known. Everything above it is the server's own words: a catch block that
+ * reaches for its own copy instead is how a 500 reads as "Could not load."
+ *
+ * `APIError` is a plain union object, not an `Error` subclass, so the
+ * `err instanceof Error ? err.message : '…'` shape every catch block wants to
+ * write is always false for an API failure and always takes the fallback.
+ */
+export function friendlyLoadError(error: unknown, fallback = "Couldn't load."): string {
 	if (isAPIError(error)) {
 		switch (error.kind) {
 			case 'unauthorized':
@@ -12,7 +21,7 @@ export function friendlyLoadError(error: unknown): string {
 		}
 	}
 	if (error instanceof Error && error.message) return error.message;
-	return "Couldn't load.";
+	return fallback;
 }
 
 export function formatRelativeTime(iso: string | undefined | null): string {

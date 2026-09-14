@@ -28,6 +28,9 @@
 
 	onMount(() => {
 		void feed.load();
+		// A delete sits in an undo window before it is sent. Leaving the page
+		// would otherwise kill the timer and quietly resurrect the row.
+		return () => void feed.flushRemovals();
 	});
 
 	/** Picks up what the phone captured while this tab sat open. */

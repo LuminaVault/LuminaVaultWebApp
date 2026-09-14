@@ -19,8 +19,15 @@
 
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type { ApiClient } from '$lib/api/client';
+import { friendlyLoadError } from '$lib/dashboard/format';
 import { parityEndpoints } from '$lib/parity/endpoints';
 import type { VaultFile, VaultListResponse } from '$lib/parity/types';
+
+/** A row taken off screen whose DELETE has not been sent yet. */
+interface PendingRemoval {
+	row: VaultFile;
+	timer: ReturnType<typeof setTimeout>;
+}
 
 /** A row that is in the vault but not yet in a listing. */
 export type OptimisticRow = VaultFile & {
@@ -73,6 +80,13 @@ export class VaultFeed {
 	 */
 	#enriching = new SvelteMap<string, { since: number; size: number }>();
 
+	/**
+	 * Rows removed on screen whose DELETE has not been sent yet. Keyed by path
+	 * so `files` can filter them out even when a background poll lists them
+	 * again — the server still has the file until the window closes.
+	 */
+	#pendingRemoval = new SvelteMap<string, PendingRemoval>();
+
 	constructor(options: VaultFeedOptions) {
 		this.#options = options;
 		this.space = options.space ?? null;
@@ -83,7 +97,9 @@ export class VaultFeed {
 	get files(): OptimisticRow[] {
 		const known = new SvelteSet(this.#server.map((file) => file.path));
 		const pending = this.#optimistic.filter((row) => !known.has(row.path));
-		return [...pending, ...this.#server];
+		const rows = [...pending, ...this.#server];
+		if (this.#pendingRemoval.size === 0) return rows;
+		return rows.filter((row) => !this.#pendingRemoval.has(row.path));
 	}
 
 	get loading(): boolean {
@@ -122,7 +138,7 @@ export class VaultFeed {
 		} catch (err) {
 			// A failed silent reload keeps what is on screen: losing a feed you
 			// were reading because a poll blipped is worse than stale rows.
-			this.#error = err instanceof Error ? err.message : 'Could not load the vault.';
+			this.#error = friendlyLoadError(err, 'Could not load the vault.');
 		} finally {
 			this.#loading = false;
 		}
@@ -142,7 +158,7 @@ export class VaultFeed {
 			this.#exhausted = !page.nextBefore || more.length === 0;
 			this.#noteSizes(more);
 		} catch (err) {
-			this.#error = err instanceof Error ? err.message : 'Could not load more.';
+			this.#error = friendlyLoadError(err, 'Could not load more.');
 		} finally {
 			this.#loadingMore = false;
 		}
@@ -178,6 +194,90 @@ export class VaultFeed {
 		// Size recorded, and it has since changed: the rewrite landed.
 		if (seen.size >= 0 && file.sizeBytes !== seen.size) return false;
 		return true;
+	}
+
+	/**
+	 * Take the row off screen now and delete it after `delayMs`.
+	 *
+	 * The window is the undo. There is no server undelete: `DELETE
+	 * /v1/vault/files/**` also drops the memories derived from the file
+	 * (`VaultController.delete` → `deleteBySourceVaultFileID`), and nothing can
+	 * put those back. So the only honest "Undo" is one that runs before the
+	 * request is sent.
+	 */
+	remove(path: string, { delayMs = 6_000 }: { delayMs?: number } = {}): void {
+		if (this.#pendingRemoval.has(path)) return;
+		const row = this.files.find((file) => file.path === path);
+		if (!row) return;
+		const timer = setTimeout(() => void this.#commitRemoval(path), delayMs);
+		this.#pendingRemoval.set(path, { row, timer });
+	}
+
+	/** Cancel a pending delete. True if it was still in the window. */
+	undoRemove(path: string): boolean {
+		const pending = this.#pendingRemoval.get(path);
+		if (!pending) return false;
+		clearTimeout(pending.timer);
+		this.#pendingRemoval.delete(path);
+		return true;
+	}
+
+	/**
+	 * Send every pending delete now. A page that is unmounting calls this so a
+	 * row you deleted does not quietly come back because its timer died with
+	 * the component.
+	 */
+	async flushRemovals(): Promise<void> {
+		const paths = [...this.#pendingRemoval.keys()];
+		await Promise.all(paths.map((path) => this.#commitRemoval(path)));
+	}
+
+	async #commitRemoval(path: string): Promise<void> {
+		const pending = this.#pendingRemoval.get(path);
+		if (!pending) return;
+		clearTimeout(pending.timer);
+		try {
+			await this.#options.api.request(parityEndpoints.vault.file(path), { method: 'DELETE' });
+			// Drop it from both lists so the next poll does not resurrect it
+			// between the response landing and the listing refreshing.
+			this.#server = this.#server.filter((file) => file.path !== path);
+			this.#optimistic = this.#optimistic.filter((row) => row.path !== path);
+			this.#pendingRemoval.delete(path);
+		} catch (err) {
+			// Put it back: a row that vanished and was never deleted is worse
+			// than one that is still there with an error above it.
+			this.#pendingRemoval.delete(path);
+			this.#error = friendlyLoadError(err, 'Could not delete that.');
+		}
+	}
+
+	/**
+	 * Rename or relocate within the tenant root. The server rejects an
+	 * overwrite with 409 rather than clobbering, so a clash surfaces as an
+	 * error and the original row stays put.
+	 *
+	 * This moves the path only. A file's Space is fixed at upload — the server's
+	 * `move` never touches `spaceID`.
+	 */
+	async rename(path: string, newPath: string): Promise<boolean> {
+		if (path === newPath || newPath.trim().length === 0) return false;
+		try {
+			const moved = await this.#options.api.request<VaultFile>(parityEndpoints.vault.move(), {
+				method: 'POST',
+				body: { path, newPath }
+			});
+			this.#server = this.#server.map((file) => (file.path === path ? moved : file));
+			this.#optimistic = this.#optimistic.filter((row) => row.path !== path);
+			const wasEnriching = this.#enriching.get(path);
+			if (wasEnriching) {
+				this.#enriching.delete(path);
+				this.#enriching.set(moved.path, wasEnriching);
+			}
+			return true;
+		} catch (err) {
+			this.#error = friendlyLoadError(err, 'Could not rename that.');
+			return false;
+		}
 	}
 
 	async #fetch(before?: string): Promise<VaultListResponse> {

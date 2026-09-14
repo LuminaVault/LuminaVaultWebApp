@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cardValue, failedState, loadedState, loadingState } from './card-state';
-import { formatTokenCount, powerLevelProgress } from './format';
+import { formatTokenCount, friendlyLoadError, powerLevelProgress } from './format';
+import { APIError } from '$lib/api/errors';
 
 describe('card-state', () => {
 	it('extracts loaded value', () => {
@@ -22,5 +23,40 @@ describe('formatTokenCount', () => {
 	it('abbreviates large counts', () => {
 		expect(formatTokenCount(1500)).toBe('1.5k');
 		expect(formatTokenCount(2_500_000)).toBe('2.5M');
+	});
+});
+
+describe('friendlyLoadError', () => {
+	function httpError(status: number, body: unknown) {
+		return APIError.httpError(status, new TextEncoder().encode(JSON.stringify(body)));
+	}
+
+	it('surfaces what the server actually said about a 500', () => {
+		// The whole point. A page that swallows this shows "Could not load."
+		// while the server is telling you a column does not exist.
+		const error = httpError(500, { error: { code: 'db_error', message: 'relation missing' } });
+
+		expect(friendlyLoadError(error)).toBe('relation missing');
+	});
+
+	it('falls back to the status when a 500 carries no structured body', () => {
+		expect(friendlyLoadError(httpError(500, {}))).toBe('Server error (500).');
+	});
+
+	it('says what a bare rate limit means rather than repeating the server wording', () => {
+		expect(friendlyLoadError(APIError.rateLimited(19))).toBe(
+			"You've hit today's limit. Try again later."
+		);
+	});
+
+	it('uses the caller-supplied fallback only when nothing else is known', () => {
+		// Each surface names its own noun — "Could not load more." reads wrong
+		// on the Today page and "Could not load today." reads wrong on a feed.
+		expect(friendlyLoadError({ nope: true }, 'Could not load more.')).toBe('Could not load more.');
+		expect(friendlyLoadError(null)).toBe("Couldn't load.");
+	});
+
+	it('still prefers a plain Error message over the fallback', () => {
+		expect(friendlyLoadError(new Error('offline'), 'Could not load more.')).toBe('offline');
 	});
 });

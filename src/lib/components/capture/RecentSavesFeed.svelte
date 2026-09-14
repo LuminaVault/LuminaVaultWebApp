@@ -15,6 +15,7 @@
 	import { formatBytes, formatDateTime } from '$lib/parity/format';
 	import type { VaultFile } from '$lib/parity/types';
 	import type { VaultFeed } from '$lib/vault/vault-feed.svelte';
+	import VaultRowActions from '$lib/components/vault/VaultRowActions.svelte';
 	import { FileText, Image, Link, Paperclip } from '@lucide/svelte';
 
 	let { feed }: { feed: VaultFeed } = $props();
@@ -61,11 +62,13 @@
 	<ul class="flex flex-col gap-2">
 		{#each feed.files as file (file.path)}
 			{@const enriching = feed.isEnriching(file)}
-			<li>
+			<li
+				class="group border-border/60 hover:border-primary/40 bg-background/40 flex items-start gap-2 rounded-xl border px-3 py-2.5 transition-colors"
+			>
 				<a
 					href="{resolve('/vault')}?path={encodeURIComponent(file.path)}"
 					data-sveltekit-preload-data="off"
-					class="border-border/60 hover:border-primary/40 bg-background/40 flex items-start gap-3 rounded-xl border px-3 py-2.5 transition-colors"
+					class="flex min-w-0 flex-1 items-start gap-3"
 				>
 					<span class="text-primary mt-0.5 shrink-0" aria-hidden="true">
 						{#if isImage(file)}
@@ -92,6 +95,18 @@
 						</span>
 					</span>
 				</a>
+
+				<!-- A row that is still being written has no server path to act on
+				     yet, so it gets no actions until the real row replaces it. -->
+				{#if !file.pendingLabel}
+					<!-- Always reachable on touch; on a pointer device the row stays
+					     quiet until you are actually on it. -->
+					<div
+						class="transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+					>
+						<VaultRowActions {feed} {file} label={titleOf(file)} />
+					</div>
+				{/if}
 			</li>
 		{/each}
 	</ul>
