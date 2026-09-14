@@ -17,7 +17,7 @@
  *    by path, which both clients can predict before the request is made.
  */
 
-import { SvelteSet } from 'svelte/reactivity';
+import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type { ApiClient } from '$lib/api/client';
 import { friendlyLoadError } from '$lib/dashboard/format';
 import { parityEndpoints } from '$lib/parity/endpoints';
@@ -265,11 +265,9 @@ export class VaultFeed {
 			});
 			this.#server = this.#server.map((file) => (file.path === path ? moved : file));
 			this.#optimistic = this.#optimistic.filter((row) => row.path !== path);
-			const wasEnriching = this.#enriching.get(path);
-			if (wasEnriching) {
-				this.#enriching.delete(path);
-				this.#enriching.set(moved.path, wasEnriching);
-			}
+			// Nothing to carry across the rename: enrichment state is the
+			// server's `metadata.enrichmentStatus`, and `moved` is the server's
+			// own row, so it already reports the right status at the new path.
 			return true;
 		} catch (err) {
 			this.#error = friendlyLoadError(err, 'Could not rename that.');
