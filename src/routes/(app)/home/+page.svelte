@@ -7,17 +7,22 @@
 	 * the product; putting something in it is the thing to make effortless, so
 	 * the composer gets the first screen and the dashboard moved to
 	 * `/dashboard`.
+	 *
+	 * The glance strip under the composer is the one concession: three numbers
+	 * and at most one thing to do, so Home can answer "am I keeping up?"
+	 * without becoming the report again. It has to stay that small — anything
+	 * added to it pushes the composer up the screen.
 	 */
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { startRevalidation } from '$lib/api/revalidate';
 	import { isPlaceholderPath, type SavedCapture } from '$lib/capture/capture';
 	import HomeComposer from '$lib/components/capture/HomeComposer.svelte';
+	import HomeGlanceStrip from '$lib/components/capture/HomeGlanceStrip.svelte';
 	import RecentSavesFeed from '$lib/components/capture/RecentSavesFeed.svelte';
+	import { createHomeGlance } from '$lib/home/home-glance.svelte';
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { createVaultFeed } from '$lib/vault/vault-feed.svelte';
-	import { ArrowRight } from '@lucide/svelte';
 
 	const displayName = $derived(session.email?.split('@')[0] || 'there');
 	setPageTitle(() => `Hey ${displayName}`);
@@ -25,16 +30,23 @@
 	// No `space` filter: this is everything, newest first, which is what makes
 	// it a record of what you have been saving rather than a folder listing.
 	const feed = createVaultFeed({ limit: 30, api: session.api });
+	const glance = createHomeGlance({ api: session.api });
 
 	onMount(() => {
 		void feed.load();
+		void glance.load();
 		// A delete sits in an undo window before it is sent. Leaving the page
 		// would otherwise kill the timer and quietly resurrect the row.
 		return () => void feed.flushRemovals();
 	});
 
 	/** Picks up what the phone captured while this tab sat open. */
-	$effect(() => startRevalidation(() => feed.load({ silent: true })).stop);
+	$effect(
+		() =>
+			startRevalidation(async () => {
+				await Promise.all([feed.load({ silent: true }), glance.load({ silent: true })]);
+			}).stop
+	);
 
 	function onSaved(saved: SavedCapture) {
 		// The path is already real — notes and files compute it locally, and a
@@ -54,7 +66,9 @@
 		// The server has the row before its listing does; a short re-ask turns
 		// the placeholder into the real thing without waiting for the poll.
 		setTimeout(async () => {
-			await feed.load({ silent: true });
+			// The glance rides along so "Today" ticks up on the same beat the
+			// real row replaces the placeholder.
+			await Promise.all([feed.load({ silent: true }), glance.load({ silent: true })]);
 			// A placeholder cannot be reconciled by path — only the server knows
 			// where an ingested file landed — so it is dropped once the refetch
 			// that should contain it has happened.
@@ -66,19 +80,10 @@
 <div class="mx-auto flex w-full max-w-2xl flex-col gap-5">
 	<HomeComposer {onSaved} />
 
+	<HomeGlanceStrip {glance} />
+
 	<section class="flex flex-col gap-3">
-		<div class="flex items-baseline justify-between gap-3">
-			<h2 class="lv-kicker">Recently saved</h2>
-			<!-- The dashboard is one click from where it used to live, so the
-			     demotion is discoverable without opening the nav. -->
-			<a
-				href={resolve('/dashboard')}
-				class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors"
-			>
-				Dashboard
-				<ArrowRight class="size-3" aria-hidden="true" />
-			</a>
-		</div>
+		<h2 class="lv-kicker">Recently saved</h2>
 
 		<RecentSavesFeed {feed} />
 	</section>
