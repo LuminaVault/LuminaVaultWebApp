@@ -40,13 +40,16 @@
 					{count}
 					{plural(count, 'capture', 'captures')} not learned yet
 				</p>
+				<!-- The row deliberately stays put when a compile fails, so the
+				     button is the only place that can say so. Disappearing is
+				     what success looks like. -->
 				<Button
 					variant="outline"
 					size="sm"
 					disabled={glance.syncing}
 					onclick={() => glance.syncAndLearn()}
 				>
-					Sync &amp; Learn
+					{glance.syncFailed ? "Couldn't sync — retry" : 'Sync & Learn'}
 				</Button>
 			</div>
 		{:else if glance.recommendation?.kind === 'review'}

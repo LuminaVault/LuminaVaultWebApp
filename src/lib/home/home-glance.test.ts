@@ -121,19 +121,72 @@ describe('HomeGlance', () => {
 		expect(glance.syncing).toBe(false);
 	});
 
-	it('does not leave the sync button stuck when the compile fails', async () => {
+	it('keeps the sync row and says so when the compile fails', async () => {
+		serveGets({ pendingFiles: 1, revisit: 3 });
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		request.mockImplementation(async (path: string) => {
+			if (path === '/v1/memory-compile') throw new Error('compile unavailable');
+			throw new Error(`unexpected path ${path}`);
+		});
+		await glance.syncAndLearn();
+
+		expect(glance.syncing).toBe(false);
+		expect(glance.syncFailed).toBe(true);
+		// A row that disappeared is what a compile that worked looks like, so a
+		// failure has to leave the count — and the row — exactly where it was.
+		expect(glance.pending).toEqual({ status: 'loaded', value: 1 });
+		expect(glance.recommendation).toEqual({ kind: 'sync', count: 1 });
+	});
+
+	it('drops the failed-sync notice once a fresh count arrives', async () => {
 		serveGets({ pendingFiles: 1 });
 		const glance = createHomeGlance({ api });
 		await glance.load();
 
 		request.mockImplementation(async (path: string) => {
 			if (path === '/v1/memory-compile') throw new Error('compile unavailable');
-			return { pendingFiles: 1 };
+			throw new Error(`unexpected path ${path}`);
 		});
 		await glance.syncAndLearn();
+		expect(glance.syncFailed).toBe(true);
 
-		expect(glance.syncing).toBe(false);
+		serveGets({ pendingFiles: 1 });
+		await glance.load({ silent: true });
+
+		expect(glance.syncFailed).toBe(false);
+	});
+
+	it('recommends nothing when the pending count is unknown', async () => {
+		request.mockImplementation(async (path: string) => {
+			if (path.startsWith('/v1/dashboard/home')) return { memoriesToday: 2, streakDays: 2 };
+			if (path === '/v1/memory-compile/pending') throw new Error('count unavailable');
+			if (path === '/v1/me/today') return { memories: [{}, {}, {}] };
+			throw new Error(`unexpected path ${path}`);
+		});
+
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
 		expect(glance.pending.status).toBe('failed');
+		// An unknown count is not a zero: recommending a review here would say
+		// the vault is caught up when it may have unlearned files in it.
+		expect(glance.recommendation).toBeNull();
+		// The tiles are unaffected — the count has no tile of its own.
+		expect(glance.revisit).toEqual({ status: 'loaded', value: 3 });
+		expect(glance.allTilesFailed).toBe(false);
+	});
+
+	it('recommends nothing while the counts are still in flight', async () => {
+		serveGets({ pendingFiles: 2, revisit: 3 });
+		const glance = createHomeGlance({ api });
+
+		const loading = glance.load();
+		expect(glance.recommendation).toBeNull();
+
+		await loading;
+		expect(glance.recommendation).toEqual({ kind: 'sync', count: 2 });
 	});
 
 	it('leaves the loaded numbers on screen during a silent reload', async () => {
