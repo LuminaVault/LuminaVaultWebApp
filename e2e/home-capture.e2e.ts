@@ -25,6 +25,9 @@ test.describe('capture-first home', () => {
 		const composer = page.getByPlaceholder('What do you want to remember?');
 		await expect(composer).toBeVisible();
 
+		// A glance, not a dashboard: `payloads.homeSummary.memoriesToday`.
+		await expect(page.getByLabel('At a glance')).toContainText('6');
+
 		// The KPI page moved to /dashboard. If a chart is back on home, the
 		// point of the screen has been lost even though nothing errored.
 		await expect(page.getByRole('button', { name: 'Refresh' })).toBeHidden();

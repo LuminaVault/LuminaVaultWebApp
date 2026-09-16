@@ -209,6 +209,21 @@ export const homeSummary = {
 	periodMix: { captures: 18, jobs: 2, skills: 6, chats: 11 }
 };
 
+/**
+ * `GET /v1/memory-compile/pending` — nothing waiting to be learned, which is
+ * what lets the home glance strip fall through to its review recommendation.
+ */
+export const memoryCompilePending = { pendingFiles: 0 };
+
+/** `POST /v1/memory-compile` — the one-tap "Sync & Learn" with nothing pending. */
+export const memoryCompiled = {
+	memoriesIngested: 0,
+	memoriesUpdated: 0,
+	durationMs: 12,
+	runId: '00000000-0000-4000-8000-0000000c0de0',
+	pendingMemoryIds: []
+};
+
 export const usageSummary = {
 	llmTokensIn: 128_400,
 	llmTokensOut: 41_200,
