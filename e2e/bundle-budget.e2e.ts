@@ -23,10 +23,11 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // against this repo's actual build output, not assumed).
 const IMMUTABLE = join(ROOT, '.svelte-kit/output/client/_app/immutable');
 const NODES = join(IMMUTABLE, 'nodes');
+const GENERATED_NODES = join(ROOT, '.svelte-kit/generated/client/nodes');
 
-/** Landing (`/`, route node 12) — the first paint a stranger gets. Measured: 3,408 B gz. */
+/** Landing (`/`) — the first paint a stranger gets. Measured: 4,066 B gz. */
 const LANDING_BUDGET_KB = 4.2;
-/** `/(app)/home` (route node 20) — the first authenticated page. Measured: 11,689 B gz. */
+/** `/(app)/home` — the first authenticated page. Measured: 5,688 B gz. */
 const HOME_BUDGET_KB = 14.5;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 0.99 MB gz. */
 const TOTAL_BUDGET_MB = 1.25;
@@ -42,7 +43,28 @@ function gzippedKb(file: string): number {
 	return gzipSync(readFileSync(file)).length / 1024;
 }
 
-/** SvelteKit names route nodes `<id>.<hash>.js`; the id is stable across builds. */
+/**
+ * The node id for a page, read from SvelteKit's generated re-export rather
+ * than written down here.
+ *
+ * Ids are assigned in route-discovery order, so adding a route anywhere above
+ * renumbers everything below it. Hard-coded ids therefore rot silently and
+ * the budget keeps passing against whatever page inherited the number — this
+ * file spent a release measuring `/chat/[conversationId]` and calling it
+ * `/home`.
+ */
+function nodeIdFor(routeFile: string): number {
+	const matches = readdirSync(GENERATED_NODES)
+		.filter((entry) => entry.endsWith('.js'))
+		.filter((entry) => readFileSync(join(GENERATED_NODES, entry), 'utf8').includes(routeFile));
+	expect(
+		matches,
+		`expected exactly one generated node for ${routeFile}, got ${matches.join(', ')}`
+	).toHaveLength(1);
+	return Number(matches[0].replace(/\.js$/, ''));
+}
+
+/** SvelteKit names route nodes `<id>.<hash>.js`; the id is stable within a build. */
 function routeNode(id: number): string {
 	let entries: string[];
 	try {
@@ -62,7 +84,7 @@ function routeNode(id: number): string {
 
 test.describe('bundle budget', () => {
 	test('the landing route node stays small', () => {
-		const size = gzippedKb(routeNode(12));
+		const size = gzippedKb(routeNode(nodeIdFor('src/routes/+page.svelte')));
 		expect(
 			size,
 			`landing node is ${size.toFixed(1)} KB gz, over the ${LANDING_BUDGET_KB} KB budget`
@@ -70,7 +92,7 @@ test.describe('bundle budget', () => {
 	});
 
 	test('the /home route node stays small', () => {
-		const size = gzippedKb(routeNode(20));
+		const size = gzippedKb(routeNode(nodeIdFor('src/routes/(app)/home/+page.svelte')));
 		expect(
 			size,
 			`/home node is ${size.toFixed(1)} KB gz, over the ${HOME_BUDGET_KB} KB budget`
