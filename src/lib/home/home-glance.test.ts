@@ -1,0 +1,152 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ApiClient } from '$lib/api/client';
+import { createHomeGlance } from '$lib/home/home-glance.svelte';
+
+const request = vi.fn();
+const api = { request } as unknown as ApiClient;
+
+/** The three GETs the strip lives on, each answering with the given numbers. */
+function serveGets({
+	memoriesToday = 0,
+	streakDays = 0,
+	pendingFiles = 0,
+	revisit = 0
+}: {
+	memoriesToday?: number;
+	streakDays?: number;
+	pendingFiles?: number;
+	revisit?: number;
+} = {}) {
+	request.mockImplementation(async (path: string) => {
+		if (path.startsWith('/v1/dashboard/home')) return { memoriesToday, streakDays };
+		if (path === '/v1/memory-compile/pending') return { pendingFiles };
+		if (path === '/v1/me/today') return { memories: Array.from({ length: revisit }, () => ({})) };
+		throw new Error(`unexpected path ${path}`);
+	});
+}
+
+describe('HomeGlance', () => {
+	beforeEach(() => {
+		request.mockReset();
+	});
+
+	it('loads the three tiles and recommends a sync while files are unlearned', async () => {
+		serveGets({ memoriesToday: 4, streakDays: 3, pendingFiles: 2, revisit: 5 });
+
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		expect(glance.summary).toEqual({
+			status: 'loaded',
+			value: { memoriesToday: 4, streakDays: 3 }
+		});
+		expect(glance.pending).toEqual({ status: 'loaded', value: 2 });
+		expect(glance.revisit).toEqual({ status: 'loaded', value: 5 });
+		expect(request).toHaveBeenCalledWith('/v1/dashboard/home?period=today');
+		// Learning what is already captured comes before re-reading it.
+		expect(glance.recommendation).toEqual({ kind: 'sync', count: 2 });
+	});
+
+	it('recommends a review once nothing is left to learn', async () => {
+		serveGets({ memoriesToday: 1, streakDays: 1, pendingFiles: 0, revisit: 3 });
+
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		expect(glance.recommendation).toEqual({ kind: 'review', count: 3 });
+	});
+
+	it('recommends nothing when there is nothing pending and nothing to revisit', async () => {
+		serveGets({ memoriesToday: 1, streakDays: 1, pendingFiles: 0, revisit: 0 });
+
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		expect(glance.recommendation).toBeNull();
+	});
+
+	it('keeps the other tiles when one endpoint fails', async () => {
+		request.mockImplementation(async (path: string) => {
+			if (path.startsWith('/v1/dashboard/home')) throw new Error('summary unavailable');
+			if (path === '/v1/memory-compile/pending') return { pendingFiles: 0 };
+			if (path === '/v1/me/today') return { memories: [{}] };
+			throw new Error(`unexpected path ${path}`);
+		});
+
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		expect(glance.summary.status).toBe('failed');
+		expect(glance.pending.status).toBe('loaded');
+		expect(glance.revisit.status).toBe('loaded');
+		// One dead endpoint must not take the whole strip off screen.
+		expect(glance.allTilesFailed).toBe(false);
+		expect(glance.recommendation).toEqual({ kind: 'review', count: 1 });
+	});
+
+	it('reports every tile failed only when both tile endpoints are down', async () => {
+		request.mockImplementation(async (path: string) => {
+			if (path === '/v1/memory-compile/pending') return { pendingFiles: 0 };
+			throw new Error('server down');
+		});
+
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		expect(glance.allTilesFailed).toBe(true);
+	});
+
+	it('compiles the pending files and re-reads the count', async () => {
+		let pendingFiles = 2;
+		request.mockImplementation(async (path: string, options?: { method?: string }) => {
+			if (path.startsWith('/v1/dashboard/home')) return { memoriesToday: 0, streakDays: 0 };
+			if (path === '/v1/memory-compile/pending') return { pendingFiles };
+			if (path === '/v1/me/today') return { memories: [] };
+			if (path === '/v1/memory-compile' && options?.method === 'POST') {
+				pendingFiles = 0;
+				return { memoriesIngested: 2 };
+			}
+			throw new Error(`unexpected path ${path}`);
+		});
+
+		const glance = createHomeGlance({ api });
+		await glance.load();
+		expect(glance.recommendation).toEqual({ kind: 'sync', count: 2 });
+
+		await glance.syncAndLearn();
+
+		expect(request).toHaveBeenCalledWith('/v1/memory-compile', { method: 'POST', body: {} });
+		expect(glance.pending).toEqual({ status: 'loaded', value: 0 });
+		expect(glance.recommendation).toBeNull();
+		expect(glance.syncing).toBe(false);
+	});
+
+	it('does not leave the sync button stuck when the compile fails', async () => {
+		serveGets({ pendingFiles: 1 });
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		request.mockImplementation(async (path: string) => {
+			if (path === '/v1/memory-compile') throw new Error('compile unavailable');
+			return { pendingFiles: 1 };
+		});
+		await glance.syncAndLearn();
+
+		expect(glance.syncing).toBe(false);
+		expect(glance.pending.status).toBe('failed');
+	});
+
+	it('leaves the loaded numbers on screen during a silent reload', async () => {
+		serveGets({ memoriesToday: 4, streakDays: 3 });
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		const silent = glance.load({ silent: true });
+
+		// A background poll must not blink the numbers back to em dashes.
+		expect(glance.summary.status).toBe('loaded');
+
+		await silent;
+		expect(glance.summary.status).toBe('loaded');
+	});
+});

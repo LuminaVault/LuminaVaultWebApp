@@ -1,0 +1,150 @@
+/**
+ * The few numbers Home is allowed to carry.
+ *
+ * `/home` is capture. The dashboard is a separate page with charts, a period
+ * picker and a ten-card view model, and pulling any of that back under the
+ * composer would put a report where the box should be. So this reads three
+ * cheap endpoints and nothing else: it must never import
+ * `createHomeViewModel` or `$lib/dashboard/lazy-loader`, both of which drag
+ * chart code into the `/home` route node and through its size budget
+ * (`e2e/bundle-budget.e2e.ts`).
+ *
+ * Each endpoint keeps its own `CardState`, so a dead one shows an em dash in
+ * its own tile instead of blanking the strip.
+ */
+
+import type { ApiClient } from '$lib/api/client';
+import {
+	cardValue,
+	failedState,
+	loadedState,
+	loadingState,
+	type CardState
+} from '$lib/dashboard/card-state';
+import { friendlyLoadError } from '$lib/dashboard/format';
+import type { components } from '$lib/types/generated/api';
+
+type HomeSummaryResponse = components['schemas']['HomeSummaryResponse'];
+type KBCompilePendingResponse = components['schemas']['KBCompilePendingResponse'];
+type MeTodayResponse = components['schemas']['MeTodayResponse'];
+
+/** The two numbers the strip takes from the home summary. */
+export interface GlanceSummary {
+	memoriesToday: number;
+	streakDays: number;
+}
+
+/**
+ * The single thing worth doing next, or nothing. Learning what is already
+ * captured comes first: revisiting memories the vault has not read yet would
+ * be reviewing an out-of-date picture.
+ */
+export type GlanceRecommendation =
+	| { kind: 'sync'; count: number }
+	| { kind: 'review'; count: number }
+	| null;
+
+export interface HomeGlanceOptions {
+	/**
+	 * Passed in rather than read from the session singleton, following
+	 * `VaultFeed` — importing the store here would drag `$env` into every test
+	 * that touches the strip.
+	 */
+	api: ApiClient;
+}
+
+export class HomeGlance {
+	/** `GET /v1/dashboard/home` — feeds both the Today and Streak tiles. */
+	summary = $state<CardState<GlanceSummary>>(loadingState());
+	/** `GET /v1/memory-compile/pending` — no tile of its own; drives the action row. */
+	pending = $state<CardState<number>>(loadingState());
+	/** `GET /v1/me/today` — the To revisit tile. */
+	revisit = $state<CardState<number>>(loadingState());
+	/** True while a "Sync & Learn" compile is in flight. */
+	syncing = $state(false);
+
+	#api: ApiClient;
+
+	constructor(options: HomeGlanceOptions) {
+		this.#api = options.api;
+	}
+
+	/** Nothing to show: the strip renders no wrapper rather than three dashes. */
+	get allTilesFailed(): boolean {
+		return this.summary.status === 'failed' && this.revisit.status === 'failed';
+	}
+
+	get recommendation(): GlanceRecommendation {
+		const unlearned = cardValue(this.pending) ?? 0;
+		if (unlearned > 0) return { kind: 'sync', count: unlearned };
+		const toRevisit = cardValue(this.revisit) ?? 0;
+		if (toRevisit > 0) return { kind: 'review', count: toRevisit };
+		return null;
+	}
+
+	/**
+	 * `silent` skips the reset to skeletons, so the 30s revalidation replaces
+	 * each number in place instead of blinking the strip back to em dashes.
+	 */
+	async load({ silent = false }: { silent?: boolean } = {}): Promise<void> {
+		if (!silent) {
+			this.summary = loadingState();
+			this.pending = loadingState();
+			this.revisit = loadingState();
+		}
+		await Promise.all([this.#loadSummary(), this.#loadPending(), this.#loadRevisit()]);
+	}
+
+	/**
+	 * Compile everything the vault has not read yet, then re-ask for the count
+	 * — the response says how much was ingested, not how much is left.
+	 */
+	async syncAndLearn(): Promise<void> {
+		if (this.syncing) return;
+		this.syncing = true;
+		try {
+			await this.#api.request('/v1/memory-compile', { method: 'POST', body: {} });
+			await this.#loadPending();
+		} catch (error) {
+			// Home shows no error text, so a failed compile drops the row rather
+			// than leaving a button that looks like it did something.
+			this.pending = failedState(friendlyLoadError(error, 'Could not sync.'));
+		} finally {
+			this.syncing = false;
+		}
+	}
+
+	async #loadSummary(): Promise<void> {
+		try {
+			const value = await this.#api.request<HomeSummaryResponse>('/v1/dashboard/home?period=today');
+			this.summary = loadedState({
+				memoriesToday: value.memoriesToday,
+				streakDays: value.streakDays
+			});
+		} catch (error) {
+			this.summary = failedState(friendlyLoadError(error));
+		}
+	}
+
+	async #loadPending(): Promise<void> {
+		try {
+			const value = await this.#api.request<KBCompilePendingResponse>('/v1/memory-compile/pending');
+			this.pending = loadedState(value.pendingFiles);
+		} catch (error) {
+			this.pending = failedState(friendlyLoadError(error));
+		}
+	}
+
+	async #loadRevisit(): Promise<void> {
+		try {
+			const value = await this.#api.request<MeTodayResponse>('/v1/me/today');
+			this.revisit = loadedState(value.memories?.length ?? 0);
+		} catch (error) {
+			this.revisit = failedState(friendlyLoadError(error));
+		}
+	}
+}
+
+export function createHomeGlance(options: HomeGlanceOptions): HomeGlance {
+	return new HomeGlance(options);
+}
