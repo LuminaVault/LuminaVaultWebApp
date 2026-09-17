@@ -60,6 +60,7 @@ export const navGroups: NavGroup[] = [
 		group: 'Daily',
 		items: [
 			{ href: '/home', label: 'Home', icon: House },
+			{ href: '/dashboard', label: 'Dashboard', icon: Gauge },
 			{ href: '/today', label: 'Today', icon: CalendarDays },
 			{ href: '/insights', label: 'Insights', icon: Lightbulb },
 			{ href: '/reflect', label: 'Reflect', icon: Telescope }
@@ -91,7 +92,6 @@ export const navGroups: NavGroup[] = [
 	{
 		group: 'Intelligence',
 		items: [
-			{ href: '/dashboard', label: 'Dashboard', icon: Gauge },
 			{ href: '/analytics', label: 'Analytics', icon: ChartLine },
 			{ href: '/router', label: 'Router', icon: Route }
 		]
