@@ -48,7 +48,21 @@ export type TelemetryEvent =
 	| 'web_mirror_compile_installed'
 	// Linking a BYO Hermes dashboard. Carries the probe outcome only — never
 	// the URL, the host or any part of the token.
-	| 'web_hermes_dashboard_linked';
+	| 'web_hermes_dashboard_linked'
+	// "Get started with Hermie" (docs/guided-start.md § Analytics). iOS and
+	// Android send these names unprefixed; the `web_` here is this file's own
+	// convention, and the `step` property is identical across platforms so the
+	// funnel needs no mapping. Properties: `step` (one of `save_memory`,
+	// `sync_learn`, `ask`), `source` (`auto` | `settings`), `elapsed_ms`, and
+	// `completed_elsewhere` on completions.
+	| 'web_guided_start_card_shown'
+	| 'web_guided_start_step_started'
+	| 'web_guided_start_step_completed'
+	| 'web_guided_start_step_skipped'
+	| 'web_guided_start_step_timed_out'
+	| 'web_guided_start_dismissed'
+	| 'web_guided_start_reopened'
+	| 'web_guided_start_completed';
 
 export type TelemetryProperties = Record<string, string | number | boolean | null | undefined>;
 
