@@ -1,0 +1,398 @@
+/**
+ * The guided-start store: the one place that owns which step is open.
+ *
+ * It is module-level and not per-component on purpose. Step 3 sends the user
+ * to `/chat`, which unmounts Home; a store that lived in the card would take
+ * the open step down with it and the spotlight would never survive the
+ * navigation it exists to cause.
+ *
+ * Everything with a decision in it lives in `guided-start-reducer.ts`. This
+ * file is the impure half: it fetches, it keeps a clock, it turns reducer
+ * effects into telemetry. The clock is injected (`now` / `schedule` / `cancel`)
+ * so the doc's 5-minute cap is a test that finishes in milliseconds instead of
+ * one nobody will ever run.
+ *
+ * Polling is the whole design, not a fallback. Completion is the server's
+ * word: a client never writes `firstCaptureCompleted`, and "saved" in a tab is
+ * not "saved" on the server — iOS drains offline captures long after the fact.
+ * A local signal (`noteLocalAction`) only makes the next poll happen sooner.
+ */
+
+import type { ApiClient } from '$lib/api/client';
+import type { components } from '$lib/types/generated/api';
+import type { TelemetryEvent, TelemetryProperties } from '$lib/telemetry/posthog';
+import {
+	emptyGuidedStartState,
+	isStepComplete,
+	progressOf,
+	reduce,
+	visibility,
+	type GuidedStartEffect,
+	type GuidedStartEvent,
+	type GuidedStartProgress,
+	type GuidedStartSnapshot,
+	type GuidedStartSource,
+	type GuidedStartState,
+	type GuidedStartVisibility
+} from './guided-start-reducer';
+import {
+	guidedStartStep,
+	type GuidedStartStep,
+	type GuidedStepId
+} from './guided-start-steps';
+import {
+	createOnboardingState,
+	guidedStartDismissedAt,
+	guidedStartSnapshot,
+	type OnboardingState
+} from './onboarding-state.svelte';
+
+type KBCompilePendingResponse = components['schemas']['KBCompilePendingResponse'];
+
+/** docs/guided-start.md: 1s, 2s, 4s, 8s, then every 10s… */
+export const POLL_DELAYS_MS = [1_000, 2_000, 4_000, 8_000] as const;
+/** …that "every 10s"… */
+export const POLL_STEADY_MS = 10_000;
+/** …and the point at which the step gives up and closes quietly. */
+export const POLL_TIMEOUT_MS = 300_000;
+
+/** Delay before the `attempt`-th poll of an open step, counting from zero. */
+export function pollDelayForAttempt(attempt: number): number {
+	return POLL_DELAYS_MS[attempt] ?? POLL_STEADY_MS;
+}
+
+/** The slice of `$lib/telemetry/posthog` this store uses, so tests can fake it. */
+export interface GuidedStartTelemetry {
+	capture(event: TelemetryEvent, properties?: TelemetryProperties): void;
+}
+
+export interface GuidedStartStoreOptions {
+	api: ApiClient;
+	/** Defaults to a fresh one over the same `api`. */
+	onboarding?: OnboardingState;
+	telemetry?: GuidedStartTelemetry;
+	now?: () => number;
+	schedule?: (fn: () => void, ms: number) => unknown;
+	cancel?: (handle: unknown) => void;
+}
+
+/**
+ * The real sink, loaded lazily. A static import would pull
+ * `$env/dynamic/public` into every test that touches this store, which is the
+ * same reason `HomeGlance` takes its `ApiClient` by injection.
+ */
+const lazyTelemetry: GuidedStartTelemetry = {
+	capture(event, properties) {
+		void import('$lib/telemetry/posthog')
+			.then((module) => module.telemetry.capture(event, properties))
+			.catch(() => {
+				// Analytics never surfaces as an app error.
+			});
+	}
+};
+
+export class GuidedStartStore {
+	#state = $state<GuidedStartState>(emptyGuidedStartState());
+	/**
+	 * A dismissal that failed to save. The card has already come back by the
+	 * time this is set; it only supplies the words.
+	 */
+	dismissFailed = $state<string | null>(null);
+
+	readonly onboarding: OnboardingState;
+
+	#api: ApiClient;
+	#telemetry: GuidedStartTelemetry;
+	#now: () => number;
+	#schedule: (fn: () => void, ms: number) => unknown;
+	#cancel: (handle: unknown) => void;
+
+	#timer: unknown = null;
+	#attempt = 0;
+	#cardShown = false;
+
+	constructor(options: GuidedStartStoreOptions) {
+		this.#api = options.api;
+		this.onboarding = options.onboarding ?? createOnboardingState({ api: options.api });
+		this.#telemetry = options.telemetry ?? lazyTelemetry;
+		this.#now = options.now ?? (() => Date.now());
+		this.#schedule =
+			options.schedule ?? ((fn, ms) => setTimeout(fn, ms) as unknown as ReturnType<typeof setTimeout>);
+		this.#cancel = options.cancel ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
+	}
+
+	get state(): GuidedStartState {
+		return this.#state;
+	}
+
+	get visibility(): GuidedStartVisibility {
+		return visibility(this.#state.snapshot, this.#state.dismissed);
+	}
+
+	/** `loaded && !allDone && !dismissed`. Also the predicate Home hides the news ticker on. */
+	get visible(): boolean {
+		return this.visibility.visible;
+	}
+
+	get progress(): GuidedStartProgress {
+		return progressOf(this.#state.snapshot);
+	}
+
+	get activeStep(): GuidedStartStep | null {
+		const active = this.#state.active;
+		return active ? guidedStartStep(active.stepId) : null;
+	}
+
+	/** Step 2's refusal, when it refused. */
+	get blockedMessage(): string | null {
+		return this.#state.blocked?.message ?? null;
+	}
+
+	get celebrating(): boolean {
+		return this.#state.celebrating;
+	}
+
+	/** First read. Safe to call on every Home mount; it is one cheap GET. */
+	async load(): Promise<void> {
+		await this.refresh();
+	}
+
+	/**
+	 * Re-reads `/v1/onboarding` and feeds it to the reducer. A failure is
+	 * swallowed: a poll that missed must not close an open step or take the
+	 * card off screen.
+	 */
+	async refresh({ localActionSeen = false }: { localActionSeen?: boolean } = {}): Promise<void> {
+		await this.onboarding.load({ silent: this.#state.snapshot !== null });
+		const snapshot = this.onboarding.snapshot;
+		if (!snapshot) return;
+		this.#dispatch({
+			type: 'snapshot',
+			snapshot: guidedStartSnapshot(snapshot),
+			dismissed: guidedStartDismissedAt(snapshot) !== null,
+			at: this.#now(),
+			localActionSeen
+		});
+	}
+
+	/**
+	 * Opens a step — after a refresh, because spotlighting something the user
+	 * has already done is worse than not offering the step at all.
+	 */
+	async startStep(stepId: GuidedStepId, source: GuidedStartSource = 'auto'): Promise<void> {
+		await this.onboarding.load({ silent: this.#state.snapshot !== null });
+		const loaded = this.onboarding.snapshot;
+		if (!loaded) return;
+		const snapshot = guidedStartSnapshot(loaded);
+
+		// Only step 2 has a precondition, and only step 2 pays for the extra GET.
+		const target = isStepComplete(snapshot, stepId)
+			? progressOf(snapshot).nextIncomplete
+			: stepId;
+		const pending = target === 'sync_learn' ? await this.#pendingCount() : null;
+
+		this.#dispatch({ type: 'start', stepId, snapshot, source, at: this.#now(), pending });
+	}
+
+	/** The Skip button, and Escape. */
+	skip(): void {
+		this.#dispatch({ type: 'skip', at: this.#now() });
+	}
+
+	/**
+	 * The `×`. Hides straight away and saves afterwards; a save that fails puts
+	 * the card back rather than leaving the user with a card they dismissed
+	 * that returns on the next device.
+	 */
+	async dismiss(): Promise<void> {
+		const snapshot = this.#state.snapshot;
+		if (!snapshot) return;
+		this.dismissFailed = null;
+		this.#dispatch({ type: 'snapshot', snapshot, dismissed: true, at: this.#now() });
+		this.#telemetry.capture('web_guided_start_dismissed');
+		try {
+			await this.onboarding.dismissGuidedStart();
+		} catch (error) {
+			this.dismissFailed = errorMessage(error);
+			this.#dispatch({ type: 'snapshot', snapshot, dismissed: false, at: this.#now() });
+		}
+	}
+
+	/**
+	 * Settings › "Show me around". An already-finished wizard comes back for
+	 * this session only — `visible` still reads false once all three latches
+	 * are true, so nothing persists a way back into a finished flow.
+	 */
+	async reopen(source: GuidedStartSource = 'settings'): Promise<void> {
+		this.dismissFailed = null;
+		const snapshot = this.#state.snapshot;
+		if (snapshot) {
+			this.#dispatch({ type: 'snapshot', snapshot, dismissed: false, at: this.#now() });
+		}
+		this.#telemetry.capture('web_guided_start_reopened', { source });
+		try {
+			await this.onboarding.reopenGuidedStart();
+			await this.refresh();
+		} catch (error) {
+			this.dismissFailed = errorMessage(error);
+		}
+	}
+
+	/**
+	 * "The user just did the thing in this tab." It brings the next poll
+	 * forward and keeps the completion off `completed_elsewhere`; it never
+	 * completes the step on its own.
+	 */
+	async noteLocalAction(): Promise<void> {
+		if (!this.#state.active) return;
+		this.#clearTimer();
+		await this.refresh({ localActionSeen: true });
+		this.#armPoll();
+	}
+
+	/** `guided_start_card_shown` is once per app session, not once per render. */
+	noteCardShown(): void {
+		if (this.#cardShown || !this.visible) return;
+		this.#cardShown = true;
+		this.#telemetry.capture('web_guided_start_card_shown');
+	}
+
+	/** The confetti finished. */
+	markCelebrated(): void {
+		this.#dispatch({ type: 'celebrated' });
+	}
+
+	/** Drops any pending timer — for a host component's teardown. */
+	stop(): void {
+		this.#clearTimer();
+	}
+
+	#dispatch(event: GuidedStartEvent): void {
+		const wasActive = this.#state.active;
+		const { state, effects } = reduce(this.#state, event);
+		this.#state = state;
+		for (const effect of effects) this.#report(effect);
+
+		const active = state.active;
+		if (active && active !== wasActive) {
+			// A newly opened step restarts the schedule from 1s.
+			this.#attempt = 0;
+			this.#armPoll();
+		} else if (!active && wasActive) {
+			this.#clearTimer();
+		}
+	}
+
+	#report(effect: GuidedStartEffect): void {
+		switch (effect.kind) {
+			case 'step_started':
+				this.#telemetry.capture('web_guided_start_step_started', {
+					step: effect.step,
+					source: effect.source
+				});
+				break;
+			case 'step_completed':
+				this.#telemetry.capture('web_guided_start_step_completed', {
+					step: effect.step,
+					elapsed_ms: effect.elapsedMs,
+					completed_elsewhere: effect.completedElsewhere
+				});
+				break;
+			case 'step_skipped':
+				this.#telemetry.capture('web_guided_start_step_skipped', {
+					step: effect.step,
+					elapsed_ms: effect.elapsedMs
+				});
+				break;
+			case 'step_timed_out':
+				this.#telemetry.capture('web_guided_start_step_timed_out', {
+					step: effect.step,
+					elapsed_ms: effect.elapsedMs
+				});
+				break;
+			case 'completed':
+				this.#telemetry.capture('web_guided_start_completed');
+				break;
+		}
+	}
+
+	#armPoll(): void {
+		this.#clearTimer();
+		const active = this.#state.active;
+		if (!active) return;
+
+		const elapsed = this.#now() - active.startedAt;
+		const delay = pollDelayForAttempt(this.#attempt);
+		const remaining = POLL_TIMEOUT_MS - elapsed;
+
+		// The cap wins over the next tick: a step that would poll past five
+		// minutes closes at five minutes instead.
+		if (delay >= remaining) {
+			this.#timer = this.#schedule(() => {
+				this.#timer = null;
+				this.#dispatch({ type: 'timeout', at: this.#now() });
+			}, Math.max(0, remaining));
+			return;
+		}
+
+		this.#attempt += 1;
+		this.#timer = this.#schedule(() => {
+			this.#timer = null;
+			void this.#poll();
+		}, delay);
+	}
+
+	async #poll(): Promise<void> {
+		await this.refresh();
+		this.#armPoll();
+	}
+
+	async #pendingCount(): Promise<number | null> {
+		try {
+			const value = await this.#api.request<KBCompilePendingResponse>(
+				'/v1/memory-compile/pending'
+			);
+			return value.pendingFiles ?? null;
+		} catch {
+			// Unknown is not zero. A dead count endpoint must not withhold the
+			// step; the worst case is a compile that latches nothing and the
+			// step times out quietly.
+			return null;
+		}
+	}
+
+	#clearTimer(): void {
+		if (this.#timer === null) return;
+		this.#cancel(this.#timer);
+		this.#timer = null;
+	}
+}
+
+function errorMessage(error: unknown): string {
+	return error instanceof Error && error.message ? error.message : "Couldn't save.";
+}
+
+export function createGuidedStartStore(options: GuidedStartStoreOptions): GuidedStartStore {
+	return new GuidedStartStore(options);
+}
+
+let shared: GuidedStartStore | null = null;
+
+/**
+ * The app-wide instance, built lazily against the session's `ApiClient`.
+ *
+ * Lazy because the session singleton reads `$env`, and importing this module
+ * must stay free for anything that only wants the reducer or the step copy.
+ */
+export function guidedStart(api: ApiClient): GuidedStartStore {
+	shared ??= createGuidedStartStore({ api });
+	return shared;
+}
+
+/** Test seam: forget the app-wide instance. */
+export function resetGuidedStart(): void {
+	shared?.stop();
+	shared = null;
+}
+
+export type { GuidedStartSnapshot, GuidedStartSource, GuidedStartState };

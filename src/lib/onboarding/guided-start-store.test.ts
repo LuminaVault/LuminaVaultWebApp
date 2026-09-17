@@ -1,0 +1,347 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ApiClient } from '$lib/api/client';
+import { GUIDED_START_NOTHING_PENDING_LINE } from '$lib/onboarding/guided-start-steps';
+import { createGuidedStartStore } from '$lib/onboarding/guided-start.svelte';
+
+const request = vi.fn();
+const api = { request } as unknown as ApiClient;
+
+/** Lets microtasks (and therefore an in-flight `refresh`) settle. */
+const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+
+/**
+ * A clock the store is handed instead of `setTimeout`, so the 5-minute cap is
+ * a test that runs in milliseconds rather than one nobody ever waits for.
+ */
+function fakeClock() {
+	let now = 0;
+	let seq = 0;
+	const timers = new Map<number, { at: number; fn: () => void }>();
+
+	return {
+		now: () => now,
+		schedule(fn: () => void, ms: number): number {
+			const id = ++seq;
+			timers.set(id, { at: now + ms, fn });
+			return id;
+		},
+		cancel(id: number) {
+			timers.delete(id);
+		},
+		get pending() {
+			return timers.size;
+		},
+		async advance(ms: number) {
+			const target = now + ms;
+			for (;;) {
+				const due = [...timers.entries()]
+					.filter(([, timer]) => timer.at <= target)
+					.sort((a, b) => a[1].at - b[1].at)[0];
+				if (!due) break;
+				now = due[1].at;
+				timers.delete(due[0]);
+				due[1].fn();
+				await flush();
+			}
+			now = target;
+			await flush();
+		}
+	};
+}
+
+function fakeTelemetry() {
+	const events: Array<{ event: string; props?: Record<string, unknown> }> = [];
+	return {
+		events,
+		names: () => events.map((entry) => entry.event),
+		last: (name: string) => events.filter((entry) => entry.event === name).at(-1),
+		capture(event: string, props?: Record<string, unknown>) {
+			events.push({ event, props });
+		}
+	};
+}
+
+interface ServerState {
+	firstCaptureCompleted?: boolean;
+	firstKBCompileCompleted?: boolean;
+	firstQueryCompleted?: boolean;
+	guidedStartDismissedAt?: string | null;
+	pendingFiles?: number;
+}
+
+/** Records the clock reading of every onboarding GET, so the schedule is assertable. */
+function serve(initial: ServerState, clock: { now: () => number }) {
+	const state: ServerState = { pendingFiles: 1, ...initial };
+	const reads: number[] = [];
+	request.mockImplementation(
+		async (path: string, options?: { method?: string; body?: Record<string, unknown> }) => {
+			if (path === '/v1/onboarding' && (options?.method ?? 'GET') === 'GET') {
+				reads.push(clock.now());
+				return { ...state };
+			}
+			if (path === '/v1/onboarding' && options?.method === 'PATCH') {
+				const dismissed = options.body?.guidedStartDismissed;
+				if (dismissed !== undefined) {
+					state.guidedStartDismissedAt = dismissed ? '2026-09-17T12:00:00Z' : null;
+				}
+				return { ...state };
+			}
+			if (path === '/v1/memory-compile/pending') return { pendingFiles: state.pendingFiles ?? 0 };
+			throw new Error(`unexpected path ${path}`);
+		}
+	);
+	return { state, reads };
+}
+
+function makeStore(initial: ServerState = {}) {
+	const clock = fakeClock();
+	const telemetry = fakeTelemetry();
+	const server = serve(initial, clock);
+	const store = createGuidedStartStore({
+		api,
+		telemetry,
+		now: clock.now,
+		schedule: clock.schedule,
+		cancel: clock.cancel
+	});
+	return { store, clock, telemetry, server };
+}
+
+describe('guided start store', () => {
+	beforeEach(() => {
+		request.mockReset();
+	});
+
+	it('renders nothing until the first read lands, then shows a fresh account', async () => {
+		const { store } = makeStore();
+
+		expect(store.visible).toBe(false);
+
+		await store.load();
+
+		expect(store.visible).toBe(true);
+		expect(store.progress).toMatchObject({ completed: 0, total: 3 });
+	});
+
+	it('refreshes before starting and skips ahead past a latched step', async () => {
+		const { store, telemetry } = makeStore({ firstCaptureCompleted: true });
+		await store.load();
+
+		await store.startStep('save_memory');
+
+		expect(store.activeStep?.id).toBe('sync_learn');
+		expect(telemetry.last('web_guided_start_step_started')?.props).toEqual({
+			step: 'sync_learn',
+			source: 'auto'
+		});
+	});
+
+	it('polls at 1, 2, 4, 8 then every 10 seconds', async () => {
+		const { store, clock, server } = makeStore();
+		await store.load();
+		const before = server.reads.length;
+
+		await store.startStep('save_memory');
+		const startedAt = clock.now();
+		await clock.advance(45_000);
+
+		const pollsAfterStart = server.reads.slice(before + 1).map((at) => at - startedAt);
+		expect(pollsAfterStart).toEqual([1_000, 3_000, 7_000, 15_000, 25_000, 35_000, 45_000]);
+	});
+
+	it('gives up after five minutes and closes the step quietly', async () => {
+		const { store, clock, telemetry } = makeStore();
+		await store.load();
+		await store.startStep('save_memory');
+
+		await clock.advance(299_000);
+		expect(store.activeStep?.id).toBe('save_memory');
+
+		await clock.advance(1_000);
+
+		expect(store.activeStep).toBeNull();
+		expect(telemetry.last('web_guided_start_step_timed_out')?.props).toEqual({
+			step: 'save_memory',
+			elapsed_ms: 300_000
+		});
+		// Nothing is left ticking once the step is closed.
+		expect(clock.pending).toBe(0);
+	});
+
+	it('completes the step when the server latches it, and stops polling', async () => {
+		const { store, clock, telemetry, server } = makeStore();
+		await store.load();
+		await store.startStep('save_memory');
+
+		server.state.firstCaptureCompleted = true;
+		await clock.advance(1_000);
+
+		expect(store.activeStep).toBeNull();
+		expect(clock.pending).toBe(0);
+		expect(telemetry.last('web_guided_start_step_completed')?.props).toEqual({
+			step: 'save_memory',
+			elapsed_ms: 1_000,
+			// Nothing in this tab corroborated it.
+			completed_elsewhere: true
+		});
+	});
+
+	it('polls immediately on a local signal and does not call it completed elsewhere', async () => {
+		const { store, clock, telemetry, server } = makeStore();
+		await store.load();
+		await store.startStep('save_memory');
+
+		server.state.firstCaptureCompleted = true;
+		await store.noteLocalAction();
+
+		expect(store.activeStep).toBeNull();
+		expect(telemetry.last('web_guided_start_step_completed')?.props).toMatchObject({
+			completed_elsewhere: false
+		});
+		expect(clock.pending).toBe(0);
+	});
+
+	it('celebrates the whole loop exactly once', async () => {
+		const { store, clock, telemetry, server } = makeStore({
+			firstCaptureCompleted: true,
+			firstKBCompileCompleted: true
+		});
+		await store.load();
+		await store.startStep('ask');
+
+		server.state.firstQueryCompleted = true;
+		await clock.advance(1_000);
+
+		expect(store.celebrating).toBe(true);
+		expect(telemetry.names().filter((name) => name === 'web_guided_start_completed')).toHaveLength(
+			1
+		);
+		expect(store.visible).toBe(false);
+
+		store.markCelebrated();
+		expect(store.celebrating).toBe(false);
+	});
+
+	it('refuses step 2 when there is nothing pending, and never opens a spotlight', async () => {
+		const { store, clock, telemetry } = makeStore({
+			firstCaptureCompleted: true,
+			pendingFiles: 0
+		});
+		await store.load();
+
+		await store.startStep('sync_learn');
+
+		expect(store.activeStep).toBeNull();
+		expect(store.blockedMessage).toBe(GUIDED_START_NOTHING_PENDING_LINE);
+		expect(telemetry.names()).not.toContain('web_guided_start_step_started');
+		// A refused step schedules no polling.
+		expect(clock.pending).toBe(0);
+	});
+
+	it('starts step 2 anyway when the pending count cannot be read', async () => {
+		const { store } = makeStore({ firstCaptureCompleted: true });
+		await store.load();
+		request.mockImplementation(async (path: string) => {
+			if (path === '/v1/onboarding') return { firstCaptureCompleted: true };
+			if (path === '/v1/memory-compile/pending') throw new Error('count unavailable');
+			throw new Error(`unexpected path ${path}`);
+		});
+
+		await store.startStep('sync_learn');
+
+		expect(store.activeStep?.id).toBe('sync_learn');
+		expect(store.blockedMessage).toBeNull();
+	});
+
+	it('reports a skip and stops the poll', async () => {
+		const { store, clock, telemetry } = makeStore();
+		await store.load();
+		await store.startStep('save_memory');
+
+		await clock.advance(3_000);
+		store.skip();
+
+		expect(store.activeStep).toBeNull();
+		expect(clock.pending).toBe(0);
+		expect(telemetry.last('web_guided_start_step_skipped')?.props).toEqual({
+			step: 'save_memory',
+			elapsed_ms: 3_000
+		});
+	});
+
+	it('hides on dismiss before the PATCH answers', async () => {
+		const { store, telemetry } = makeStore();
+		await store.load();
+
+		const dismissing = store.dismiss();
+		expect(store.visible).toBe(false);
+
+		await dismissing;
+
+		expect(store.visible).toBe(false);
+		expect(store.dismissFailed).toBeNull();
+		expect(telemetry.names()).toContain('web_guided_start_dismissed');
+	});
+
+	it('un-hides and says so when the dismiss PATCH fails', async () => {
+		const { store } = makeStore();
+		await store.load();
+		request.mockRejectedValue(new Error('patch refused'));
+
+		await store.dismiss();
+
+		expect(store.visible).toBe(true);
+		expect(store.dismissFailed).toBe('patch refused');
+	});
+
+	it('reopens from settings and clears the dismissal', async () => {
+		const { store, telemetry } = makeStore({ guidedStartDismissedAt: '2026-09-01T00:00:00Z' });
+		await store.load();
+		expect(store.visible).toBe(false);
+
+		await store.reopen();
+
+		expect(store.visible).toBe(true);
+		expect(telemetry.last('web_guided_start_reopened')?.props).toEqual({ source: 'settings' });
+	});
+
+	it('announces the card once per session, however often it renders', async () => {
+		const { store, telemetry } = makeStore();
+		await store.load();
+
+		store.noteCardShown();
+		store.noteCardShown();
+		store.noteCardShown();
+
+		expect(
+			telemetry.names().filter((name) => name === 'web_guided_start_card_shown')
+		).toHaveLength(1);
+	});
+
+	it('does not announce a card that is not visible', async () => {
+		const { store, telemetry } = makeStore({
+			firstCaptureCompleted: true,
+			firstKBCompileCompleted: true,
+			firstQueryCompleted: true
+		});
+		await store.load();
+
+		store.noteCardShown();
+
+		expect(telemetry.names()).not.toContain('web_guided_start_card_shown');
+	});
+
+	it('keeps the card up when a background poll fails', async () => {
+		const { store, clock } = makeStore();
+		await store.load();
+		await store.startStep('save_memory');
+		request.mockRejectedValue(new Error('offline'));
+
+		await clock.advance(3_000);
+
+		// A missed poll is not a reason to abandon the step.
+		expect(store.activeStep?.id).toBe('save_memory');
+		expect(store.visible).toBe(true);
+		expect(clock.pending).toBe(1);
+	});
+});
