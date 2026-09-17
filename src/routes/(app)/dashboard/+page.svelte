@@ -68,7 +68,7 @@
 	const lowerDelay = 300;
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-5">
+<div class="mx-auto flex max-w-4xl flex-col gap-5">
 	<div class="flex items-center justify-end gap-3">
 		<Button
 			variant="outline"
@@ -120,7 +120,7 @@
 	</div>
 
 	<div
-		class="grid gap-4 md:grid-cols-2 xl:grid-cols-4"
+		class="grid gap-4 md:grid-cols-2"
 		transition:flyUp={{ delay: createStagger(1, 40, lowerDelay) }}
 	>
 		<ActiveJobsPanel
