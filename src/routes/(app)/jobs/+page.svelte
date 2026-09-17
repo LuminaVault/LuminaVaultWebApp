@@ -64,13 +64,25 @@
 		title="Jobs"
 		description="Cron jobs on your Hermes. Pause, resume or run them from here — they execute on your VPS, and their output lands in Today."
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
 	</PageHeader>
 
-	<StatePanel {loading} {error} empty={jobs.length === 0} emptyTitle="No scheduled jobs" onRetry={() => void load()}>
+	<StatePanel
+		{loading}
+		{error}
+		empty={jobs.length === 0}
+		emptyTitle="No scheduled jobs"
+		onRetry={() => void load()}
+	>
 		{#if source === 'snapshot'}
 			<p class="text-muted-foreground mb-4 text-sm">
 				<Badge variant="outline">Snapshot</Badge>
@@ -79,7 +91,9 @@
 		{/if}
 		<ul class="flex flex-col gap-3">
 			{#each jobs as job (job.hermesJobID)}
-				<li class="border-border/60 bg-card/40 flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between">
+				<li
+					class="border-border/60 bg-card/40 flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between"
+				>
 					<div class="min-w-0">
 						<p class="truncate font-medium">{job.name ?? job.hermesJobID}</p>
 						<p class="text-muted-foreground font-mono text-xs">
@@ -93,7 +107,8 @@
 								size="sm"
 								variant="outline"
 								disabled={busy !== null}
-								onclick={() => void act(job.hermesJobID, 'Resumed', (id) => resumeMirroredJob(session.api, id))}
+								onclick={() =>
+									void act(job.hermesJobID, 'Resumed', (id) => resumeMirroredJob(session.api, id))}
 							>
 								<Play class="size-3.5" /> Resume
 							</Button>
@@ -102,7 +117,8 @@
 								size="sm"
 								variant="outline"
 								disabled={busy !== null}
-								onclick={() => void act(job.hermesJobID, 'Paused', (id) => pauseMirroredJob(session.api, id))}
+								onclick={() =>
+									void act(job.hermesJobID, 'Paused', (id) => pauseMirroredJob(session.api, id))}
 							>
 								<Pause class="size-3.5" /> Pause
 							</Button>
@@ -111,7 +127,8 @@
 							size="sm"
 							variant="outline"
 							disabled={busy !== null}
-							onclick={() => void act(job.hermesJobID, 'Triggered', (id) => triggerMirroredJob(session.api, id))}
+							onclick={() =>
+								void act(job.hermesJobID, 'Triggered', (id) => triggerMirroredJob(session.api, id))}
 						>
 							<Zap class="size-3.5" /> Run now
 						</Button>
@@ -119,7 +136,8 @@
 							size="sm"
 							variant="ghost"
 							disabled={busy !== null}
-							onclick={() => void act(job.hermesJobID, 'Deleted', (id) => deleteMirroredJob(session.api, id))}
+							onclick={() =>
+								void act(job.hermesJobID, 'Deleted', (id) => deleteMirroredJob(session.api, id))}
 						>
 							<Trash2 class="size-3.5" />
 						</Button>

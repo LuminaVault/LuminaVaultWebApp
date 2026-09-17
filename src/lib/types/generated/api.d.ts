@@ -38,6 +38,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/internal/metrics': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Operator-only user count for the portfolio board (facorreia.com/apps).
+		 * @description Guarded by the METRICS_SECRET shared secret presented as a Bearer token. Returns 404 when the secret is not configured, 401 when it does not match.
+		 */
+		get: operations['getInternalMetrics'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/auth/register': {
 		parameters: {
 			query?: never;
@@ -1524,6 +1544,39 @@ export interface paths {
 		 *     saved, but nothing can be driven through them until the bind changes.
 		 */
 		put: operations['hermesCronConfigPut'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/artifacts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Images, files and links harvested from the tenant's Hermes sessions. */
+		get: operations['hermesArtifactsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/artifacts/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get: operations['hermesArtifactsGet'];
+		put?: never;
 		post?: never;
 		delete?: never;
 		options?: never;
@@ -4259,6 +4312,26 @@ export interface paths {
 		post?: never;
 		/** Cancel an unfinished ingestion item and discard temporary chunks. */
 		delete: operations['ingestionCancelItem'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/news/ticker': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Breaking-news headlines for the installed news-ticker plugin.
+		 * @description Curated general-news feeds plus the tenant's own (the plugin's `feed_urls` config), read through the cluster's shared feed aggregator. Headline, source, time and link only — never a body. 404 `plugin_not_installed` when the tenant has not installed the plugin; 409 `plugin_disabled` when it is installed but off; 503 `news_ticker_not_configured` when the server has no aggregator.
+		 */
+		get: operations['newsTicker'];
+		put?: never;
+		post?: never;
+		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -7738,7 +7811,7 @@ export interface components {
 			kbVaultPath?: string;
 		};
 		/** @enum {string} */
-		HermesMirrorSyncScope: 'skills' | 'jobs' | 'vault';
+		HermesMirrorSyncScope: 'skills' | 'jobs' | 'vault' | 'artifacts';
 		HermesMirrorSyncRequest: {
 			scope?: components['schemas']['HermesMirrorSyncScope'][];
 		};
@@ -7992,6 +8065,25 @@ export interface components {
 			 * @description When the collector last pulled runs for this job.
 			 */
 			collectedAt?: string;
+		};
+		/** @enum {string} */
+		HermesArtifactKind: 'image' | 'file' | 'link';
+		HermesArtifactDTO: {
+			/** Format: uuid */
+			id: string;
+			kind: components['schemas']['HermesArtifactKind'];
+			value: string;
+			href: string;
+			label: string;
+			sessionID: string;
+			sessionTitle: string;
+			/** Format: date-time */
+			occurredAt: string;
+		};
+		HermesArtifactListResponse: {
+			artifacts: components['schemas']['HermesArtifactDTO'][];
+			/** @description ISO-8601 `occurredAt` of the last row; pass as `before` for the next page. */
+			nextCursor?: string;
 		};
 		HermesMirrorWebhookDTO: {
 			/** @description Route to POST to, e.g. `/v1/hermes/mirror/webhook/<token>`. */
@@ -9973,6 +10065,22 @@ export interface components {
 			/** @enum {string|null} */
 			status?: 'enabled' | 'disabled' | null;
 		};
+		NewsTickerItemDTO: {
+			id: string;
+			title: string;
+			url?: string | null;
+			source: string;
+			sourceUrl?: string | null;
+			/** Format: date-time */
+			publishedAt: string;
+		};
+		NewsTickerResponse: {
+			items: components['schemas']['NewsTickerItemDTO'][];
+			/** @description At least one feed is serving cached headlines after a failed fetch. */
+			stale: boolean;
+			/** Format: date-time */
+			generatedAt: string;
+		};
 		PluginSyncResponse: {
 			/** Format: uuid */
 			installId: string;
@@ -10658,6 +10766,45 @@ export interface operations {
 				content: {
 					'text/plain': string;
 				};
+			};
+		};
+	};
+	getInternalMetrics: {
+		parameters: {
+			query?: never;
+			header: {
+				/** @description `Bearer <METRICS_SECRET>` */
+				Authorization: string;
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Total registered users. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': {
+						users: number;
+					};
+				};
+			};
+			/** @description Secret missing or wrong. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Endpoint disabled (no secret configured). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
@@ -12889,6 +13036,60 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
+			};
+		};
+	};
+	hermesArtifactsList: {
+		parameters: {
+			query?: {
+				kind?: 'image' | 'file' | 'link';
+				q?: string;
+				before?: string;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Newest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesArtifactListResponse'];
+				};
+			};
+		};
+	};
+	hermesArtifactsGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description One artifact. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesArtifactDTO'];
+				};
+			};
+			/** @description `hermes_artifact_not_found`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
@@ -17360,6 +17561,56 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['IngestionBatchDTO'];
 				};
+			};
+		};
+	};
+	newsTicker: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Headlines. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['NewsTickerResponse'];
+				};
+			};
+			/** @description Plugin not installed. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Plugin disabled. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Feed aggregator unavailable. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description News ticker not configured on this server. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};

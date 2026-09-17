@@ -20,6 +20,11 @@ function encodePathSegment(value: string): string {
 }
 
 export const parityEndpoints = {
+	news: {
+		ticker(options: { limit?: number } = {}) {
+			return withQuery('/v1/news/ticker', { limit: options.limit });
+		}
+	},
 	brain: {
 		graph(options: { limit?: number; includeWikiPages?: boolean; kinds?: EdgeKind[] } = {}) {
 			return withQuery('/v1/memory/graph', {
