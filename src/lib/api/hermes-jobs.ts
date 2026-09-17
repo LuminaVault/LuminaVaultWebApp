@@ -6,23 +6,34 @@ export interface HermesJobsApi {
 }
 
 export function pauseMirroredJob(api: HermesJobsApi, id: string): Promise<HermesMirroredJob> {
-	return api.request<HermesMirroredJob>(`${hermesMirrorPaths.jobs()}/${encodeURIComponent(id)}/pause`, {
-		method: 'POST'
-	});
+	return api.request<HermesMirroredJob>(
+		`${hermesMirrorPaths.jobs()}/${encodeURIComponent(id)}/pause`,
+		{
+			method: 'POST'
+		}
+	);
 }
 
 export function resumeMirroredJob(api: HermesJobsApi, id: string): Promise<HermesMirroredJob> {
-	return api.request<HermesMirroredJob>(`${hermesMirrorPaths.jobs()}/${encodeURIComponent(id)}/resume`, {
-		method: 'POST'
-	});
+	return api.request<HermesMirroredJob>(
+		`${hermesMirrorPaths.jobs()}/${encodeURIComponent(id)}/resume`,
+		{
+			method: 'POST'
+		}
+	);
 }
 
 export function triggerMirroredJob(api: HermesJobsApi, id: string): Promise<HermesMirroredJob> {
-	return api.request<HermesMirroredJob>(`${hermesMirrorPaths.jobs()}/${encodeURIComponent(id)}/trigger`, {
-		method: 'POST'
-	});
+	return api.request<HermesMirroredJob>(
+		`${hermesMirrorPaths.jobs()}/${encodeURIComponent(id)}/trigger`,
+		{
+			method: 'POST'
+		}
+	);
 }
 
 export function deleteMirroredJob(api: HermesJobsApi, id: string): Promise<void> {
-	return api.request<void>(`${hermesMirrorPaths.jobs()}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+	return api.request<void>(`${hermesMirrorPaths.jobs()}/${encodeURIComponent(id)}`, {
+		method: 'DELETE'
+	});
 }

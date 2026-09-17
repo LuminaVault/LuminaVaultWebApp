@@ -36,7 +36,11 @@
 		loading = true;
 		error = null;
 		try {
-			const response = await listHermesArtifacts(session.api, { kind: filter, q: query, limit: 100 });
+			const response = await listHermesArtifacts(session.api, {
+				kind: filter,
+				q: query,
+				limit: 100
+			});
 			artifacts = response.artifacts ?? [];
 		} catch (err) {
 			error = describeHermesMirrorError(err, 'Could not load artifacts from your Hermes.');
@@ -55,7 +59,13 @@
 		title="Artifacts"
 		description="Images, files and links your Hermes agent produced. Harvested from sessions on your VPS."
 	>
-		<Button variant="outline" size="sm" class="gap-1" onclick={() => void load()} disabled={loading}>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void load()}
+			disabled={loading}
+		>
 			<RefreshCw class="size-3.5" />
 			Refresh
 		</Button>
@@ -88,16 +98,28 @@
 		</form>
 	</div>
 
-	<StatePanel {loading} {error} empty={artifacts.length === 0} emptyTitle="No artifacts yet" onRetry={() => void load()}>
+	<StatePanel
+		{loading}
+		{error}
+		empty={artifacts.length === 0}
+		emptyTitle="No artifacts yet"
+		onRetry={() => void load()}
+	>
 		{#if images.length > 0}
 			<ul class="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
 				{#each images as artifact (artifact.id)}
 					<li class="border-border/60 bg-card/40 overflow-hidden rounded-lg border">
 						<a href={artifact.href} target="_blank" rel="noreferrer" class="block">
 							{#if artifact.href.startsWith('http') || artifact.href.startsWith('data:')}
-								<img src={artifact.href} alt={artifact.label} class="aspect-square w-full object-cover" />
+								<img
+									src={artifact.href}
+									alt={artifact.label}
+									class="aspect-square w-full object-cover"
+								/>
 							{:else}
-								<div class="bg-muted/40 text-muted-foreground flex aspect-square items-center justify-center p-4 text-center text-xs">
+								<div
+									class="bg-muted/40 text-muted-foreground flex aspect-square items-center justify-center p-4 text-center text-xs"
+								>
 									{artifact.label}
 								</div>
 							{/if}
@@ -110,7 +132,9 @@
 		{#if rest.length > 0}
 			<ul class="flex flex-col gap-2">
 				{#each rest as artifact (artifact.id)}
-					<li class="border-border/50 flex items-center justify-between gap-3 border-b py-2 last:border-0">
+					<li
+						class="border-border/50 flex items-center justify-between gap-3 border-b py-2 last:border-0"
+					>
 						<div class="min-w-0">
 							<p class="truncate text-sm font-medium">{artifact.label}</p>
 							<p class="text-muted-foreground truncate font-mono text-[11px]">{artifact.value}</p>
