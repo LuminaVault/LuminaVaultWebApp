@@ -24,7 +24,8 @@ export interface NewsTickerOptions {
 	api: ApiClient;
 	/** Injected so tests need no window. */
 	storage?: Pick<Storage, 'getItem' | 'setItem'>;
-	now?: () => Date;
+	/** Epoch milliseconds. Injected so tests need no clock. */
+	now?: () => number;
 }
 
 /** Status codes that mean "no strip", not "something broke". */
@@ -57,11 +58,17 @@ export function writeSnapshot(
 	}
 }
 
-/** Coarse relative time: a ticker says "2h", not a timestamp. */
-export function timeAgo(iso: string, now: Date): string {
-	const at = new Date(iso).getTime();
+/**
+ * Coarse relative time: a ticker says "2h", not a timestamp.
+ *
+ * Both sides are epoch milliseconds rather than `Date`: nothing here needs a
+ * date object, and `svelte/prefer-svelte-reactivity` rightly objects to a
+ * mutable built-in Date in a module this reactive.
+ */
+export function timeAgo(iso: string, nowMs: number): string {
+	const at = Date.parse(iso);
 	if (Number.isNaN(at)) return '';
-	const min = Math.floor((now.getTime() - at) / 60_000);
+	const min = Math.floor((nowMs - at) / 60_000);
 	if (min < 1) return 'now';
 	if (min < 60) return `${min}m`;
 	const h = Math.floor(min / 60);
@@ -78,13 +85,13 @@ export class NewsTicker {
 
 	#api: ApiClient;
 	#storage: Pick<Storage, 'getItem' | 'setItem'> | undefined;
-	#now: () => Date;
+	#now: () => number;
 	#timer: ReturnType<typeof setInterval> | undefined;
 
 	constructor(options: NewsTickerOptions) {
 		this.#api = options.api;
 		this.#storage = options.storage;
-		this.#now = options.now ?? (() => new Date());
+		this.#now = options.now ?? Date.now;
 		const snapshot = readSnapshot(this.#storage);
 		if (snapshot) {
 			this.ticker = loadedState(snapshot);

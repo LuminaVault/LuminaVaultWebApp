@@ -73,7 +73,7 @@
 
 	<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 		<div class="flex flex-wrap gap-2" role="tablist" aria-label="Artifact kind">
-			{#each filters as item}
+			{#each filters as item (item.id)}
 				<Button
 					size="sm"
 					variant={filter === item.id ? 'default' : 'outline'}
