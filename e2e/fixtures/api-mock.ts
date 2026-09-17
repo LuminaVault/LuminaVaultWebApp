@@ -93,8 +93,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/dashboard/activity': json(p.activityFeed),
 	'GET /v1/analytics/usage-summary': json(p.usageSummary),
 	'GET /v1/analytics/retrieval-health': json(p.retrievalHealth),
-	// The glance strip under the composer: `/v1/dashboard/home` and
-	// `/v1/me/today` above feed its tiles, these two its action row.
+	// The glance strip under the composer: `/v1/dashboard/home` above and
+	// `/v1/me/today` below feed its tiles, these two its action row.
 	'GET /v1/memory-compile/pending': json(p.memoryCompilePending),
 	'POST /v1/memory-compile': json(p.memoryCompiled),
 

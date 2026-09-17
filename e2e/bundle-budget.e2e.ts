@@ -25,10 +25,18 @@ const IMMUTABLE = join(ROOT, '.svelte-kit/output/client/_app/immutable');
 const NODES = join(IMMUTABLE, 'nodes');
 const GENERATED_NODES = join(ROOT, '.svelte-kit/generated/client/nodes');
 
-/** Landing (`/`) — the first paint a stranger gets. Measured: 4,066 B gz. */
-const LANDING_BUDGET_KB = 4.2;
-/** `/(app)/home` — the first authenticated page. Measured: 5,688 B gz. */
-const HOME_BUDGET_KB = 14.5;
+/**
+ * Landing (`/`) — the first paint a stranger gets. Re-measured 2026-09-17
+ * against the looked-up node (`nodeIdFor`/`routeNode`, fixed this branch):
+ * 3.967 KB gz.
+ */
+const LANDING_BUDGET_KB = 5.0;
+/**
+ * `/(app)/home` — the first authenticated page. Re-measured 2026-09-17
+ * against the looked-up node (`nodeIdFor`/`routeNode`, fixed this branch):
+ * 5.587 KB gz.
+ */
+const HOME_BUDGET_KB = 7.0;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 0.99 MB gz. */
 const TOTAL_BUDGET_MB = 1.25;
 
@@ -54,7 +62,15 @@ function gzippedKb(file: string): number {
  * `/home`.
  */
 function nodeIdFor(routeFile: string): number {
-	const matches = readdirSync(GENERATED_NODES)
+	let entries: string[];
+	try {
+		entries = readdirSync(GENERATED_NODES);
+	} catch {
+		throw new Error(
+			`${GENERATED_NODES} does not exist. The Playwright webServer runs \`npm run build\` before the suite; run it manually if you started the preview yourself.`
+		);
+	}
+	const matches = entries
 		.filter((entry) => entry.endsWith('.js'))
 		.filter((entry) => readFileSync(join(GENERATED_NODES, entry), 'utf8').includes(routeFile));
 	expect(

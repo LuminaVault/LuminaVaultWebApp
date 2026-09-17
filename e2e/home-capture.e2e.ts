@@ -25,8 +25,10 @@ test.describe('capture-first home', () => {
 		const composer = page.getByPlaceholder('What do you want to remember?');
 		await expect(composer).toBeVisible();
 
-		// A glance, not a dashboard: `payloads.homeSummary.memoriesToday`.
-		await expect(page.getByLabel('At a glance')).toContainText('6');
+		// A glance, not a dashboard: `payloads.homeSummary.memoriesToday`. Pinned
+		// to the tile text itself — `toContainText` over the whole section would
+		// also pass on a "16" or "60" elsewhere in it.
+		await expect(page.getByLabel('At a glance').getByText('6', { exact: true })).toBeVisible();
 
 		// The KPI page moved to /dashboard. If a chart is back on home, the
 		// point of the screen has been lost even though nothing errored.
