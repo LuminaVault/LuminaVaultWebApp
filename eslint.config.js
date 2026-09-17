@@ -48,10 +48,13 @@ export default defineConfig(
 		// disable comment does not apply inside the `{#if}` that wraps the anchor.
 		// `PairingPanel` reuses the same TestFlight link from `brand/copy`, for
 		// the person who is told to open an app they have not installed.
+		// `NewsTickerStrip` is the same shape: every headline links to the
+		// publisher that wrote it, so `resolve()` would be wrong on all of them.
 		// Scoping the exemption to these files keeps it honest.
 		files: [
 			'src/lib/components/landing/AppLinks.svelte',
 			'src/lib/components/auth/PairingPanel.svelte',
+			'src/lib/components/capture/NewsTickerStrip.svelte',
 			'src/routes/(auth)/pair/+page.svelte'
 		],
 		rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] }

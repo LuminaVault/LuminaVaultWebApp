@@ -21,7 +21,7 @@ function memoryStorage() {
 	};
 }
 
-const now = new Date('2026-09-17T12:00:00Z');
+const now = Date.parse('2026-09-17T12:00:00Z');
 const response = {
 	items: [
 		{
