@@ -13046,6 +13046,16 @@ export interface operations {
 				q?: string;
 				before?: string;
 				limit?: number;
+				/**
+				 * @description Narrow to one Hermes session, so a chat surface can show just the
+				 *     artifacts produced by the run behind the conversation on screen.
+				 *     Artifacts are keyed by session rather than conversation, so the
+				 *     join is conversation → run `sessionID` → artifacts; read the run's
+				 *     `sessionID` from `GET /v1/hermes/runs?conversationID=`. An empty
+				 *     value means no filter, which is what a client sends for a
+				 *     conversation that has not started a run yet.
+				 */
+				sessionID?: string;
 			};
 			header?: never;
 			path?: never;
@@ -13764,6 +13774,16 @@ export interface operations {
 		parameters: {
 			query?: {
 				limit?: number;
+				/**
+				 * @description Narrow to the runs started by one conversation. This is how a chat
+				 *     client recovers after losing the stream that carried a run's id —
+				 *     it asks which runs belong to the conversation instead of scanning
+				 *     the tenant's whole history. Runs started from the Agent Runs screen
+				 *     have no conversation and never match. An unparseable value is
+				 *     treated as absent rather than rejected, so a malformed link
+				 *     degrades to the full list instead of a 400.
+				 */
+				conversationID?: string;
 			};
 			header?: never;
 			path?: never;
