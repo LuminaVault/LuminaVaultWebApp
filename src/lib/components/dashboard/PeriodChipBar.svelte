@@ -23,7 +23,7 @@
 			type="button"
 			role="tab"
 			aria-selected={period === chip.id}
-			class="rounded-full border px-3 py-1 text-xs font-semibold tracking-wide uppercase transition-colors {period ===
+			class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors {period ===
 			chip.id
 				? 'border-primary bg-primary/15 text-primary'
 				: 'border-border text-muted-foreground hover:border-primary/40'}"
