@@ -1,12 +1,8 @@
 <script lang="ts">
 	// The shell every dashboard panel sits in.
 	//
-	// It was written the right way — on `ui/card`, with loading and error states
-	// handled once — but only the never-shipped card components used it, while
-	// the twelve panels that actually render hand-rolled
-	// `<section class="lv-glass-card p-5">` with their own header, their own
-	// "See all" link and their own skeleton. This is that shell adapted to what
-	// the shipped panels need, so the correct implementation is the one in use.
+	// Built on `ui/card`, with loading and error states handled once, so no
+	// panel hand-rolls its own header, "See all" link or skeleton.
 	import type { Snippet } from 'svelte';
 	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import type { Pathname } from '$app/types';
