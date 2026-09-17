@@ -48,11 +48,14 @@ export default defineConfig(
 		// disable comment does not apply inside the `{#if}` that wraps the anchor.
 		// `PairingPanel` reuses the same TestFlight link from `brand/copy`, for
 		// the person who is told to open an app they have not installed.
+		// The artifacts gallery is the same again: an artifact's href is
+		// whatever the agent produced, an R2 object or an off-site link.
 		// Scoping the exemption to these files keeps it honest.
 		files: [
 			'src/lib/components/landing/AppLinks.svelte',
 			'src/lib/components/auth/PairingPanel.svelte',
-			'src/routes/(auth)/pair/+page.svelte'
+			'src/routes/(auth)/pair/+page.svelte',
+			'src/routes/(app)/artifacts/+page.svelte'
 		],
 		rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] }
 	},
