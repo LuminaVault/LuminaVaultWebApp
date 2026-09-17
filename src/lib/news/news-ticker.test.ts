@@ -1,9 +1,16 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '$lib/api/client';
 import { createNewsTicker, timeAgo } from '$lib/news/news-ticker.svelte';
 
-const request = vi.fn();
-const api = { request } as unknown as ApiClient;
+/**
+ * One mock per test rather than a shared `vi.fn()` reset in `beforeEach`:
+ * under vitest 4 a shared mock whose implementation rejects is reported as an
+ * unhandled error even though the store catches it.
+ */
+function apiThat(impl: (path: string) => Promise<unknown>) {
+	const request = vi.fn(impl);
+	return { api: { request } as unknown as ApiClient, request };
+}
 
 function memoryStorage() {
 	const map = new Map<string, string>();
@@ -25,10 +32,8 @@ const response = {
 };
 
 describe('NewsTicker', () => {
-	beforeEach(() => request.mockReset());
-
 	it('loads, exposes items, writes a snapshot', async () => {
-		request.mockResolvedValue(response);
+		const { api, request } = apiThat(async () => response);
 		const storage = memoryStorage();
 		const ticker = createNewsTicker({ api, storage, now: () => now });
 		expect(ticker.ticker.status).toBe('loading');
@@ -43,7 +48,9 @@ describe('NewsTicker', () => {
 	it('paints the snapshot first and keeps it when the network fails', async () => {
 		const storage = memoryStorage();
 		storage.setItem('lv-news-ticker-snapshot', JSON.stringify(response));
-		request.mockRejectedValue(new Error('offline'));
+		const { api } = apiThat(async () => {
+			throw new Error('offline');
+		});
 		const ticker = createNewsTicker({ api, storage, now: () => now });
 		expect(ticker.items).toHaveLength(2);
 		expect(ticker.fromSnapshot).toBe(true);
@@ -53,18 +60,20 @@ describe('NewsTicker', () => {
 		expect(ticker.hidden).toBe(false);
 	});
 
-	it('hides on 404 (not installed) and 409 (disabled)', async () => {
-		for (const status of [404, 409]) {
-			request.mockRejectedValue(Object.assign(new Error('nope'), { status }));
-			const ticker = createNewsTicker({ api, storage: memoryStorage() });
-			await ticker.load();
-			expect(ticker.installed).toBe(false);
-			expect(ticker.hidden).toBe(true);
-		}
+	it.each([404, 409])('hides on %d', async (status) => {
+		const { api } = apiThat(async () => {
+			throw Object.assign(new Error('nope'), { status });
+		});
+		const ticker = createNewsTicker({ api, storage: memoryStorage() });
+		await ticker.load();
+		expect(ticker.installed).toBe(false);
+		expect(ticker.hidden).toBe(true);
 	});
 
 	it('fails quietly without a snapshot', async () => {
-		request.mockRejectedValue(new Error('boom'));
+		const { api } = apiThat(async () => {
+			throw new Error('boom');
+		});
 		const ticker = createNewsTicker({ api, storage: memoryStorage() });
 		await ticker.load();
 		expect(ticker.ticker.status).toBe('failed');

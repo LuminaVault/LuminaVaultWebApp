@@ -33,13 +33,24 @@
 	// it a record of what you have been saving rather than a folder listing.
 	const feed = createVaultFeed({ limit: 30, api: session.api });
 	const glance = createHomeGlance({ api: session.api });
+	// The breaking-news strip of the first-party news-ticker plugin. Hides
+	// itself when the plugin is not installed; keeps a snapshot for offline.
+	const ticker = createNewsTicker({
+		api: session.api,
+		storage: typeof localStorage === 'undefined' ? undefined : localStorage
+	});
 
 	onMount(() => {
 		void feed.load();
 		void glance.load();
+		void ticker.load();
+		const stopTicker = ticker.start();
 		// A delete sits in an undo window before it is sent. Leaving the page
 		// would otherwise kill the timer and quietly resurrect the row.
-		return () => void feed.flushRemovals();
+		return () => {
+			stopTicker();
+			void feed.flushRemovals();
+		};
 	});
 
 	/** Picks up what the phone captured while this tab sat open. */
