@@ -96,6 +96,11 @@ const ROUTES: Record<string, Entry> = {
 	// The glance strip under the composer: `/v1/dashboard/home` above and
 	// `/v1/me/today` below feed its tiles, these two its action row.
 	'GET /v1/memory-compile/pending': json(p.memoryCompilePending),
+	// The breaking-news strip below the glance row. 404 is the honest default:
+	// this tenant has never installed the news-ticker plugin, which is exactly
+	// what the strip reads as "render nothing". A tenant that has installed it
+	// is not covered here yet.
+	'GET /v1/news/ticker': withStatus(404, { error: 'plugin_not_installed' }),
 	'POST /v1/memory-compile': json(p.memoryCompiled),
 
 	/* /today + tabs */
