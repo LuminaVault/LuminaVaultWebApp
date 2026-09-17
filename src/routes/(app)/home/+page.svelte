@@ -18,8 +18,10 @@
 	import { isPlaceholderPath, type SavedCapture } from '$lib/capture/capture';
 	import HomeComposer from '$lib/components/capture/HomeComposer.svelte';
 	import HomeGlanceStrip from '$lib/components/capture/HomeGlanceStrip.svelte';
+	import NewsTickerStrip from '$lib/components/capture/NewsTickerStrip.svelte';
 	import RecentSavesFeed from '$lib/components/capture/RecentSavesFeed.svelte';
 	import { createHomeGlance } from '$lib/home/home-glance.svelte';
+	import { createNewsTicker } from '$lib/news/news-ticker.svelte';
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { createVaultFeed } from '$lib/vault/vault-feed.svelte';
@@ -81,6 +83,8 @@
 	<HomeComposer {onSaved} />
 
 	<HomeGlanceStrip {glance} />
+
+	<NewsTickerStrip {ticker} />
 
 	<section class="flex flex-col gap-3">
 		<h2 class="lv-kicker">Recently saved</h2>
