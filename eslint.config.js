@@ -50,12 +50,15 @@ export default defineConfig(
 		// the person who is told to open an app they have not installed.
 		// `NewsTickerStrip` is the same shape: every headline links to the
 		// publisher that wrote it, so `resolve()` would be wrong on all of them.
+		// So is the artifacts gallery: an artifact's href is whatever the agent
+		// produced, an R2 object or an off-site link.
 		// Scoping the exemption to these files keeps it honest.
 		files: [
 			'src/lib/components/landing/AppLinks.svelte',
 			'src/lib/components/auth/PairingPanel.svelte',
 			'src/lib/components/capture/NewsTickerStrip.svelte',
-			'src/routes/(auth)/pair/+page.svelte'
+			'src/routes/(auth)/pair/+page.svelte',
+			'src/routes/(app)/artifacts/+page.svelte'
 		],
 		rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] }
 	},
