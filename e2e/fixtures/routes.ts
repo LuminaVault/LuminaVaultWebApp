@@ -28,6 +28,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	// /home overrides the title with a greeting built from the signed-in email
 	// local part (`src/routes/(app)/home/+page.svelte`).
 	{ href: '/home', label: 'Home', group: 'Daily', title: 'Hey ada' },
+	{ href: '/dashboard', label: 'Dashboard', group: 'Daily', title: 'Dashboard' },
 	{ href: '/today', label: 'Today', group: 'Daily', title: 'Today' },
 	{ href: '/insights', label: 'Insights', group: 'Daily', title: 'Insights' },
 	{ href: '/reflect', label: 'Reflect', group: 'Daily', title: 'Reflect' },
@@ -36,6 +37,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	{ href: '/brain', label: 'Brain', group: 'Knowledge', title: 'Brain' },
 	{ href: '/memories', label: 'Memories', group: 'Knowledge', title: 'Memories' },
 	{ href: '/visual-search', label: 'Visual search', group: 'Knowledge', title: 'Visual search' },
+	{ href: '/artifacts', label: 'Artifacts', group: 'Knowledge', title: 'Artifacts' },
 	{ href: '/spaces', label: 'Spaces', group: 'Knowledge', title: 'Spaces' },
 	{ href: '/vault', label: 'Vault', group: 'Knowledge', title: 'Vault' },
 	// /import's PageHeader title is the page's own name for itself.
@@ -45,11 +47,11 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	{ href: '/chat', label: 'Chat', group: 'Work', title: 'Chat' },
 	{ href: '/memos', label: 'Notebook', group: 'Work', title: 'Notebook' },
 	{ href: '/studio', label: 'Studio', group: 'Work', title: 'Studio' },
+	{ href: '/jobs', label: 'Jobs', group: 'Work', title: 'Jobs' },
 	{ href: '/tasks', label: 'Tasks', group: 'Work', title: 'Tasks' },
 	{ href: '/skills', label: 'Skills', group: 'Work', title: 'Skills' },
 
 	// Intelligence
-	{ href: '/dashboard', label: 'Dashboard', group: 'Intelligence', title: 'Dashboard' },
 	{ href: '/analytics', label: 'Analytics', group: 'Intelligence', title: 'Analytics' },
 	{ href: '/router', label: 'Router', group: 'Intelligence', title: 'Router' },
 
