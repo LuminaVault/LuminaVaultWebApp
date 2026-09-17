@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Minus, TrendingDown, TrendingUp } from '@lucide/svelte';
+	import DashboardCardShell from './DashboardCardShell.svelte';
 	import type { RetrievalHealthResponse } from '$lib/dashboard/home-view-model.svelte';
 
 	let {
@@ -23,18 +24,8 @@
 	});
 </script>
 
-<section class="lv-glass-card h-full p-5">
-	<div class="mb-3 flex items-center justify-between gap-2">
-		<p class="text-primary text-[11px] font-bold tracking-[0.16em]">RECALL HEALTH</p>
-		<span class="text-muted-foreground text-[10px] uppercase tracking-wider">7 days</span>
-	</div>
-
-	{#if loading}
-		<div class="space-y-2 animate-pulse" aria-busy="true">
-			<div class="bg-muted/40 h-9 w-24 rounded-lg"></div>
-			<div class="bg-muted/40 h-4 w-32 rounded"></div>
-		</div>
-	{:else if !health || hitRatePct == null}
+<DashboardCardShell title="Recall health" count="7 days" {loading}>
+	{#if !health || hitRatePct == null}
 		<p class="text-muted-foreground text-sm">
 			No data yet — recall stats appear once your brain starts answering from memory.
 		</p>
@@ -61,4 +52,4 @@
 			</p>
 		</div>
 	{/if}
-</section>
+</DashboardCardShell>

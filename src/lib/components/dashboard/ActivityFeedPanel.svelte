@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Brain, MessageCircle, Trophy, Zap } from '@lucide/svelte';
+	import DashboardCardShell from './DashboardCardShell.svelte';
 	import { formatRelativeTime } from '$lib/dashboard/format';
 	import type { ActivityFeedItemDTO } from '$lib/dashboard/home-view-model.svelte';
 
@@ -19,18 +20,8 @@
 	} as const;
 </script>
 
-<section class="lv-glass-card h-full p-5">
-	<div class="mb-3 flex items-center justify-between gap-2">
-		<p class="text-primary text-[11px] font-bold tracking-[0.16em]">RECENT ACTIVITY</p>
-	</div>
-
-	{#if loading}
-		<div class="space-y-2 animate-pulse" aria-busy="true">
-			<div class="bg-muted/40 h-9 rounded-lg"></div>
-			<div class="bg-muted/40 h-9 rounded-lg"></div>
-			<div class="bg-muted/40 h-9 rounded-lg"></div>
-		</div>
-	{:else if items.length === 0}
+<DashboardCardShell title="Recent activity" {loading} skeletonRows={3}>
+	{#if items.length === 0}
 		<p class="text-muted-foreground text-sm">
 			Nothing yet — chat with Lumina or capture a note and it shows up here.
 		</p>
@@ -53,4 +44,4 @@
 			{/each}
 		</ul>
 	{/if}
-</section>
+</DashboardCardShell>
