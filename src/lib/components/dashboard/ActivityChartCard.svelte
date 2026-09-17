@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DashboardChart from '$lib/components/dashboard/DashboardChart.svelte';
+	import DashboardCardShell from './DashboardCardShell.svelte';
 	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
 
 	let { home }: { home: HomeSummaryResponse | null } = $props();
@@ -17,8 +18,7 @@
 	const values = $derived(series.map((point) => point.value));
 </script>
 
-<section class="lv-glass-card p-5">
-	<p class="text-primary mb-3 text-[11px] font-bold tracking-[0.16em]">ACTIVITY</p>
+<DashboardCardShell title="Activity">
 	{#if values.length === 0}
 		<p class="text-muted-foreground text-sm">No activity in this window yet.</p>
 	{:else}
@@ -54,4 +54,4 @@
 			}}
 		/>
 	{/if}
-</section>
+</DashboardCardShell>

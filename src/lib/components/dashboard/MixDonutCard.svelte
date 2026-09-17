@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DashboardChart from '$lib/components/dashboard/DashboardChart.svelte';
+	import DashboardCardShell from './DashboardCardShell.svelte';
 	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
 
 	let { home }: { home: HomeSummaryResponse | null } = $props();
@@ -9,8 +10,7 @@
 	const total = $derived(values.reduce((sum, value) => sum + value, 0));
 </script>
 
-<section class="lv-glass-card p-5">
-	<p class="text-primary mb-3 text-[11px] font-bold tracking-[0.16em]">MIX</p>
+<DashboardCardShell title="Mix">
 	{#if total === 0}
 		<p class="text-muted-foreground text-sm">Nothing to break down in this window.</p>
 	{:else}
@@ -42,4 +42,4 @@
 			}}
 		/>
 	{/if}
-</section>
+</DashboardCardShell>
