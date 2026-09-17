@@ -1,7 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '$lib/api/client';
 import { GUIDED_START_NOTHING_PENDING_LINE } from '$lib/onboarding/guided-start-steps';
-import { createGuidedStartStore } from '$lib/onboarding/guided-start.svelte';
+
+// The singleton refuses to memoise outside a browser, so the flag has to be
+// steerable to cover both halves of that guard.
+const envMock = vi.hoisted(() => ({ browser: true }));
+vi.mock('$app/environment', () => ({
+	get browser() {
+		return envMock.browser;
+	}
+}));
+
+const { createGuidedStartStore, guidedStart, resetGuidedStart } = await import(
+	'$lib/onboarding/guided-start.svelte'
+);
 
 const request = vi.fn();
 const api = { request } as unknown as ApiClient;
@@ -279,7 +291,7 @@ describe('guided start store', () => {
 		await dismissing;
 
 		expect(store.visible).toBe(false);
-		expect(store.dismissFailed).toBeNull();
+		expect(store.saveFailed).toBeNull();
 		expect(telemetry.names()).toContain('web_guided_start_dismissed');
 	});
 
@@ -291,7 +303,7 @@ describe('guided start store', () => {
 		await store.dismiss();
 
 		expect(store.visible).toBe(true);
-		expect(store.dismissFailed).toBe('patch refused');
+		expect(store.saveFailed).toBe('patch refused');
 	});
 
 	it('reopens from settings and clears the dismissal', async () => {
@@ -331,6 +343,79 @@ describe('guided start store', () => {
 		expect(telemetry.names()).not.toContain('web_guided_start_card_shown');
 	});
 
+	it('remembers a local action the immediate poll was too early to see', async () => {
+		// The compile is asynchronous: pressing Sync & Learn does not latch
+		// `firstKBCompileCompleted` by the time the immediate poll goes out. The
+		// tab still saw the user act, so the completion that lands two polls
+		// later is not somebody else's.
+		const { store, clock, telemetry, server } = makeStore({ firstCaptureCompleted: true });
+		await store.load();
+		await store.startStep('sync_learn');
+
+		await store.noteLocalAction();
+		expect(store.activeStep?.id).toBe('sync_learn');
+
+		server.state.firstKBCompileCompleted = true;
+		await clock.advance(10_000);
+
+		expect(store.activeStep).toBeNull();
+		expect(telemetry.last('web_guided_start_step_completed')?.props).toMatchObject({
+			step: 'sync_learn',
+			completed_elsewhere: false
+		});
+	});
+
+	it('shows a finished account the completed card for this session only', async () => {
+		const { store } = makeStore({
+			firstCaptureCompleted: true,
+			firstKBCompileCompleted: true,
+			firstQueryCompleted: true,
+			guidedStartDismissedAt: '2026-09-01T00:00:00Z'
+		});
+		await store.load();
+		expect(store.visible).toBe(false);
+
+		await store.reopen();
+
+		expect(store.visible).toBe(true);
+		expect(store.progress.allDone).toBe(true);
+
+		// Nothing persisted a way back into a finished wizard: a store built
+		// fresh against the very same server is hidden again.
+		const reloaded = createGuidedStartStore({ api });
+		await reloaded.load();
+		expect(reloaded.visible).toBe(false);
+	});
+
+	it('hides again when the reopened session dismisses the completed card', async () => {
+		const { store } = makeStore({
+			firstCaptureCompleted: true,
+			firstKBCompileCompleted: true,
+			firstQueryCompleted: true
+		});
+		await store.load();
+		await store.reopen();
+		expect(store.visible).toBe(true);
+
+		await store.dismiss();
+
+		expect(store.visible).toBe(false);
+	});
+
+	it('puts the dismissal back when the reopen PATCH fails', async () => {
+		const { store } = makeStore({ guidedStartDismissedAt: '2026-09-01T00:00:00Z' });
+		await store.load();
+		expect(store.visible).toBe(false);
+		request.mockRejectedValue(new Error('patch refused'));
+
+		await store.reopen();
+
+		// Consistent with `dismiss()`: an optimistic flip that did not save is
+		// put back rather than left lying about the server's state.
+		expect(store.visible).toBe(false);
+		expect(store.saveFailed).toBe('patch refused');
+	});
+
 	it('keeps the card up when a background poll fails', async () => {
 		const { store, clock } = makeStore();
 		await store.load();
@@ -343,5 +428,31 @@ describe('guided start store', () => {
 		expect(store.activeStep?.id).toBe('save_memory');
 		expect(store.visible).toBe(true);
 		expect(clock.pending).toBe(1);
+	});
+});
+
+describe('the app-wide guided start instance', () => {
+	beforeEach(() => {
+		request.mockReset();
+		envMock.browser = true;
+		resetGuidedStart();
+	});
+
+	it('is one store per tab, so the open step survives navigation', () => {
+		const first = guidedStart(api);
+		expect(guidedStart(api)).toBe(first);
+	});
+
+	it('is forgotten on reset, so a second sign-in starts clean', () => {
+		const first = guidedStart(api);
+		resetGuidedStart();
+		expect(guidedStart(api)).not.toBe(first);
+	});
+
+	it('never memoises on the server', () => {
+		// One module instance is shared by every concurrent SSR request, so a
+		// cached store would leak one user's open step into another's page.
+		envMock.browser = false;
+		expect(guidedStart(api)).not.toBe(guidedStart(api));
 	});
 });

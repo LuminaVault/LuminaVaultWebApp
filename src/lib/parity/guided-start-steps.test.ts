@@ -49,8 +49,12 @@ describe('guided start parity with docs/guided-start.md', () => {
 	});
 
 	it('keeps the step ids usable as analytics values and data-guide targets', () => {
-		// Both are read by humans in PostHog and typed by hand into markup, so
-		// anything but lower snake case / lower kebab-free words is a trap.
+		// Two separate contracts, deliberately not the same one: a step id is
+		// the analytics `step` property, and a target is the `data-guide`
+		// attribute value. Steps are tasks and targets are UI locations; they
+		// are 1:1 today by coincidence, not by rule. Both are read by humans in
+		// PostHog and typed by hand into markup, so anything but lower snake
+		// case is a trap.
 		for (const step of GUIDED_START_STEPS) {
 			expect(step.id).toMatch(/^[a-z][a-z_]*$/);
 			expect(step.target).toMatch(/^[a-z][a-z_]*$/);

@@ -18,6 +18,7 @@
  * A local signal (`noteLocalAction`) only makes the next poll happen sooner.
  */
 
+import { browser } from '$app/environment';
 import type { ApiClient } from '$lib/api/client';
 import type { components } from '$lib/types/generated/api';
 import type { TelemetryEvent, TelemetryProperties } from '$lib/telemetry/posthog';
@@ -94,10 +95,11 @@ const lazyTelemetry: GuidedStartTelemetry = {
 export class GuidedStartStore {
 	#state = $state<GuidedStartState>(emptyGuidedStartState());
 	/**
-	 * A dismissal that failed to save. The card has already come back by the
-	 * time this is set; it only supplies the words.
+	 * A dismissal or a reopen that failed to save. The optimistic flip has
+	 * already been put back by the time this is set; it only supplies the
+	 * words.
 	 */
-	dismissFailed = $state<string | null>(null);
+	saveFailed = $state<string | null>(null);
 
 	readonly onboarding: OnboardingState;
 
@@ -110,6 +112,14 @@ export class GuidedStartStore {
 	#timer: unknown = null;
 	#attempt = 0;
 	#cardShown = false;
+	/**
+	 * Settings › "Show me around" on an account that already finished the loop.
+	 * The contract wants the completed card back for this session and wants no
+	 * way to persist re-entry into a finished wizard, so this lives on the
+	 * instance and dies with the tab — it is never read from or written to the
+	 * server.
+	 */
+	#revealFinished = false;
 
 	constructor(options: GuidedStartStoreOptions) {
 		this.#api = options.api;
@@ -131,7 +141,12 @@ export class GuidedStartStore {
 
 	/** `loaded && !allDone && !dismissed`. Also the predicate Home hides the news ticker on. */
 	get visible(): boolean {
-		return this.visibility.visible;
+		const state = this.visibility;
+		if (state.visible) return true;
+		// The one exception the contract carves out: a finished account that
+		// asked to be shown around again sees the completed card until reload.
+		// A later dismiss still hides it, and nothing outlives the tab.
+		return this.#revealFinished && state.loaded && !state.dismissed;
 	}
 
 	get progress(): GuidedStartProgress {
@@ -162,7 +177,7 @@ export class GuidedStartStore {
 	 * swallowed: a poll that missed must not close an open step or take the
 	 * card off screen.
 	 */
-	async refresh({ localActionSeen = false }: { localActionSeen?: boolean } = {}): Promise<void> {
+	async refresh({ localActionSeen }: { localActionSeen?: boolean } = {}): Promise<void> {
 		await this.onboarding.load({ silent: this.#state.snapshot !== null });
 		const snapshot = this.onboarding.snapshot;
 		if (!snapshot) return;
@@ -171,6 +186,12 @@ export class GuidedStartStore {
 			snapshot: guidedStartSnapshot(snapshot),
 			dismissed: guidedStartDismissedAt(snapshot) !== null,
 			at: this.#now(),
+			// Deliberately passed through as `undefined` rather than defaulted to
+			// `false`: the reducer falls back to what the open step already knows
+			// (`event.localActionSeen ?? active.localActionSeen`), and `false ?? x`
+			// is `false`. Defaulting here would mean a user who acted, whose
+			// immediate poll was too early to see the latch, gets reported as
+			// `completed_elsewhere` on the poll that finally catches it.
 			localActionSeen
 		});
 	}
@@ -207,34 +228,45 @@ export class GuidedStartStore {
 	async dismiss(): Promise<void> {
 		const snapshot = this.#state.snapshot;
 		if (!snapshot) return;
-		this.dismissFailed = null;
+		this.saveFailed = null;
 		this.#dispatch({ type: 'snapshot', snapshot, dismissed: true, at: this.#now() });
 		this.#telemetry.capture('web_guided_start_dismissed');
 		try {
 			await this.onboarding.dismissGuidedStart();
 		} catch (error) {
-			this.dismissFailed = errorMessage(error);
+			this.saveFailed = errorMessage(error);
 			this.#dispatch({ type: 'snapshot', snapshot, dismissed: false, at: this.#now() });
 		}
 	}
 
 	/**
-	 * Settings › "Show me around". An already-finished wizard comes back for
-	 * this session only — `visible` still reads false once all three latches
-	 * are true, so nothing persists a way back into a finished flow.
+	 * Settings › "Show me around". Clears the dismissal, and brings the card
+	 * back for this session even when all three latches are already true —
+	 * without persisting anything that would let a finished wizard re-open on
+	 * the next load.
 	 */
 	async reopen(source: GuidedStartSource = 'settings'): Promise<void> {
-		this.dismissFailed = null;
+		this.saveFailed = null;
 		const snapshot = this.#state.snapshot;
+		const wasDismissed = this.#state.dismissed;
+		const wasRevealed = this.#revealFinished;
 		if (snapshot) {
 			this.#dispatch({ type: 'snapshot', snapshot, dismissed: false, at: this.#now() });
 		}
+		this.#revealFinished = true;
 		this.#telemetry.capture('web_guided_start_reopened', { source });
 		try {
 			await this.onboarding.reopenGuidedStart();
 			await this.refresh();
 		} catch (error) {
-			this.dismissFailed = errorMessage(error);
+			// Same discipline as `dismiss()`: an optimistic flip that did not
+			// save goes back, rather than leaving the UI asserting something
+			// about the server that is not true.
+			this.saveFailed = errorMessage(error);
+			this.#revealFinished = wasRevealed;
+			if (snapshot && wasDismissed) {
+				this.#dispatch({ type: 'snapshot', snapshot, dismissed: true, at: this.#now() });
+			}
 		}
 	}
 
@@ -274,7 +306,12 @@ export class GuidedStartStore {
 		for (const effect of effects) this.#report(effect);
 
 		const active = state.active;
-		if (active && active !== wasActive) {
+		// Compared by step rather than by object identity: recording a local
+		// action replaces the `active` object without opening a new step, and
+		// that must not rewind the backoff.
+		const opened =
+			active && (active.stepId !== wasActive?.stepId || active.startedAt !== wasActive?.startedAt);
+		if (opened) {
 			// A newly opened step restarts the schedule from 1s.
 			this.#attempt = 0;
 			this.#armPoll();
@@ -383,13 +420,24 @@ let shared: GuidedStartStore | null = null;
  *
  * Lazy because the session singleton reads `$env`, and importing this module
  * must stay free for anything that only wants the reducer or the step copy.
+ *
+ * Never memoised on the server. The `(app)` group is not `ssr = false`, so one
+ * module instance is shared by every concurrent SSR request — a cached store
+ * there would put one user's open step, dismissal and celebration into another
+ * user's page.
  */
 export function guidedStart(api: ApiClient): GuidedStartStore {
+	if (!browser) return createGuidedStartStore({ api });
 	shared ??= createGuidedStartStore({ api });
 	return shared;
 }
 
-/** Test seam: forget the app-wide instance. */
+/**
+ * Forget the app-wide instance. Called from `clearLocalSession()`, because a
+ * second user signing in on the same tab would otherwise inherit the first
+ * one's `dismissed`, open step and celebration, and have their
+ * `card_shown` swallowed by the previous session's once-per-session memo.
+ */
 export function resetGuidedStart(): void {
 	shared?.stop();
 	shared = null;

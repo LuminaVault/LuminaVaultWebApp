@@ -36,7 +36,7 @@
 		activeStepId = null,
 		blockedMessage = null,
 		celebrating = false,
-		dismissFailed = null,
+		saveFailed = null,
 		onstart,
 		ondismiss,
 		onshown
@@ -47,8 +47,11 @@
 		/** Step 2's refusal when nothing is pending. */
 		blockedMessage?: string | null;
 		celebrating?: boolean;
-		/** Set when the `×` could not be saved; the card came back on its own. */
-		dismissFailed?: string | null;
+		/**
+		 * Set when a dismiss or a reopen could not be saved. The optimistic flip
+		 * has already been put back; this only supplies the words.
+		 */
+		saveFailed?: string | null;
 		onstart: (stepId: GuidedStepId) => void;
 		ondismiss: () => void;
 		/** Fired once on mount, for `guided_start_card_shown`. */
@@ -141,13 +144,15 @@
 		<p class="text-muted-foreground text-xs" role="status">{blockedMessage}</p>
 	{/if}
 
-	{#if celebrating}
+	{#if celebrating || progress.completed === progress.total}
+		<!-- Also the resting state of a finished card that Settings brought
+		     back for this session, where `celebrating` is already false. -->
 		<p class="text-sm font-medium" role="status">{GUIDED_START_COMPLETION_LINE}</p>
 	{/if}
 
-	{#if dismissFailed}
+	{#if saveFailed}
 		<p class="text-destructive text-xs" role="alert">
-			Couldn't hide this — {dismissFailed}
+			Couldn't save that — {saveFailed}
 		</p>
 	{/if}
 </section>

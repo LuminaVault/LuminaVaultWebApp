@@ -4,11 +4,17 @@
  *
  * This file is a transcription of `docs/guided-start.md`, which is the
  * cross-platform contract. iOS, web and later Android all ship these exact
- * ids and these exact strings — the ids double as the PostHog `step` property
- * and as the `data-guide` target names, so a funnel reads the same on every
- * platform without a mapping table in the middle. Changing a string here is a
- * contract change: update the doc and the other platforms in the same breath,
- * and `src/lib/parity/guided-start-steps.test.ts` will tell you if you did not.
+ * ids and these exact strings — the id is the PostHog `step` property
+ * verbatim, so a funnel reads the same on every platform without a mapping
+ * table in the middle. Changing a string here is a contract change: update the
+ * doc and the other platforms in the same breath, and
+ * `src/lib/parity/guided-start-steps.test.ts` will tell you if you did not.
+ *
+ * `target` is a second, separate axis, deliberately not the id. A step is a
+ * task (`sync_learn`); a target is the place on screen that teaches it
+ * (`sync`). They happen to be 1:1 today, but a step that moved to a different
+ * control, or two steps taught at the same one, would break a scheme that
+ * conflated them.
  *
  * Nothing in here fetches or renders. It is the vocabulary the reducer, the
  * store, the card and the spotlight layer all speak.
