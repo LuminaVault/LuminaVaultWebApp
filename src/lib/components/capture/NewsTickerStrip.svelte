@@ -20,10 +20,15 @@
 			<h2 class="lv-kicker">
 				Breaking news
 				{#if ticker.stale}
-					<span class="text-muted-foreground ml-2 normal-case tracking-normal">· updated earlier</span>
+					<span class="text-muted-foreground ml-2 normal-case tracking-normal"
+						>· updated earlier</span
+					>
 				{/if}
 			</h2>
-			<a href={resolve('/marketplace/news-ticker')} class="text-muted-foreground text-xs hover:underline">
+			<a
+				href={resolve('/marketplace/news-ticker')}
+				class="text-muted-foreground text-xs hover:underline"
+			>
 				Manage
 			</a>
 		</div>
@@ -50,6 +55,8 @@
 				{/each}
 			</ul>
 		{/if}
-		<p class="text-muted-foreground text-[11px]">Headlines from publishers' own feeds. Links open the publisher.</p>
+		<p class="text-muted-foreground text-[11px]">
+			Headlines from publishers' own feeds. Links open the publisher.
+		</p>
 	</section>
 {/if}

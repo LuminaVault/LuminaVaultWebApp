@@ -24,7 +24,13 @@ function memoryStorage() {
 const now = new Date('2026-09-17T12:00:00Z');
 const response = {
 	items: [
-		{ id: 'a', title: 'Ceasefire talks resume', url: 'https://bbc.example/a', source: 'BBC News', publishedAt: '2026-09-17T10:00:00Z' },
+		{
+			id: 'a',
+			title: 'Ceasefire talks resume',
+			url: 'https://bbc.example/a',
+			source: 'BBC News',
+			publishedAt: '2026-09-17T10:00:00Z'
+		},
 		{ id: 'b', title: 'Markets open higher', source: 'NPR', publishedAt: '2026-09-17T11:30:00Z' }
 	],
 	stale: false,

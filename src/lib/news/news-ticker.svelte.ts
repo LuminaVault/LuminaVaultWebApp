@@ -33,7 +33,9 @@ function isAbsent(error: unknown): boolean {
 	return status === 404 || status === 409;
 }
 
-export function readSnapshot(storage: Pick<Storage, 'getItem'> | undefined): NewsTickerResponse | undefined {
+export function readSnapshot(
+	storage: Pick<Storage, 'getItem'> | undefined
+): NewsTickerResponse | undefined {
 	try {
 		const raw = storage?.getItem(SNAPSHOT_KEY);
 		if (!raw) return undefined;
@@ -44,7 +46,10 @@ export function readSnapshot(storage: Pick<Storage, 'getItem'> | undefined): New
 	}
 }
 
-export function writeSnapshot(storage: Pick<Storage, 'setItem'> | undefined, data: NewsTickerResponse): void {
+export function writeSnapshot(
+	storage: Pick<Storage, 'setItem'> | undefined,
+	data: NewsTickerResponse
+): void {
 	try {
 		storage?.setItem(SNAPSHOT_KEY, JSON.stringify(data));
 	} catch {
@@ -118,7 +123,8 @@ export class NewsTicker {
 				return;
 			}
 			// Keep what is on screen; a stored snapshot beats a blank strip.
-			if (this.ticker.status !== 'loaded') this.ticker = failedState('Headlines are unavailable right now.');
+			if (this.ticker.status !== 'loaded')
+				this.ticker = failedState('Headlines are unavailable right now.');
 			this.fromSnapshot = this.ticker.status === 'loaded';
 		}
 	}
@@ -136,7 +142,8 @@ export class NewsTicker {
 		if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
 		return () => {
 			if (this.#timer) clearInterval(this.#timer);
-			if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible);
+			if (typeof document !== 'undefined')
+				document.removeEventListener('visibilitychange', onVisible);
 		};
 	}
 }
