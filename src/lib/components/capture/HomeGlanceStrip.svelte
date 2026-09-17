@@ -43,11 +43,14 @@
 				<!-- The row deliberately stays put when a compile fails, so the
 				     button is the only place that can say so. Disappearing is
 				     what success looks like. -->
+				<!-- `data-guide` anchors the guided-start spotlight for step
+				     `sync_learn` (docs/guided-start.md). -->
 				<Button
 					variant="outline"
 					size="sm"
 					disabled={glance.syncing}
 					onclick={() => glance.syncAndLearn()}
+					data-guide="sync"
 				>
 					{glance.syncFailed ? "Couldn't sync — retry" : 'Sync & Learn'}
 				</Button>

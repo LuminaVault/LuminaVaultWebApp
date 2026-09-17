@@ -25,8 +25,8 @@ function fakeClock() {
 			timers.set(id, { at: now + ms, fn });
 			return id;
 		},
-		cancel(id: number) {
-			timers.delete(id);
+		cancel(handle: unknown) {
+			timers.delete(handle as number);
 		},
 		get pending() {
 			return timers.size;
