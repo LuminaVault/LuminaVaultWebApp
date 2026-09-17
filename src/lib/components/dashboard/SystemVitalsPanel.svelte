@@ -1,4 +1,5 @@
 <script lang="ts">
+	import DashboardCardShell from './DashboardCardShell.svelte';
 	import { formatTokenCount } from '$lib/dashboard/format';
 	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
 
@@ -29,9 +30,8 @@
 	]);
 </script>
 
-<section class="lv-glass-card p-5">
-	<p class="text-primary mb-3 text-[11px] font-bold tracking-[0.16em]">SYSTEM VITALS</p>
-	<div class="grid grid-cols-2 gap-3 {loading ? 'animate-pulse' : ''}">
+<DashboardCardShell title="At a glance" {loading} skeletonRows={4}>
+	<div class="grid grid-cols-2 gap-3">
 		{#each vitals as vital (vital.label)}
 			<div>
 				<p class="text-xl font-black tabular-nums">{vital.value}</p>
@@ -41,4 +41,4 @@
 			</div>
 		{/each}
 	</div>
-</section>
+</DashboardCardShell>
