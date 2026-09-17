@@ -1176,6 +1176,33 @@ export const hermesMirrorJobs = {
 	]
 };
 
+/** `GET /v1/hermes/artifacts` — images, files and links harvested from Hermes sessions, for /artifacts. */
+export const hermesArtifacts = {
+	artifacts: [
+		{
+			id: 'ha-1',
+			kind: 'image',
+			value: 'https://example.com/artifacts/diagram.png',
+			href: 'https://example.com/artifacts/diagram.png',
+			label: 'Architecture diagram',
+			sessionID: 'sess-1',
+			sessionTitle: 'Nightly compile',
+			occurredAt: NOW
+		},
+		{
+			id: 'ha-2',
+			kind: 'link',
+			value: 'https://example.com/post',
+			href: 'https://example.com/post',
+			label: 'Worth reading',
+			sessionID: 'sess-2',
+			sessionTitle: 'Weekly review',
+			occurredAt: EARLIER
+		}
+	],
+	nextCursor: null
+};
+
 /**
  * `PUT /v1/me/hermes/cron/config` — the 200 the server sends after it seals the
  * dashboard credentials *and* successfully lists cron jobs through them. That

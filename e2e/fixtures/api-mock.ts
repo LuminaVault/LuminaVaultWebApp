@@ -125,6 +125,9 @@ const ROUTES: Record<string, Entry> = {
 	'PATCH /v1/memory/:id': json(p.memoryPatched),
 	'DELETE /v1/memory/:id': withStatus(204),
 
+	/* /artifacts */
+	'GET /v1/hermes/artifacts': json(p.hermesArtifacts),
+
 	/* /spaces */
 	'GET /v1/spaces': json({ spaces: p.spaces }),
 	'GET /v1/spaces/:id': json(p.spaces[0]),
