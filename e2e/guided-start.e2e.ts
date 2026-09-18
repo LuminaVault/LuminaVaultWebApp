@@ -223,3 +223,38 @@ test.describe('guided start', () => {
 		await expect(page.getByText("That's the whole loop")).toBeHidden();
 	});
 });
+
+/**
+ * Reduced motion, which is the one part of Hermie a component test cannot
+ * reach: the preference has to be emulated by the browser, and the mascot is
+ * gated on it twice — in markup through `shouldReduceMotion()`, and again in a
+ * media query. Which state Hermie is in, and what each state looks like, are
+ * asserted much more cheaply in
+ * `src/lib/components/onboarding/HermieMascot.svelte.test.ts`.
+ */
+test.describe('guided start with reduced motion', () => {
+	test.use({ reducedMotion: 'reduce' });
+
+	test('the mascot is still, not slow', async ({ page, api }) => {
+		api.onboarding = { ...onboardingFresh };
+
+		await gotoApp(page, '/home');
+		const card = page.getByRole('region', { name: HEADLINE });
+		await expect(card).toBeVisible();
+
+		const mascot = card.locator('.hermie');
+		await expect(mascot).toBeVisible();
+		// The markup gate: the class that every animation selector requires.
+		await expect(mascot).not.toHaveClass(/hermie--motion/);
+		// And the computed result, which is what the user actually gets.
+		await expect
+			.poll(() =>
+				mascot.locator('.hermie__body').evaluate((el) => getComputedStyle(el).animationName)
+			)
+			.toBe('none');
+
+		// A step still changes the state — stillness is not statelessness.
+		await card.getByRole('button', { name: 'Start', exact: true }).first().click();
+		await expect(mascot).toHaveAttribute('data-hermie', 'thinking');
+	});
+});

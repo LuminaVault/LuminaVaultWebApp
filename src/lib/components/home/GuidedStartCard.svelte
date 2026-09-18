@@ -14,10 +14,19 @@
 	 * and no server. The store (`$lib/onboarding/guided-start.svelte.ts`) is
 	 * what Home hands it.
 	 *
-	 * Hermie is the still `/brand/mascot.webp`, not the Rive artboard: the
-	 * shipped `lumina_anims.riv` is idle-only, so a runtime here would pay for
-	 * itself with nothing. The reactions are host-side — this gentle idle bob,
-	 * and the spotlight bubble next door.
+	 * Hermie reacts, and he reacts in CSS. There is **no Rive artboard** — not
+	 * here and not in the iOS repo; the `hermie` artboard that
+	 * `LuminaVaultClient/Resources/Hermie/README.md` specifies was never
+	 * exported. So both platforms animate the still `mascot` art host-side:
+	 * `HermieMascot.svelte` here, `HermieMascotView` in SwiftUI there, from the
+	 * same seven-state brief. See that component for what changes if a real
+	 * `.riv` ever lands, and why web should keep the CSS regardless.
+	 *
+	 * Which of the seven states is showing is not decided here: it is
+	 * `hermieStateForCard` in `$lib/onboarding/hermie-state`, next to the rest
+	 * of the guided-start logic, where the precedence questions can be
+	 * enumerated in a test. The one thing the card owns is the `happy` window,
+	 * because a completion is an *edge* and these props only describe levels.
 	 */
 	import {
 		GUIDED_START_COMPLETION_LINE,
@@ -26,7 +35,8 @@
 		type GuidedStepId
 	} from '$lib/onboarding/guided-start-steps';
 	import type { GuidedStartProgress } from '$lib/onboarding/guided-start-reducer';
-	import { shouldReduceMotion } from '$lib/motion';
+	import { HERMIE_HAPPY_MS, hermieStateForCard } from '$lib/onboarding/hermie-state';
+	import HermieMascot from '$lib/components/onboarding/HermieMascot.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Check, X } from '@lucide/svelte';
 	import { onMount } from 'svelte';
@@ -58,7 +68,43 @@
 		onshown?: () => void;
 	} = $props();
 
-	const reduceMotion = $derived(shouldReduceMotion());
+	/**
+	 * A step completing is the one thing these props cannot say.
+	 *
+	 * `progress` is a level, not an edge: once the latch is set it stays set,
+	 * so "a step just finished" only exists as a rise in `completed`. The rise
+	 * is what earns the `happy` reaction, and it has to be held for a moment
+	 * or it would be a single frame between two levels.
+	 *
+	 * Deliberately not a rune: reading and writing the same `$state` inside one
+	 * effect re-invalidates it. Nothing renders off this, so a plain `let` is
+	 * both correct and cheaper.
+	 */
+	let seenCompleted: number | null = null;
+	let justCompleted = $state(false);
+
+	$effect(() => {
+		const completed = progress.completed;
+		const previous = seenCompleted;
+		seenCompleted = completed;
+		// First run only establishes the baseline: a card mounting onto work
+		// that was already done is not a celebration.
+		if (previous === null || completed <= previous) return;
+		justCompleted = true;
+		const timer = setTimeout(() => (justCompleted = false), HERMIE_HAPPY_MS);
+		return () => clearTimeout(timer);
+	});
+
+	const hermie = $derived(
+		hermieStateForCard({
+			progress,
+			activeStepId,
+			blockedMessage,
+			celebrating,
+			saveFailed,
+			justCompleted
+		})
+	);
 
 	// `onMount`, not `$effect`: the card is shown once, and an effect that
 	// reads a callback prop re-fires whenever the parent re-creates it.
@@ -79,14 +125,7 @@
 	</button>
 
 	<div class="flex items-center gap-3 pr-8">
-		<img
-			src="/brand/mascot.webp"
-			alt=""
-			width="48"
-			height="48"
-			class="size-12 shrink-0 select-none"
-			class:bob={!reduceMotion}
-		/>
+		<HermieMascot state={hermie} class="size-12" />
 		<div class="min-w-0">
 			<h2 id="guided-start-headline" class="text-base font-semibold tracking-tight">
 				{GUIDED_START_HEADLINE}
@@ -156,31 +195,3 @@
 		</p>
 	{/if}
 </section>
-
-<style>
-	/*
-	 * A 4px drift over six seconds. Small enough to read as breathing rather
-	 * than as something asking to be clicked, and gated in markup on
-	 * `shouldReduceMotion()` as well as here, so the class never lands on a
-	 * user who asked for stillness even if the media query is unavailable.
-	 */
-	@keyframes guided-bob {
-		0%,
-		100% {
-			transform: translateY(0);
-		}
-		50% {
-			transform: translateY(-4px);
-		}
-	}
-
-	.bob {
-		animation: guided-bob 6s ease-in-out infinite;
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.bob {
-			animation: none;
-		}
-	}
-</style>
