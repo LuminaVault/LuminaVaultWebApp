@@ -19,6 +19,7 @@ import { isStreamingPhase } from '$lib/chat/types';
 import { guidedStart } from '$lib/onboarding/guided-start.svelte';
 import { session } from '$lib/stores/session.svelte';
 import { ChatRunFollower } from '$lib/chat/chat-run-follower.svelte';
+import { shellActivity } from '$lib/shell/status.svelte';
 import { PreviewStore } from '$lib/chat/preview-store.svelte';
 import type { ToolTrailItem } from '$lib/chat/tool-trail';
 import type { components } from '$lib/types/generated/api';
@@ -50,6 +51,9 @@ export class ChatViewModel {
 	phase = $state<ChatPhase>('idle');
 	/** Live agent run for the turn in flight, when one escalated. */
 	runFollower = $state<ChatRunFollower | null>(null);
+	/** The run the current follower is on, so it can be deregistered from the
+	 *  shell when the follower is dropped rather than finishing. */
+	private followedRunID: string | null = null;
 	private runSession = $state<string | null>(null);
 	/** Whether a turn may escalate. `auto` lets the server decide, which is
 	 *  the default; the other values are an explicit user override. */
@@ -252,7 +256,7 @@ export class ChatViewModel {
 			this.executionLabel = 'Cloud';
 			// Drop any previous turn's run before this one can escalate, so a
 			// stale follower cannot make this turn look delegated.
-			this.runFollower?.stop();
+			this.stopFollowing();
 			this.runFollower = null;
 			this.runSession = null;
 			const sentAttachments = this.stagedAttachments;
@@ -585,18 +589,42 @@ export class ChatViewModel {
 	/// with a durable cursor: the chat stream cannot resume, so a dropped
 	/// connection there would lose the answer. See `ChatRunFollower`.
 	private followRun(runID: string, afterSeq: number): void {
-		this.runFollower?.stop();
+		this.stopFollowing();
 		const follower = new ChatRunFollower(runID, session.api);
 		this.runFollower = follower;
+		this.followedRunID = runID;
 		this.phase = 'delegated';
 
+		// The shell shows this while the user is somewhere else. Registered here
+		// rather than inside the follower, which stays free of global imports.
+		shellActivity.begin({
+			runID,
+			conversationID: this.conversationId,
+			startedAt: Date.now()
+		});
+
 		void follower.follow(afterSeq).then(() => {
+			// The run is over wherever the user happens to be, so it stops being
+			// live shell state even if they have moved on to another turn.
+			shellActivity.end(runID);
 			// Only settle the turn if this is still the run on screen. A user
 			// who sent another message, or switched conversation, has already
 			// moved on and must not have an old answer land on top of it.
 			if (this.runFollower !== follower) return;
+			this.followedRunID = null;
 			this.commitRunAnswer(follower);
 		});
+	}
+
+	/// Drops the current follower and stops reporting its run to the shell.
+	///
+	/// `stop()` alone leaves the run registered: the follower's promise settles
+	/// without reaching the `.then` above, so nothing would ever deregister it
+	/// and the status bar would claim an agent was working forever.
+	private stopFollowing(): void {
+		this.runFollower?.stop();
+		if (this.followedRunID) shellActivity.end(this.followedRunID);
+		this.followedRunID = null;
 	}
 
 	/// Turns the finished run into an ordinary assistant message, so the
