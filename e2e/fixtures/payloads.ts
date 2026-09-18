@@ -1342,3 +1342,50 @@ export const improvementResources = {
 		}
 	]
 };
+
+/**
+ * `GET /v1/onboarding` — an account that has already been through everything.
+ *
+ * All-true is the deliberate default. `visible := loaded && !allDone &&
+ * !dismissed` (docs/guided-start.md), so an all-true snapshot keeps the
+ * Get-started card off `/home` for every spec that is not about it — which
+ * matters more than it sounds, because while that card is visible the
+ * breaking-news strip is suppressed and the composer moves down the page.
+ * A spec that wants the card assigns `api.onboarding = { ...onboardingFresh }`.
+ */
+export const onboardingState = {
+	signupCompleted: true,
+	signupCompletedAt: '2026-01-02T09:00:00Z',
+	emailVerifiedCompleted: true,
+	emailVerifiedCompletedAt: '2026-01-02T09:05:00Z',
+	soulConfiguredCompleted: true,
+	soulConfiguredCompletedAt: '2026-01-02T09:10:00Z',
+	firstCaptureCompleted: true,
+	firstCaptureCompletedAt: '2026-01-02T09:20:00Z',
+	firstKBCompileCompleted: true,
+	firstKBCompileCompletedAt: '2026-01-02T09:25:00Z',
+	firstQueryCompleted: true,
+	firstQueryCompletedAt: '2026-01-02T09:30:00Z',
+	brainConfiguredCompleted: true,
+	brainConfiguredCompletedAt: '2026-01-02T09:15:00Z',
+	/** The one two-way field; `null` means the guided card is not dismissed. */
+	guidedStartDismissedAt: null as string | null
+};
+
+/**
+ * A brand-new account: signed up and verified, but none of the three guided
+ * latches set and nothing dismissed. This is the state the Get-started card
+ * exists for.
+ */
+export const onboardingFresh = {
+	signupCompleted: true,
+	signupCompletedAt: '2026-01-02T09:00:00Z',
+	emailVerifiedCompleted: true,
+	emailVerifiedCompletedAt: '2026-01-02T09:05:00Z',
+	soulConfiguredCompleted: false,
+	firstCaptureCompleted: false,
+	firstKBCompileCompleted: false,
+	firstQueryCompleted: false,
+	brainConfiguredCompleted: false,
+	guidedStartDismissedAt: null as string | null
+};

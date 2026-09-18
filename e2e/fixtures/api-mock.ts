@@ -21,7 +21,7 @@
  * instead of rendering a half-empty screen that still "passes".
  */
 
-import type { Page, Route } from '@playwright/test';
+import type { Page, Request as PlaywrightRequest, Route } from '@playwright/test';
 import * as p from './payloads';
 
 export interface RecordedCall {
@@ -30,7 +30,23 @@ export interface RecordedCall {
 	search: string;
 }
 
-type Responder = (ctx: { params: Record<string, string>; url: URL }) => unknown;
+/**
+ * `body` is the request payload with the wire's snake_case mapped back to
+ * camelCase, which is what the server's decoder sees: `ApiClient` sends
+ * `encodeHvJson` by default (`src/lib/api/json-keys.ts`), so a PATCH of
+ * `{ guidedStartDismissed: true }` arrives on the socket as
+ * `{"guided_start_dismissed": true}`. A responder that read the raw keys would
+ * silently never match.
+ *
+ * `mock` is the `ApiMock` instance, so a route can answer out of per-test
+ * mutable state instead of a frozen literal.
+ */
+type Responder = (ctx: {
+	params: Record<string, string>;
+	url: URL;
+	body: Record<string, unknown>;
+	mock: ApiMock;
+}) => unknown;
 type Entry = unknown | Responder;
 
 const json = (value: unknown): Entry => value;
@@ -74,6 +90,13 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/auth/pairing/:pairingID': json({ approved: false }),
 	'POST /v1/auth/logout': json({}),
 	'GET /v1/auth/me': json(p.meResponse),
+	/*
+	 * Onboarding is the one stateful pair in this table: the guided-start card
+	 * dismisses by PATCHing and then re-reads, so a frozen GET would show the
+	 * card coming straight back. Both sides go through `mock.onboarding`.
+	 */
+	'GET /v1/onboarding': ({ mock }) => mock.onboarding,
+	'PATCH /v1/onboarding': ({ mock, body }) => mock.patchOnboarding(body),
 	'GET /v1/auth/me/billing': json(p.billingResponse),
 	'DELETE /v1/account': withStatus(204),
 	'GET /v1/vault/status': json(p.vaultStatus),
@@ -314,10 +337,51 @@ export function isApiUrl(url: URL, appOrigin: string): boolean {
 	return url.pathname === '/health' && url.origin !== appOrigin;
 }
 
+/** `first_k_b_compile_completed` → `firstKBCompileCompleted`, the server's view of the wire. */
+function camelCaseKeys(value: unknown): unknown {
+	if (value === null || typeof value !== 'object') return value;
+	if (Array.isArray(value)) return value.map(camelCaseKeys);
+	return Object.fromEntries(
+		Object.entries(value as Record<string, unknown>).map(([key, val]) => [
+			key.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase()),
+			camelCaseKeys(val)
+		])
+	);
+}
+
+/**
+ * The decoded request body, or `{}`. Quick capture PUTs a raw markdown body
+ * and vision search posts a blob, so "not JSON" has to be ordinary rather than
+ * an exception that fails an unrelated spec.
+ */
+function requestBody(request: PlaywrightRequest): Record<string, unknown> {
+	let parsed: unknown;
+	try {
+		parsed = request.postDataJSON();
+	} catch {
+		return {};
+	}
+	const camel = camelCaseKeys(parsed);
+	return camel !== null && typeof camel === 'object' && !Array.isArray(camel)
+		? (camel as Record<string, unknown>)
+		: {};
+}
+
+export type OnboardingSnapshot = Record<string, unknown>;
+
 export class ApiMock {
 	readonly calls: RecordedCall[] = [];
 	/** Requests that hit no table entry. Asserted empty at the end of every test. */
 	readonly unmatched: RecordedCall[] = [];
+
+	/**
+	 * `GET /v1/onboarding`, mutable for the life of one test.
+	 *
+	 * Defaults to a finished account so the Get-started card stays off `/home`
+	 * everywhere except the spec that is about it; that spec assigns
+	 * `api.onboarding = { ...onboardingFresh }` before navigating.
+	 */
+	onboarding: OnboardingSnapshot = { ...p.onboardingState };
 
 	private readonly overrides = new Map<string, Entry>();
 
@@ -327,6 +391,47 @@ export class ApiMock {
 	/** Replace one route's payload for a single test. Key format: `GET /v1/…`. */
 	override(key: string, payload: Entry): void {
 		this.overrides.set(key, payload);
+	}
+
+	/**
+	 * `PATCH /v1/onboarding`, with the server's asymmetry intact: the seven
+	 * completion flags are one-way latches that only ever go true, and
+	 * `guidedStartDismissed` is the single two-way field, a boolean going out
+	 * and a nullable timestamp coming back.
+	 */
+	patchOnboarding(body: Record<string, unknown>): OnboardingSnapshot {
+		const next: OnboardingSnapshot = { ...this.onboarding };
+		const at = new Date().toISOString();
+		for (const [key, value] of Object.entries(body)) {
+			if (key === 'guidedStartDismissed') {
+				next.guidedStartDismissedAt = value === true ? at : null;
+				continue;
+			}
+			if (value !== true) continue;
+			next[key] = true;
+			next[`${key}At`] = at;
+		}
+		this.onboarding = next;
+		return next;
+	}
+
+	/**
+	 * What the real server does as a side effect of the real work — capture
+	 * latches `firstCaptureCompleted`, `POST /v1/memory-compile` latches
+	 * `firstKBCompileCompleted`, a finished reply latches `firstQueryCompleted`.
+	 * A client never writes these, so a spec that wants one has to reach in here.
+	 */
+	latch(flag: string): void {
+		this.onboarding = {
+			...this.onboarding,
+			[flag]: true,
+			[`${flag}At`]: new Date().toISOString()
+		};
+	}
+
+	/** Every call this mock has answered for `METHOD /path`, ignoring the query. */
+	callsTo(method: string, path: string): RecordedCall[] {
+		return this.calls.filter((call) => call.method === method && call.path === path);
 	}
 
 	describeUnmatched(): string {
@@ -381,7 +486,12 @@ export class ApiMock {
 
 		const payload =
 			typeof resolved.entry === 'function'
-				? (resolved.entry as Responder)({ params: resolved.params, url })
+				? (resolved.entry as Responder)({
+						params: resolved.params,
+						url,
+						body: requestBody(request),
+						mock: this
+					})
 				: resolved.entry;
 		const { status, body } = isStatusPayload(payload)
 			? { status: payload[STATUS], body: payload.body }
