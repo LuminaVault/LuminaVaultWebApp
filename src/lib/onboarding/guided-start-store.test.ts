@@ -524,4 +524,50 @@ describe('the app-wide guided start instance', () => {
 		expect(team.visible).toBe(false);
 		expect(team.celebrating).toBe(false);
 	});
+
+	it('lets an unfinished celebration go with the vault it belonged to', async () => {
+		// Documented behaviour, not an oversight. `guided_start_completed` rides
+		// the end of the celebration, so a vault switch inside those four seconds
+		// loses it for the vault being left — and that is the right trade: the
+		// alternative is a capstone event reported against a vault the user has
+		// already walked out of, which is the very confusion this keying exists
+		// to stop.
+		//
+		// Global fake timers rather than this file's `fakeClock`, because the
+		// app-wide instance builds its own store and therefore uses the real
+		// `setTimeout`; the injectable clock only reaches `createGuidedStartStore`.
+		vi.useFakeTimers();
+		try {
+			const server = serve(
+				{ firstCaptureCompleted: true, firstKBCompileCompleted: true },
+				{ now: () => 0 }
+			);
+
+			const personal = guidedStart(api, PERSONAL);
+			await personal.load();
+			await personal.startStep('ask');
+			server.state.firstQueryCompleted = true;
+			// A local action polls straight away, so the loop closes without the
+			// clock moving at all. That leaves the celebration as the only thing
+			// still ticking, which is exactly the window under test.
+			await personal.noteLocalAction();
+			expect(personal.celebrating).toBe(true);
+
+			const team = guidedStart(api, TEAM);
+
+			expect(team).not.toBe(personal);
+			expect(team.celebrating).toBe(false);
+			expect(team.state.snapshot).toBeNull();
+
+			// Well past `CELEBRATION_MS`, and the store that was let go is still
+			// frozen mid-celebration: `celebrated` never ran, so `completed` never
+			// fired. Without the cancel in `stop()` that timer would go off here,
+			// on a discarded store, and report the loop closing for a vault
+			// nobody is looking at.
+			await vi.advanceTimersByTimeAsync(CELEBRATION_MS * 3);
+			expect(personal.celebrating).toBe(true);
+		} finally {
+			vi.useRealTimers();
+		}
+	});
 });

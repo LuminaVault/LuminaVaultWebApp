@@ -209,6 +209,11 @@ export function reduce(state: GuidedStartState, event: GuidedStartEvent): Guided
  * `announcedCompleted` keeps it to one. It is also set, without ever
  * celebrating, for an account that walked in already finished — so a stray
  * `celebrated` from a remount cannot conjure the event out of nothing.
+ *
+ * Waiting for the celebration means a tab that dies inside it never reports
+ * the loop closing at all. That hole is deliberate, and argued out at
+ * `CELEBRATION_MS` in `guided-start.svelte.ts` — read that before moving this
+ * back onto the latch.
  */
 function celebrated(state: GuidedStartState): GuidedStartResult {
 	if (!state.celebrating) return { state, effects: [] };

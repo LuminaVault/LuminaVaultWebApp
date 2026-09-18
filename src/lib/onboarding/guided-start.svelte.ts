@@ -61,6 +61,31 @@ export const POLL_TIMEOUT_MS = 300_000;
  * that depends on a page staying mounted for four seconds is an event that
  * quietly stops firing for anyone who navigates. It also uses the injected
  * clock, so the whole thing stays testable in milliseconds.
+ *
+ * ## The four seconds are a known, accepted hole. Please leave them
+ *
+ * Because the event waits for this timer, anything that ends the tab inside
+ * the window loses it outright: a close, a crash, a mobile browser evicting a
+ * backgrounded page, or — deliberately — a vault switch, which lets the store
+ * go rather than report a capstone event against a vault the user has left.
+ * Before the event moved here it fired atomically with the latch and none of
+ * that could happen.
+ *
+ * That is the trade the contract asks for, in as many words: "`completed`
+ * fires once, after the final celebration finishes, not at the moment the last
+ * latch flips — the celebration is part of the step, and firing early makes
+ * the funnel's last stage look instant." A funnel whose last stage is always
+ * instant is a funnel that cannot tell you anything about the last stage; a
+ * funnel that drops a few percent of its final events to closed tabs still
+ * can. So this is not a bug to fix back.
+ *
+ * Two repairs that look obvious and are worse. Firing on the latch as well
+ * double-counts and puts the old, useless timing back. Racing a `beacon` or a
+ * `fetch` from `pagehide`/`visibilitychange` fires the event for celebrations
+ * the user never actually saw — which is the same lie, arriving by a more
+ * expensive route, with an unload handler on every authenticated page to
+ * maintain. If this ever needs to be tighter, shorten the window; do not move
+ * the event.
  */
 export const CELEBRATION_MS = 4_000;
 
@@ -480,6 +505,32 @@ let sharedVaultId: string | null = null;
  * module instance is shared by every concurrent SSR request — a cached store
  * there would put one user's open step, dismissal and celebration into another
  * user's page.
+ *
+ * ## Every caller must read the vault from the same place
+ *
+ * This is the one rule, and it is not enforceable by the types, so: **pass
+ * `session.activeVaultId` and nothing else.**
+ *
+ * `vaultId` is doing two jobs at once. It is the cache key, and — because
+ * callers read it inside a `$derived` — it is also the dependency that makes a
+ * switch propagate to them at all. Those two jobs are why releasing the old
+ * store happens here, in what is otherwise a lookup: key and trigger move
+ * together, so no reader can be left holding a store that was stopped
+ * underneath it.
+ *
+ * It is idempotent per id, so repeated reads with the same vault are free and
+ * the effect is invisible while everyone agrees. Two live callers passing
+ * *different* ids would each release the other's store on every read, and the
+ * thrash would present as a card that never finishes loading. Today that
+ * cannot happen — both call sites derive from `session.activeVaultId` — and a
+ * third one must do the same.
+ *
+ * The two ways out of the side effect are both worse. Pushing the reset from
+ * `session.setActiveVault()` (which already imports `resetGuidedStart`) would
+ * drop the store without giving any component a reason to re-read, leaving
+ * them on a stopped one. Importing the session here would put `$env` into
+ * every test that touches onboarding, which is the same reason the `ApiClient`
+ * is injected rather than reached for.
  */
 export function guidedStart(api: ApiClient, vaultId: string | null): GuidedStartStore {
 	if (!browser) return createGuidedStartStore({ api });
