@@ -1,21 +1,21 @@
 /**
  * "Get started with Hermie" on the web — `LuminaVaultShared/docs/guided-start.md`.
  *
- * Four of the five claims here are about *not* rendering something, which is
- * why they are e2e rather than unit tests: the reducer already proves the
+ * Half of what is asserted here is about *not* rendering something, which is
+ * why these are e2e rather than unit tests: the reducer already proves the
  * truth table, but nothing below this file proves that the truth table is
  * wired to the page. `visible := loaded && !allDone && !dismissed` is a
  * one-character edit away from a card that greets a five-year customer, and a
  * card that greets nobody looks exactly like a card that works.
  *
- * The fifth drives a real step through the real composer. Completion is the
- * server's word, so the latch is set here by the endpoint the capture hits —
- * `POST /v1/vault/files` — and not by the client, which is the one rule the
- * contract states twice.
+ * The rest drives real steps through the real UI. Completion is the server's
+ * word, so the latch is set here by the endpoint the capture hits — `POST
+ * /v1/vault/files` — and not by the spec, which is the one rule the contract
+ * states twice.
  */
 
 import { expect, gotoApp, test } from './fixtures/app';
-import { newsTicker, onboardingFresh, vaultUpload } from './fixtures/payloads';
+import { newsTicker, onboardingFresh, onboardingState, vaultUpload } from './fixtures/payloads';
 
 const HEADLINE = 'Get started with Hermie';
 
@@ -134,5 +134,24 @@ test.describe('guided start', () => {
 		await expect
 			.poll(since, { timeout: 3_000, message: 'the step kept polling on the 2s tier' })
 			.toBeGreaterThanOrEqual(3);
+	});
+
+	test('Settings brings a finished card back for the session', async ({ page, api }) => {
+		// Finished the loop *and* dismissed it: the two things that hide the
+		// card, so nothing here passes by accident.
+		api.onboarding = { ...onboardingState, guidedStartDismissedAt: '2026-02-01T00:00:00Z' };
+
+		await gotoApp(page, '/settings/setup');
+		await page.getByRole('button', { name: 'Show me around' }).click();
+
+		await expect(page).toHaveURL(/\/home$/);
+		const card = page.getByRole('region', { name: HEADLINE });
+		await expect(card).toContainText('3 of 3');
+		await expect(card).toContainText("That's the whole loop");
+
+		// The dismissal is cleared on the server; the re-entry into a finished
+		// wizard is not persisted anywhere, which is why a reload would hide it
+		// again.
+		expect(api.onboarding.guidedStartDismissedAt).toBeNull();
 	});
 });
