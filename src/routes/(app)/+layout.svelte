@@ -247,6 +247,7 @@
 {#if stepHere && StepLayer}
 	<StepLayer
 		target={stepHere.target}
+		stepId={stepHere.id}
 		line={stepHere.hermieLine}
 		stepLabel="Step {guidedStepIndex(stepHere.id) + 1} of {GUIDED_START_TOTAL_STEPS}"
 		onskip={() => guided.skip()}

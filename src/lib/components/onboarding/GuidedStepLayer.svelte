@@ -32,23 +32,40 @@
 	 * page we cannot point at would be worse than not dimming it) and keeps
 	 * looking for a few seconds.
 	 */
-	import { GUIDED_START_SKIP_LABEL, type GuideTarget } from '$lib/onboarding/guided-start-steps';
+	import {
+		GUIDED_START_SKIP_LABEL,
+		type GuideTarget,
+		type GuidedStepId
+	} from '$lib/onboarding/guided-start-steps';
+	import { hermieState } from '$lib/onboarding/hermie-state';
+	import HermieMascot from './HermieMascot.svelte';
 	import { onMount } from 'svelte';
 
 	let {
 		target,
+		stepId,
 		line,
 		onskip,
 		stepLabel
 	}: {
 		/** Matched against `[data-guide="…"]` on the real control. */
 		target: GuideTarget;
+		/**
+		 * Which step is open. Only Hermie needs it: a step being open *is*
+		 * `thinking`, and step 2 is `learning`. The same table the card uses
+		 * decides which — the bubble does not get its own opinion.
+		 */
+		stepId: GuidedStepId;
 		/** Hermie's line; also the bubble's accessible name. */
 		line: string;
 		onskip: () => void;
 		/** e.g. "Step 2 of 3", read before the line. */
 		stepLabel?: string;
 	} = $props();
+
+	// The layer only ever exists with a step open, so the rest of the context
+	// is knowably absent: no celebration, no failed save, no refusal.
+	const hermie = $derived(hermieState({ activeStepId: stepId }));
 
 	interface Hole {
 		top: number;
@@ -202,13 +219,7 @@
 			? 'bottom: 24px;'
 			: `top:${bubblePosition.top}px;`}"
 	>
-		<img
-			src="/brand/mascot.webp"
-			alt=""
-			width="40"
-			height="40"
-			class="size-10 shrink-0 select-none"
-		/>
+		<HermieMascot state={hermie} class="size-10" />
 		<div class="flex min-w-0 flex-1 flex-col gap-2">
 			{#if stepLabel}
 				<p class="text-muted-foreground text-[11px] font-medium">{stepLabel}</p>
