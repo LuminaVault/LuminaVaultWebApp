@@ -13,11 +13,7 @@ import {
 	type GuidedStartState
 } from '$lib/onboarding/guided-start-reducer';
 
-function snap(
-	first = false,
-	compile = false,
-	query = false
-): GuidedStartSnapshot {
+function snap(first = false, compile = false, query = false): GuidedStartSnapshot {
 	return {
 		firstCaptureCompleted: first,
 		firstKBCompileCompleted: compile,
@@ -29,10 +25,7 @@ const NONE = snap();
 const ALL = snap(true, true, true);
 
 /** State with a snapshot already in hand and no step running. */
-function loadedState(
-	snapshot: GuidedStartSnapshot = NONE,
-	dismissed = false
-): GuidedStartState {
+function loadedState(snapshot: GuidedStartSnapshot = NONE, dismissed = false): GuidedStartState {
 	return reduce(emptyGuidedStartState(), {
 		type: 'snapshot',
 		snapshot,
@@ -124,9 +117,7 @@ describe('reduce › start', () => {
 			source: 'auto',
 			localActionSeen: false
 		});
-		expect(effects).toEqual([
-			{ kind: 'step_started', step: 'save_memory', source: 'auto' }
-		]);
+		expect(effects).toEqual([{ kind: 'step_started', step: 'save_memory', source: 'auto' }]);
 	});
 
 	it('skips ahead when the requested step is already latched', () => {
@@ -259,7 +250,7 @@ describe('reduce › snapshot', () => {
 		expect(kinds(effects)).toEqual([]);
 	});
 
-	it('celebrates once when the last step lands', () => {
+	it('celebrates when the last step lands, without announcing completion yet', () => {
 		const active = started('ask', snap(true, true)).state;
 
 		const { state, effects } = reduce(active, {
@@ -270,31 +261,49 @@ describe('reduce › snapshot', () => {
 		});
 
 		expect(state.celebrating).toBe(true);
-		expect(kinds(effects)).toEqual(['step_completed', 'completed']);
+		// `completed` belongs to the end of the celebration, not to the latch.
+		// The doc is explicit about why: the celebration is part of the step, and
+		// firing here makes the funnel's last stage look instant.
+		expect(kinds(effects)).toEqual(['step_completed']);
 
-		// A second identical snapshot must not celebrate again.
+		// A second identical snapshot must not celebrate again, and must not
+		// close the celebration that is still running.
 		const again = reduce(state, { type: 'snapshot', snapshot: ALL, at: 4000 });
 		expect(kinds(again.effects)).toEqual([]);
+		expect(again.state.celebrating).toBe(true);
 	});
 
-	it('does not celebrate an account that was already finished on first load', () => {
+	it('announces completion when the celebration ends, exactly once', () => {
+		const active = started('ask', snap(true, true)).state;
+		const done = reduce(active, { type: 'snapshot', snapshot: ALL, at: 3000 }).state;
+
+		const first = reduce(done, { type: 'celebrated' });
+
+		expect(first.state.celebrating).toBe(false);
+		expect(kinds(first.effects)).toEqual(['completed']);
+
+		// A second `celebrated` — a remount, a second timer — says nothing.
+		expect(kinds(reduce(first.state, { type: 'celebrated' }).effects)).toEqual([]);
+
+		// Nor does a later poll re-open the celebration it already closed.
+		const later = reduce(first.state, { type: 'snapshot', snapshot: ALL, at: 9000 });
+		expect(later.state.celebrating).toBe(false);
+		expect(kinds(later.effects)).toEqual([]);
+	});
+
+	it('does not celebrate or announce an account that was already finished', () => {
 		// Someone who did the loop months ago opens Home; nothing happened now.
-		const { effects } = reduce(emptyGuidedStartState(), {
+		const loaded = reduce(emptyGuidedStartState(), {
 			type: 'snapshot',
 			snapshot: ALL,
 			at: 0
 		});
 
-		expect(kinds(effects)).toEqual([]);
-	});
+		expect(kinds(loaded.effects)).toEqual([]);
+		expect(loaded.state.celebrating).toBe(false);
 
-	it('celebrating ends on the celebrated event', () => {
-		const active = started('ask', snap(true, true)).state;
-		const done = reduce(active, { type: 'snapshot', snapshot: ALL, at: 3000 }).state;
-
-		const { state } = reduce(done, { type: 'celebrated' });
-
-		expect(state.celebrating).toBe(false);
+		// And a stray `celebrated` cannot conjure the event out of nothing.
+		expect(kinds(reduce(loaded.state, { type: 'celebrated' }).effects)).toEqual([]);
 	});
 
 	it('defers a dismissal from another device until the open step ends', () => {
@@ -356,9 +365,7 @@ describe('reduce › skip and timeout', () => {
 		const { state, effects } = reduce(active, { type: 'timeout', at: 301_000 });
 
 		expect(state.active).toBeNull();
-		expect(effects).toEqual([
-			{ kind: 'step_timed_out', step: 'save_memory', elapsedMs: 300_000 }
-		]);
+		expect(effects).toEqual([{ kind: 'step_timed_out', step: 'save_memory', elapsedMs: 300_000 }]);
 	});
 
 	it('ignores a skip or timeout with nothing open', () => {

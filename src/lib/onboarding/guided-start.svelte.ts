@@ -36,11 +36,7 @@ import {
 	type GuidedStartState,
 	type GuidedStartVisibility
 } from './guided-start-reducer';
-import {
-	guidedStartStep,
-	type GuidedStartStep,
-	type GuidedStepId
-} from './guided-start-steps';
+import { guidedStartStep, type GuidedStartStep, type GuidedStepId } from './guided-start-steps';
 import {
 	createOnboardingState,
 	guidedStartDismissedAt,
@@ -56,6 +52,17 @@ export const POLL_DELAYS_MS = [1_000, 2_000, 4_000, 8_000] as const;
 export const POLL_STEADY_MS = 10_000;
 /** …and the point at which the step gives up and closes quietly. */
 export const POLL_TIMEOUT_MS = 300_000;
+
+/**
+ * How long the completed card celebrates before it retires itself.
+ *
+ * The clock lives here rather than in the card because `guided_start_completed`
+ * hangs off the end of the celebration (docs/guided-start.md), and an event
+ * that depends on a page staying mounted for four seconds is an event that
+ * quietly stops firing for anyone who navigates. It also uses the injected
+ * clock, so the whole thing stays testable in milliseconds.
+ */
+export const CELEBRATION_MS = 4_000;
 
 /** Delay before the `attempt`-th poll of an open step, counting from zero. */
 export function pollDelayForAttempt(attempt: number): number {
@@ -110,6 +117,7 @@ export class GuidedStartStore {
 	#cancel: (handle: unknown) => void;
 
 	#timer: unknown = null;
+	#celebration: unknown = null;
 	#attempt = 0;
 	#cardShown = false;
 	/**
@@ -127,8 +135,10 @@ export class GuidedStartStore {
 		this.#telemetry = options.telemetry ?? lazyTelemetry;
 		this.#now = options.now ?? (() => Date.now());
 		this.#schedule =
-			options.schedule ?? ((fn, ms) => setTimeout(fn, ms) as unknown as ReturnType<typeof setTimeout>);
-		this.#cancel = options.cancel ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
+			options.schedule ??
+			((fn, ms) => setTimeout(fn, ms) as unknown as ReturnType<typeof setTimeout>);
+		this.#cancel =
+			options.cancel ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
 	}
 
 	get state(): GuidedStartState {
@@ -207,9 +217,7 @@ export class GuidedStartStore {
 		const snapshot = guidedStartSnapshot(loaded);
 
 		// Only step 2 has a precondition, and only step 2 pays for the extra GET.
-		const target = isStepComplete(snapshot, stepId)
-			? progressOf(snapshot).nextIncomplete
-			: stepId;
+		const target = isStepComplete(snapshot, stepId) ? progressOf(snapshot).nextIncomplete : stepId;
 		const pending = target === 'sync_learn' ? await this.#pendingCount() : null;
 
 		this.#dispatch({ type: 'start', stepId, snapshot, source, at: this.#now(), pending });
@@ -289,18 +297,30 @@ export class GuidedStartStore {
 		this.#telemetry.capture('web_guided_start_card_shown');
 	}
 
-	/** The confetti finished. */
+	/**
+	 * The celebration finished. Normally the store's own clock calls this; it
+	 * stays public because a real confetti animation should be able to end it
+	 * early, and because it is the seam the reducer tests drive.
+	 */
 	markCelebrated(): void {
 		this.#dispatch({ type: 'celebrated' });
 	}
 
-	/** Drops any pending timer — for a host component's teardown. */
+	/**
+	 * Drops any pending timer — for a host component's teardown.
+	 *
+	 * That includes the celebration, which is why a host must not call this
+	 * while `celebrating` is true: stopping there would strand
+	 * `guided_start_completed`. Home checks both.
+	 */
 	stop(): void {
 		this.#clearTimer();
+		this.#clearCelebration();
 	}
 
 	#dispatch(event: GuidedStartEvent): void {
 		const wasActive = this.#state.active;
+		const wasCelebrating = this.#state.celebrating;
 		const { state, effects } = reduce(this.#state, event);
 		this.#state = state;
 		for (const effect of effects) this.#report(effect);
@@ -318,6 +338,22 @@ export class GuidedStartStore {
 		} else if (!active && wasActive) {
 			this.#clearTimer();
 		}
+
+		if (state.celebrating && !wasCelebrating) this.#armCelebration();
+	}
+
+	#armCelebration(): void {
+		this.#clearCelebration();
+		this.#celebration = this.#schedule(() => {
+			this.#celebration = null;
+			this.#dispatch({ type: 'celebrated' });
+		}, CELEBRATION_MS);
+	}
+
+	#clearCelebration(): void {
+		if (this.#celebration === null) return;
+		this.#cancel(this.#celebration);
+		this.#celebration = null;
 	}
 
 	#report(effect: GuidedStartEffect): void {
@@ -365,10 +401,13 @@ export class GuidedStartStore {
 		// The cap wins over the next tick: a step that would poll past five
 		// minutes closes at five minutes instead.
 		if (delay >= remaining) {
-			this.#timer = this.#schedule(() => {
-				this.#timer = null;
-				this.#dispatch({ type: 'timeout', at: this.#now() });
-			}, Math.max(0, remaining));
+			this.#timer = this.#schedule(
+				() => {
+					this.#timer = null;
+					this.#dispatch({ type: 'timeout', at: this.#now() });
+				},
+				Math.max(0, remaining)
+			);
 			return;
 		}
 
@@ -386,9 +425,7 @@ export class GuidedStartStore {
 
 	async #pendingCount(): Promise<number | null> {
 		try {
-			const value = await this.#api.request<KBCompilePendingResponse>(
-				'/v1/memory-compile/pending'
-			);
+			const value = await this.#api.request<KBCompilePendingResponse>('/v1/memory-compile/pending');
 			return value.pendingFiles ?? null;
 		} catch {
 			// Unknown is not zero. A dead count endpoint must not withhold the

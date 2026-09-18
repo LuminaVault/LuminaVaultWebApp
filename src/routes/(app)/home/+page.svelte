@@ -75,32 +75,26 @@
 		});
 	});
 
-	/** How long the completion line stays up before the card retires itself. */
-	const CELEBRATION_MS = 4_000;
-
-	$effect(() => {
-		if (!guided.celebrating) return;
-		const timer = setTimeout(() => guided.markCelebrated(), CELEBRATION_MS);
-		return () => clearTimeout(timer);
-	});
-
 	onMount(() => {
+		// Captured, not read again in the teardown below: the store this Home
+		// mounted against is the one it is responsible for stopping.
+		const store = guided;
 		void feed.load();
 		void glance.load();
 		void ticker.load();
 		// One cheap GET. Until it lands the card renders nothing at all, rather
 		// than guessing and flashing.
-		void guided.load();
+		void store.load();
 		const stopTicker = ticker.start();
 		// A delete sits in an undo window before it is sent. Leaving the page
 		// would otherwise kill the timer and quietly resurrect the row.
 		return () => {
 			stopTicker();
 			void feed.flushRemovals();
-			// Step 3 leaves Home on purpose. Dropping the poll on the way out
-			// would strand the step it just opened, so only a Home with nothing
-			// running stops the store.
-			if (!guided.activeStep) guided.stop();
+			// The store outlives this page — step 3 leaves Home on purpose, and
+			// the celebration's clock is what fires `guided_start_completed`.
+			// Only a Home with nothing left running stops it.
+			if (!store.activeStep && !store.celebrating) store.stop();
 		};
 	});
 

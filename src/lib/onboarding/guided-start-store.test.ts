@@ -11,9 +11,8 @@ vi.mock('$app/environment', () => ({
 	}
 }));
 
-const { createGuidedStartStore, guidedStart, resetGuidedStart } = await import(
-	'$lib/onboarding/guided-start.svelte'
-);
+const { CELEBRATION_MS, createGuidedStartStore, guidedStart, resetGuidedStart } =
+	await import('$lib/onboarding/guided-start.svelte');
 
 const request = vi.fn();
 const api = { request } as unknown as ApiClient;
@@ -213,7 +212,7 @@ describe('guided start store', () => {
 		expect(clock.pending).toBe(0);
 	});
 
-	it('celebrates the whole loop exactly once', async () => {
+	it('celebrates the whole loop, then announces it exactly once', async () => {
 		const { store, clock, telemetry, server } = makeStore({
 			firstCaptureCompleted: true,
 			firstKBCompileCompleted: true
@@ -225,13 +224,46 @@ describe('guided start store', () => {
 		await clock.advance(1_000);
 
 		expect(store.celebrating).toBe(true);
+		// Not yet: the celebration is part of the last step, and an event fired
+		// on the latch makes the funnel's final stage look instant.
+		expect(telemetry.names()).not.toContain('web_guided_start_completed');
+		expect(store.visible).toBe(false);
+
+		// The store keeps the celebration's clock rather than a card keeping it,
+		// so the event does not hang on a page staying mounted for four seconds.
+		await clock.advance(CELEBRATION_MS);
+
+		expect(store.celebrating).toBe(false);
 		expect(telemetry.names().filter((name) => name === 'web_guided_start_completed')).toHaveLength(
 			1
 		);
-		expect(store.visible).toBe(false);
+		// A further poll neither repeats it nor leaves anything ticking.
+		await clock.advance(30_000);
+		expect(telemetry.names().filter((name) => name === 'web_guided_start_completed')).toHaveLength(
+			1
+		);
+		expect(clock.pending).toBe(0);
+	});
 
-		store.markCelebrated();
+	it('announces the completion even if the card went away mid-celebration', async () => {
+		const { store, clock, telemetry, server } = makeStore({
+			firstCaptureCompleted: true,
+			firstKBCompileCompleted: true
+		});
+		await store.load();
+		await store.startStep('ask');
+		server.state.firstQueryCompleted = true;
+		await clock.advance(1_000);
+
+		// Home unmounting inside the four seconds used to leave `celebrating`
+		// stuck true and the card replaying on every quick return. Now the
+		// celebration belongs to the store, and a teardown that has something
+		// left to finish does not stop it.
+		expect(store.celebrating).toBe(true);
+		await clock.advance(CELEBRATION_MS);
+
 		expect(store.celebrating).toBe(false);
+		expect(telemetry.names()).toContain('web_guided_start_completed');
 	});
 
 	it('refuses step 2 when there is nothing pending, and never opens a spotlight', async () => {
@@ -325,9 +357,9 @@ describe('guided start store', () => {
 		store.noteCardShown();
 		store.noteCardShown();
 
-		expect(
-			telemetry.names().filter((name) => name === 'web_guided_start_card_shown')
-		).toHaveLength(1);
+		expect(telemetry.names().filter((name) => name === 'web_guided_start_card_shown')).toHaveLength(
+			1
+		);
 	});
 
 	it('does not announce a card that is not visible', async () => {

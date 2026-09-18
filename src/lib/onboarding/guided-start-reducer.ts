@@ -195,8 +195,28 @@ export function reduce(state: GuidedStartState, event: GuidedStartEvent): Guided
 		case 'timeout':
 			return closeActive(state, event.at, 'step_timed_out');
 		case 'celebrated':
-			return { state: { ...state, celebrating: false }, effects: [] };
+			return celebrated(state);
 	}
+}
+
+/**
+ * The celebration finished — which is where `guided_start_completed` belongs.
+ *
+ * The doc puts it here rather than on the latch that closed the loop, and says
+ * why: the celebration is part of the last step, so an event fired the moment
+ * the flag flipped makes the funnel's final stage look instant.
+ *
+ * `announcedCompleted` keeps it to one. It is also set, without ever
+ * celebrating, for an account that walked in already finished — so a stray
+ * `celebrated` from a remount cannot conjure the event out of nothing.
+ */
+function celebrated(state: GuidedStartState): GuidedStartResult {
+	if (!state.celebrating) return { state, effects: [] };
+	const announced = state.announcedCompleted;
+	return {
+		state: { ...state, celebrating: false, announcedCompleted: true },
+		effects: announced ? [] : [{ kind: 'completed' }]
+	};
 }
 
 function start(
@@ -291,11 +311,14 @@ function applySnapshot(
 		}
 	}
 
-	// `guided_start_completed` marks the loop being closed now — not an account
-	// that walked in already finished, which is what `wasAllDone === null` is.
+	// The loop being closed now — not an account that walked in already
+	// finished, which is what `wasAllDone === null` is. That one is marked
+	// announced without ever celebrating, so it can never emit `completed`.
+	//
+	// The event itself waits for `celebrated`; all that happens here is the
+	// celebration starting.
 	if (nowAllDone && wasAllDone === false && !next.announcedCompleted) {
-		effects.push({ kind: 'completed' });
-		next = { ...next, celebrating: true, announcedCompleted: true };
+		next = { ...next, celebrating: true };
 	} else if (nowAllDone && wasAllDone === null) {
 		next = { ...next, announcedCompleted: true };
 	}
