@@ -61,8 +61,7 @@ export const GUIDED_START_STEPS: readonly GuidedStartStep[] = [
 export const GUIDED_START_HEADLINE = 'Get started with Hermie';
 
 /** Shown with Hermie celebrating, once all three are done. */
-export const GUIDED_START_COMPLETION_LINE =
-	"That's the whole loop. Everything you save, I learn.";
+export const GUIDED_START_COMPLETION_LINE = "That's the whole loop. Everything you save, I learn.";
 
 /** The one button in the spotlight bubble. */
 export const GUIDED_START_SKIP_LABEL = 'Skip';
