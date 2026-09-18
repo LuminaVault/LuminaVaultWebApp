@@ -50,6 +50,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	{ href: '/jobs', label: 'Jobs', group: 'Work', title: 'Jobs' },
 	{ href: '/tasks', label: 'Tasks', group: 'Work', title: 'Tasks' },
 	{ href: '/skills', label: 'Skills', group: 'Work', title: 'Skills' },
+	{ href: '/workspace', label: 'Code', group: 'Work', title: 'Code' },
 
 	// Intelligence
 	{ href: '/analytics', label: 'Analytics', group: 'Intelligence', title: 'Analytics' },

@@ -15,6 +15,7 @@ import type { Component } from 'svelte';
 import type { Pathname } from '$app/types';
 import Bookmark from '@lucide/svelte/icons/bookmark';
 import Brain from '@lucide/svelte/icons/brain';
+import GitBranch from '@lucide/svelte/icons/git-branch';
 import CalendarDays from '@lucide/svelte/icons/calendar-days';
 import ChartLine from '@lucide/svelte/icons/chart-line';
 import Gauge from '@lucide/svelte/icons/gauge';
@@ -86,7 +87,8 @@ export const navGroups: NavGroup[] = [
 			{ href: '/studio', label: 'Studio', icon: Workflow },
 			{ href: '/jobs', label: 'Jobs', icon: Timer },
 			{ href: '/tasks', label: 'Tasks', icon: ListChecks },
-			{ href: '/skills', label: 'Skills', icon: Sparkles }
+			{ href: '/skills', label: 'Skills', icon: Sparkles },
+			{ href: '/workspace', label: 'Code', icon: GitBranch }
 		]
 	},
 	{
