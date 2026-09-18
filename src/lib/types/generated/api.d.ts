@@ -1551,6 +1551,87 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/hermes/workspace/status': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The agent's checkout — branch, branches, worktrees and changed files.
+		 * @description A read-only view of the repository the tenant's Hermes is working in.
+		 *     Proxies the Hermes dashboard rather than reimplementing git, so what a
+		 *     client sees is what the agent sees.
+		 *
+		 *     **Read-only, deliberately.** The same upstream API can stage, commit,
+		 *     push and open pull requests. None of that is reachable here: those need
+		 *     an auth scope, an audit trail and a confirmation model before a browser
+		 *     session can reach them.
+		 *
+		 *     `501 hermes_workspace_unsupported` when the tenant has no remote Hermes
+		 *     — a filesystem-mirrored tenant has no checkout to inspect.
+		 */
+		get: operations['hermesWorkspaceStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/workspace/files': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** One directory of the agent's filesystem. */
+		get: operations['hermesWorkspaceFiles'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/workspace/file': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** One file's text from the agent's filesystem. */
+		get: operations['hermesWorkspaceFile'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/hermes/workspace/diff': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** The unified diff for one changed file. */
+		get: operations['hermesWorkspaceDiff'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/hermes/artifacts': {
 		parameters: {
 			query?: never;
@@ -2936,7 +3017,21 @@ export interface paths {
 		delete?: never;
 		options?: never;
 		head?: never;
-		/** Latch one or more onboarding flags (one-way only). */
+		/**
+		 * Latch onboarding flags (one-way) or set the guided-start dismissal (two-way).
+		 * @description The seven completion flags are one-way latches: only `true` is
+		 *     accepted and `false` is rejected with 400.
+		 *
+		 *     `guidedStartDismissed` is the one exception — it is two-way.
+		 *     `true` stamps `guidedStartDismissedAt`, `false` clears it back to
+		 *     null so Settings > "Show me around" can bring the card back.
+		 *
+		 *     Note that clients must never PATCH `firstCaptureCompleted`,
+		 *     `firstKBCompileCompleted` or `firstQueryCompleted` for the guided
+		 *     start card: the server latches those itself as a side effect of
+		 *     the real work (upload/link capture, memory compile, chat reply).
+		 *     See `LuminaVaultShared/docs/guided-start.md`.
+		 */
 		patch: operations['onboardingPatch'];
 		trace?: never;
 	};
@@ -8875,10 +8970,18 @@ export interface components {
 			brainConfiguredCompleted?: boolean;
 			/** Format: date-time */
 			brainConfiguredCompletedAt?: string;
+			/**
+			 * Format: date-time
+			 * @description When the user dismissed the guided-start card, null when it is
+			 *     not dismissed. Two-way, unlike the latches above.
+			 */
+			guidedStartDismissedAt?: string | null;
 		};
 		/**
-		 * @description All fields optional. Only `true` is accepted — `false` rejected
-		 *     with 400 because the flags are one-way latches.
+		 * @description All fields optional. Only `true` is accepted for the seven
+		 *     completion flags — `false` is rejected with 400 because they are
+		 *     one-way latches. `guidedStartDismissed` is the sole exception and
+		 *     accepts both values.
 		 */
 		OnboardingPatchRequest: {
 			signupCompleted?: boolean;
@@ -8888,6 +8991,11 @@ export interface components {
 			firstKBCompileCompleted?: boolean;
 			firstQueryCompleted?: boolean;
 			brainConfiguredCompleted?: boolean;
+			/**
+			 * @description The only two-way field on this endpoint. `true` stamps
+			 *     `guidedStartDismissedAt`, `false` clears it back to null.
+			 */
+			guidedStartDismissed?: boolean;
 		};
 		DeviceRegistrationRequest: {
 			token: string;
@@ -9554,6 +9662,64 @@ export interface components {
 				| 'hermes_run';
 			/** @description Case-specific payload; absent for `done`. */
 			payload?: unknown;
+		};
+		HermesWorkspaceRepoDTO: {
+			root: string;
+			/** @description Absent on a detached HEAD or mid-rebase. Clients should say so rather than showing a blank branch. */
+			branch?: string | null;
+			isDetached: boolean;
+		};
+		HermesWorkspaceBranchDTO: {
+			name: string;
+			isCurrent: boolean;
+		};
+		HermesWorkspaceWorktreeDTO: {
+			path: string;
+			branch?: string | null;
+			isPrimary: boolean;
+		};
+		HermesWorkspaceChangeDTO: {
+			path: string;
+			added: number;
+			removed: number;
+			/**
+			 * @description Upstream's own word — `modified`, `added`, `deleted`, `renamed`,
+			 *     `untracked`. A free string rather than an enum so a state this
+			 *     build has never heard of shows as itself instead of collapsing
+			 *     into "modified".
+			 */
+			status: string;
+		};
+		HermesWorkspaceDiffDTO: {
+			path: string;
+			/**
+			 * @description A unified diff, as text. Not parsed into hunks on the server:
+			 *     clients render the patch, and parsing here would mean inventing a
+			 *     hunk model every consumer then has to agree with.
+			 */
+			diff: string;
+			/** @description The diff was cut short by a size cap. Clients must say so rather than presenting it as the whole change. */
+			truncated: boolean;
+		};
+		HermesWorkspaceFileEntryDTO: {
+			name: string;
+			path: string;
+			isDirectory: boolean;
+		};
+		HermesWorkspaceListingDTO: {
+			path: string;
+			entries: components['schemas']['HermesWorkspaceFileEntryDTO'][];
+		};
+		HermesWorkspaceFileDTO: {
+			path: string;
+			content: string;
+			truncated: boolean;
+		};
+		HermesWorkspaceStatusDTO: {
+			repo: components['schemas']['HermesWorkspaceRepoDTO'];
+			branches: components['schemas']['HermesWorkspaceBranchDTO'][];
+			worktrees: components['schemas']['HermesWorkspaceWorktreeDTO'][];
+			changes: components['schemas']['HermesWorkspaceChangeDTO'][];
 		};
 		/**
 		 * @description Payload of the `hermes_run` event. Points the client at the agent run
@@ -13127,6 +13293,177 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
+			};
+		};
+	};
+	hermesWorkspaceStatus: {
+		parameters: {
+			query: {
+				/** @description Absolute path of the repository on the agent's machine. */
+				path: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Repository state. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesWorkspaceStatusDTO'];
+				};
+			};
+			/** @description Missing or malformed path (`hermes_mirror_invalid_path`). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description This tenant has no remote Hermes (`hermes_workspace_unsupported`). */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesWorkspaceFiles: {
+		parameters: {
+			query: {
+				/**
+				 * @description Absolute directory path. Required rather than defaulting to the
+				 *     agent's working directory: a typo that silently lists somewhere
+				 *     else reads as data loss to whoever is looking at the tree.
+				 */
+				path: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Directory entries. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesWorkspaceListingDTO'];
+				};
+			};
+			/** @description Missing or malformed path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such directory. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description This tenant has no remote Hermes. */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesWorkspaceFile: {
+		parameters: {
+			query: {
+				path: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description File contents. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesWorkspaceFileDTO'];
+				};
+			};
+			/** @description Missing or malformed path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such file. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description This tenant has no remote Hermes. */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesWorkspaceDiff: {
+		parameters: {
+			query: {
+				/** @description Absolute path of the repository. */
+				path: string;
+				/**
+				 * @description Repository-relative path of the file. Traversal segments are
+				 *     rejected: a file parameter that walked upward would let a caller
+				 *     read anything the agent can reach by asking for a diff of it.
+				 */
+				file: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Unified diff, as text. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesWorkspaceDiffDTO'];
+				};
+			};
+			/** @description Missing or malformed path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description This tenant has no remote Hermes. */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
