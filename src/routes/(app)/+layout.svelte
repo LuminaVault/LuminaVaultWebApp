@@ -12,6 +12,7 @@
 	import { ScrollArea } from '$lib/components/ui/scroll-area';
 	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
 	import { navGroups, navIsActive, routeChrome } from '$lib/navigation/sections';
+	import CommandPalette from '$lib/components/command/CommandPalette.svelte';
 	import { pageChrome } from '$lib/navigation/page-chrome.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { teamsStore } from '$lib/teams/teams.svelte';
@@ -114,6 +115,28 @@
 	async function logout() {
 		await session.signOut();
 		await goto(resolve('/login'));
+	}
+
+	let paletteOpen = $state(false);
+
+	/**
+	 * Cmd+K, or Ctrl+K away from a Mac. Both are the convention, and honouring
+	 * only one strands half the users.
+	 *
+	 * Ignored while typing: a palette that hijacks the key inside a composer
+	 * would eat the keystroke someone meant for their message. The exception is
+	 * Escape, which the palette handles itself once open.
+	 */
+	function onWindowKeydown(event: KeyboardEvent) {
+		if (event.key !== 'k' || !(event.metaKey || event.ctrlKey)) return;
+		const target = event.target as HTMLElement | null;
+		const typing =
+			target?.tagName === 'INPUT' ||
+			target?.tagName === 'TEXTAREA' ||
+			target?.isContentEditable === true;
+		if (typing && !paletteOpen) return;
+		event.preventDefault();
+		paletteOpen = !paletteOpen;
 	}
 </script>
 
@@ -253,3 +276,7 @@
 		onskip={() => guided.skip()}
 	/>
 {/if}
+
+<svelte:window onkeydown={onWindowKeydown} />
+
+<CommandPalette bind:open={paletteOpen} />
