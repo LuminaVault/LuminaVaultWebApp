@@ -23,10 +23,15 @@ import {
 	type WorkspaceStatus
 } from './workspace';
 
-/** What the server says when a tenant has no remote Hermes. Worth naming,
- *  because it is a configuration state rather than a failure and deserves
- *  different copy. */
-const UNSUPPORTED = 'hermes_workspace_unsupported';
+/** What the server actually says when a tenant has no remote Hermes.
+ *
+ *  Worth naming, because it is a configuration state rather than a failure and
+ *  deserves different copy. The code is `hermes_mirror_unsupported`, not
+ *  anything workspace-specific: it comes from the shared mirror error mapper.
+ *  An earlier version of this file guessed `hermes_workspace_unsupported`,
+ *  which the server never emits, so every tenant without a checkout saw a red
+ *  error instead of the explanation. Verified against staging. */
+const UNSUPPORTED = 'hermes_mirror_unsupported';
 
 export type WorkspaceSelection =
 	| { kind: 'none' }

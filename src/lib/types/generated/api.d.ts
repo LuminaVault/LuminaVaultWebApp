@@ -1569,8 +1569,10 @@ export interface paths {
 		 *     an auth scope, an audit trail and a confirmation model before a browser
 		 *     session can reach them.
 		 *
-		 *     `501 hermes_workspace_unsupported` when the tenant has no remote Hermes
-		 *     — a filesystem-mirrored tenant has no checkout to inspect.
+		 *     `501 hermes_mirror_unsupported` when the tenant has no remote Hermes — a
+		 *     filesystem-mirrored tenant has no checkout to inspect. Verified
+		 *     against staging rather than assumed: the code comes from the shared
+		 *     mirror error mapper, not from a workspace-specific one.
 		 */
 		get: operations['hermesWorkspaceStatus'];
 		put?: never;
@@ -13324,7 +13326,7 @@ export interface operations {
 				};
 				content?: never;
 			};
-			/** @description This tenant has no remote Hermes (`hermes_workspace_unsupported`). */
+			/** @description This tenant has no remote Hermes (`hermes_mirror_unsupported`). */
 			501: {
 				headers: {
 					[name: string]: unknown;

@@ -97,10 +97,15 @@ describe('WorkspaceViewModel', () => {
 
 	/// A tenant with no remote Hermes is a configuration state, not a fault.
 	/// Showing it as an error would send someone hunting for a broken thing.
+	///
+	/// The string matters: the server emits `hermes_mirror_unsupported` from
+	/// the shared mirror error mapper, not a workspace-specific code. This test
+	/// previously asserted a code nobody sends, so it passed while the real
+	/// path was broken.
 	it('treats an unsupported workspace as a state, not an error', async () => {
 		const vm = new WorkspaceViewModel(
 			api(() => {
-				throw new Error('hermes_workspace_unsupported');
+				throw new Error('hermes_mirror_unsupported');
 			})
 		);
 		await vm.open('/repo');
