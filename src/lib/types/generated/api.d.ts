@@ -8719,6 +8719,30 @@ export interface components {
 			activeRoutes: components['schemas']['RouterModelRouteDTO'][];
 			/** @description Generic routing label for managed tenants (e.g. "Auto · coding"). When present and activeRoutes is empty, clients must render this instead of any provider/model identity. */
 			displayLabel?: string;
+			/**
+			 * @description Size of the assembled prompt. This is what makes a live context
+			 *     gauge possible: `routing` is the only event that fires BEFORE
+			 *     tokens stream, so it is the only source of a live numerator —
+			 *     `usage` arrives once the answer is already finished.
+			 *
+			 *     Absent means the server could not count it. Clients must then
+			 *     show the receipt and no gauge, never a percentage inferred from
+			 *     the previous turn.
+			 */
+			promptTokens?: number | null;
+			/**
+			 * @description The routed model's context window. Clients can look this up from
+			 *     their model catalogue; this covers a model the catalogue has not
+			 *     caught up with. Stripped for managed tenants, because a window
+			 *     size is a model fingerprint.
+			 */
+			contextWindowTokens?: number | null;
+			/**
+			 * @description Earlier turns dropped to fit the window. Makes silent history
+			 *     trimming visible instead of leaving the user wondering why the
+			 *     assistant forgot something.
+			 */
+			droppedHistoryTurns?: number | null;
 		};
 		RouterUsageDTO: {
 			/** Format: uuid */
@@ -8731,6 +8755,10 @@ export interface components {
 			estimatedCostUsdMicros: number;
 			latencyMs: number;
 			usageEstimated: boolean;
+			/** @description Same denominator the live gauge used, so the end-of-turn receipt agrees with it. Stripped for managed tenants. */
+			contextWindowTokens?: number | null;
+			/** @description Tools this turn actually ran, so the receipt shows a real count rather than one recovered from persisted messages after a reload. */
+			toolCallCount?: number | null;
 		};
 		/** @enum {string} */
 		ConnectionKind:
@@ -9496,6 +9524,18 @@ export interface components {
 		 *     - `usage` — `RouterUsageDTO` (prompt-free terminal usage)
 		 *     - `parallel` — `ParallelStreamEventDTO` (multi-model candidate progress)
 		 *     - `link_saved` — `LinkSavedDTO` (HER-274 auto-saved chat link)
+		 *     - `hermes_run` — `ChatHermesRunRefDTO` (this turn escalated to an agent run)
+		 *
+		 *     **`done` does not always mean the turn finished.** When `hermes_run`
+		 *     is emitted, the stream sends it and then `done` and closes; the
+		 *     answer and the tool trail arrive on the run's own event feed at
+		 *     `GET /v1/hermes/runs/{runID}/events`. A client that finalizes its
+		 *     assistant bubble on `done` will commit it empty.
+		 *
+		 *     `hermes_run` is only sent to clients that declared `chat.hermes_run`
+		 *     in `X-LV-Client-Caps`. Clients predating that capability abort the
+		 *     whole stream on an event type they do not know, so everyone else
+		 *     keeps the classic token stream.
 		 */
 		QueryStreamEvent: {
 			/** @enum {string} */
@@ -9510,9 +9550,58 @@ export interface components {
 				| 'routing'
 				| 'usage'
 				| 'parallel'
-				| 'link_saved';
+				| 'link_saved'
+				| 'hermes_run';
 			/** @description Case-specific payload; absent for `done`. */
 			payload?: unknown;
+		};
+		/**
+		 * @description Payload of the `hermes_run` event. Points the client at the agent run
+		 *     answering this turn.
+		 *
+		 *     A pointer rather than the events themselves because the run feed is
+		 *     the only one with a durable cursor: its events are persisted with a
+		 *     monotonic `seq`, replayed from `?after=`, and keepalived, and it
+		 *     carries approvals and stop. The chat stream has neither cursor nor
+		 *     keepalive, so carrying run events on it would put an unreplayable
+		 *     copy of a durable log on a connection that cannot resume.
+		 */
+		ChatHermesRunRefDTO: {
+			/** Format: uuid */
+			runID: string;
+			/**
+			 * @description The Hermes session backing the run. Artifacts are keyed by
+			 *     session, so this is how a chat surface scopes its artifact strip
+			 *     to this turn (`GET /v1/hermes/artifacts?sessionID=`).
+			 */
+			sessionID?: string | null;
+			/** @description Where to start reading the run's event feed. Normally 0. */
+			afterSeq: number;
+			/** Format: date-time */
+			startedAt: string;
+		};
+		/**
+		 * @description Whether a turn may escalate to a Hermes agent run. Absent means
+		 *     `auto`. The server owns the decision; this is the user's standing
+		 *     preference, not an instruction to start a run.
+		 * @enum {string}
+		 */
+		ChatAgentModeDTO: 'off' | 'auto' | 'force';
+		/**
+		 * @description Something attached to a turn. Flattened into the prompt server-side
+		 *     so web and iOS cannot drift into two prompt shapes for one
+		 *     attachment. Text and vault references only — there is no chat
+		 *     blob-upload endpoint, and images reach a conversation through the
+		 *     capture and ingestion path as `vault_file`.
+		 */
+		ChatAttachmentDTO: {
+			/** @enum {string} */
+			kind: 'text' | 'vault_file' | 'link';
+			/** @description What to call it in the prompt and on the chip. */
+			name: string;
+			text?: string | null;
+			vaultPath?: string | null;
+			url?: string | null;
 		};
 		/**
 		 * @description HER-274 — payload of the `link_saved` SSE event. One emitted per
@@ -9637,6 +9726,8 @@ export interface components {
 		MessageStreamRequest: {
 			content: string;
 			multiModel?: components['schemas']['ChatMultiModelOptionsDTO'];
+			agentMode?: components['schemas']['ChatAgentModeDTO'];
+			attachments?: components['schemas']['ChatAttachmentDTO'][];
 		};
 		/** @enum {string} */
 		HybridExecutionProfile: 'private' | 'balanced' | 'quality';
@@ -13046,6 +13137,16 @@ export interface operations {
 				q?: string;
 				before?: string;
 				limit?: number;
+				/**
+				 * @description Narrow to one Hermes session, so a chat surface can show just the
+				 *     artifacts produced by the run behind the conversation on screen.
+				 *     Artifacts are keyed by session rather than conversation, so the
+				 *     join is conversation → run `sessionID` → artifacts; read the run's
+				 *     `sessionID` from `GET /v1/hermes/runs?conversationID=`. An empty
+				 *     value means no filter, which is what a client sends for a
+				 *     conversation that has not started a run yet.
+				 */
+				sessionID?: string;
 			};
 			header?: never;
 			path?: never;
@@ -13764,6 +13865,16 @@ export interface operations {
 		parameters: {
 			query?: {
 				limit?: number;
+				/**
+				 * @description Narrow to the runs started by one conversation. This is how a chat
+				 *     client recovers after losing the stream that carried a run's id —
+				 *     it asks which runs belong to the conversation instead of scanning
+				 *     the tenant's whole history. Runs started from the Agent Runs screen
+				 *     have no conversation and never match. An unparseable value is
+				 *     treated as absent rather than rejected, so a malformed link
+				 *     degrades to the full list instead of a 400.
+				 */
+				conversationID?: string;
 			};
 			header?: never;
 			path?: never;

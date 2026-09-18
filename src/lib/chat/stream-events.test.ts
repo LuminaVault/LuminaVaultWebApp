@@ -56,3 +56,33 @@ describe('parseStreamEvent', () => {
 		expect(event).toEqual({ kind: 'parallel', progress });
 	});
 });
+
+describe('hermes_run', () => {
+	function frame(obj: unknown): Uint8Array {
+		return new TextEncoder().encode(JSON.stringify(obj));
+	}
+
+	it('parses the run pointer', () => {
+		const parsed = parseStreamEvent(
+			frame({
+				type: 'hermes_run',
+				payload: {
+					runID: 'b3f1c2d4-0000-4000-8000-000000000001',
+					sessionID: 'sess-1',
+					afterSeq: 0,
+					startedAt: '2026-09-18T10:00:00Z'
+				}
+			})
+		);
+		expect(parsed.kind).toBe('hermesRun');
+		if (parsed.kind !== 'hermesRun') return;
+		expect(parsed.ref.runID).toBe('b3f1c2d4-0000-4000-8000-000000000001');
+		expect(parsed.ref.sessionID).toBe('sess-1');
+	});
+
+	it('still reports an event type it does not know as unknown', () => {
+		// The web parser has always had this fallback, which is why web never
+		// needed the tolerance release that iOS did.
+		expect(parseStreamEvent(frame({ type: 'not_a_real_event' })).kind).toBe('unknown');
+	});
+});

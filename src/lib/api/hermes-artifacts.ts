@@ -24,10 +24,21 @@ export interface HermesArtifactsApi {
 
 export function listHermesArtifacts(
 	api: HermesArtifactsApi,
-	opts: { kind?: HermesArtifactKind | 'all'; q?: string; before?: string; limit?: number } = {}
+	opts: {
+		kind?: HermesArtifactKind | 'all';
+		q?: string;
+		before?: string;
+		limit?: number;
+		/** Scope to one Hermes session, so a chat surface shows only what the
+		 *  run behind this conversation produced. Artifacts are keyed by
+		 *  session rather than conversation; read the session id from the
+		 *  run. */
+		sessionID?: string;
+	} = {}
 ): Promise<HermesArtifactListResponse> {
 	const params = new URLSearchParams();
 	if (opts.kind && opts.kind !== 'all') params.set('kind', opts.kind);
+	if (opts.sessionID) params.set('sessionID', opts.sessionID);
 	if (opts.q?.trim()) params.set('q', opts.q.trim());
 	if (opts.before) params.set('before', opts.before);
 	if (opts.limit) params.set('limit', String(opts.limit));

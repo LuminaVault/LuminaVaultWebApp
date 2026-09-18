@@ -18,6 +18,13 @@ import type {
 import { isStreamingPhase } from '$lib/chat/types';
 import { guidedStart } from '$lib/onboarding/guided-start.svelte';
 import { session } from '$lib/stores/session.svelte';
+import { ChatRunFollower } from '$lib/chat/chat-run-follower.svelte';
+import { PreviewStore } from '$lib/chat/preview-store.svelte';
+import type { ToolTrailItem } from '$lib/chat/tool-trail';
+import type { components } from '$lib/types/generated/api';
+
+export type ChatAgentMode = components['schemas']['ChatAgentModeDTO'];
+export type ChatAttachment = components['schemas']['ChatAttachmentDTO'];
 import { telemetry } from '$lib/telemetry/posthog';
 import {
 	chooseExecution,
@@ -41,6 +48,18 @@ export interface ChatViewModelOptions {
 export class ChatViewModel {
 	messages = $state<ChatMessage[]>([]);
 	phase = $state<ChatPhase>('idle');
+	/** Live agent run for the turn in flight, when one escalated. */
+	runFollower = $state<ChatRunFollower | null>(null);
+	private runSession = $state<string | null>(null);
+	/** Whether a turn may escalate. `auto` lets the server decide, which is
+	 *  the default; the other values are an explicit user override. */
+	agentMode = $state<ChatAgentMode>('auto');
+	/** Attachments staged for the next turn. Flattened into the prompt by the
+	 *  server, so this is the wire shape rather than a display model. */
+	stagedAttachments = $state<ChatAttachment[]>([]);
+	/** Offered previews and the rail's open state. Owned here so it can be
+	 *  cleared when the conversation changes. */
+	readonly preview = new PreviewStore();
 	composer = $state('');
 	pendingAssistant = $state('');
 	pendingSources = $state<QueryHitDTO[]>([]);
@@ -231,17 +250,31 @@ export class ChatViewModel {
 
 		try {
 			this.executionLabel = 'Cloud';
+			// Drop any previous turn's run before this one can escalate, so a
+			// stale follower cannot make this turn look delegated.
+			this.runFollower?.stop();
+			this.runFollower = null;
+			this.runSession = null;
+			const sentAttachments = this.stagedAttachments;
+			this.stagedAttachments = [];
 			const id = await this.ensureConversation();
 			this.phase = 'streaming';
 			this.abortController = new AbortController();
 
 			await session.api.requestStream(`/v1/conversations/${id}/messages/stream`, {
 				method: 'POST',
+				// Declares that this build can skip a stream event type it does
+				// not know. The server withholds the run pointer from anyone
+				// who has not said so, because an intolerant client aborts the
+				// whole stream on one unfamiliar frame.
+				headers: { 'X-LV-Client-Caps': 'chat.hermes_run' },
 				body: {
 					content,
 					multiModel: this.multiModelEnabled
 						? { enabled: true, strategy: this.multiModelStrategy }
-						: undefined
+						: undefined,
+					agentMode: this.agentMode,
+					attachments: sentAttachments.length > 0 ? sentAttachments : undefined
 				},
 				signal: this.abortController.signal,
 				onEvent: (data) => this.handleStreamEvent(data)
@@ -250,7 +283,12 @@ export class ChatViewModel {
 			if (this.pendingAssistant.length > 0 && this.phase === 'streaming') {
 				this.finalizeAssistantTurn();
 			}
-			this.phase = 'idle';
+			// A delegated turn is still running on the run feed, so leaving the
+			// phase alone keeps the composer disabled until the run ends.
+			// Asked of the follower rather than the phase: the escalation
+			// happens inside `onEvent`, which the compiler cannot see, and
+			// "is a run in flight" is the thing actually being asked.
+			if (!this.runFollower) this.phase = 'idle';
 		} catch (err) {
 			if (this.abortController?.signal.aborted) {
 				if (this.pendingAssistant.length > 0) {
@@ -516,7 +554,17 @@ export class ChatViewModel {
 			case 'parallel':
 				this.reduceParallelEvent(event.progress);
 				break;
+			case 'hermesRun':
+				// The turn escalated. The chat stream is about to close; the
+				// answer and the tool trail arrive on the run's own feed.
+				this.runSession = event.ref.sessionID ?? null;
+				this.followRun(event.ref.runID, event.ref.afterSeq ?? 0);
+				break;
 			case 'done':
+				// NOT the end of a delegated turn. Finalizing here would
+				// commit an empty assistant bubble and leave the run's answer
+				// with nowhere to land.
+				if (this.phase === 'delegated') break;
 				this.finalizeAssistantTurn();
 				this.phase = 'idle';
 				break;
@@ -529,6 +577,78 @@ export class ChatViewModel {
 			default:
 				break;
 		}
+	}
+
+	/// Follows an escalated turn to its end.
+	///
+	/// The run feed is a second connection, opened because it is the only one
+	/// with a durable cursor: the chat stream cannot resume, so a dropped
+	/// connection there would lose the answer. See `ChatRunFollower`.
+	private followRun(runID: string, afterSeq: number): void {
+		this.runFollower?.stop();
+		const follower = new ChatRunFollower(runID, session.api);
+		this.runFollower = follower;
+		this.phase = 'delegated';
+
+		void follower.follow(afterSeq).then(() => {
+			// Only settle the turn if this is still the run on screen. A user
+			// who sent another message, or switched conversation, has already
+			// moved on and must not have an old answer land on top of it.
+			if (this.runFollower !== follower) return;
+			this.commitRunAnswer(follower);
+		});
+	}
+
+	/// Turns the finished run into an ordinary assistant message, so the
+	/// transcript reads the same whether or not the turn escalated.
+	private commitRunAnswer(follower: ChatRunFollower): void {
+		const answer = follower.answer.trim();
+		if (answer.length > 0) {
+			this.pendingAssistant = answer;
+			this.finalizeAssistantTurn();
+		}
+		this.phase = typeof follower.phase === 'object' ? { failed: follower.phase.failed } : 'idle';
+	}
+
+	/// The trail for the turn in flight. Empty when nothing escalated.
+	get toolTrail(): ToolTrailItem[] {
+		return this.runFollower?.trail ?? [];
+	}
+
+	/// The run's answer as it streams, for the live bubble.
+	get delegatedAnswer(): string {
+		return this.runFollower?.answer ?? '';
+	}
+
+	/// The Hermes session behind the turn in flight. Artifacts are keyed by
+	/// session, so this is what scopes the artifact strip to this turn.
+	get runSessionID(): string | null {
+		return this.runSession;
+	}
+
+	/// Answers a tool that is waiting on the user.
+	async respondToApproval(choice: string): Promise<void> {
+		const follower = this.runFollower;
+		if (!follower) return;
+		await session.api.request(`/v1/hermes/runs/${follower.runID}/approval`, {
+			method: 'POST',
+			body: { choice }
+		});
+	}
+
+	/// Stops an escalated turn. The run keeps its own record; this ends our
+	/// interest in it and frees the composer.
+	async stopRun(): Promise<void> {
+		const follower = this.runFollower;
+		if (!follower) return;
+		follower.stop();
+		try {
+			await session.api.request(`/v1/hermes/runs/${follower.runID}/stop`, { method: 'POST' });
+		} catch {
+			// Already finished, or unreachable. Either way the user asked to
+			// stop watching, and that has happened.
+		}
+		this.commitRunAnswer(follower);
 	}
 
 	private finalizeAssistantTurn(): void {

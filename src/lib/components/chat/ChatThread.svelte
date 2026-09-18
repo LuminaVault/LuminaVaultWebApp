@@ -5,6 +5,10 @@
 	import CerberusIndicator from '$lib/components/chat/CerberusIndicator.svelte';
 	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
 	import ParallelComparison from '$lib/components/chat/ParallelComparison.svelte';
+	import ToolTrail from '$lib/components/chat/ToolTrail.svelte';
+	import ApprovalPrompt from '$lib/components/chat/ApprovalPrompt.svelte';
+	import ArtifactStrip from '$lib/components/chat/ArtifactStrip.svelte';
+	import ContextMeter from '$lib/components/chat/ContextMeter.svelte';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
 	import { scheduleThrottledScroll } from '$lib/motion';
 
@@ -93,7 +97,10 @@
 				</div>
 			{:else}
 				{#if vm.routing}
-					<CerberusIndicator routing={vm.routing} usage={vm.routeUsage} />
+					<div class="flex flex-col gap-1.5">
+						<CerberusIndicator routing={vm.routing} usage={vm.routeUsage} />
+						<ContextMeter routing={vm.routing} usage={vm.routeUsage} />
+					</div>
 				{/if}
 				{#if vm.fallbackNotice}
 					<FallbackBanner notice={vm.fallbackNotice} />
@@ -123,6 +130,36 @@
 							sources: vm.pendingSources
 						}}
 						pending={vm.isStreaming}
+					/>
+				{/if}
+
+				<!-- An escalated turn: the trail of what the agent did, the
+				     answer as it streams from the run feed, and the decision
+				     it is blocked on. All three are absent on an ordinary turn. -->
+				<ToolTrail
+					items={vm.toolTrail}
+					running={vm.phase === 'delegated'}
+					onPreviewEvent={(seq) =>
+						vm.preview.open({
+							kind: 'toolOutput',
+							runID: vm.runFollower?.runID ?? '',
+							seq
+						})}
+				/>
+
+				{#if vm.runFollower?.pendingApproval}
+					<ApprovalPrompt
+						item={vm.runFollower.pendingApproval}
+						onRespond={(choice: string) => vm.respondToApproval(choice)}
+					/>
+				{/if}
+
+				<ArtifactStrip sessionID={vm.runSessionID} store={vm.preview} />
+
+				{#if vm.delegatedAnswer.length > 0}
+					<ChatMessageBubble
+						message={{ role: 'assistant', content: vm.delegatedAnswer }}
+						pending={vm.phase === 'delegated'}
 					/>
 				{/if}
 
