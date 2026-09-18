@@ -45,7 +45,11 @@
 	});
 	// App-wide, because the spotlight it drives is mounted on the `(app)`
 	// layout and has to outlive this page — step 3 navigates to /chat.
-	const guided = guidedStart(session.api);
+	//
+	// Derived rather than captured: the instance is per vault (the onboarding
+	// endpoint is scoped by `X-Vault-ID`), so a vault switch hands back a
+	// different store, and every read below has to follow it.
+	const guided = $derived(guidedStart(session.api, session.activeVaultId));
 
 	/**
 	 * The contract's one shared predicate. The Get-started card owns the top of

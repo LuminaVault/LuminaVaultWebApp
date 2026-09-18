@@ -451,20 +451,40 @@ export function createGuidedStartStore(options: GuidedStartStoreOptions): Guided
 }
 
 let shared: GuidedStartStore | null = null;
+let sharedVaultId: string | null = null;
 
 /**
- * The app-wide instance, built lazily against the session's `ApiClient`.
+ * The app-wide instance for one vault, built lazily against the session's
+ * `ApiClient`.
  *
  * Lazy because the session singleton reads `$env`, and importing this module
  * must stay free for anything that only wants the reducer or the step copy.
+ *
+ * ## Why the vault is part of the key
+ *
+ * `GET/PATCH /v1/onboarding` is scoped by the `X-Vault-ID` header: each vault
+ * has its own three latches and its own dismissal. This store, though, is
+ * module-level precisely so an open step can outlive the page — it is mounted
+ * above the `{#key session.activeVaultId}` boundary that remounts every other
+ * Home view model, so a vault switch does not reach it the way it reaches them.
+ *
+ * Keyed on nothing, that combination is a bug with teeth: switch vaults with a
+ * step open and the next poll feeds the *new* vault's latches to a reducer
+ * still holding the *old* vault's step. On a vault that already did the loop
+ * that reads as a step completing (`completed_elsewhere: true`), or as the
+ * whole loop closing, complete with a celebration — progress reported for a
+ * menu selection. Keyed on the vault, the switch drops the step with the vault
+ * it belonged to, which is the only reading of it that is true.
  *
  * Never memoised on the server. The `(app)` group is not `ssr = false`, so one
  * module instance is shared by every concurrent SSR request — a cached store
  * there would put one user's open step, dismissal and celebration into another
  * user's page.
  */
-export function guidedStart(api: ApiClient): GuidedStartStore {
+export function guidedStart(api: ApiClient, vaultId: string | null): GuidedStartStore {
 	if (!browser) return createGuidedStartStore({ api });
+	if (shared && sharedVaultId !== vaultId) resetGuidedStart();
+	sharedVaultId = vaultId;
 	shared ??= createGuidedStartStore({ api });
 	return shared;
 }
@@ -473,11 +493,13 @@ export function guidedStart(api: ApiClient): GuidedStartStore {
  * Forget the app-wide instance. Called from `clearLocalSession()`, because a
  * second user signing in on the same tab would otherwise inherit the first
  * one's `dismissed`, open step and celebration, and have their
- * `card_shown` swallowed by the previous session's once-per-session memo.
+ * `card_shown` swallowed by the previous session's once-per-session memo. Also
+ * called by `guidedStart()` itself when the active vault changes.
  */
 export function resetGuidedStart(): void {
 	shared?.stop();
 	shared = null;
+	sharedVaultId = null;
 }
 
 export type { GuidedStartSnapshot, GuidedStartSource, GuidedStartState };

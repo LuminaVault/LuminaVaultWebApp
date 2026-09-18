@@ -27,7 +27,7 @@
 	 * session only — nothing persists a way to re-enter a finished wizard.
 	 */
 	async function showMeAround() {
-		await guidedStart(session.api).reopen('settings');
+		await guidedStart(session.api, session.activeVaultId).reopen('settings');
 		await goto(resolve('/home'));
 	}
 

@@ -464,6 +464,9 @@ describe('guided start store', () => {
 });
 
 describe('the app-wide guided start instance', () => {
+	const PERSONAL = 'vault-personal';
+	const TEAM = 'vault-team';
+
 	beforeEach(() => {
 		request.mockReset();
 		envMock.browser = true;
@@ -471,20 +474,54 @@ describe('the app-wide guided start instance', () => {
 	});
 
 	it('is one store per tab, so the open step survives navigation', () => {
-		const first = guidedStart(api);
-		expect(guidedStart(api)).toBe(first);
+		const first = guidedStart(api, PERSONAL);
+		expect(guidedStart(api, PERSONAL)).toBe(first);
 	});
 
 	it('is forgotten on reset, so a second sign-in starts clean', () => {
-		const first = guidedStart(api);
+		const first = guidedStart(api, PERSONAL);
 		resetGuidedStart();
-		expect(guidedStart(api)).not.toBe(first);
+		expect(guidedStart(api, PERSONAL)).not.toBe(first);
 	});
 
 	it('never memoises on the server', () => {
 		// One module instance is shared by every concurrent SSR request, so a
 		// cached store would leak one user's open step into another's page.
 		envMock.browser = false;
-		expect(guidedStart(api)).not.toBe(guidedStart(api));
+		expect(guidedStart(api, PERSONAL)).not.toBe(guidedStart(api, PERSONAL));
+	});
+
+	it('is a different store per vault, and stable within one', () => {
+		const personal = guidedStart(api, PERSONAL);
+		const team = guidedStart(api, TEAM);
+
+		expect(team).not.toBe(personal);
+		expect(guidedStart(api, TEAM)).toBe(team);
+		// Switching back is a fresh store too. The old one was let go rather
+		// than parked, so nothing about the first visit can come back.
+		expect(guidedStart(api, PERSONAL)).not.toBe(personal);
+	});
+
+	it('leaves an open step behind with the vault it belonged to', async () => {
+		const clock = fakeClock();
+		serve({}, clock);
+
+		const personal = guidedStart(api, PERSONAL);
+		await personal.load();
+		await personal.startStep('save_memory');
+		expect(personal.activeStep?.id).toBe('save_memory');
+
+		// `/v1/onboarding` is scoped by the `X-Vault-ID` header, so the next
+		// read after a switch describes a different vault's onboarding row.
+		// Feeding that to a reducer still holding this step would complete it —
+		// a vault switch reported as progress the user never made, and, on a
+		// vault that is already finished, a celebration nobody earned.
+		const team = guidedStart(api, TEAM);
+
+		expect(team).not.toBe(personal);
+		expect(team.activeStep).toBeNull();
+		expect(team.state.snapshot).toBeNull();
+		expect(team.visible).toBe(false);
+		expect(team.celebrating).toBe(false);
 	});
 });

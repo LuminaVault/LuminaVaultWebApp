@@ -562,7 +562,7 @@ export class ChatViewModel {
 		// next poll forward — unlike the telemetry above it is not once-ever,
 		// because the step may be opened on any answer, and it is a no-op when
 		// no step is open.
-		void guidedStart(session.api).noteLocalAction();
+		void guidedStart(session.api, session.activeVaultId).noteLocalAction();
 		this.pendingAssistant = '';
 		this.pendingSources = [];
 		this.pendingFollowUps = [];

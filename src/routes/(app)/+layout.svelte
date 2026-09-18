@@ -18,6 +18,7 @@
 	import { flyUp } from '$lib/motion';
 	import { guidedStart } from '$lib/onboarding/guided-start.svelte';
 	import { GUIDED_START_TOTAL_STEPS, guidedStepIndex } from '$lib/onboarding/guided-start-steps';
+	import { isGuideTargetOnRoute } from '$lib/onboarding/guide-routes';
 
 	let { children } = $props();
 
@@ -29,10 +30,29 @@
 	 * would take itself off screen during the navigation it exists to cause.
 	 * The `(app)` layout is the closest thing that survives it.
 	 */
-	const guided = guidedStart(session.api);
+	// Derived, not captured: the store is per vault, because the onboarding
+	// endpoint is scoped by `X-Vault-ID`. Switching vaults hands back a new one
+	// with nothing open, which is the only honest reading of a switch — see
+	// `guidedStart()`.
+	const guided = $derived(guidedStart(session.api, session.activeVaultId));
 
 	/**
-	 * Loaded the first time a step actually opens. The overlay is ~2.5 KB of
+	 * The open step, but only on the page that teaches it.
+	 *
+	 * Surviving a navigation is what this mount is for; following the user
+	 * through every navigation is not. `GuidedStepLayer` stops hunting for its
+	 * target after five seconds and then sits there bubble-only, so an
+	 * unscoped layer would trail a user who stepped out to Settings until the
+	 * step timed out five minutes later. Leaving is not a skip — the step stays
+	 * open and keeps polling, and coming back puts the spotlight straight back.
+	 */
+	const stepHere = $derived.by(() => {
+		const step = guided.activeStep;
+		return step && isGuideTargetOnRoute(step.target, page.url.pathname) ? step : null;
+	});
+
+	/**
+	 * Loaded the first time a step is actually shown. The overlay is ~2.5 KB of
 	 * measuring and positioning that most sessions never see, and every
 	 * authenticated page pays for this node.
 	 */
@@ -41,7 +61,7 @@
 	let StepLayer = $state<StepLayerComponent | null>(null);
 
 	$effect(() => {
-		if (!guided.activeStep || StepLayer) return;
+		if (!stepHere || StepLayer) return;
 		void import('$lib/components/onboarding/GuidedStepLayer.svelte').then((module) => {
 			StepLayer = module.default;
 		});
@@ -221,14 +241,14 @@
 <!--
 	Outside `{#if ready}` and outside the `{#key session.activeVaultId}` subtree
 	on purpose: a step that is open when the route changes — which is exactly
-	what step 3 does — must not be torn down by the navigation.
+	what step 3 does — must not be torn down by the navigation. `stepHere` is
+	the other half of that: it survives navigation, it does not follow it.
 -->
-{#if guided.activeStep && StepLayer}
-	{@const step = guided.activeStep}
+{#if stepHere && StepLayer}
 	<StepLayer
-		target={step.target}
-		line={step.hermieLine}
-		stepLabel="Step {guidedStepIndex(step.id) + 1} of {GUIDED_START_TOTAL_STEPS}"
+		target={stepHere.target}
+		line={stepHere.hermieLine}
+		stepLabel="Step {guidedStepIndex(stepHere.id) + 1} of {GUIDED_START_TOTAL_STEPS}"
 		onskip={() => guided.skip()}
 	/>
 {/if}
