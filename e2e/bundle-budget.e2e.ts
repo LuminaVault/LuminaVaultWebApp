@@ -32,11 +32,26 @@ const GENERATED_NODES = join(ROOT, '.svelte-kit/generated/client/nodes');
  */
 const LANDING_BUDGET_KB = 5.0;
 /**
- * `/(app)/home` — the first authenticated page. Re-measured 2026-09-17
- * against the looked-up node (`nodeIdFor`/`routeNode`, fixed this branch):
- * 5.587 KB gz.
+ * `/(app)/home` — the first authenticated page.
+ *
+ * Raised from 7.0 to 8.0 on 2026-09-18, for the guided-start wiring. Both
+ * halves of that sentence are worth keeping:
+ *
+ *  - The recorded measurement here (5.587 KB, 2026-09-17) was already stale:
+ *    the node measured **6.905 KB** on the commit before this slice, so the
+ *    7.0 ceiling had 0.1 KB of headroom, not the 1.4 KB it looks like. A
+ *    number written in a comment does not re-measure itself; this one drifted
+ *    by 1.3 KB without failing anything.
+ *  - The card itself (`GuidedStartCard`) is a dynamic import and is *not* in
+ *    this node — only the wiring is: the store handle, the shared
+ *    card/news-strip predicate, the lazy-import slot, the celebration timer
+ *    and the four callbacks. That is **7.539 KB**, measured after the change.
+ *
+ * Lazy-loading `NewsTickerStrip` as well takes it to 7.019 KB, which is still
+ * over 7.0 — the ceiling had to move either way, so the strip stayed static
+ * rather than buying a second chunk request for every returning user.
  */
-const HOME_BUDGET_KB = 7.0;
+const HOME_BUDGET_KB = 8.0;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 0.99 MB gz. */
 const TOTAL_BUDGET_MB = 1.25;
 

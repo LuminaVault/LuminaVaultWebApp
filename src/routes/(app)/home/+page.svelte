@@ -14,6 +14,8 @@
 	 * added to it pushes the composer up the screen.
 	 */
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { startRevalidation } from '$lib/api/revalidate';
 	import { isPlaceholderPath, type SavedCapture } from '$lib/capture/capture';
 	import HomeComposer from '$lib/components/capture/HomeComposer.svelte';
@@ -23,6 +25,8 @@
 	import { createHomeGlance } from '$lib/home/home-glance.svelte';
 	import { createNewsTicker } from '$lib/news/news-ticker.svelte';
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
+	import { guidedStart } from '$lib/onboarding/guided-start.svelte';
+	import type { GuidedStepId } from '$lib/onboarding/guided-start-steps';
 	import { session } from '$lib/stores/session.svelte';
 	import { createVaultFeed } from '$lib/vault/vault-feed.svelte';
 
@@ -39,17 +43,64 @@
 		api: session.api,
 		storage: typeof localStorage === 'undefined' ? undefined : localStorage
 	});
+	// App-wide, because the spotlight it drives is mounted on the `(app)`
+	// layout and has to outlive this page — step 3 navigates to /chat.
+	const guided = guidedStart(session.api);
+
+	/**
+	 * The contract's one shared predicate. The Get-started card owns the top of
+	 * Home until it is finished, and while it is there the promotional strips
+	 * stay away, so a first-time user has exactly one thing to do.
+	 *
+	 * `celebrating` is in it because `visible` is `loaded && !allDone &&
+	 * !dismissed`: the moment the third latch flips the card would otherwise
+	 * vanish mid-congratulation and the completion line would never be seen.
+	 */
+	const cardVisible = $derived(guided.visible || guided.celebrating);
+
+	/**
+	 * Loaded only for the accounts that actually see it. `/home` is the first
+	 * authenticated page and sits under a hard size budget
+	 * (`e2e/bundle-budget.e2e.ts`); a static import would spend most of the
+	 * remaining headroom on a card that a returning user never renders.
+	 */
+	type GuidedStartCardComponent =
+		typeof import('$lib/components/home/GuidedStartCard.svelte').default;
+	let GuidedStartCard = $state<GuidedStartCardComponent | null>(null);
+
+	$effect(() => {
+		if (!cardVisible || GuidedStartCard) return;
+		void import('$lib/components/home/GuidedStartCard.svelte').then((module) => {
+			GuidedStartCard = module.default;
+		});
+	});
+
+	/** How long the completion line stays up before the card retires itself. */
+	const CELEBRATION_MS = 4_000;
+
+	$effect(() => {
+		if (!guided.celebrating) return;
+		const timer = setTimeout(() => guided.markCelebrated(), CELEBRATION_MS);
+		return () => clearTimeout(timer);
+	});
 
 	onMount(() => {
 		void feed.load();
 		void glance.load();
 		void ticker.load();
+		// One cheap GET. Until it lands the card renders nothing at all, rather
+		// than guessing and flashing.
+		void guided.load();
 		const stopTicker = ticker.start();
 		// A delete sits in an undo window before it is sent. Leaving the page
 		// would otherwise kill the timer and quietly resurrect the row.
 		return () => {
 			stopTicker();
 			void feed.flushRemovals();
+			// Step 3 leaves Home on purpose. Dropping the poll on the way out
+			// would strand the step it just opened, so only a Home with nothing
+			// running stops the store.
+			if (!guided.activeStep) guided.stop();
 		};
 	});
 
@@ -57,11 +108,37 @@
 	$effect(
 		() =>
 			startRevalidation(async () => {
-				await Promise.all([feed.load({ silent: true }), glance.load({ silent: true })]);
+				await Promise.all([
+					feed.load({ silent: true }),
+					glance.load({ silent: true }),
+					// A plain re-read, never a nudge: this fires on a timer and on
+					// every window focus, and a nudge spends a tier of the step's
+					// backoff schedule each time it is called.
+					guided.refresh()
+				]);
 			}).stop
 	);
 
+	/**
+	 * Opens a step, and goes where the step is taught. Step 3's target is the
+	 * chat composer, which is not on this page — the store keeps the step open
+	 * across the navigation and the layout keeps the spotlight on screen.
+	 */
+	async function startGuidedStep(stepId: GuidedStepId): Promise<void> {
+		await guided.startStep(stepId, 'auto');
+		if (guided.activeStep?.target === 'chat') await goto(resolve('/chat'));
+	}
+
 	function onSaved(saved: SavedCapture) {
+		// One save, one nudge. A nudge only asks the server sooner whether it
+		// has latched anything — it never completes a step, and the server is
+		// still the only thing that can. It is deliberately not repeated in the
+		// refetch below: `noteLocalAction()` re-arms the poll one tier further
+		// down the backoff schedule every time it is called, so a second one a
+		// second and a half later would turn "1s, 2s, 4s" into "4s, 8s, 10s"
+		// and make the step feel broken.
+		void guided.noteLocalAction();
+
 		// The path is already real — notes and files compute it locally, and a
 		// link gets it back on the 202 — so this row is reconciled against the
 		// server's by identity rather than replaced by guesswork.
@@ -80,8 +157,13 @@
 		// the placeholder into the real thing without waiting for the poll.
 		setTimeout(async () => {
 			// The glance rides along so "Today" ticks up on the same beat the
-			// real row replaces the placeholder.
-			await Promise.all([feed.load({ silent: true }), glance.load({ silent: true })]);
+			// real row replaces the placeholder, and the guided card with it —
+			// as a re-read, for the reason above.
+			await Promise.all([
+				feed.load({ silent: true }),
+				glance.load({ silent: true }),
+				guided.refresh()
+			]);
 			// A placeholder cannot be reconciled by path — only the server knows
 			// where an ingested file landed — so it is dropped once the refetch
 			// that should contain it has happened.
@@ -93,9 +175,26 @@
 <div class="mx-auto flex w-full max-w-2xl flex-col gap-5">
 	<HomeComposer {onSaved} />
 
-	<HomeGlanceStrip {glance} />
+	{#if cardVisible && GuidedStartCard}
+		<GuidedStartCard
+			progress={guided.progress}
+			activeStepId={guided.activeStep?.id ?? null}
+			blockedMessage={guided.blockedMessage}
+			celebrating={guided.celebrating}
+			saveFailed={guided.saveFailed}
+			onstart={(stepId) => void startGuidedStep(stepId)}
+			ondismiss={() => void guided.dismiss()}
+			onshown={() => guided.noteCardShown()}
+		/>
+	{/if}
 
-	<NewsTickerStrip {ticker} />
+	<HomeGlanceStrip {glance} onsynced={() => void guided.noteLocalAction()} />
+
+	<!-- The same predicate as the card, inverted: while there is a first thing
+	     to do, there is nothing else competing with it. -->
+	{#if !cardVisible}
+		<NewsTickerStrip {ticker} />
+	{/if}
 
 	<section class="flex flex-col gap-3">
 		<h2 class="lv-kicker">Recently saved</h2>

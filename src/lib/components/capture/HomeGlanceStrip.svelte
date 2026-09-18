@@ -15,7 +15,26 @@
 	import type { HomeGlance } from '$lib/home/home-glance.svelte';
 	import { ArrowRight } from '@lucide/svelte';
 
-	let { glance }: { glance: HomeGlance } = $props();
+	let {
+		glance,
+		onsynced
+	}: {
+		glance: HomeGlance;
+		/**
+		 * A compile that came back without an error. Guided step 2 uses it to
+		 * ask the server sooner whether it latched `firstKBCompileCompleted`;
+		 * it is a hint about timing, never a claim that the step is done.
+		 */
+		onsynced?: () => void;
+	} = $props();
+
+	async function syncAndLearn(): Promise<void> {
+		await glance.syncAndLearn();
+		// `syncAndLearn` swallows its own failure and reports it on the button,
+		// so the flag is the only way to tell a compile that ran from one that
+		// did not.
+		if (!glance.syncFailed) onsynced?.();
+	}
 
 	const summary = $derived(cardValue(glance.summary));
 	const revisit = $derived(cardValue(glance.revisit));
@@ -36,7 +55,7 @@
 		{#if glance.recommendation?.kind === 'sync'}
 			{@const count = glance.recommendation.count}
 			<div class="flex items-center justify-between gap-3">
-				<p class="text-muted-foreground text-xs">
+				<p class="text-xs text-muted-foreground">
 					{count}
 					{plural(count, 'capture', 'captures')} not learned yet
 				</p>
@@ -49,7 +68,7 @@
 					variant="outline"
 					size="sm"
 					disabled={glance.syncing}
-					onclick={() => glance.syncAndLearn()}
+					onclick={() => void syncAndLearn()}
 					data-guide="sync"
 				>
 					{glance.syncFailed ? "Couldn't sync — retry" : 'Sync & Learn'}
@@ -58,13 +77,13 @@
 		{:else if glance.recommendation?.kind === 'review'}
 			{@const count = glance.recommendation.count}
 			<div class="flex items-center justify-between gap-3">
-				<p class="text-muted-foreground text-xs">
+				<p class="text-xs text-muted-foreground">
 					{count}
 					{plural(count, 'memory', 'memories')} to revisit today
 				</p>
 				<a
 					href={resolve('/today')}
-					class="text-muted-foreground hover:text-foreground text-xs transition-colors"
+					class="text-xs text-muted-foreground transition-colors hover:text-foreground"
 				>
 					Daily review
 				</a>
@@ -76,7 +95,7 @@
 			     demotion is discoverable without opening the nav. -->
 			<a
 				href={resolve('/dashboard')}
-				class="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs transition-colors"
+				class="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
 			>
 				See dashboard
 				<ArrowRight class="size-3" aria-hidden="true" />
