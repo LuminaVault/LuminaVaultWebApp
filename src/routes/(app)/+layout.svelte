@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import AppCommandHeader from '$lib/components/shell/AppCommandHeader.svelte';
 	import MobileDock from '$lib/components/shell/MobileDock.svelte';
+	import StatusBar from '$lib/components/shell/StatusBar.svelte';
 	import CaptureSheet from '$lib/components/capture/CaptureSheet.svelte';
 	import { Plus } from '@lucide/svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -237,6 +238,8 @@
 {/if}
 
 <CaptureSheet bind:open={captureOpen} />
+
+<StatusBar />
 
 <!--
 	Outside `{#if ready}` and outside the `{#key session.activeVaultId}` subtree
