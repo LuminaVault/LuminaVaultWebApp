@@ -1389,3 +1389,24 @@ export const onboardingFresh = {
 	brainConfiguredCompleted: false,
 	guidedStartDismissedAt: null as string | null
 };
+
+/**
+ * `GET /v1/news/ticker` — a tenant that *has* installed the news-ticker
+ * plugin. The table's default is a 404, which renders nothing at all; a spec
+ * asserting that the Get-started card stands the strip down needs a strip that
+ * would otherwise be there.
+ */
+export const newsTicker = {
+	items: [
+		{
+			id: 'news-1',
+			title: 'Second day of talks ends without a communiqué',
+			url: 'https://example.com/talks',
+			source: 'Reuters',
+			sourceUrl: 'https://example.com',
+			publishedAt: '2026-01-15T08:00:00Z'
+		}
+	],
+	stale: false,
+	generatedAt: '2026-01-15T09:00:00Z'
+};
