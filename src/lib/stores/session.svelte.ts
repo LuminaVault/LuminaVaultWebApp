@@ -2,6 +2,7 @@ import { browser } from '$app/environment';
 import { createApiClient, type ApiClient } from '$lib/api/client';
 import { APIError, apiErrorMessage, isAPIError } from '$lib/api/errors';
 import { TokenRefreshCoordinator } from '$lib/api/refresh-coordinator';
+import { resetGuidedStart } from '$lib/onboarding/guided-start.svelte';
 import { getEffectiveApiBaseUrl } from '$lib/settings/api-base-url';
 import { setTelemetryUser, telemetry } from '$lib/telemetry/posthog';
 import {
@@ -467,6 +468,12 @@ class SessionStore {
 		this.clearMfaChallenge();
 		setTelemetryUser(null);
 		telemetry.reset();
+		// The guided-start store is module-level so an open step survives
+		// navigation. That means it also survives a sign-out unless told not
+		// to: without this, the next user on this tab inherits the previous
+		// one's dismissal, open step and celebration, and their
+		// `card_shown` is swallowed by the old session's once-per-session memo.
+		resetGuidedStart();
 
 		if (browser) {
 			persistRefreshToken(null);

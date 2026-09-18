@@ -16,8 +16,56 @@
 	import { session } from '$lib/stores/session.svelte';
 	import { teamsStore } from '$lib/teams/teams.svelte';
 	import { flyUp } from '$lib/motion';
+	import { guidedStart } from '$lib/onboarding/guided-start.svelte';
+	import { GUIDED_START_TOTAL_STEPS, guidedStepIndex } from '$lib/onboarding/guided-start-steps';
+	import { isGuideTargetOnRoute } from '$lib/onboarding/guide-routes';
 
 	let { children } = $props();
+
+	/**
+	 * The guided-start spotlight is mounted here, once, rather than on Home.
+	 *
+	 * Step 3 ("Ask about it") sends the user to `/chat`, which unmounts Home
+	 * along with anything Home was rendering. A layer that lived down there
+	 * would take itself off screen during the navigation it exists to cause.
+	 * The `(app)` layout is the closest thing that survives it.
+	 */
+	// Derived, not captured: the store is per vault, because the onboarding
+	// endpoint is scoped by `X-Vault-ID`. Switching vaults hands back a new one
+	// with nothing open, which is the only honest reading of a switch — see
+	// `guidedStart()`.
+	const guided = $derived(guidedStart(session.api, session.activeVaultId));
+
+	/**
+	 * The open step, but only on the page that teaches it.
+	 *
+	 * Surviving a navigation is what this mount is for; following the user
+	 * through every navigation is not. `GuidedStepLayer` stops hunting for its
+	 * target after five seconds and then sits there bubble-only, so an
+	 * unscoped layer would trail a user who stepped out to Settings until the
+	 * step timed out five minutes later. Leaving is not a skip — the step stays
+	 * open and keeps polling, and coming back puts the spotlight straight back.
+	 */
+	const stepHere = $derived.by(() => {
+		const step = guided.activeStep;
+		return step && isGuideTargetOnRoute(step.target, page.url.pathname) ? step : null;
+	});
+
+	/**
+	 * Loaded the first time a step is actually shown. The overlay is ~2.5 KB of
+	 * measuring and positioning that most sessions never see, and every
+	 * authenticated page pays for this node.
+	 */
+	type StepLayerComponent =
+		typeof import('$lib/components/onboarding/GuidedStepLayer.svelte').default;
+	let StepLayer = $state<StepLayerComponent | null>(null);
+
+	$effect(() => {
+		if (!stepHere || StepLayer) return;
+		void import('$lib/components/onboarding/GuidedStepLayer.svelte').then((module) => {
+			StepLayer = module.default;
+		});
+	});
 
 	// Capture is reachable from every screen, the way the iOS button is —
 	// the whole point is not having to navigate somewhere first.
@@ -72,9 +120,9 @@
 {#if ready}
 	<div class="lv-aurora-bg flex min-h-dvh">
 		<aside
-			class="border-border hidden w-64 shrink-0 flex-col border-r bg-black/20 backdrop-blur-md md:flex"
+			class="hidden w-64 shrink-0 flex-col border-r border-border bg-black/20 backdrop-blur-md md:flex"
 		>
-			<div class="border-border flex items-center gap-3 border-b px-4 py-5">
+			<div class="flex items-center gap-3 border-b border-border px-4 py-5">
 				<img
 					src="/brand/winged-scroll-vault.webp"
 					alt=""
@@ -85,8 +133,8 @@
 					decoding="async"
 				/>
 				<div>
-					<p class="text-sm font-semibold tracking-wide text-primary lv-display">LuminaVault</p>
-					<p class="text-muted-foreground truncate text-xs">{session.email ?? 'Signed in'}</p>
+					<p class="lv-display text-sm font-semibold tracking-wide text-primary">LuminaVault</p>
+					<p class="truncate text-xs text-muted-foreground">{session.email ?? 'Signed in'}</p>
 				</div>
 			</div>
 
@@ -97,7 +145,7 @@
 					</label>
 					<select
 						id="active-vault"
-						class="border-border bg-background mb-4 w-full rounded-lg border px-3 py-2 text-sm"
+						class="mb-4 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm"
 						value={teamsStore.activeVault?.id}
 						onchange={async (event) => {
 							teamsStore.selectVault(event.currentTarget.value);
@@ -120,8 +168,8 @@
 								<a
 									href={resolveRoute(item.href)}
 									aria-current={active ? 'page' : undefined}
-									class="hover:bg-muted/60 flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors {active
-										? 'bg-muted text-primary font-medium'
+									class="flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-muted/60 {active
+										? 'bg-muted font-medium text-primary'
 										: 'text-muted-foreground hover:text-foreground'}"
 								>
 									<item.icon class="size-4 shrink-0" aria-hidden="true" />
@@ -136,7 +184,7 @@
 
 		<div class="flex min-w-0 flex-1 flex-col">
 			<header
-				class="border-border lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
+				class="lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 border-border px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
 			>
 				<AppCommandHeader eyebrow={chrome.eyebrow} title={chrome.title} />
 				<div class="flex items-center gap-1">
@@ -175,7 +223,7 @@
 			type="button"
 			onclick={() => (captureOpen = true)}
 			aria-label="Quick capture"
-			class="bg-primary text-primary-foreground fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full shadow-lg transition-transform active:scale-95 md:hidden"
+			class="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95 md:hidden"
 		>
 			<Plus class="size-6" />
 		</button>
@@ -184,8 +232,23 @@
 	</div>
 {:else}
 	<div class="lv-aurora-bg flex min-h-dvh items-center justify-center">
-		<p class="text-muted-foreground text-sm">Loading…</p>
+		<p class="text-sm text-muted-foreground">Loading…</p>
 	</div>
 {/if}
 
 <CaptureSheet bind:open={captureOpen} />
+
+<!--
+	Outside `{#if ready}` and outside the `{#key session.activeVaultId}` subtree
+	on purpose: a step that is open when the route changes — which is exactly
+	what step 3 does — must not be torn down by the navigation. `stepHere` is
+	the other half of that: it survives navigation, it does not follow it.
+-->
+{#if stepHere && StepLayer}
+	<StepLayer
+		target={stepHere.target}
+		line={stepHere.hermieLine}
+		stepLabel="Step {guidedStepIndex(stepHere.id) + 1} of {GUIDED_START_TOTAL_STEPS}"
+		onskip={() => guided.skip()}
+	/>
+{/if}

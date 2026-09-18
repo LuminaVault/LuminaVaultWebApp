@@ -22,8 +22,11 @@
 	}
 </script>
 
+<!-- `data-guide` anchors the guided-start spotlight for step `ask`
+     (docs/guided-start.md). -->
 <div
 	class="lv-composer-strip sticky bottom-0 z-30 -mx-4 px-4 py-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:px-0 md:pb-4"
+	data-guide="chat"
 >
 	<div class="mx-auto flex max-w-3xl flex-col gap-2">
 		<div class="flex flex-wrap items-center gap-3 text-xs">

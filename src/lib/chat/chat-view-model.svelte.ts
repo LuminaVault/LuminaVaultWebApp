@@ -16,6 +16,7 @@ import type {
 	RouterUsageDTO
 } from '$lib/chat/types';
 import { isStreamingPhase } from '$lib/chat/types';
+import { guidedStart } from '$lib/onboarding/guided-start.svelte';
 import { session } from '$lib/stores/session.svelte';
 import { telemetry } from '$lib/telemetry/posthog';
 import {
@@ -556,6 +557,12 @@ export class ChatViewModel {
 			sources: this.pendingSources.length,
 			execution: this.executionLabel ?? undefined
 		});
+		// Guided step 3 is taught at this composer, and the server latches
+		// `firstQueryCompleted` when it finishes a reply. This only brings the
+		// next poll forward — unlike the telemetry above it is not once-ever,
+		// because the step may be opened on any answer, and it is a no-op when
+		// no step is open.
+		void guidedStart(session.api, session.activeVaultId).noteLocalAction();
 		this.pendingAssistant = '';
 		this.pendingSources = [];
 		this.pendingFollowUps = [];

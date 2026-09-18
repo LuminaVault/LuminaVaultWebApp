@@ -1342,3 +1342,88 @@ export const improvementResources = {
 		}
 	]
 };
+
+/**
+ * `GET /v1/onboarding` — an account that has already been through everything.
+ *
+ * All-true is the deliberate default. `visible := loaded && !allDone &&
+ * !dismissed` (docs/guided-start.md), so an all-true snapshot keeps the
+ * Get-started card off `/home` for every spec that is not about it — which
+ * matters more than it sounds, because while that card is visible the
+ * breaking-news strip is suppressed and the composer moves down the page.
+ * A spec that wants the card assigns `api.onboarding = { ...onboardingFresh }`.
+ */
+export const onboardingState = {
+	signupCompleted: true,
+	signupCompletedAt: '2026-01-02T09:00:00Z',
+	emailVerifiedCompleted: true,
+	emailVerifiedCompletedAt: '2026-01-02T09:05:00Z',
+	soulConfiguredCompleted: true,
+	soulConfiguredCompletedAt: '2026-01-02T09:10:00Z',
+	firstCaptureCompleted: true,
+	firstCaptureCompletedAt: '2026-01-02T09:20:00Z',
+	firstKBCompileCompleted: true,
+	firstKBCompileCompletedAt: '2026-01-02T09:25:00Z',
+	firstQueryCompleted: true,
+	firstQueryCompletedAt: '2026-01-02T09:30:00Z',
+	brainConfiguredCompleted: true,
+	brainConfiguredCompletedAt: '2026-01-02T09:15:00Z',
+	/** The one two-way field; `null` means the guided card is not dismissed. */
+	guidedStartDismissedAt: null as string | null
+};
+
+/**
+ * A brand-new account: signed up and verified, but none of the three guided
+ * latches set and nothing dismissed. This is the state the Get-started card
+ * exists for.
+ */
+export const onboardingFresh = {
+	signupCompleted: true,
+	signupCompletedAt: '2026-01-02T09:00:00Z',
+	emailVerifiedCompleted: true,
+	emailVerifiedCompletedAt: '2026-01-02T09:05:00Z',
+	soulConfiguredCompleted: false,
+	firstCaptureCompleted: false,
+	firstKBCompileCompleted: false,
+	firstQueryCompleted: false,
+	brainConfiguredCompleted: false,
+	guidedStartDismissedAt: null as string | null
+};
+
+/**
+ * `GET /v1/news/ticker` — a tenant that *has* installed the news-ticker
+ * plugin. The table's default is a 404, which renders nothing at all; a spec
+ * asserting that the Get-started card stands the strip down needs a strip that
+ * would otherwise be there.
+ */
+export const newsTicker = {
+	items: [
+		{
+			id: 'news-1',
+			title: 'Second day of talks ends without a communiqué',
+			url: 'https://example.com/talks',
+			source: 'Reuters',
+			sourceUrl: 'https://example.com',
+			publishedAt: '2026-01-15T08:00:00Z'
+		}
+	],
+	stale: false,
+	generatedAt: '2026-01-15T09:00:00Z'
+};
+
+/**
+ * A second vault, for the specs that care that `/v1/onboarding` is scoped by
+ * `X-Vault-ID`. Not in `vaults` above: one vault is the shape every other spec
+ * expects, and a picker that suddenly had two would change unrelated pages.
+ */
+export const TEAM_VAULT_ID = '22222222-2222-4222-8222-222222222223';
+
+export const teamVault = {
+	id: TEAM_VAULT_ID,
+	teamID: '33333333-3333-4333-8333-333333333333',
+	name: 'Acme',
+	isPersonal: false,
+	role: 'admin',
+	canUseAI: true,
+	archivedAt: null
+};

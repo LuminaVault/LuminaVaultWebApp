@@ -117,7 +117,9 @@
 	}
 </script>
 
-<section class="lv-glass-card rounded-2xl p-3 sm:p-4" aria-label="Capture">
+<!-- `data-guide` is the guided-start spotlight's anchor (docs/guided-start.md,
+     step `save_memory`). The name is shared with iOS. -->
+<section class="lv-glass-card rounded-2xl p-3 sm:p-4" aria-label="Capture" data-guide="composer">
 	<label class="sr-only" for="home-composer">What do you want to remember?</label>
 	<textarea
 		id="home-composer"
