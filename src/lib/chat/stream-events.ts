@@ -1,4 +1,5 @@
 import { decodeHvJson } from '$lib/api/json-keys';
+import type { components } from '$lib/types/generated/api';
 import type {
 	ProviderFallbackNoticeDTO,
 	ParallelStreamEventDTO,
@@ -20,7 +21,13 @@ export type ParsedStreamEvent =
 	| { kind: 'done' }
 	| { kind: 'error'; message: string }
 	| { kind: 'linkSaved' }
+	/** This turn escalated to a Hermes agent run. `done` follows immediately
+	 *  and does NOT mean the turn finished — the answer and the tool trail
+	 *  arrive on the run's own event feed. */
+	| { kind: 'hermesRun'; ref: ChatHermesRunRef }
 	| { kind: 'unknown' };
+
+export type ChatHermesRunRef = components['schemas']['ChatHermesRunRefDTO'];
 
 export function parseStreamEvent(data: Uint8Array): ParsedStreamEvent {
 	const event = decodeHvJson<QueryStreamEvent>(new TextDecoder().decode(data));
@@ -48,6 +55,8 @@ export function parseStreamEvent(data: Uint8Array): ParsedStreamEvent {
 			return { kind: 'error', message: String(event.payload ?? 'Stream failed.') };
 		case 'link_saved':
 			return { kind: 'linkSaved' };
+		case 'hermes_run':
+			return { kind: 'hermesRun', ref: event.payload as ChatHermesRunRef };
 		default:
 			return { kind: 'unknown' };
 	}

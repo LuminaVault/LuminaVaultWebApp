@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { Button } from '$lib/components/ui/button';
 	import VoiceInputButton from './VoiceInputButton.svelte';
+	import { readAttachments, linkAttachment } from '$lib/chat/attachments';
+	import { Paperclip, X } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
 	import { springPresets } from '$lib/motion';
 	import { Spring } from 'svelte/motion';
@@ -13,6 +16,49 @@
 	$effect(() => {
 		sendSpring.set(vm.canSend ? 1 : 0.94);
 	});
+
+	let dragging = $state(false);
+	let fileInput = $state<HTMLInputElement | null>(null);
+
+	async function addFiles(files: readonly File[]) {
+		if (files.length === 0) return;
+		const { attachments, rejected } = await readAttachments(files);
+		vm.stagedAttachments = [...vm.stagedAttachments, ...attachments];
+		// Say what was skipped rather than dropping it silently — the user
+		// watched the file land on the composer and will assume it attached.
+		for (const item of rejected) {
+			toast.error(`${item.name} was not attached`, { description: item.reason });
+		}
+	}
+
+	function handleDrop(event: DragEvent) {
+		event.preventDefault();
+		dragging = false;
+		const transfer = event.dataTransfer;
+		if (!transfer) return;
+		const files = Array.from(transfer.files ?? []);
+		if (files.length > 0) {
+			void addFiles(files);
+			return;
+		}
+		// A dragged link has no file behind it, only a URL.
+		const url = transfer.getData('text/uri-list') || transfer.getData('text/plain');
+		if (url && /^https?:\/\//i.test(url.trim())) {
+			vm.stagedAttachments = [...vm.stagedAttachments, linkAttachment(url.trim())];
+		}
+	}
+
+	function handlePaste(event: ClipboardEvent) {
+		const files = Array.from(event.clipboardData?.files ?? []);
+		// Only intercept when there are files. Pasting text must stay text.
+		if (files.length === 0) return;
+		event.preventDefault();
+		void addFiles(files);
+	}
+
+	function removeAttachment(index: number) {
+		vm.stagedAttachments = vm.stagedAttachments.filter((_, i) => i !== index);
+	}
 
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.key === 'Enter' && !event.shiftKey) {
@@ -28,7 +74,44 @@
 	class="lv-composer-strip sticky bottom-0 z-30 -mx-4 px-4 py-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:px-0 md:pb-4"
 	data-guide="chat"
 >
-	<div class="mx-auto flex max-w-3xl flex-col gap-2">
+	<!-- svelte-ignore a11y_no_static_element_interactions -->
+	<div
+		class="mx-auto flex max-w-3xl flex-col gap-2"
+		ondragover={(event) => {
+			event.preventDefault();
+			dragging = true;
+		}}
+		ondragleave={() => (dragging = false)}
+		ondrop={handleDrop}
+	>
+		{#if dragging}
+			<p
+				class="border-primary/50 text-muted-foreground rounded-xl border border-dashed px-3 py-2 text-center text-xs"
+			>
+				Drop a text file or a link to attach it
+			</p>
+		{/if}
+
+		{#if vm.stagedAttachments.length > 0}
+			<ul class="flex flex-wrap gap-2">
+				{#each vm.stagedAttachments as attachment, index (`${attachment.name}-${index}`)}
+					<li
+						class="border-border/60 bg-muted/40 flex items-center gap-1.5 rounded-full border py-1 pl-2.5 pr-1.5 text-xs"
+					>
+						<span class="max-w-40 truncate">{attachment.name}</span>
+						<button
+							type="button"
+							class="text-muted-foreground hover:text-foreground"
+							aria-label={`Remove ${attachment.name}`}
+							onclick={() => removeAttachment(index)}
+						>
+							<X class="size-3" aria-hidden="true" />
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+
 		<div class="flex flex-wrap items-center gap-3 text-xs">
 			<label class="flex items-center gap-2 font-medium">
 				<input
@@ -61,10 +144,31 @@
 			placeholder="Ask Lumina anything…"
 			bind:value={vm.composer}
 			disabled={vm.isStreaming}
-			onkeydown={handleKeydown}></textarea>
+			onkeydown={handleKeydown}
+			onpaste={handlePaste}></textarea>
 		<div class="flex items-center justify-between gap-2">
 			<p class="text-muted-foreground text-xs">Enter to send · Shift+Enter for newline</p>
-			<div class="flex gap-2">
+			<div class="flex items-center gap-2">
+				<input
+					bind:this={fileInput}
+					type="file"
+					multiple
+					class="hidden"
+					onchange={(event) => {
+						const input = event.currentTarget;
+						void addFiles(Array.from(input.files ?? []));
+						input.value = '';
+					}}
+				/>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label="Attach a file"
+					disabled={vm.isStreaming}
+					onclick={() => fileInput?.click()}
+				>
+					<Paperclip class="size-4" />
+				</Button>
 				{#if vm.isStreaming}
 					<Button variant="outline" size="sm" class="gap-1" onclick={() => vm.cancelStream()}>
 						<Square class="size-3.5" />

@@ -35,8 +35,12 @@ export interface LiveParallelOutput {
 	status: ParallelExecutionStatusDTO;
 }
 
-export type ChatPhase = 'idle' | 'starting' | 'streaming' | { failed: string };
+/** `delegated` means the turn escalated to a Hermes agent run: the chat
+ *  stream is closed and the answer is arriving on the run's own feed. It is
+ *  still a busy state, so the composer stays disabled and the stop control
+ *  stays live. */
+export type ChatPhase = 'idle' | 'starting' | 'streaming' | 'delegated' | { failed: string };
 
 export function isStreamingPhase(phase: ChatPhase): boolean {
-	return phase === 'starting' || phase === 'streaming';
+	return phase === 'starting' || phase === 'streaming' || phase === 'delegated';
 }
