@@ -6,6 +6,11 @@
 	--lv-primary: #00d4ff;
 	--lv-secondary: #0096ff;
 	--lv-accent: #f59e0b;
+	/* Channel triplets for the motif utilities, which need `rgb(... / a)`.
+	   Must track the three hexes above; the theme spec measures that they do. */
+	--lv-primary-rgb: 0 212 255;
+	--lv-accent-rgb: 245 158 11;
+	--lv-background-rgb: 7 13 30;
 	--lv-glow-primary: #00d4ff;
 	--lv-glow-secondary: #f59e0b;
 	--lv-surface: rgb(255 255 255 / 0.04);
@@ -92,6 +97,9 @@
 	--lv-primary: #006f86;
 	--lv-secondary: #075fa8;
 	--lv-accent: #8a5200;
+	--lv-primary-rgb: 0 111 134;
+	--lv-accent-rgb: 138 82 0;
+	--lv-background-rgb: 245 247 251;
 	--lv-glow-primary: #0087a3;
 	--lv-glow-secondary: #a86600;
 	--lv-surface: rgb(10 16 32 / 0.04);
@@ -139,6 +147,181 @@
 	--warning-foreground: #ffffff;
 }
 
+/* ---------------------------------------------------------------------------
+   Theme variants — the accent identity, orthogonal to light and dark.
+
+   Mode and variant are two axes. `mode-watcher` owns the first (`.dark` on the
+   root element); `src/lib/theme/theme-variant.svelte.ts` owns the second
+   (`data-lv-theme`). Each variant therefore needs a pair of blocks, because a
+   palette tuned for a near-black surface is unreadable on a near-white one.
+
+   On specificity: `:root.dark[data-lv-theme=x]` and
+   `:root:not(.dark)[data-lv-theme=x]` are both (0,3,0), so each outranks the
+   base `:root` (0,1,0) and the light override `:root:not(.dark)` (0,2,0) while
+   staying mutually exclusive. Writing these as a bare attribute selector would
+   tie with `:root` and lose to the light block — the variant would then apply
+   in dark mode only, which is the bug this arrangement avoids.
+
+   Each block restates only what differs. Everything else — the neutral
+   surfaces, the code plate, the motion timings, `--lv-star: transparent` in
+   light — cascades per property from the blocks above.
+
+   The default (`cyan-gold`) has no block: it is what `:root` already says.
+--------------------------------------------------------------------------- */
+
+/* Ember — warm and low, a banked fire rather than a screen. */
+:root.dark[data-lv-theme='ember'] {
+	--lv-primary: #ff6b3d;
+	--lv-secondary: #e0472a;
+	--lv-accent: #ffc857;
+	--lv-primary-rgb: 255 107 61;
+	--lv-accent-rgb: 255 200 87;
+	--lv-background-rgb: 24 12 18;
+	--lv-glow-primary: #ff6b3d;
+	--lv-glow-secondary: #ffc857;
+	--lv-surface-stroke: rgb(255 107 61 / 0.24);
+	--lv-background-base: #180c12;
+	--lv-aurora-top: rgb(255 200 87 / 0.16);
+	--lv-aurora-bottom: rgb(255 107 61 / 0.14);
+	--lv-aurora-center: rgb(224 71 42 / 0.08);
+	--lv-node-dot: rgb(255 107 61 / 0.14);
+	--lv-seam-hot: rgb(255 200 87 / 0.35);
+	--lv-graph-highlight: #ffc857;
+	--lv-graph-contradicts: #fb7185;
+	--lv-graph-causal: #ffc857;
+	--lv-graph-supports: #4ade80;
+	--lv-graph-neutral: #ff9c6e;
+	--lv-graph-star: #ffd9a8;
+	--primary-foreground: #1a0600;
+	--accent-foreground: #1a1200;
+}
+
+:root:not(.dark)[data-lv-theme='ember'] {
+	--lv-primary: #b23c14;
+	--lv-secondary: #8f2f10;
+	--lv-accent: #8a5a00;
+	--lv-primary-rgb: 178 60 20;
+	--lv-accent-rgb: 138 90 0;
+	--lv-background-rgb: 253 246 243;
+	--lv-glow-primary: #c74a1d;
+	--lv-glow-secondary: #a86e00;
+	--lv-surface-stroke: rgb(178 60 20 / 0.28);
+	--lv-background-base: #fdf6f3;
+	--lv-aurora-top: rgb(138 90 0 / 0.1);
+	--lv-aurora-bottom: rgb(178 60 20 / 0.09);
+	--lv-aurora-center: rgb(143 47 16 / 0.05);
+	--lv-node-dot: rgb(178 60 20 / 0.16);
+	--lv-seam-hot: rgb(138 90 0 / 0.3);
+	--lv-graph-highlight: #b45309;
+	--lv-graph-contradicts: #be123c;
+	--lv-graph-causal: #b45309;
+	--lv-graph-supports: #047857;
+	--lv-graph-neutral: #b23c14;
+	--lv-graph-star: #a8968f;
+}
+
+/* Verdant — growing things. Emerald and lime on deep moss. */
+:root.dark[data-lv-theme='verdant'] {
+	--lv-primary: #34d399;
+	--lv-secondary: #0d9488;
+	--lv-accent: #a3e635;
+	--lv-primary-rgb: 52 211 153;
+	--lv-accent-rgb: 163 230 53;
+	--lv-background-rgb: 6 20 15;
+	--lv-glow-primary: #34d399;
+	--lv-glow-secondary: #a3e635;
+	--lv-surface-stroke: rgb(52 211 153 / 0.22);
+	--lv-background-base: #06140f;
+	--lv-aurora-top: rgb(163 230 53 / 0.15);
+	--lv-aurora-bottom: rgb(52 211 153 / 0.14);
+	--lv-aurora-center: rgb(13 148 136 / 0.08);
+	--lv-node-dot: rgb(52 211 153 / 0.14);
+	--lv-seam-hot: rgb(163 230 53 / 0.32);
+	--lv-graph-highlight: #a3e635;
+	--lv-graph-contradicts: #fb7185;
+	--lv-graph-causal: #a3e635;
+	--lv-graph-supports: #34d399;
+	--lv-graph-neutral: #5eead4;
+	--lv-graph-star: #bbf7d0;
+	--primary-foreground: #04140e;
+	--accent-foreground: #0e1400;
+}
+
+:root:not(.dark)[data-lv-theme='verdant'] {
+	--lv-primary: #05704f;
+	--lv-secondary: #0f766e;
+	--lv-accent: #4d6b0a;
+	--lv-primary-rgb: 5 112 79;
+	--lv-accent-rgb: 77 107 10;
+	--lv-background-rgb: 244 250 247;
+	--lv-glow-primary: #068a61;
+	--lv-glow-secondary: #5f840d;
+	--lv-surface-stroke: rgb(5 112 79 / 0.28);
+	--lv-background-base: #f4faf7;
+	--lv-aurora-top: rgb(77 107 10 / 0.1);
+	--lv-aurora-bottom: rgb(5 112 79 / 0.09);
+	--lv-aurora-center: rgb(15 118 110 / 0.05);
+	--lv-node-dot: rgb(5 112 79 / 0.16);
+	--lv-seam-hot: rgb(77 107 10 / 0.3);
+	--lv-graph-highlight: #4d6b0a;
+	--lv-graph-contradicts: #be123c;
+	--lv-graph-causal: #4d6b0a;
+	--lv-graph-supports: #05704f;
+	--lv-graph-neutral: #0f766e;
+	--lv-graph-star: #94a3b8;
+}
+
+/* Violet — quiet and late. Soft violet with a fuchsia edge. */
+:root.dark[data-lv-theme='violet'] {
+	--lv-primary: #a78bfa;
+	--lv-secondary: #7c5cf0;
+	--lv-accent: #f0abfc;
+	--lv-primary-rgb: 167 139 250;
+	--lv-accent-rgb: 240 171 252;
+	--lv-background-rgb: 15 10 30;
+	--lv-glow-primary: #a78bfa;
+	--lv-glow-secondary: #f0abfc;
+	--lv-surface-stroke: rgb(167 139 250 / 0.24);
+	--lv-background-base: #0f0a1e;
+	--lv-aurora-top: rgb(240 171 252 / 0.15);
+	--lv-aurora-bottom: rgb(167 139 250 / 0.14);
+	--lv-aurora-center: rgb(124 92 240 / 0.08);
+	--lv-node-dot: rgb(167 139 250 / 0.14);
+	--lv-seam-hot: rgb(240 171 252 / 0.32);
+	--lv-graph-highlight: #f0abfc;
+	--lv-graph-contradicts: #fb7185;
+	--lv-graph-supports: #5eead4;
+	--lv-graph-causal: #f0abfc;
+	--lv-graph-neutral: #c4b5fd;
+	--lv-graph-star: #ddd6fe;
+	--primary-foreground: #140a26;
+	--accent-foreground: #200a24;
+}
+
+:root:not(.dark)[data-lv-theme='violet'] {
+	--lv-primary: #5b21b6;
+	--lv-secondary: #4c1d95;
+	--lv-accent: #a21caf;
+	--lv-primary-rgb: 91 33 182;
+	--lv-accent-rgb: 162 28 175;
+	--lv-background-rgb: 248 246 253;
+	--lv-glow-primary: #6d28d9;
+	--lv-glow-secondary: #c026d3;
+	--lv-surface-stroke: rgb(91 33 182 / 0.26);
+	--lv-background-base: #f8f6fd;
+	--lv-aurora-top: rgb(162 28 175 / 0.09);
+	--lv-aurora-bottom: rgb(91 33 182 / 0.08);
+	--lv-aurora-center: rgb(76 29 149 / 0.05);
+	--lv-node-dot: rgb(91 33 182 / 0.16);
+	--lv-seam-hot: rgb(162 28 175 / 0.28);
+	--lv-graph-highlight: #a21caf;
+	--lv-graph-contradicts: #be123c;
+	--lv-graph-causal: #a21caf;
+	--lv-graph-supports: #047857;
+	--lv-graph-neutral: #5b21b6;
+	--lv-graph-star: #94a3b8;
+}
+
 @theme inline {
 	--color-background: var(--background);
 	--color-foreground: var(--foreground);
@@ -183,13 +366,13 @@
 /* Stronger atmospheric depth + luminous accents (used for cards, glows, hovers) */
 .lv-glow-cyan {
 	box-shadow:
-		0 0 0 1px rgb(0 212 255 / 0.18),
-		0 10px 30px -10px rgb(0 212 255 / 0.35);
+		0 0 0 1px rgb(var(--lv-primary-rgb) / 0.18),
+		0 10px 30px -10px rgb(var(--lv-primary-rgb) / 0.35);
 }
 .lv-glow-amber {
 	box-shadow:
-		0 0 0 1px rgb(245 158 11 / 0.18),
-		0 10px 30px -10px rgb(245 158 11 / 0.3);
+		0 0 0 1px rgb(var(--lv-accent-rgb) / 0.18),
+		0 10px 30px -10px rgb(var(--lv-accent-rgb) / 0.3);
 }
 
 /* Subtle knowledge-vault texture layer (very low opacity, adds depth without pattern bloat) */
@@ -206,7 +389,7 @@
 		radial-gradient(ellipse 80% 50% at 50% -10%, var(--lv-aurora-top), transparent),
 		radial-gradient(ellipse 60% 40% at 80% 100%, var(--lv-aurora-bottom), transparent),
 		radial-gradient(ellipse 50% 30% at 20% 60%, var(--lv-aurora-center), transparent),
-		radial-gradient(ellipse 35% 25% at 30% 20%, rgb(0 212 255 / 0.035), transparent);
+		radial-gradient(ellipse 35% 25% at 30% 20%, rgb(var(--lv-primary-rgb) / 0.035), transparent);
 }
 
 /* Very gentle aurora drift for atmosphere on key surfaces (CSS only; respect reduced motion in JS usage) */
@@ -292,18 +475,18 @@
 	border-radius: calc(var(--radius) + 6px);
 	box-shadow:
 		inset 0 1px 0 rgb(255 255 255 / 0.08),
-		0 0 0 1px rgb(0 212 255 / 0.04),
+		0 0 0 1px rgb(var(--lv-primary-rgb) / 0.04),
 		0 10px 36px -14px rgb(0 0 0 / 0.55),
-		0 0 28px -18px rgb(0 212 255 / 0.35);
+		0 0 28px -18px rgb(var(--lv-primary-rgb) / 0.35);
 }
 
 /* System input strip — chat composer OS chrome. */
 .lv-composer-strip {
 	background: linear-gradient(
 		180deg,
-		rgb(7 13 30 / 0.02) 0%,
-		rgb(7 13 30 / 0.72) 24%,
-		rgb(7 13 30 / 0.92) 100%
+		rgb(var(--lv-background-rgb) / 0.02) 0%,
+		rgb(var(--lv-background-rgb) / 0.72) 24%,
+		rgb(var(--lv-background-rgb) / 0.92) 100%
 	);
 	backdrop-filter: blur(18px);
 	-webkit-backdrop-filter: blur(18px);
@@ -316,18 +499,18 @@
 	border-radius: calc(var(--radius) + 4px);
 	box-shadow:
 		inset 0 1px 0 rgb(255 255 255 / 0.06),
-		0 0 20px -12px rgb(0 212 255 / 0.4);
+		0 0 20px -12px rgb(var(--lv-primary-rgb) / 0.4);
 	transition:
 		border-color var(--lv-motion-fast) ease,
 		box-shadow var(--lv-motion-base) var(--lv-ease-lumen);
 }
 
 .lv-composer-field:focus-visible {
-	border-color: rgb(0 212 255 / 0.45);
+	border-color: rgb(var(--lv-primary-rgb) / 0.45);
 	box-shadow:
 		inset 0 1px 0 rgb(255 255 255 / 0.08),
-		0 0 0 1px rgb(0 212 255 / 0.2),
-		0 0 24px -8px rgb(0 212 255 / 0.45);
+		0 0 0 1px rgb(var(--lv-primary-rgb) / 0.2),
+		0 0 24px -8px rgb(var(--lv-primary-rgb) / 0.45);
 	outline: none;
 }
 
@@ -338,10 +521,10 @@
 @keyframes lv-composer-pulse {
 	0%,
 	100% {
-		box-shadow: 0 0 0 0 rgb(0 212 255 / 0);
+		box-shadow: 0 0 0 0 rgb(var(--lv-primary-rgb) / 0);
 	}
 	50% {
-		box-shadow: 0 0 0 4px rgb(0 212 255 / 0.12);
+		box-shadow: 0 0 0 4px rgb(var(--lv-primary-rgb) / 0.12);
 	}
 }
 
@@ -349,9 +532,9 @@
 .lv-mobile-dock {
 	background: linear-gradient(
 		180deg,
-		rgb(7 13 30 / 0.05) 0%,
-		rgb(7 13 30 / 0.88) 28%,
-		rgb(7 13 30 / 0.96) 100%
+		rgb(var(--lv-background-rgb) / 0.05) 0%,
+		rgb(var(--lv-background-rgb) / 0.88) 28%,
+		rgb(var(--lv-background-rgb) / 0.96) 100%
 	);
 	backdrop-filter: blur(20px);
 	-webkit-backdrop-filter: blur(20px);
@@ -371,7 +554,7 @@
 
 .lv-dock-item-active {
 	transform: translateY(-1px);
-	text-shadow: 0 0 12px rgb(0 212 255 / 0.35);
+	text-shadow: 0 0 12px rgb(var(--lv-primary-rgb) / 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -438,8 +621,8 @@
 		linear-gradient(var(--lv-background-base), var(--lv-background-base)) padding-box,
 		linear-gradient(120deg, var(--lv-accent), var(--lv-primary)) border-box;
 	box-shadow:
-		0 0 12px rgb(245 158 11 / 0.4),
-		0 0 28px rgb(0 212 255 / 0.18);
+		0 0 12px rgb(var(--lv-accent-rgb) / 0.4),
+		0 0 28px rgb(var(--lv-primary-rgb) / 0.18);
 }
 
 /* Status lumen — connection status as a glowing constellation node. Color via
@@ -476,13 +659,13 @@
    a steady glow (capture -> embed -> recalled). */
 @keyframes lv-node-pulse {
 	0% {
-		box-shadow: 0 0 0 0 rgb(0 212 255 / 0.5);
+		box-shadow: 0 0 0 0 rgb(var(--lv-primary-rgb) / 0.5);
 	}
 	60% {
-		box-shadow: 0 0 12px 6px rgb(0 212 255 / 0.12);
+		box-shadow: 0 0 12px 6px rgb(var(--lv-primary-rgb) / 0.12);
 	}
 	100% {
-		box-shadow: 0 0 6px 1px rgb(245 158 11 / 0.25);
+		box-shadow: 0 0 6px 1px rgb(var(--lv-accent-rgb) / 0.25);
 	}
 }
 .lv-node-pulse {

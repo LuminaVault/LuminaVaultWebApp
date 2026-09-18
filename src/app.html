@@ -20,6 +20,27 @@
 			For production: preload a variable font (e.g. Instrument Serif / EB Garamond / Crimson Pro)
 			via <link rel="preload" as="font"> or self-hosted in static/fonts and @font-face.
 		-->
+		<!--
+			Theme variant, before the first paint.
+
+			`mode-watcher` does the same for light/dark. Without it the page paints
+			the default palette and then repaints once the store hydrates, which is
+			the flash of wrong theme every themed app has to solve here rather than
+			in a component. The keys are duplicated from `src/lib/theme/themes.ts`
+			because this runs before any module loads; the unit test asserts they
+			still match.
+		-->
+		<script>
+			try {
+				var v = localStorage.getItem('lv-theme-variant');
+				if (v && v !== 'cyan-gold' && ['ember', 'verdant', 'violet'].indexOf(v) !== -1) {
+					document.documentElement.setAttribute('data-lv-theme', v);
+				}
+			} catch (e) {
+				// No storage (private window, blocked site data): the default is fine.
+			}
+		</script>
+
 		%sveltekit.head%
 	</head>
 
