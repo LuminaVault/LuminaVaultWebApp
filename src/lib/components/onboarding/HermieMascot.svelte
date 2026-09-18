@@ -44,10 +44,18 @@
 		class?: string;
 	} = $props();
 
-	// Gated in markup as well as in the media query below, exactly as the old
-	// `bob` was: a user who asked for stillness must get stillness even where
-	// the query is unavailable, and must get a *still* mascot rather than a
-	// slower one.
+	// The *second* gate, not the only one. The stylesheet below is what actually
+	// promises a reduced-motion user stillness: the animations do not exist
+	// outside `@media (prefers-reduced-motion: no-preference)`, so this class
+	// being wrong cannot produce movement. That ordering is deliberate — the
+	// first version of this component had it the other way round, with a CSS
+	// "backstop" that silently lost the cascade, and the whole guarantee riding
+	// on this one line.
+	//
+	// It stays because it is cheap and because it is a canary: `svelte/motion`'s
+	// `prefersReducedMotion` returning `false` under a real reduce preference
+	// would break every JS transition in `$lib/motion` too, and those have no
+	// stylesheet to fall back on.
 	const reduceMotion = $derived(shouldReduceMotion());
 </script>
 
@@ -244,96 +252,105 @@
 		}
 	}
 
-	.hermie--motion[data-hermie='idle'] .hermie__body {
-		animation: hermie-idle 3s ease-in-out infinite;
-	}
-
-	.hermie--motion[data-hermie='thinking'] .hermie__body {
-		animation: hermie-thinking 1.6s ease-in-out infinite;
-	}
-
-	.hermie--motion[data-hermie='happy'] .hermie__body {
-		animation: hermie-happy 2s cubic-bezier(0.33, 0, 0.2, 1) infinite;
-	}
-
-	.hermie--motion[data-hermie='sad'] .hermie__body {
-		animation: hermie-sad 4s ease-in-out infinite;
-	}
-
-	.hermie--motion[data-hermie='sleeping'] .hermie__body {
-		animation: hermie-sleeping 4.5s ease-in-out infinite;
-	}
-
-	.hermie--motion[data-hermie='learning'] .hermie__body {
-		animation: hermie-learning 1.2s ease-in-out infinite;
-	}
-
-	.hermie--motion[data-hermie='celebrating'] .hermie__body {
-		animation: hermie-celebrating 0.9s cubic-bezier(0.3, 0, 0.2, 1) infinite;
-	}
-
-	/* A single rising "z". One glyph reads as sleep; three read as clutter at
-	   48 pixels. */
-	.hermie--motion[data-hermie='sleeping']::after {
-		content: 'z';
-		top: -2px;
-		right: -6px;
-		font-size: 11px;
-		font-weight: 700;
-		line-height: 1;
-		color: currentColor;
-		opacity: 0;
-		animation: hermie-zzz 4.5s ease-out infinite;
-	}
-
-	/* The absorb ring. A static circle whose transform and opacity move — the
-	   border is painted once and then only composited. */
-	.hermie--motion[data-hermie='learning']::before {
-		content: '';
-		inset: -6px;
-		border: 2px solid currentColor;
-		border-radius: 9999px;
-		opacity: 0;
-		animation: hermie-ripple 1.2s ease-out infinite;
-	}
-
-	/* Two confetti chips rather than a burst layer: at this size a dozen would
-	   be noise, and each one is another composited element for nine tenths of a
-	   second. */
-	.hermie--motion[data-hermie='celebrating']::before,
-	.hermie--motion[data-hermie='celebrating']::after {
-		content: '';
-		top: 45%;
-		left: 45%;
-		width: 5px;
-		height: 5px;
-		border-radius: 1px;
-		background: currentColor;
-		opacity: 0;
-	}
-
-	.hermie--motion[data-hermie='celebrating']::before {
-		animation: hermie-confetti-left 0.9s ease-out infinite;
-	}
-
-	.hermie--motion[data-hermie='celebrating']::after {
-		animation: hermie-confetti-right 0.9s ease-out infinite;
-	}
-
 	/*
-	 * Stillness, not slowness. The markup gate above already withholds
-	 * `hermie--motion`; this is the belt to that pair of braces, and it also
-	 * removes the decorations so no lone "z" or ring is left frozen on screen.
+	 * Everything that moves lives in here, and only in here.
+	 *
+	 * This was a `@media (prefers-reduced-motion: reduce)` block resetting
+	 * `animation: none`, which looked like a backstop and was not one. Media
+	 * queries carry no specificity, and the reset selector
+	 * (`.hermie__body`, plus Svelte's scoping class) is weaker than the rules
+	 * it had to beat (`.hermie--motion[data-hermie='…'] .hermie__body`) —
+	 * two class-equivalents against four. It lost the cascade every time, so
+	 * for a reduced-motion user the entire promise rested on the markup gate
+	 * withholding `hermie--motion`, with nothing behind it. CI caught the
+	 * gate open; the animations ran.
+	 *
+	 * Inverting the query removes the argument instead of winning it: when
+	 * the user prefers reduced motion these rules are not in the cascade at
+	 * all, so no specificity, no ordering and no future selector can revive
+	 * them. The markup gate is now genuinely a second belt rather than the
+	 * only one, and neither half can fail open alone. It also fails in the
+	 * safe direction: a user agent that matches neither `reduce` nor
+	 * `no-preference` gets stillness, where the old shape gave it motion.
+	 *
+	 * `GuidedStepLayer`'s `.lv-guide-hole` already used this shape. It was
+	 * right and this was wrong.
 	 */
-	@media (prefers-reduced-motion: reduce) {
-		.hermie__body {
-			animation: none;
+	@media (prefers-reduced-motion: no-preference) {
+		.hermie--motion[data-hermie='idle'] .hermie__body {
+			animation: hermie-idle 3s ease-in-out infinite;
 		}
 
-		.hermie::before,
-		.hermie::after {
-			content: none;
-			animation: none;
+		.hermie--motion[data-hermie='thinking'] .hermie__body {
+			animation: hermie-thinking 1.6s ease-in-out infinite;
+		}
+
+		.hermie--motion[data-hermie='happy'] .hermie__body {
+			animation: hermie-happy 2s cubic-bezier(0.33, 0, 0.2, 1) infinite;
+		}
+
+		.hermie--motion[data-hermie='sad'] .hermie__body {
+			animation: hermie-sad 4s ease-in-out infinite;
+		}
+
+		.hermie--motion[data-hermie='sleeping'] .hermie__body {
+			animation: hermie-sleeping 4.5s ease-in-out infinite;
+		}
+
+		.hermie--motion[data-hermie='learning'] .hermie__body {
+			animation: hermie-learning 1.2s ease-in-out infinite;
+		}
+
+		.hermie--motion[data-hermie='celebrating'] .hermie__body {
+			animation: hermie-celebrating 0.9s cubic-bezier(0.3, 0, 0.2, 1) infinite;
+		}
+
+		/* A single rising "z". One glyph reads as sleep; three read as clutter at
+		   48 pixels. */
+		.hermie--motion[data-hermie='sleeping']::after {
+			content: 'z';
+			top: -2px;
+			right: -6px;
+			font-size: 11px;
+			font-weight: 700;
+			line-height: 1;
+			color: currentColor;
+			opacity: 0;
+			animation: hermie-zzz 4.5s ease-out infinite;
+		}
+
+		/* The absorb ring. A static circle whose transform and opacity move — the
+		   border is painted once and then only composited. */
+		.hermie--motion[data-hermie='learning']::before {
+			content: '';
+			inset: -6px;
+			border: 2px solid currentColor;
+			border-radius: 9999px;
+			opacity: 0;
+			animation: hermie-ripple 1.2s ease-out infinite;
+		}
+
+		/* Two confetti chips rather than a burst layer: at this size a dozen would
+		   be noise, and each one is another composited element for nine tenths of a
+		   second. */
+		.hermie--motion[data-hermie='celebrating']::before,
+		.hermie--motion[data-hermie='celebrating']::after {
+			content: '';
+			top: 45%;
+			left: 45%;
+			width: 5px;
+			height: 5px;
+			border-radius: 1px;
+			background: currentColor;
+			opacity: 0;
+		}
+
+		.hermie--motion[data-hermie='celebrating']::before {
+			animation: hermie-confetti-left 0.9s ease-out infinite;
+		}
+
+		.hermie--motion[data-hermie='celebrating']::after {
+			animation: hermie-confetti-right 0.9s ease-out infinite;
 		}
 	}
 </style>
