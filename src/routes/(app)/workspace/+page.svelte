@@ -41,8 +41,11 @@
 	}
 </script>
 
+<!-- PageHeader sets the shell's title rather than rendering its own h1, so
+     this must match the navigation label or the two disagree about where the
+     reader is. `navigation.e2e.ts` asserts exactly that. -->
 <PageHeader
-	title="Workspace"
+	title="Code"
 	description="What your agent is working on, read-only. Nothing here can stage, commit or push."
 />
 
