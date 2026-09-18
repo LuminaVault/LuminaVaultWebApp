@@ -40,11 +40,17 @@ export interface RecordedCall {
  *
  * `mock` is the `ApiMock` instance, so a route can answer out of per-test
  * mutable state instead of a frozen literal.
+ *
+ * `vaultId` is the `X-Vault-ID` header `ApiClient` puts on every authenticated
+ * request. Most of this table ignores it; `/v1/onboarding` must not, because it
+ * is genuinely scoped by it on the server and the guided-start card's whole
+ * behaviour on a vault switch depends on that.
  */
 type Responder = (ctx: {
 	params: Record<string, string>;
 	url: URL;
 	body: Record<string, unknown>;
+	vaultId: string | null;
 	mock: ApiMock;
 }) => unknown;
 type Entry = unknown | Responder;
@@ -95,8 +101,8 @@ const ROUTES: Record<string, Entry> = {
 	 * dismisses by PATCHing and then re-reads, so a frozen GET would show the
 	 * card coming straight back. Both sides go through `mock.onboarding`.
 	 */
-	'GET /v1/onboarding': ({ mock }) => mock.onboarding,
-	'PATCH /v1/onboarding': ({ mock, body }) => mock.patchOnboarding(body),
+	'GET /v1/onboarding': ({ mock, vaultId }) => mock.onboardingFor(vaultId),
+	'PATCH /v1/onboarding': ({ mock, body, vaultId }) => mock.patchOnboarding(body, vaultId),
 	'GET /v1/auth/me/billing': json(p.billingResponse),
 	'DELETE /v1/account': withStatus(204),
 	'GET /v1/vault/status': json(p.vaultStatus),
@@ -383,6 +389,13 @@ export class ApiMock {
 	 */
 	onboarding: OnboardingSnapshot = { ...p.onboardingState };
 
+	/**
+	 * Per-vault snapshots, for the specs that care that this endpoint is scoped
+	 * by `X-Vault-ID`. A vault with no entry here answers with `onboarding`
+	 * above, so nothing else in the suite has to know vaults exist.
+	 */
+	readonly onboardingByVault = new Map<string, OnboardingSnapshot>();
+
 	private readonly overrides = new Map<string, Entry>();
 
 	/** The origin the app itself is served from — see `isApiUrl`. */
@@ -399,8 +412,8 @@ export class ApiMock {
 	 * `guidedStartDismissed` is the single two-way field, a boolean going out
 	 * and a nullable timestamp coming back.
 	 */
-	patchOnboarding(body: Record<string, unknown>): OnboardingSnapshot {
-		const next: OnboardingSnapshot = { ...this.onboarding };
+	patchOnboarding(body: Record<string, unknown>, vaultId: string | null): OnboardingSnapshot {
+		const next: OnboardingSnapshot = { ...this.onboardingFor(vaultId) };
 		const at = new Date().toISOString();
 		for (const [key, value] of Object.entries(body)) {
 			if (key === 'guidedStartDismissed') {
@@ -411,8 +424,22 @@ export class ApiMock {
 			next[key] = true;
 			next[`${key}At`] = at;
 		}
-		this.onboarding = next;
+		this.setOnboarding(next, vaultId);
 		return next;
+	}
+
+	/** `GET /v1/onboarding` for one vault, falling back to the shared snapshot. */
+	onboardingFor(vaultId: string | null): OnboardingSnapshot {
+		const scoped = vaultId === null ? undefined : this.onboardingByVault.get(vaultId);
+		return scoped ?? this.onboarding;
+	}
+
+	private setOnboarding(snapshot: OnboardingSnapshot, vaultId: string | null): void {
+		if (vaultId !== null && this.onboardingByVault.has(vaultId)) {
+			this.onboardingByVault.set(vaultId, snapshot);
+			return;
+		}
+		this.onboarding = snapshot;
 	}
 
 	/**
@@ -490,6 +517,7 @@ export class ApiMock {
 						params: resolved.params,
 						url,
 						body: requestBody(request),
+						vaultId: request.headers()['x-vault-id'] ?? null,
 						mock: this
 					})
 				: resolved.entry;

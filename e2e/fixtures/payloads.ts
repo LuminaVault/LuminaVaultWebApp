@@ -1410,3 +1410,20 @@ export const newsTicker = {
 	stale: false,
 	generatedAt: '2026-01-15T09:00:00Z'
 };
+
+/**
+ * A second vault, for the specs that care that `/v1/onboarding` is scoped by
+ * `X-Vault-ID`. Not in `vaults` above: one vault is the shape every other spec
+ * expects, and a picker that suddenly had two would change unrelated pages.
+ */
+export const TEAM_VAULT_ID = '22222222-2222-4222-8222-222222222223';
+
+export const teamVault = {
+	id: TEAM_VAULT_ID,
+	teamID: '33333333-3333-4333-8333-333333333333',
+	name: 'Acme',
+	isPersonal: false,
+	role: 'admin',
+	canUseAI: true,
+	archivedAt: null
+};

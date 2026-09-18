@@ -15,7 +15,16 @@
  */
 
 import { expect, gotoApp, test } from './fixtures/app';
-import { newsTicker, onboardingFresh, onboardingState, vaultUpload } from './fixtures/payloads';
+import {
+	newsTicker,
+	onboardingFresh,
+	onboardingState,
+	PERSONAL_VAULT_ID,
+	TEAM_VAULT_ID,
+	teamVault,
+	vaults,
+	vaultUpload
+} from './fixtures/payloads';
 
 const HEADLINE = 'Get started with Hermie';
 
@@ -153,5 +162,64 @@ test.describe('guided start', () => {
 		// wizard is not persisted anywhere, which is why a reload would hide it
 		// again.
 		expect(api.onboarding.guidedStartDismissedAt).toBeNull();
+	});
+
+	test('the spotlight stays on the page that teaches the step', async ({ page, api }) => {
+		api.onboarding = { ...onboardingFresh };
+
+		await gotoApp(page, '/home');
+		const card = page.getByRole('region', { name: HEADLINE });
+		await card.getByRole('button', { name: 'Start', exact: true }).first().click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+
+		// Leaving Home the way a user does. Surviving a navigation is what the
+		// layout mount is for — step 3 depends on it — but following the user
+		// through one is not: the overlay stops hunting for a target it cannot
+		// find and would otherwise sit here, hole-less, for five minutes.
+		await page.getByRole('link', { name: 'Insights', exact: true }).click();
+		await expect(page).toHaveURL(/\/insights$/);
+		await expect(page.getByRole('dialog')).toBeHidden();
+
+		await page.getByRole('link', { name: 'Home', exact: true }).click();
+		await expect(page).toHaveURL(/\/home$/);
+
+		// Nothing was skipped or closed on the way out, so it comes straight
+		// back — and the card still says the step is the one running.
+		await expect(page.getByRole('dialog')).toBeVisible();
+		await expect(card.getByRole('button', { name: 'Showing…' })).toBeVisible();
+	});
+
+	test('switching vaults drops the step instead of counting it as progress', async ({
+		page,
+		api
+	}) => {
+		api.override('GET /v1/vaults', [...vaults, teamVault]);
+		api.onboardingByVault.set(PERSONAL_VAULT_ID, { ...onboardingFresh });
+		// The other vault did the whole loop months ago.
+		api.onboardingByVault.set(TEAM_VAULT_ID, { ...onboardingState });
+
+		// The sidebar's vault picker only renders once something has loaded the
+		// vault list, and on a cold tab that is Teams or a window refocus. Going
+		// through Teams keeps this on the app's own paths rather than
+		// synthesising a focus event.
+		await gotoApp(page, '/teams');
+		await page.getByRole('link', { name: 'Home', exact: true }).click();
+		await expect(page).toHaveURL(/\/home$/);
+
+		const card = page.getByRole('region', { name: HEADLINE });
+		await card.getByRole('button', { name: 'Start', exact: true }).first().click();
+		await expect(page.getByRole('dialog')).toBeVisible();
+
+		await page.getByLabel('Active vault').selectOption(TEAM_VAULT_ID);
+
+		// The store is module-level so that an open step outlives the page,
+		// which also means a vault switch does not reach it the way it reaches
+		// every other Home view model. Unkeyed, the new vault's latches landed
+		// in a reducer still holding the old vault's step: a step completing
+		// "elsewhere", then the whole loop closing, celebration and all —
+		// progress reported for a menu selection.
+		await expect(page.getByRole('dialog')).toBeHidden();
+		await expect(card).toBeHidden();
+		await expect(page.getByText("That's the whole loop")).toBeHidden();
 	});
 });
