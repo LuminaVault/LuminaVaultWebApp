@@ -39,13 +39,16 @@ describe('HermieMascot', () => {
 		expect(mascot(screen.container).dataset.hermie).toBe('celebrating');
 	});
 
-	/// The gate the brief is strictest about. Its other half — the media query
-	/// — is asserted in `e2e/guided-start.e2e.ts`, which can actually emulate
-	/// the preference.
+	/// Everything in this file runs under `prefers-reduced-motion: no-preference`
+	/// — the runner reports no preference and nothing here can emulate one — so
+	/// these are all assertions about what happens when motion *is* allowed. The
+	/// promise made to a reduced-motion user is asserted in
+	/// `e2e/guided-start.e2e.ts`, which can emulate the preference, and which
+	/// forces this class on to prove the stylesheet holds without it.
 	it('opts into motion only when motion is allowed', async () => {
 		const screen = await render(HermieMascot, { state: 'idle' as HermieState });
-		// The runner reports no preference, so the gate should be open; if it
-		// were keyed the wrong way round this is where it would show.
+		// The second of the two gates. If it were keyed the wrong way round, this
+		// is where it would show.
 		expect(mascot(screen.container).classList.contains('hermie--motion')).toBe(true);
 	});
 

@@ -51,10 +51,10 @@ const LANDING_BUDGET_KB = 5.0;
  * over 7.0 — the ceiling had to move either way, so the strip stayed static
  * rather than buying a second chunk request for every returning user.
  *
- * Re-measured 2026-09-18 for Hermie's reactions: **7.375 KB before, 7.385 KB
- * after** — ten bytes, because everything the reactions added lives in the two
- * lazily-loaded chunks and not in this node (`HermieMascot` is 0.56 KB gz of
- * JS and 0.95 KB gz of CSS, both fetched with the card or the spotlight). The
+ * Re-measured 2026-09-18 for Hermie's reactions: **7.375 KB before, 7.383 KB
+ * after** — eight bytes, because everything the reactions added lives in the
+ * two lazily-loaded chunks and not in this node (`HermieMascot` is 0.56 KB gz
+ * of JS and 0.94 KB gz of CSS, both fetched with the card or the spotlight). The
  * ceiling did not move and did not need to. Note the 7.539 recorded above is
  * 0.16 KB adrift of a rebuild of the same tree, which is the same lesson this
  * comment block already teaches: trust the measurement, not the note.

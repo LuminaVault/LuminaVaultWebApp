@@ -225,17 +225,44 @@ test.describe('guided start', () => {
 });
 
 /**
- * Reduced motion, which is the one part of Hermie a component test cannot
- * reach: the preference has to be emulated by the browser, and the mascot is
- * gated on it twice — in markup through `shouldReduceMotion()`, and again in a
- * media query. Which state Hermie is in, and what each state looks like, are
- * asserted much more cheaply in
+ * Reduced motion. The one part of Hermie a component test cannot reach — the
+ * preference has to be emulated by the browser — and the one test here that is
+ * a promise to somebody rather than a check on a mascot.
+ *
+ * ## What the first version of this got wrong
+ *
+ * It asserted the two things that were true on the happy path: that the markup
+ * withheld `hermie--motion`, and that the computed animation was then `none`.
+ * The second assertion was vacuous, because it only ever ran in the state where
+ * the first one had already passed. Underneath, the `@media (prefers-reduced-
+ * motion: reduce)` reset was losing the cascade on specificity and doing
+ * nothing at all — so the mascot would have animated the moment anything put
+ * that class on, and this test would have kept passing. CI failed on the markup
+ * gate and was right to.
+ *
+ * So this now forces the worst case instead of waiting to observe it: the gate
+ * is opened by hand and every state is swept. That cannot pass while the
+ * stylesheet is capable of moving anything, and it does not depend on a race
+ * resolving inside a retry window.
+ *
+ * Which state Hermie is in, and what each state looks like when motion *is*
+ * allowed, are asserted much more cheaply in
  * `src/lib/components/onboarding/HermieMascot.svelte.test.ts`.
  */
 test.describe('guided start with reduced motion', () => {
 	test.use({ reducedMotion: 'reduce' });
 
-	test('the mascot is still, not slow', async ({ page, api }) => {
+	const STATES = [
+		'idle',
+		'thinking',
+		'happy',
+		'sad',
+		'sleeping',
+		'learning',
+		'celebrating'
+	] as const;
+
+	test('the mascot cannot move, whatever the markup says', async ({ page, api }) => {
 		api.onboarding = { ...onboardingFresh };
 
 		await gotoApp(page, '/home');
@@ -244,14 +271,47 @@ test.describe('guided start with reduced motion', () => {
 
 		const mascot = card.locator('.hermie');
 		await expect(mascot).toBeVisible();
-		// The markup gate: the class that every animation selector requires.
-		await expect(mascot).not.toHaveClass(/hermie--motion/);
-		// And the computed result, which is what the user actually gets.
+
+		// Guard against a vacuous pass. If the emulation ever silently stops
+		// applying, everything below would pass by testing nothing.
 		await expect
-			.poll(() =>
-				mascot.locator('.hermie__body').evaluate((el) => getComputedStyle(el).animationName)
-			)
-			.toBe('none');
+			.poll(() => page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches))
+			.toBe(true);
+
+		// The guarantee. Force the gate open — which is what a hydration lag, a
+		// bad `shouldReduceMotion()` read or any future refactor would do — and
+		// sweep every state, the body and both decorations.
+		const moving = await mascot.evaluate((wrap, states) => {
+			const body = wrap.querySelector('.hermie__body') as HTMLElement;
+			const previous = wrap.getAttribute('data-hermie');
+			wrap.classList.add('hermie--motion');
+			const offenders: string[] = [];
+			for (const state of states) {
+				wrap.setAttribute('data-hermie', state);
+				const before = getComputedStyle(wrap, '::before');
+				const after = getComputedStyle(wrap, '::after');
+				if (getComputedStyle(body).animationName !== 'none') offenders.push(`${state} body`);
+				if (before.animationName !== 'none') offenders.push(`${state} ::before`);
+				if (after.animationName !== 'none') offenders.push(`${state} ::after`);
+				// A decoration left rendered but frozen is still a "z" nobody asked
+				// for, so the content has to go too.
+				if (before.content !== 'none') offenders.push(`${state} ::before content`);
+				if (after.content !== 'none') offenders.push(`${state} ::after content`);
+			}
+			wrap.classList.remove('hermie--motion');
+			if (previous) wrap.setAttribute('data-hermie', previous);
+			return offenders;
+		}, STATES);
+
+		expect(moving, 'a reduced-motion user can see these move once the markup gate is open').toEqual(
+			[]
+		);
+
+		// The second belt, kept strict. This is also a canary well beyond Hermie:
+		// if `shouldReduceMotion()` starts reporting the wrong thing, every
+		// `$lib/motion` transition in the app loses its only gate, and those have
+		// no stylesheet to fall back on.
+		await expect(mascot).not.toHaveClass(/hermie--motion/);
 
 		// A step still changes the state — stillness is not statelessness.
 		await card.getByRole('button', { name: 'Start', exact: true }).first().click();
