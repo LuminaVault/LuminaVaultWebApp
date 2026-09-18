@@ -10,6 +10,7 @@
 	import PageHeader from '$lib/components/parity/PageHeader.svelte';
 	import StatePanel from '$lib/components/parity/StatePanel.svelte';
 	import ExportVaultButton from '$lib/components/vault/ExportVaultButton.svelte';
+	import { shouldReduceMotion } from '$lib/motion';
 	import { parityEndpoints } from '$lib/parity/endpoints';
 	import { formatBytes, formatDateTime, truncateMiddle } from '$lib/parity/format';
 	import type { VaultFile } from '$lib/parity/types';
@@ -89,9 +90,11 @@
 	/** Scroll the cited line into view once the source view has rendered. */
 	async function revealFocusLine() {
 		await tick();
-		document
-			.getElementById(`vault-line-${focusLine}`)
-			?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+		document.getElementById(`vault-line-${focusLine}`)?.scrollIntoView({
+			block: 'center',
+			// The line still gets revealed; it just does not travel there.
+			behavior: shouldReduceMotion() ? 'auto' : 'smooth'
+		});
 	}
 
 	/**

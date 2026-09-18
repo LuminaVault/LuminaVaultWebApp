@@ -3,7 +3,7 @@
 	import { resolveRoute } from '$lib/navigation/resolve-route';
 	import type { Pathname } from '$app/types';
 	import { powerLevelProgress } from '$lib/dashboard/format';
-	import { springPresets } from '$lib/motion';
+	import { shouldReduceMotion, springPresets } from '$lib/motion';
 
 	let {
 		powerLevel = null,
@@ -23,7 +23,9 @@
 	const progressTween = new Tween(0, { ...springPresets.progress, duration: 620 });
 
 	$effect(() => {
-		progressTween.target = target;
+		// Assigning `.target` always tweens. `set` with a zero duration lands on
+		// the same width without the bar sliding across to it.
+		void progressTween.set(target, shouldReduceMotion() ? { duration: 0 } : undefined);
 	});
 </script>
 

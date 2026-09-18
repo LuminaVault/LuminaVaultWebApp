@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { fly } from 'svelte/transition';
 	import ChatMessageBubble from '$lib/components/chat/ChatMessageBubble.svelte';
 	import CerberusIndicator from '$lib/components/chat/CerberusIndicator.svelte';
 	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
@@ -10,7 +9,9 @@
 	import ArtifactStrip from '$lib/components/chat/ArtifactStrip.svelte';
 	import ContextMeter from '$lib/components/chat/ContextMeter.svelte';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
-	import { scheduleThrottledScroll } from '$lib/motion';
+	// `flyUp`, not `svelte/transition`'s `fly`: the built-in consults nothing,
+	// and a JS transition has no stylesheet behind it to catch it.
+	import { flyUp, scheduleThrottledScroll } from '$lib/motion';
 
 	let {
 		vm,
@@ -59,7 +60,7 @@
 			{:else if showEmpty}
 				<div
 					class="flex flex-col items-center gap-6 py-8 text-center"
-					transition:fly={{ y: 12, duration: 280 }}
+					transition:flyUp={{ y: 12, duration: 280 }}
 				>
 					<img
 						src="/brand/hermie-hero.webp"

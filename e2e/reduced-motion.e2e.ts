@@ -55,10 +55,13 @@ const ANIMATED_ROUTES = ['/dashboard', '/spaces', '/chat'] as const;
  * and is in place for the first frame — sampling after the fact would race the
  * animation it is trying to observe.
  *
- * It watches the Web Animations API rather than inline styles, because that is
- * how Svelte 5 plays a transition that supplies `css`: it compiles the
- * keyframes and calls `element.animate()`. Watching the `style` attribute
- * instead finds nothing and looks like a pass.
+ * It watches two things, because the app animates in two ways. A Svelte
+ * transition that supplies `css` is compiled to keyframes and played with
+ * `element.animate()`, so it appears in the Web Animations API and never
+ * touches the `style` attribute — watching styles alone finds nothing and
+ * looks like a pass, which is exactly what the first draft of this file did.
+ * A `Spring` or `Tween` is the opposite: no Animation object, just the `style`
+ * attribute rewritten every frame.
  *
  * `CSSAnimation`/`CSSTransition` are skipped deliberately. Those come from the
  * stylesheet, where `@media (prefers-reduced-motion: reduce)` can and does turn
@@ -70,17 +73,41 @@ const RECORDER = () => {
 	const seen = new WeakSet<Animation>();
 	const translate = /translate[XY]?\(\s*(-?\d*\.?\d+)px/;
 
+	/*
+	 * The second kind of script-driven motion, which the animation scan below
+	 * cannot see: `Spring` and `Tween` from `svelte/motion` do not create an
+	 * Animation at all. They tick a value and Svelte rewrites the `style`
+	 * attribute each frame, so they show up as one element taking many distinct
+	 * values in quick succession. One or two writes is a value being set; a
+	 * dozen is a bar sliding across the screen.
+	 */
+	const values = new WeakMap<Element, Set<string>>();
+	new MutationObserver((mutations) => {
+		for (const mutation of mutations) {
+			const element = mutation.target as Element;
+			const style = element.getAttribute?.('style');
+			if (!style) continue;
+			let distinct = values.get(element);
+			if (!distinct) values.set(element, (distinct = new Set()));
+			distinct.add(style);
+			if (distinct.size === 6) {
+				moved.push(`${element.tagName} tweened through ${style}`);
+			}
+		}
+	}).observe(document, { subtree: true, attributes: true, attributeFilter: ['style'] });
+
 	const scan = () => {
 		for (const animation of document.getAnimations?.() ?? []) {
 			if (seen.has(animation)) continue;
 			seen.add(animation);
 			const kind = animation.constructor?.name;
 			if (kind === 'CSSAnimation' || kind === 'CSSTransition') continue;
-			let frames: Keyframe[] = [];
+			let frames: Keyframe[];
 			try {
 				frames = animation.effect?.getKeyframes?.() ?? [];
 			} catch {
-				frames = [];
+				// A cross-origin or detached effect refuses to describe itself.
+				continue;
 			}
 			for (const frame of frames) {
 				const transform = String((frame as { transform?: unknown }).transform ?? '');
@@ -159,7 +186,8 @@ test.describe('reduced motion', () => {
 		const whenReduced = await transformsWrittenUnder(page, 'reduce');
 		expect(
 			whenReduced,
-			'a reduced-motion user was moved by a JS transition, which no stylesheet can undo'
+			'a reduced-motion user was moved by script — a transition, a Spring or a Tween. ' +
+				'None of those has a stylesheet behind it, so no media query can undo this.'
 		).toEqual([]);
 	});
 });
