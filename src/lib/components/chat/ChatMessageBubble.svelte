@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { fly } from 'svelte/transition';
 	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
 	import SourceChip from '$lib/components/chat/SourceChip.svelte';
 	import SpeakButton from '$lib/components/chat/SpeakButton.svelte';
 	import type { ChatMessage } from '$lib/chat/types';
-	import { slideInX } from '$lib/motion';
+	// `flyUp`, not `svelte/transition`'s `fly`: the built-in consults nothing,
+	// and a JS transition has no stylesheet behind it to catch it.
+	import { flyUp, slideInX } from '$lib/motion';
 
 	let {
 		message,
@@ -61,7 +62,7 @@
 			{#each message.followUps as suggestion, i (suggestion)}
 				<button
 					type="button"
-					transition:fly={{ delay: 80 + i * 35, y: 6, duration: 160 }}
+					transition:flyUp={{ delay: 80 + i * 35, y: 6, duration: 160 }}
 					class="border-border hover:border-primary/40 hover:bg-primary/10 rounded-full border px-3 py-1 text-xs transition-colors"
 					onclick={() => onFollowUp(suggestion)}
 				>

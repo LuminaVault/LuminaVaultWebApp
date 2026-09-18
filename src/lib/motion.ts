@@ -110,9 +110,13 @@ export function scheduleThrottledScroll(
 	const throttleMs = options.throttleMs ?? 180;
 	const prev = (anchor as HTMLElement & { __lvScrollAt?: number }).__lvScrollAt ?? 0;
 	const now = performance.now();
+	// A smooth scroll is motion the user did not ask for, and `scrollIntoView`
+	// has no stylesheet gate either — `scroll-behavior` in CSS would be
+	// overridden by this argument, not the other way round.
+	const behavior: ScrollBehavior = options.force && !shouldReduceMotion() ? 'smooth' : 'auto';
 	if (options.force || now - prev >= throttleMs) {
 		(anchor as HTMLElement & { __lvScrollAt?: number }).__lvScrollAt = now;
-		anchor.scrollIntoView({ behavior: options.force ? 'smooth' : 'auto', block: 'end' });
+		anchor.scrollIntoView({ behavior, block: 'end' });
 		return;
 	}
 	window.setTimeout(

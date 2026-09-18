@@ -36,3 +36,8 @@ storybook-static
 # gitlink to a repo nobody else can resolve. Ignored in LuminaVaultServer and
 # LuminaVaultClient for the same reason; this repo was simply missing the rule.
 .claude/worktrees/
+
+# Never committed: this repo installs with bun (bun.lock is the lockfile).
+# A stray npm install leaves one of these behind; committing it would give
+# CI and local two disagreeing dependency graphs.
+package-lock.json

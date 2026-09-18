@@ -63,8 +63,56 @@ export default defineConfig(
 		rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] }
 	},
 	{
-		// Override or add rule settings here, such as:
-		// 'svelte/button-has-type': 'error'
-		rules: {}
+		/*
+		 * Motion goes through `$lib/motion`, and nothing else.
+		 *
+		 * `svelte/transition`'s own transitions consult no preference at all:
+		 * `fly` takes `{ x, y, duration }` and animates, full stop. A Svelte
+		 * transition is created in script — `element.animate()` with compiled
+		 * keyframes — so unlike a CSS animation there is no stylesheet behind it
+		 * and `@media (prefers-reduced-motion: reduce)` cannot switch it off.
+		 * The gate in `$lib/motion` is the only thing that can, which makes an
+		 * import that skips it silently unguarded motion.
+		 *
+		 * That is not hypothetical: `ChatMessageBubble` and `ChatThread` both
+		 * imported `fly` directly, next to a gated `slideInX` from `$lib/motion`
+		 * in the same import block. Review did not catch either, and neither
+		 * could any test, because both were latent — they sit in first-render
+		 * positions where Svelte plays no intro, so they animate nobody today
+		 * and would animate everybody after one refactor.
+		 *
+		 * `prefersReducedMotion` is restricted for the same reason: one gate,
+		 * one place, so there is a single thing to get right and a single thing
+		 * to test. `Spring` and `Tween` stay importable — they are not motion by
+		 * themselves — but both animate whatever they are given, so a caller
+		 * must pass `{ instant: shouldReduceMotion() }` / a zero duration.
+		 */
+		rules: {
+			'no-restricted-imports': [
+				'error',
+				{
+					paths: [
+						{
+							name: 'svelte/transition',
+							message:
+								"Use the gated transitions in '$lib/motion' (flyUp, scaleFade, slideInX). " +
+								'svelte/transition ignores prefers-reduced-motion and has no stylesheet fallback.'
+						},
+						{
+							name: 'svelte/motion',
+							importNames: ['prefersReducedMotion'],
+							message:
+								"Use shouldReduceMotion() from '$lib/motion' so the preference is read in one place."
+						}
+					]
+				}
+			]
+		}
+	},
+	{
+		// The one module allowed to reach for the primitives: it is what wraps
+		// them in the gate everything else depends on.
+		files: ['src/lib/motion.ts'],
+		rules: { 'no-restricted-imports': 'off' }
 	}
 );

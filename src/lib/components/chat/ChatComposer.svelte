@@ -5,7 +5,7 @@
 	import { Paperclip, X } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
-	import { springPresets } from '$lib/motion';
+	import { shouldReduceMotion, springPresets } from '$lib/motion';
 	import { Spring } from 'svelte/motion';
 	import { Square } from '@lucide/svelte';
 
@@ -14,7 +14,9 @@
 	const sendSpring = new Spring(1, springPresets.snappy);
 
 	$effect(() => {
-		sendSpring.set(vm.canSend ? 1 : 0.94);
+		// `Spring` animates whatever it is told to, so the gate has to be here:
+		// the button still reaches 0.94, it just arrives without travelling.
+		sendSpring.set(vm.canSend ? 1 : 0.94, { instant: shouldReduceMotion() });
 	});
 
 	let dragging = $state(false);
