@@ -14,6 +14,7 @@ export class AgentConnectionsViewModel {
 	issued = $state<AgentConnectionIssuedResponse | null>(null);
 	nameInput = $state('');
 	selectedKind = $state<AgentClientKind>('claude_code');
+	allowPersonalData = $state(false);
 	isLoading = $state(false);
 	isWorking = $state(false);
 	error = $state<string | null>(null);
@@ -62,14 +63,35 @@ export class AgentConnectionsViewModel {
 				{
 					method: 'POST',
 					bodyEncoding: 'json',
-					body: { name, clientKind: this.selectedKind }
+					body: {
+						name,
+						clientKind: this.selectedKind,
+						allowPersonalData: this.allowPersonalData
+					}
 				}
 			);
 			this.nameInput = '';
+			this.allowPersonalData = false;
 			const list = await session.api.request<AgentConnectionsListResponse>(
 				'/v1/me/agent-connections'
 			);
 			this.connections = list.connections;
+		} catch (err) {
+			this.error = friendlyLoadError(err);
+		} finally {
+			this.isWorking = false;
+		}
+	}
+
+	async setPersonalData(id: string, allow: boolean): Promise<void> {
+		this.isWorking = true;
+		this.error = null;
+		try {
+			const updated = await session.api.request<AgentConnectionDTO>(
+				`/v1/me/agent-connections/${id}`,
+				{ method: 'PATCH', bodyEncoding: 'json', body: { allowPersonalData: allow } }
+			);
+			this.connections = this.connections.map((c) => (c.id === id ? updated : c));
 		} catch (err) {
 			this.error = friendlyLoadError(err);
 		} finally {
