@@ -13,11 +13,70 @@
 		type ConnectionSummaryDTO
 	} from '$lib/settings/types';
 	import { RefreshCcw } from '@lucide/svelte';
+	import { replaceState } from '$app/navigation';
+	import { page } from '$app/state';
+	import { session } from '$lib/stores/session.svelte';
+	import { friendlyLoadError } from '$lib/dashboard/format';
+	import { toast } from 'svelte-sonner';
+	import {
+		disconnectCalendar,
+		getCalendarStatus,
+		readCalendarReturn,
+		startCalendarConnect,
+		withoutCalendarReturn,
+		type CalendarStatus
+	} from '$lib/settings/google-calendar';
 
 	const vm = createConnectionsViewModel();
 
+	let calendar = $state<CalendarStatus | null>(null);
+	let calendarError = $state<string | null>(null);
+	let calendarBusy = $state(false);
+
+	async function loadCalendar() {
+		try {
+			calendar = await getCalendarStatus(session.api);
+			calendarError = null;
+		} catch (err) {
+			calendarError = friendlyLoadError(err, 'Could not read your Google Calendar link.');
+		}
+	}
+
+	async function connectCalendar() {
+		calendarBusy = true;
+		try {
+			// Come back to this page, minus any earlier result.
+			const returnTo = new URL(withoutCalendarReturn(page.url), page.url.origin).href;
+			window.location.assign(await startCalendarConnect(session.api, returnTo));
+		} catch (err) {
+			calendarBusy = false;
+			toast.error(friendlyLoadError(err, 'Could not start the Google sign-in.'));
+		}
+	}
+
+	async function unlinkCalendar() {
+		calendarBusy = true;
+		try {
+			await disconnectCalendar(session.api);
+			toast.success('Google Calendar disconnected.');
+			await loadCalendar();
+		} catch (err) {
+			toast.error(friendlyLoadError(err, 'Could not disconnect Google Calendar.'));
+		} finally {
+			calendarBusy = false;
+		}
+	}
+
 	onMount(() => {
 		void vm.load();
+		const result = readCalendarReturn(page.url);
+		if (result) {
+			if (result.ok) toast.success('Google Calendar connected.');
+			else toast.error(result.message);
+			// eslint-disable-next-line svelte/no-navigation-without-resolve -- same page, query stripped
+			replaceState(withoutCalendarReturn(page.url), page.state);
+		}
+		void loadCalendar();
 	});
 
 	function hrefFor(connection: ConnectionSummaryDTO): Pathname | null {
@@ -116,6 +175,50 @@
 					{/if}
 				{/each}
 			</div>
+		</SettingsSection>
+
+		<SettingsSection
+			title="Google Calendar"
+			description="Lets LuminaVault and your agents read your Google events and add new ones."
+		>
+			{#if calendarError}
+				<p class="text-destructive text-sm">{calendarError}</p>
+			{:else if calendar}
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<div class="text-sm">
+						{#if calendar.connected}
+							<p class="font-medium">
+								Connected{calendar.accountEmail ? ` as ${calendar.accountEmail}` : ''}
+							</p>
+							{#if calendar.lastSyncedAt}
+								<p class="text-muted-foreground text-xs">
+									Last synced {new Date(calendar.lastSyncedAt).toLocaleString()}
+								</p>
+							{/if}
+						{:else if calendar.needsReauth}
+							<p class="font-medium">Access expired — reconnect to keep syncing.</p>
+						{:else}
+							<p class="text-muted-foreground">Not connected.</p>
+						{/if}
+					</div>
+					<div class="flex gap-2">
+						{#if calendar.connected}
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={calendarBusy}
+								onclick={() => void unlinkCalendar()}>Disconnect</Button
+							>
+						{:else}
+							<Button size="sm" disabled={calendarBusy} onclick={() => void connectCalendar()}
+								>{calendar.needsReauth ? 'Reconnect' : 'Connect Google Calendar'}</Button
+							>
+						{/if}
+					</div>
+				</div>
+			{:else}
+				<p class="text-muted-foreground text-sm">Loading…</p>
+			{/if}
 		</SettingsSection>
 
 		<SettingsSection title="BYOK tip">
