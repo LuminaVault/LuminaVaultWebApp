@@ -1194,6 +1194,108 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/agents/room-candidates': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Agents the caller can seat in a room — each LuminaVault persona, and their own Hermes when linked. */
+		get: operations['agentsRoomCandidates'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/agents/rooms': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** The caller's agent rooms, most recently active first. */
+		get: operations['agentsRoomsList'];
+		put?: never;
+		/**
+		 * Create a room with 1–8 of the caller's agents.
+		 * @description Members must come from `/v1/agents/room-candidates`. Handles are
+		 *     unique in the room and match `^[a-z0-9][a-z0-9_-]{0,30}$`. The
+		 *     caller's own Hermes can hold one seat.
+		 */
+		post: operations['agentsRoomsCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/agents/rooms/{room}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** A room and its latest 200 messages, oldest first. */
+		get: operations['agentsRoomsGet'];
+		put?: never;
+		post?: never;
+		/** Delete a room and its messages. */
+		delete: operations['agentsRoomsDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/agents/rooms/{room}/messages': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Post as the user and stream the agent turns it starts.
+		 * @description Server-sent events, `event: agent.room`, each an `AgentRoomStreamEvent`:
+		 *     the user's message, then `thinking` and `message` per agent turn, then
+		 *     `done` with why the chain ended. Whoever the message names as
+		 *     `@handle` answers; an unaddressed message goes to members set to
+		 *     `every_human_message`. An agent reply that names another member hands
+		 *     the turn over. At most 6 agent replies per post, never the same agent
+		 *     twice in a row, and never past the room's token budget. Closing the
+		 *     stream ends the chain before the next agent turn.
+		 */
+		post: operations['agentsRoomsPost'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/agents/rooms/{room}/stop': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Stop the running chain after the agent turn in flight. */
+		post: operations['agentsRoomsStop'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/dashboard/stats': {
 		parameters: {
 			query?: never;
@@ -7395,6 +7497,95 @@ export interface components {
 			sessionID: string;
 			messages: components['schemas']['AgentMessageDTO'][];
 		};
+		/**
+		 * @description `mention` answers only when its @handle is written; `every_human_message` also answers every message the user posts.
+		 * @enum {string}
+		 */
+		AgentRoomRespondMode: 'mention' | 'every_human_message';
+		/** @enum {string} */
+		AgentRoomAuthorKind: 'human' | 'agent' | 'system';
+		AgentRoomMemberDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @enum {string} */
+			instanceID: 'central' | 'byo';
+			/** @description LuminaVault persona slug for central; absent for byo. */
+			profile?: string;
+			handle: string;
+			displayName: string;
+			respondMode: components['schemas']['AgentRoomRespondMode'];
+		};
+		AgentRoomMessageDTO: {
+			/** Format: uuid */
+			id: string;
+			authorKind: components['schemas']['AgentRoomAuthorKind'];
+			/** Format: uuid */
+			memberID?: string;
+			body: string;
+			tokens?: number;
+			/** Format: date-time */
+			createdAt?: string;
+		};
+		AgentRoomDTO: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			tokenBudget: number;
+			spentTokens: number;
+			members: components['schemas']['AgentRoomMemberDTO'][];
+			/** Format: date-time */
+			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+		};
+		AgentRoomsResponse: {
+			rooms: components['schemas']['AgentRoomDTO'][];
+		};
+		AgentRoomDetailResponse: {
+			room: components['schemas']['AgentRoomDTO'];
+			messages: components['schemas']['AgentRoomMessageDTO'][];
+		};
+		AgentRoomCandidateDTO: {
+			/** @enum {string} */
+			instanceID: 'central' | 'byo';
+			profile?: string;
+			displayName: string;
+			suggestedHandle: string;
+		};
+		AgentRoomCandidatesResponse: {
+			candidates: components['schemas']['AgentRoomCandidateDTO'][];
+		};
+		AgentRoomMemberRequest: {
+			/** @enum {string} */
+			instanceID: 'central' | 'byo';
+			profile?: string;
+			/** @description Defaults to the candidate's suggested handle. */
+			handle?: string;
+			displayName?: string;
+			respondMode?: components['schemas']['AgentRoomRespondMode'];
+		};
+		AgentRoomCreateRequest: {
+			title: string;
+			members: components['schemas']['AgentRoomMemberRequest'][];
+		};
+		AgentRoomPostRequest: {
+			body: string;
+		};
+		AgentRoomStreamEvent: {
+			/** @enum {string} */
+			kind: 'message' | 'thinking' | 'done';
+			message?: components['schemas']['AgentRoomMessageDTO'];
+			/**
+			 * Format: uuid
+			 * @description The agent asked
+			 */
+			memberID?: string;
+			/**
+			 * @description Why the chain ended, on done.
+			 * @enum {string}
+			 */
+			reason?: 'idle' | 'turn_cap' | 'budget' | 'stopped';
+		};
 		SessionListResponse: {
 			sessions: components['schemas']['SessionDTO'][];
 			nextCursor?: string;
@@ -12934,6 +13125,207 @@ export interface operations {
 			};
 			/** @description The caller's Hermes could not be read. */
 			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	agentsRoomCandidates: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Candidates. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentRoomCandidatesResponse'];
+				};
+			};
+		};
+	};
+	agentsRoomsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Rooms. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentRoomsResponse'];
+				};
+			};
+		};
+	};
+	agentsRoomsCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AgentRoomCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description The new room. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentRoomDetailResponse'];
+				};
+			};
+			/** @description Invalid title, member count, member, or handle. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	agentsRoomsGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				room: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The room. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentRoomDetailResponse'];
+				};
+			};
+			/** @description No such room for the caller. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	agentsRoomsDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				room: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such room for the caller. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	agentsRoomsPost: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				room: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AgentRoomPostRequest'];
+			};
+		};
+		responses: {
+			/** @description The chain, as it happens. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': components['schemas']['AgentRoomStreamEvent'];
+				};
+			};
+			/** @description Empty or over-long message. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such room for the caller. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description A chain is already running in this room. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	agentsRoomsStop: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				room: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Stop recorded. */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such room for the caller. */
+			404: {
 				headers: {
 					[name: string]: unknown;
 				};
