@@ -16,7 +16,7 @@
 	} from '$lib/api/agents';
 	import { formatRelativeTime, friendlyLoadError } from '$lib/dashboard/format';
 	import { session } from '$lib/stores/session.svelte';
-	import { Bot, RefreshCw, Server } from '@lucide/svelte';
+	import { Bot, MessagesSquare, RefreshCw, Server } from '@lucide/svelte';
 
 	let instances = $state<AgentInstance[]>([]);
 	let sessions = $state<AgentSession[]>([]);
@@ -86,6 +86,10 @@
 		title="Agents"
 		description="Every agent working for you — in the app, on Telegram, on your own server — with each conversation's full log."
 	>
+		<Button href={resolve('/agents/rooms')} variant="outline" size="sm" class="gap-1">
+			<MessagesSquare class="size-3.5" />
+			Rooms
+		</Button>
 		<Button
 			variant="outline"
 			size="sm"

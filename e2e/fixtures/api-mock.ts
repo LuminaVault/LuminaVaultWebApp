@@ -248,6 +248,7 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/apple/consent': json(p.appleConsent),
 	'GET /v1/me/connections': json(p.connectionsSummary),
 	'GET /v1/me/connections/events': json(p.connectionEvents),
+	'GET /v1/calendar/status': json(p.calendarStatus),
 	'GET /v1/settings/hermes': json(p.hermesConfig),
 	/* Linking a BYO Hermes dashboard — the credential entry above the mirror card */
 	'PUT /v1/me/hermes/cron/config': json(p.hermesCronConfigAccepted),

@@ -1428,6 +1428,12 @@ export const teamVault = {
 	archivedAt: null
 };
 
+/** Google Calendar — not linked, so the connections page offers Connect. */
+export const calendarStatus = {
+	connected: false,
+	needsReauth: false
+};
+
 /** Agents page — the central agent, no BYO Hermes, no sessions yet. */
 export const agentInstances = {
 	instances: [
