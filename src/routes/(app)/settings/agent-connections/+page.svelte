@@ -3,6 +3,7 @@
 	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
+	import { Switch } from '$lib/components/ui/switch';
 	import { createAgentConnectionsViewModel } from '$lib/settings/agent-connections.svelte';
 	import { AGENT_CLIENT_KINDS, agentClientLabel } from '$lib/settings/mcp-setup';
 	import { toast } from 'svelte-sonner';
@@ -89,6 +90,16 @@
 					<option value={option.id}>{option.label}</option>
 				{/each}
 			</select>
+			<div class="flex items-start justify-between gap-3">
+				<div class="text-sm">
+					<label class="font-medium" for="agent-personal">Health, Calendar &amp; Reminders</label>
+					<span class="text-muted-foreground block"
+						>Let this agent read your Apple Health, Apple and Google calendars and Reminders, and
+						add events or reminders. Only for the kinds of data you allowed in Apple data.</span
+					>
+				</div>
+				<Switch id="agent-personal" bind:checked={vm.allowPersonalData} />
+			</div>
 			<Button disabled={vm.isWorking} onclick={() => void vm.create()}>Create connection</Button>
 		</div>
 	</SettingsSection>
@@ -121,6 +132,17 @@
 							<p class="text-muted-foreground text-xs">
 								{connection.lastUsedAt ? `Last used ${connection.lastUsedAt}` : 'Never used'}
 							</p>
+							<div class="mt-2 flex items-center gap-2">
+								<Switch
+									id="personal-{connection.id}"
+									checked={connection.allowPersonalData ?? false}
+									disabled={vm.isWorking}
+									onCheckedChange={(allow) => void vm.setPersonalData(connection.id, allow)}
+								/>
+								<label class="text-muted-foreground text-xs" for="personal-{connection.id}"
+									>Health, Calendar &amp; Reminders</label
+								>
+							</div>
 						</div>
 						<Button
 							variant="destructive"

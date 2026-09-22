@@ -18,6 +18,8 @@ export interface AgentConnectionDTO {
 	tokenPrefix: string;
 	createdAt: string;
 	lastUsedAt: string | null;
+	/** May reach Health, Calendar and Reminders over MCP. Absent on older servers. */
+	allowPersonalData?: boolean;
 }
 
 export interface AgentConnectionSetupDTO {
