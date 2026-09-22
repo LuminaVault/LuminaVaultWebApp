@@ -263,6 +263,9 @@ const ROUTES: Record<string, Entry> = {
 	}),
 	'GET /v1/me/hermes-gateways': json(p.hermesGateways),
 	'GET /v1/me/agent-connections': json(p.agentConnections),
+	/* /agents — LuminaVault's own agent only; no BYO Hermes linked */
+	'GET /v1/agents/instances': json(p.agentInstances),
+	'GET /v1/agents/sessions': json(p.agentSessions),
 	'GET /v1/me/agent-connections/preview': json(p.agentConnectionPreview),
 	'GET /v1/me/improvement': json(p.improvementStatus),
 	'GET /v1/me/improvement/runs': json(p.improvementRuns),
