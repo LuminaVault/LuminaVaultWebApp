@@ -96,6 +96,9 @@ export class LlmPreferencesViewModel {
 	setMode(next: LLMBrainMode): void {
 		this.mode = next;
 		this.markDirty();
+		// Coming from managed the model is empty (see `apply`), so fetching the
+		// catalog is what gives BYOK a real model to start from.
+		if (next === 'byok') void this.loadModels(this.primaryProvider);
 	}
 
 	setProvider(next: ProviderID): void {
@@ -242,7 +245,9 @@ export class LlmPreferencesViewModel {
 		this.snapshot = response;
 		this.mode = response.mode ?? 'managed';
 		this.primaryProvider = response.primaryProvider;
-		this.primaryModel = response.primaryModel;
+		// Under managed the server sends the brain label here, not a model id.
+		// Held as the model it would be sent back as one on a switch to BYOK.
+		this.primaryModel = response.mode === 'managed' ? '' : response.primaryModel;
 		this.fallbackChain = [...response.fallbackChain];
 		this.hasUnsavedChanges = false;
 	}
