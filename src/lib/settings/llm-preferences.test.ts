@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import type { RequestOptions } from '$lib/api/client';
 import type { LLMPreferencesGetResponse } from '$lib/settings/types';
 import { LlmPreferencesViewModel, type LlmPreferencesApi } from './llm-preferences.svelte';
@@ -70,5 +70,65 @@ describe('LlmPreferencesViewModel', () => {
 			apiKey: 'nvapi-test'
 		});
 		expect(vm.apiKeyInput).toBe('');
+	});
+
+	describe('the managed label is not a model', () => {
+		// What the server really answers under managed: the brain label in
+		// primaryModel, not a model id.
+		const labelledManaged: LLMPreferencesGetResponse = {
+			...managedResponse,
+			primaryModel: 'LuminaVault Brain · Auto'
+		};
+
+		class RoutedApi implements LlmPreferencesApi {
+			calls: { path: string; options?: RequestOptions }[] = [];
+
+			async request<T>(path: string, options?: RequestOptions): Promise<T> {
+				this.calls.push({ path, options });
+				if (path.startsWith('/v1/me/providers/')) {
+					return {
+						models: [{ id: 'openai/gpt-4o-mini', displayName: 'GPT-4o mini' }]
+					} as T;
+				}
+				if (options?.method === 'PUT') {
+					return { ...(options.body as object), allowedProviders: [], blockedProviders: [] } as T;
+				}
+				return labelledManaged as T;
+			}
+		}
+
+		it('does not hold the label as the model after a managed load', async () => {
+			const vm = new LlmPreferencesViewModel(new RoutedApi());
+
+			await vm.load();
+
+			expect(vm.primaryModel).toBe('');
+		});
+
+		it('switching to byok picks a real model from the catalog', async () => {
+			const api = new RoutedApi();
+			const vm = new LlmPreferencesViewModel(api);
+			await vm.load();
+
+			vm.setMode('byok');
+
+			await vi.waitFor(() => expect(vm.primaryModel).toBe('openai/gpt-4o-mini'));
+			expect(api.calls.some((c) => c.path === '/v1/me/providers/openRouter/models')).toBe(true);
+		});
+
+		it('a byok save after managed never sends the label', async () => {
+			const api = new RoutedApi();
+			const vm = new LlmPreferencesViewModel(api);
+			await vm.load();
+			vm.setMode('byok');
+			await vi.waitFor(() => expect(vm.primaryModel).not.toBe(''));
+
+			await vm.save();
+
+			const put = api.calls.find((c) => c.options?.method === 'PUT');
+			expect((put?.options?.body as { primaryModel: string }).primaryModel).toBe(
+				'openai/gpt-4o-mini'
+			);
+		});
 	});
 });
