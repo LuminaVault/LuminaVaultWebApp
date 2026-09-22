@@ -1427,3 +1427,19 @@ export const teamVault = {
 	canUseAI: true,
 	archivedAt: null
 };
+
+/** Agents page — the central agent, no BYO Hermes, no sessions yet. */
+export const agentInstances = {
+	instances: [
+		{
+			id: 'central',
+			kind: 'central',
+			name: 'LuminaVault agent',
+			status: 'ok',
+			profiles: [],
+			platforms: ['app', 'web']
+		}
+	]
+};
+
+export const agentSessions = { sessions: [], errors: [] };
