@@ -1427,3 +1427,9 @@ export const teamVault = {
 	canUseAI: true,
 	archivedAt: null
 };
+
+/** Google Calendar — not linked, so the connections page offers Connect. */
+export const calendarStatus = {
+	connected: false,
+	needsReauth: false
+};
