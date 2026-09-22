@@ -31,6 +31,7 @@ import {
 	type HermesRunEvent,
 	type ToolTrailItem
 } from '$lib/chat/tool-trail';
+import { applyTerminalEvent, type TerminalEntry } from '$lib/chat/terminal-transcript';
 
 /** Just the streaming call the follower needs.
  *
@@ -74,6 +75,13 @@ export class ChatRunFollower {
 	lastSeq = $state(0);
 	/** Set while the run is blocked on a human decision. */
 	pendingApproval = $state<ToolTrailItem | null>(null);
+	/** What the agent ran in its terminal, and what it printed. Empty on a
+	 *  Hermes that does not stream terminal output. */
+	terminal = $state<readonly TerminalEntry[]>([]);
+	/** Tools the run invoked. Counted from `tool.started`, not from trail
+	 *  rows: a start and its completion are both `tool` rows, so counting
+	 *  rows reported every call twice. */
+	toolCallCount = $state(0);
 
 	private abort?: AbortController;
 	private stopped = false;
@@ -154,6 +162,11 @@ export class ChatRunFollower {
 		// Replay-then-live hands back frames already held after a reconnect.
 		if (typeof event.seq !== 'number' || event.seq <= this.lastSeq) return;
 		this.lastSeq = event.seq;
+
+		if (event.event === 'tool.started') this.toolCallCount += 1;
+
+		const terminal = applyTerminalEvent(this.terminal, event);
+		if (terminal !== this.terminal) this.terminal = terminal;
 
 		const delta = messageDelta(event);
 		if (delta !== null) {

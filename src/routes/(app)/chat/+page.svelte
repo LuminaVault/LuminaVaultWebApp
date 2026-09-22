@@ -10,11 +10,16 @@
 	import { Button } from '$lib/components/ui/button';
 	import { createChatViewModel } from '$lib/chat/chat-view-model.svelte';
 	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
+	import { openChats } from '$lib/chat/open-chats.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { Trash2 } from '@lucide/svelte';
 
 	const vm = createChatViewModel({
 		onConversationCreated: async (id) => {
+			// Hand this view model to the tabs before navigating. Otherwise
+			// `/chat/{id}` builds a second one and reloads the thread, dropping
+			// the first turn while it is still streaming.
+			openChats.adopt(id, vm);
 			await conversationsListVm.load();
 			await goto(resolve(`/chat/${id}`), { replaceState: true });
 		}

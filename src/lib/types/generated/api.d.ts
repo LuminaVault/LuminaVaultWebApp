@@ -3235,6 +3235,29 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/devices/commands/pending': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Phone writes queued while the app was closed, oldest first.
+		 * @description A `reminder_create` or `calendar_create` that could not reach the
+		 *     phone live is queued for 24 hours and announced with a push. The app
+		 *     reads this on open, runs each command once, and posts each result to
+		 *     `/v1/devices/command/{id}/result`, which removes it from this list.
+		 */
+		get: operations['deviceCommandsPending'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/devices/{token}': {
 		parameters: {
 			query?: never;
@@ -6519,13 +6542,14 @@ export interface components {
 			message: string;
 			/**
 			 * @description Optional recovery actions for clients. `upgrade` accompanies
-			 *     `free_lane_exhausted`; `add_key` / `switch_to_managed` accompany
-			 *     `byok_keys_required`.
+			 *     `free_lane_exhausted` and `usage_cap_exceeded`; `add_key` /
+			 *     `switch_to_managed` accompany `byok_keys_required`.
 			 */
 			cta?: ('add_key' | 'switch_to_managed' | 'upgrade')[];
 			/**
-			 * @description Present on `free_lane_exhausted`. Seconds until the free-lane daily
-			 *     allowance resets (UTC midnight). Mirrors the `Retry-After` header.
+			 * @description Present on `free_lane_exhausted` and `usage_cap_exceeded`. Seconds
+			 *     until the daily allowance resets (UTC midnight). Mirrors the
+			 *     `Retry-After` header.
 			 */
 			retryAfterSeconds?: number;
 		};
@@ -7065,6 +7089,20 @@ export interface components {
 				[key: string]: string;
 			};
 			error?: string;
+		};
+		/** @description A server→device command (Apple Integration P0b). */
+		DeviceCommand: {
+			/** Format: uuid */
+			id: string;
+			/** @enum {string} */
+			kind: 'ping' | 'reminder_create' | 'calendar_create' | 'device_fetch' | 'photo_analyze';
+			domain?: components['schemas']['AppleDataDomain'];
+			payload: {
+				[key: string]: string;
+			};
+		};
+		PendingDeviceCommandsResponse: {
+			commands: components['schemas']['DeviceCommand'][];
 		};
 		/** @description Lumina Jobs P3 — recurring-job intent classification result. */
 		JobProposalDTO: {
@@ -16509,6 +16547,26 @@ export interface operations {
 			};
 		};
 	};
+	deviceCommandsPending: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pending commands. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PendingDeviceCommandsResponse'];
+				};
+			};
+		};
+	};
 	deviceUnregister: {
 		parameters: {
 			query?: never;
@@ -16633,10 +16691,11 @@ export interface operations {
 				};
 			};
 			/**
-			 * @description Rate-limit exceeded, or the free fallback lane's daily allowance is
-			 *     spent (`free_lane_exhausted`). The free lane is the forced route for
-			 *     users who are neither paying nor using their own key; the allowance
-			 *     resets at UTC midnight. Honour `Retry-After`.
+			 * @description Rate-limit exceeded; the free fallback lane's daily allowance is
+			 *     spent (`free_lane_exhausted`); or a trial account's daily token
+			 *     allowance is spent (`usage_cap_exceeded`). The free lane is the
+			 *     forced route for users who are neither paying nor using their own
+			 *     key. Both allowances reset at UTC midnight. Honour `Retry-After`.
 			 */
 			429: {
 				headers: {

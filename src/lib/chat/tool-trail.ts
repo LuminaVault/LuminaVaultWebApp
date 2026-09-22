@@ -39,7 +39,7 @@ export interface ToolTrailItem {
  * still sees `tool_name`. Accepting both keeps this file a true port of the
  * iOS one and survives the payload being read from a raw source later.
  */
-function field(payload: unknown, ...names: string[]): unknown {
+export function field(payload: unknown, ...names: string[]): unknown {
 	if (payload === null || typeof payload !== 'object') return undefined;
 	const object = payload as Record<string, unknown>;
 	for (const name of names) {

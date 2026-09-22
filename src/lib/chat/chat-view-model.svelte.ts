@@ -511,6 +511,18 @@ export class ChatViewModel {
 		}
 	}
 
+	/**
+	 * Tears down everything this view model has in flight, for a closed or
+	 * evicted tab. The server keeps running an escalated turn and persists its
+	 * answer regardless; this only stops *this* tab from following it, and
+	 * deregisters the run so the shell stops reporting it.
+	 */
+	dispose(): void {
+		this.cancelStream();
+		this.stopFollowing();
+		this.runFollower = null;
+	}
+
 	cancelStream(): void {
 		this.abortController?.abort();
 		this.abortController = null;
