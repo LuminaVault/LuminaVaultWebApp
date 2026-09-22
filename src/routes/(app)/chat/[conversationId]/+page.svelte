@@ -2,13 +2,14 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import ChatComposer from '$lib/components/chat/ChatComposer.svelte';
 	import ChatThread from '$lib/components/chat/ChatThread.svelte';
 	import PreviewRail from '$lib/components/chat/PreviewRail.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { createChatViewModel, type ChatViewModel } from '$lib/chat/chat-view-model.svelte';
 	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
+	import { openChats } from '$lib/chat/open-chats.svelte';
 	import { session } from '$lib/stores/session.svelte';
 	import { Trash2 } from '@lucide/svelte';
 
@@ -29,12 +30,19 @@
 		});
 	}
 
+	// One view model per open conversation, kept by `openChats`, so switching
+	// away and back finds a turn in flight exactly where it was. Only a newly
+	// opened tab loads its thread: reloading an existing one would replace a
+	// live turn with the persisted transcript.
 	$effect(() => {
 		const id = conversationId;
 		if (!id) return;
-		const instance = buildViewModel(id);
+		// Untracked: `open` reads the tab list, and without this the effect
+		// re-ran whenever a tab closed — including the one on screen, while
+		// the URL still named it, which re-opened the tab just closed.
+		const { vm: instance, created } = untrack(() => openChats.open(id, () => buildViewModel(id)));
 		vm = instance;
-		void instance.loadConversation(id);
+		if (created) void instance.loadConversation(id);
 	});
 
 	onMount(async () => {
