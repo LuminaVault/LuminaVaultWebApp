@@ -1132,6 +1132,68 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/agents/instances': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Where the caller's agents run — LuminaVault's own agent and their BYO Hermes.
+		 * @description `central` is always present. `byo` appears when the caller has linked
+		 *     their own Hermes gateway; its `status` is `outdated` for a Hermes too
+		 *     old to list profiles and `unreachable` when it does not answer.
+		 */
+		get: operations['agentsInstances'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/agents/sessions': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Sessions across every agent and profile, newest activity first.
+		 * @description `central` sessions are the caller's own conversations. `byo` sessions
+		 *     come from the caller's Hermes gateway, every profile on that machine.
+		 *     An instance that cannot be read is listed in `errors`; the rest of
+		 *     the list still returns.
+		 */
+		get: operations['agentsSessions'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/agents/instances/{instance}/sessions/{session}/messages': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** One session's log — messages, tool calls and tool results. */
+		get: operations['agentsSessionMessages'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/dashboard/stats': {
 		parameters: {
 			query?: never;
@@ -7278,6 +7340,61 @@ export interface components {
 			pinned: boolean;
 			archived: boolean;
 		};
+		AgentInstanceDTO: {
+			/** @description Stable id used in `/v1/agents/instances/{id}` paths. */
+			id: string;
+			/** @enum {string} */
+			kind: 'central' | 'byo';
+			name: string;
+			/** @enum {string} */
+			status: 'ok' | 'outdated' | 'unreachable';
+			hostname?: string;
+			version?: string;
+			profiles: string[];
+			/** @description Connected chat platforms (telegram, discord, …), when reported. */
+			platforms: string[];
+		};
+		AgentInstancesResponse: {
+			instances: components['schemas']['AgentInstanceDTO'][];
+		};
+		AgentSessionDTO: {
+			instanceID: string;
+			/** @description Hermes profile; absent for central and older Hermes. */
+			profile?: string;
+			id: string;
+			title?: string;
+			source: string;
+			/** Format: date-time */
+			startedAt?: string;
+			/** Format: date-time */
+			lastActiveAt?: string;
+			messageCount?: number;
+			isActive: boolean;
+			costUSD?: number;
+		};
+		AgentInstanceErrorDTO: {
+			instanceID: string;
+			message: string;
+		};
+		AgentSessionsResponse: {
+			sessions: components['schemas']['AgentSessionDTO'][];
+			errors: components['schemas']['AgentInstanceErrorDTO'][];
+		};
+		AgentMessageDTO: {
+			role: string;
+			content?: string;
+			toolName?: string;
+			/** @description The tool-call list an assistant message made */
+			toolCalls?: string;
+			/** Format: date-time */
+			createdAt?: string;
+		};
+		AgentSessionMessagesResponse: {
+			instanceID: string;
+			profile?: string;
+			sessionID: string;
+			messages: components['schemas']['AgentMessageDTO'][];
+		};
 		SessionListResponse: {
 			sessions: components['schemas']['SessionDTO'][];
 			nextCursor?: string;
@@ -12718,6 +12835,109 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['SessionListResponse'];
 				};
+			};
+		};
+	};
+	agentsInstances: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Agent instances. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentInstancesResponse'];
+				};
+			};
+		};
+	};
+	agentsSessions: {
+		parameters: {
+			query?: {
+				instance?: 'central' | 'byo';
+				/** @description Hermes profile name. Never matches `central`. */
+				profile?: string;
+				/** @description Where the conversation happened — `app`, `telegram`, `discord`, `cron`, … */
+				source?: string;
+				/** @description Only sessions open with activity in the last five minutes. */
+				live?: boolean;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Sessions. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentSessionsResponse'];
+				};
+			};
+			/** @description Unknown `instance`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	agentsSessionMessages: {
+		parameters: {
+			query?: {
+				/** @description Hermes profile holding the session. Omit for `central` and for older Hermes. */
+				profile?: string;
+			};
+			header?: never;
+			path: {
+				instance: 'central' | 'byo';
+				session: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The session's messages, oldest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentSessionMessagesResponse'];
+				};
+			};
+			/** @description A session id or profile that cannot be a path segment. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such instance or session for the caller. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description The caller's Hermes could not be read. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};

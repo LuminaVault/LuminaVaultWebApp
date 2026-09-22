@@ -5,6 +5,9 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
 	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
+	import { openChats } from '$lib/chat/open-chats.svelte';
+	import { session } from '$lib/stores/session.svelte';
+	import ChatTabStrip from '$lib/components/chat/ChatTabStrip.svelte';
 	import { Menu } from '@lucide/svelte';
 
 	let { children } = $props();
@@ -19,6 +22,10 @@
 	 * a reload. Silent, so the list never drops into its skeleton behind you.
 	 */
 	$effect(() => startRevalidation(() => conversationsListVm.load({ silent: true })).stop);
+
+	// Conversations are vault-scoped; a switch must not leave the previous
+	// vault's threads open as tabs.
+	$effect(() => openChats.useVault(session.activeVaultId));
 </script>
 
 <div class="-mx-4 -mb-6 flex min-h-[calc(100dvh-5.5rem)] flex-col md:-mx-6">
@@ -38,7 +45,8 @@
 				>
 					<Menu class="size-4" />
 				</Button>
-				<p class="text-sm font-medium">Think</p>
+				<p class="shrink-0 text-sm font-medium">Think</p>
+				<ChatTabStrip />
 			</div>
 
 			{@render children()}

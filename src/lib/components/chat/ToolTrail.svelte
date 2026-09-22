@@ -6,10 +6,15 @@
 	let {
 		items,
 		running = false,
+		toolCount,
 		onPreviewEvent
 	}: {
 		items: ToolTrailItem[];
 		running?: boolean;
+		/** Tools actually invoked, from the follower. Not derived from `items`:
+		 *  a start and its completion are both `tool` rows, so counting rows
+		 *  reported every call twice. */
+		toolCount: number;
 		onPreviewEvent?: (seq: number) => void;
 	} = $props();
 
@@ -23,7 +28,6 @@
 	});
 
 	const latest = $derived(items.at(-1));
-	const toolCount = $derived(items.filter((item) => item.kind === 'tool').length);
 </script>
 
 {#if items.length > 0}
