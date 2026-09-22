@@ -5,6 +5,7 @@
 	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
 	import ParallelComparison from '$lib/components/chat/ParallelComparison.svelte';
 	import ToolTrail from '$lib/components/chat/ToolTrail.svelte';
+	import AgentTerminal from '$lib/components/chat/AgentTerminal.svelte';
 	import ApprovalPrompt from '$lib/components/chat/ApprovalPrompt.svelte';
 	import ArtifactStrip from '$lib/components/chat/ArtifactStrip.svelte';
 	import ContextMeter from '$lib/components/chat/ContextMeter.svelte';
@@ -140,12 +141,18 @@
 				<ToolTrail
 					items={vm.toolTrail}
 					running={vm.phase === 'delegated'}
+					toolCount={vm.runFollower?.toolCallCount ?? 0}
 					onPreviewEvent={(seq) =>
 						vm.preview.open({
 							kind: 'toolOutput',
 							runID: vm.runFollower?.runID ?? '',
 							seq
 						})}
+				/>
+
+				<AgentTerminal
+					entries={vm.runFollower?.terminal ?? []}
+					running={vm.phase === 'delegated'}
 				/>
 
 				{#if vm.runFollower?.pendingApproval}
