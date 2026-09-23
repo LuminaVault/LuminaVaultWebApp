@@ -26,12 +26,19 @@
 		withoutCalendarReturn,
 		type CalendarStatus
 	} from '#lib/settings/google-calendar.js';
+	import { gmailReturnTo, readGmailReturn } from '#lib/settings/gmail.js';
+	import GmailConnectionRow from '#lib/components/settings/GmailConnectionRow.svelte';
+	import LocationRow from '#lib/components/settings/LocationRow.svelte';
 
 	const vm = createConnectionsViewModel();
 
 	let calendar = $state<CalendarStatus | null>(null);
 	let calendarError = $state<string | null>(null);
 	let calendarBusy = $state(false);
+	/** Bumped to re-read the Gmail row after a Calendar change on the shared grant. */
+	let gmailKey = $state(0);
+	/** This load is Google handing a successful Gmail connect back. */
+	let gmailJustConnected = $state(false);
 
 	async function loadCalendar() {
 		try {
@@ -60,6 +67,7 @@
 			await disconnectCalendar(session.api);
 			toast.success('Google Calendar disconnected.');
 			await loadCalendar();
+			gmailKey += 1;
 		} catch (err) {
 			toast.error(friendlyLoadError(err, 'Could not disconnect Google Calendar.'));
 		} finally {
@@ -70,9 +78,17 @@
 	onMount(() => {
 		void vm.load();
 		const result = readCalendarReturn(page.url);
+		const gmailResult = readGmailReturn(page.url);
 		if (result) {
 			if (result.ok) toast.success('Google Calendar connected.');
 			else toast.error(result.message);
+		}
+		if (gmailResult) {
+			if (gmailResult.ok) toast.success('Gmail connected.');
+			else toast.error(gmailResult.message);
+			gmailJustConnected = gmailResult.ok;
+		}
+		if (result || gmailResult) {
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- same page, query stripped
 			goto(withoutCalendarReturn(page.url), { shallow: true, replace: true, state: page.state });
 		}
@@ -219,6 +235,27 @@
 			{:else}
 				<p class="text-muted-foreground text-sm">Loading…</p>
 			{/if}
+		</SettingsSection>
+
+		<SettingsSection
+			title="Gmail"
+			description="Lets Hermie mention what needs a look in your inbox, in the morning briefing and when you ask."
+		>
+			{#key gmailKey}
+				<GmailConnectionRow
+					api={session.api}
+					returnTo={() => gmailReturnTo(page.url)}
+					justConnected={gmailJustConnected}
+					onChange={() => void loadCalendar()}
+				/>
+			{/key}
+		</SettingsSection>
+
+		<SettingsSection
+			title="Location for scheduled tasks"
+			description="The last place your phone shared, used by jobs that run while it sleeps."
+		>
+			<LocationRow api={session.api} />
 		</SettingsSection>
 
 		<SettingsSection title="BYOK tip">

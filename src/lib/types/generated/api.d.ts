@@ -540,6 +540,31 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/location': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The location fix kept for offline scheduled jobs.
+		 * @description Whenever a live device location read succeeds (the `location_recent`
+		 *     or `weather_forecast` tools), the server keeps that one fix so a
+		 *     scheduled job — the 07:00 weather check — still works while the phone
+		 *     is asleep. It is overwritten, never a history, used only while
+		 *     Location access is on, and cleared when Location access is turned off.
+		 */
+		get: operations['meLastKnownLocation'];
+		put?: never;
+		post?: never;
+		/** Forget the kept location fix. */
+		delete: operations['meForgetLastKnownLocation'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/suggestions': {
 		parameters: {
 			query?: never;
@@ -2273,6 +2298,16 @@ export interface paths {
 		 *     `seq > after` are replayed first, so a client reconnecting with the
 		 *     `lastSeq` it already holds loses nothing and sees nothing twice. The
 		 *     stream closes once the run is terminal and fully drained.
+		 *
+		 *     Terminal output. On a Hermes with LuminaVaultHermesAgent#14, the
+		 *     `terminal` tool's events carry extra payload fields, relayed verbatim:
+		 *     `tool.started` has `command` and `background`; `tool.completed` has
+		 *     `output` (the last 16k characters), `exit_code` and
+		 *     `output_truncated`. A background process the run started streams
+		 *     `terminal.output` events with `process_id` and `chunk`, coalesced by
+		 *     Hermes, and one final `truncated: true` once the run's 256k-character
+		 *     budget is spent. All of it is redacted upstream. An older Hermes sends
+		 *     none of these, so a client renders the tool row alone.
 		 */
 		get: operations['hermesRunEvents'];
 		put?: never;
@@ -5645,6 +5680,10 @@ export interface paths {
 		 *     browser session (ASWebAuthenticationSession, scheme `luminavault`).
 		 *     Google redirects to the server callback, which exchanges the code and
 		 *     hands back to the app via `luminavault://oauth/google-calendar`.
+		 *
+		 *     A web client passes `returnTo`, the page to land back on. It must be
+		 *     on the server's `cors.allowedOrigins`; the callback then redirects
+		 *     there with `status=ok` or `status=error&reason=…` appended.
 		 */
 		post: operations['calendarConnect'];
 		delete?: never;
@@ -5665,9 +5704,84 @@ export interface paths {
 		/**
 		 * Disconnect Google Calendar.
 		 * @description Revokes the grant at Google (best-effort), deletes the stored tokens,
-		 *     and purges this tenant's cached Google calendar events.
+		 *     and purges this tenant's cached Google calendar events. When the same
+		 *     grant also serves Gmail, only the Calendar scope is dropped
+		 *     server-side (and the cached events purged) so Gmail keeps working.
 		 */
 		post: operations['calendarDisconnect'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/mail/gmail/status': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Gmail read access state.
+		 * @description Gmail is an incremental `gmail.readonly` scope on the Google Calendar
+		 *     OAuth client and grant — one Google account per tenant.
+		 */
+		get: operations['gmailStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/mail/gmail/connect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Begin "Connect Gmail" (read-only metadata).
+		 * @description Returns Google's consent URL asking for `gmail.readonly` with
+		 *     `include_granted_scopes=true`, so an existing Calendar grant is kept
+		 *     and extended. Google redirects to `/v1/calendar/oauth/callback`, which
+		 *     303s to `luminavault://oauth/google-gmail?status=ok` (iOS) or to
+		 *     `returnTo` with `status=ok|error&reason=…` (web).
+		 *
+		 *     Gmail is a Google restricted scope: until the OAuth app passes
+		 *     Google's verification only test users on the consent screen can
+		 *     connect.
+		 */
+		post: operations['gmailConnect'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/mail/gmail/disconnect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Stop reading Gmail.
+		 * @description When the Google grant also serves Calendar, the Gmail scope is
+		 *     dropped server-side (Google has no per-scope revoke) and Calendar
+		 *     stays connected. Otherwise the grant is revoked at Google and the
+		 *     stored tokens deleted. Mail is never stored, so there is nothing
+		 *     else to purge.
+		 */
+		post: operations['gmailDisconnect'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -6543,11 +6657,15 @@ export interface components {
 			/**
 			 * @description Optional recovery actions for clients. `upgrade` accompanies
 			 *     `free_lane_exhausted` and `usage_cap_exceeded`; `add_key` /
-			 *     `switch_to_managed` accompany `byok_keys_required`.
+			 *     `switch_to_managed` accompany `byok_keys_required`. On
+			 *     `free_lane_exhausted` and `free_lane_unavailable` the set depends
+			 *     on the caller's tier and mode (`upgrade` only for free and lapsed
+			 *     accounts), so render whatever is present.
 			 */
 			cta?: ('add_key' | 'switch_to_managed' | 'upgrade')[];
 			/**
-			 * @description Present on `free_lane_exhausted` and `usage_cap_exceeded`. Seconds
+			 * @description Present on `free_lane_exhausted` and `usage_cap_exceeded`, never on
+			 *     `free_lane_unavailable`. Seconds
 			 *     until the daily allowance resets (UTC midnight). Mirrors the
 			 *     `Retry-After` header.
 			 */
@@ -7640,6 +7758,28 @@ export interface components {
 		CalendarConnectStartResponse: {
 			/** @description Google consent URL to open in ASWebAuthenticationSession. */
 			authorizeURL: string;
+		};
+		GmailStatusResponse: {
+			/** @description The Google grant is live and includes gmail.readonly. */
+			connected: boolean;
+			/** @description Google rejected the refresh token; offer a reconnect. */
+			needsReauth: boolean;
+			accountEmail?: string | null;
+			/**
+			 * @description The same Google grant also serves Calendar. Disconnecting Gmail
+			 *     then keeps Calendar; otherwise it revokes the whole grant.
+			 */
+			calendarConnected: boolean;
+		};
+		LastKnownLocationResponse: {
+			cached: boolean;
+			place?: string | null;
+			/** Format: double */
+			latitude?: number | null;
+			/** Format: double */
+			longitude?: number | null;
+			/** Format: date-time */
+			capturedAt?: string | null;
 		};
 		/** @description A cached calendar event (source-agnostic). */
 		CalendarEventDTO: {
@@ -10185,9 +10325,27 @@ export interface components {
 			 *     turn ran without tools — and null means unknown.
 			 */
 			toolCallCount?: number | null;
+			origin?: components['schemas']['ConversationMessageOrigin'];
+			/**
+			 * @description Who sent a proactive message — the skill or job name
+			 *     (`daily-brief`, `job-weather-watch`). Clients caption the bubble
+			 *     with it ("From daily-brief"). Null for ordinary replies.
+			 */
+			sourceLabel?: string | null;
 			/** Format: date-time */
 			createdAt: string;
 		};
+		/**
+		 * @description `proactive` marks a message the server appended without a user turn:
+		 *     a scheduled skill or job with a `chat_message` output (the morning
+		 *     brief, a standing watch). It lands in the tenant's Hermie thread and
+		 *     is pushed with category `chat`. Always sent by servers since 5.20.0;
+		 *     absent from older servers, and clients treat absent or unknown values
+		 *     as `reply`.
+		 * @default reply
+		 * @enum {string}
+		 */
+		ConversationMessageOrigin: 'reply' | 'proactive';
 		AgentTurnTraceDTO: {
 			/** Format: uuid */
 			id: string;
@@ -12103,6 +12261,44 @@ export interface operations {
 				};
 			};
 			429: components['responses']['RateLimited'];
+		};
+	};
+	meLastKnownLocation: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The stored fix, or `cached=false`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LastKnownLocationResponse'];
+				};
+			};
+		};
+	};
+	meForgetLastKnownLocation: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Forgotten. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
 		};
 	};
 	meSuggestions: {
@@ -15902,7 +16098,12 @@ export interface operations {
 			};
 			/**
 			 * @description Validation error in `message`:
-			 *     `primary_model_required` / `fallback_model_required`.
+			 *     `primary_model_required` / `fallback_model_required`, or
+			 *     `primary_model_placeholder` / `fallback_model_placeholder` when a
+			 *     BYOK save carries what a managed read shows in place of a model
+			 *     (the brain label, or `openRouter/auto`). A BYOK primary carrying it
+			 *     keeps the user's stored BYOK model on the same provider instead,
+			 *     when there is one; the managed model is never substituted.
 			 */
 			400: {
 				headers: {
@@ -15954,6 +16155,19 @@ export interface operations {
 					'application/json': components['schemas']['RouterProfileDTO'];
 				};
 			};
+			/**
+			 * @description Validation failed. `router_placeholder_route` means a BYOK save
+			 *     carried the `openRouter/auto` placeholder that this API shows in
+			 *     place of a managed profile's routes, and the tenant has no saved
+			 *     BYOK model to put in its place. When one is saved, the placeholder
+			 *     is replaced by that primary and its fallbacks instead.
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
 		};
 	};
 	routerProfilesUpdate: {
@@ -15979,6 +16193,19 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['RouterProfileDTO'];
 				};
+			};
+			/**
+			 * @description Validation failed. `router_placeholder_route` means a BYOK save
+			 *     carried the `openRouter/auto` placeholder that this API shows in
+			 *     place of a managed profile's routes, and the tenant has no saved
+			 *     BYOK model to put in its place. When one is saved, the placeholder
+			 *     is replaced by that primary and its fallbacks instead.
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 			/** @description Revision conflict or attempt to delete the default profile. */
 			409: {
@@ -16713,6 +16940,25 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['UpstreamError'];
+				};
+			};
+			/**
+			 * @description The free fallback lane was the only route open to this caller and
+			 *     none of its providers is configured (`free_lane_unavailable`). This
+			 *     is not exhaustion: no allowance was spent and nothing resets, so
+			 *     there is no `Retry-After` and no `retryAfterSeconds`. `cta` holds
+			 *     only the actions that would work for this caller: `upgrade` for
+			 *     free and lapsed accounts, `switch_to_managed` for paying accounts
+			 *     in BYOK mode, and `add_key` always. On the streaming endpoints the
+			 *     same condition arrives as an SSE `error` event carrying `message`
+			 *     only.
+			 */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StructuredAPIErrorEnvelope'];
 				};
 			};
 			/** @description LLM upstream timed out. Safe to retry once after retry_after_ms. */
@@ -20363,7 +20609,10 @@ export interface operations {
 	};
 	calendarConnect: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Web only. Absolute URL on an allowed web origin. */
+				returnTo?: string;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
@@ -20378,6 +20627,13 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['CalendarConnectStartResponse'];
 				};
+			};
+			/** @description `returnTo` is not on an allowed web origin. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 			/** @description Google Calendar not configured on this server. */
 			503: {
@@ -20400,6 +20656,83 @@ export interface operations {
 		requestBody?: never;
 		responses: {
 			/** @description Disconnected and purged. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	gmailStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Gmail status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GmailStatusResponse'];
+				};
+			};
+		};
+	};
+	gmailConnect: {
+		parameters: {
+			query?: {
+				/** @description Web only. Absolute URL on an allowed web origin. */
+				returnTo?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Consent URL to open. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CalendarConnectStartResponse'];
+				};
+			};
+			/** @description `returnTo` is not on an allowed web origin. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Google OAuth not configured on this server. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	gmailDisconnect: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Disconnected. */
 			204: {
 				headers: {
 					[name: string]: unknown;

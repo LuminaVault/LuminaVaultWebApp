@@ -34,6 +34,14 @@ export function disconnectCalendar(api: CalendarApi): Promise<void> {
 	return api.request<void>('/v1/calendar/disconnect', { method: 'POST' });
 }
 
+/**
+ * Query parameter marking which Google connect a return belongs to. Calendar
+ * and Gmail share one callback and both land back on Settings → Connections,
+ * so the page tags `returnTo` to tell the two `status=ok`s apart. The server
+ * keeps any query `returnTo` already has.
+ */
+export const GOOGLE_RETURN_TAG = 'google';
+
 export type CalendarReturn = { ok: true } | { ok: false; message: string } | null;
 
 /**
@@ -44,6 +52,9 @@ export type CalendarReturn = { ok: true } | { ok: false; message: string } | nul
 export function readCalendarReturn(url: {
 	readonly searchParams: Pick<URLSearchParams, 'get'>;
 }): CalendarReturn {
+	// Gmail rides the same Google callback; its returns are tagged and read
+	// by `readGmailReturn` instead.
+	if (url.searchParams.get(GOOGLE_RETURN_TAG) === 'gmail') return null;
 	const status = url.searchParams.get('status');
 	if (status === 'ok') return { ok: true };
 	if (status !== 'error') return null;
@@ -62,5 +73,6 @@ export function withoutCalendarReturn(url: { readonly href: string }): string {
 	const clean = new URL(url.href);
 	clean.searchParams.delete('status');
 	clean.searchParams.delete('reason');
+	clean.searchParams.delete(GOOGLE_RETURN_TAG);
 	return clean.pathname + (clean.search || '') + clean.hash;
 }

@@ -1434,6 +1434,17 @@ export const calendarStatus = {
 	needsReauth: false
 };
 
+/** Settings → Connections — Gmail not linked; Calendar not linked either. */
+export const gmailStatus = {
+	connected: false,
+	needsReauth: false,
+	accountEmail: null,
+	calendarConnected: false
+};
+
+/** Settings → Connections — no location fix kept for scheduled jobs. */
+export const lastKnownLocation = { cached: false };
+
 /** Agents page — the central agent, no BYO Hermes, no sessions yet. */
 export const agentInstances = {
 	instances: [

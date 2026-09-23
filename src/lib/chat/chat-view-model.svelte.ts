@@ -23,6 +23,8 @@ import { shellActivity } from '#lib/shell/status.svelte.js';
 import { PreviewStore } from '#lib/chat/preview-store.svelte.js';
 import type { ToolTrailItem } from '#lib/chat/tool-trail.js';
 import { MUSE_CELEBRATE_MS, museState, type MuseView } from '#lib/chat/muse-state.js';
+import { messageOrigin } from '#lib/chat/proactive.js';
+import { StandingTaskOffer } from '#lib/chat/standing-task-offer.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
 
 export type ChatAgentMode = components['schemas']['ChatAgentModeDTO'];
@@ -65,6 +67,8 @@ export class ChatViewModel {
 	/** Offered previews and the rail's open state. Owned here so it can be
 	 *  cleared when the conversation changes. */
 	readonly preview = new PreviewStore();
+	/** The standing-task card offered for the newest turn, if any. */
+	readonly standingTask = new StandingTaskOffer(() => session.api);
 	composer = $state('');
 	pendingAssistant = $state('');
 	pendingSources = $state<QueryHitDTO[]>([]);
@@ -191,13 +195,20 @@ export class ChatViewModel {
 					id: string;
 					role: ChatMessage['role'];
 					content: string;
+					origin?: string | null;
+					sourceLabel?: string | null;
+					createdAt?: string;
 				}>;
 			}>(`/v1/conversations/${id}`);
 			this.conversationId = detail.conversation.id;
+			this.standingTask.clear();
 			this.messages = detail.messages.map((m) => ({
 				id: m.id,
 				role: m.role,
-				content: m.content
+				content: m.content,
+				origin: messageOrigin(m.origin),
+				sourceLabel: m.sourceLabel ?? null,
+				createdAt: m.createdAt
 			}));
 		} catch (err) {
 			this.error = friendlyLoadError(err);
@@ -209,6 +220,7 @@ export class ChatViewModel {
 	reset(): void {
 		this.cancelStream();
 		this.clearCelebration();
+		this.standingTask.clear();
 		this.messages = [];
 		this.composer = '';
 		this.pendingAssistant = '';
@@ -238,6 +250,12 @@ export class ChatViewModel {
 		return false;
 	}
 
+	/** Creates the offered job; on success Hermie says what he will watch. */
+	async confirmStandingTask(): Promise<void> {
+		const confirmation = await this.standingTask.confirm();
+		if (confirmation) this.messages = [...this.messages, confirmation];
+	}
+
 	sendSuggestion(text: string): void {
 		this.composer = text;
 		void this.send();
@@ -262,6 +280,7 @@ export class ChatViewModel {
 
 		this.messages = [...this.messages, { id: newMessageId(), role: 'user', content }];
 		this.composer = '';
+		this.standingTask.clear();
 		this.phase = 'starting';
 		this.pendingAssistant = '';
 		this.pendingSources = [];
@@ -279,6 +298,10 @@ export class ChatViewModel {
 			this.hybridLocalFallbackEnabled,
 			this.hybridCloudFallbackEnabled
 		);
+		// Jobs P3 — classify the turn for a recurring request in the
+		// background, as iOS does. It is a cloud call, so Private mode (the
+		// profile that promises nothing leaves the device) skips it.
+		if (this.hybridProfile !== 'private') void this.standingTask.probe(content);
 		if (execution === 'unavailable') {
 			this.phase = {
 				failed: 'Private mode needs a running local model and cannot use cloud-only tools.'
