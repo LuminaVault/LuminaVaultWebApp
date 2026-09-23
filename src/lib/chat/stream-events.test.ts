@@ -86,3 +86,29 @@ describe('hermes_run', () => {
 		expect(parseStreamEvent(frame({ type: 'not_a_real_event' })).kind).toBe('unknown');
 	});
 });
+
+describe('parseStreamEvent errors with recovery actions', () => {
+	it('carries the code and recovery actions of a detailed error', () => {
+		const event = parseStreamEvent(
+			encode({
+				type: 'error',
+				payload: "You've used today's free messages.",
+				code: 'free_lane_exhausted',
+				cta: ['add_key', 'switch_to_managed', 'not_a_token']
+			})
+		);
+		expect(event).toEqual({
+			kind: 'error',
+			message: "You've used today's free messages.",
+			code: 'free_lane_exhausted',
+			cta: ['add_key', 'switch_to_managed']
+		});
+	});
+
+	it('leaves a plain error without code or actions', () => {
+		expect(parseStreamEvent(encode({ type: 'error', payload: 'boom' }))).toEqual({
+			kind: 'error',
+			message: 'boom'
+		});
+	});
+});
