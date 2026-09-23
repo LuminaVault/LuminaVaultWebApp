@@ -7,8 +7,15 @@
 	/** Called with the transcript so the composer decides where it goes. */
 	let {
 		onTranscript,
+		onRecordingChange,
 		disabled = false
-	}: { onTranscript: (text: string) => void; disabled?: boolean } = $props();
+	}: {
+		onTranscript: (text: string) => void;
+		/** Told when capture starts and stops, so the chat can show Hermie
+		 *  listening while the microphone is open. */
+		onRecordingChange?: (recording: boolean) => void;
+		disabled?: boolean;
+	} = $props();
 
 	let recording = $state(false);
 	let working = $state(false);
@@ -23,6 +30,7 @@
 			const session = await startRecording();
 			stopper = session.stop;
 			recording = true;
+			onRecordingChange?.(true);
 		} catch {
 			// Denying the microphone is a choice, not an error worth a stack trace.
 			toast.error('Microphone unavailable. Check the site permission and try again.');
@@ -33,6 +41,7 @@
 		const stopRecording = stopper;
 		if (!stopRecording) return;
 		recording = false;
+		onRecordingChange?.(false);
 		stopper = null;
 		working = true;
 		try {

@@ -82,6 +82,10 @@ export class ChatRunFollower {
 	 *  rows: a start and its completion are both `tool` rows, so counting
 	 *  rows reported every call twice. */
 	toolCallCount = $state(0);
+	/** The newest event applied, deltas included. What the Muse header reads
+	 *  to say what the run is doing right now (`muse-state.ts`); the trail
+	 *  cannot answer that, because it drops deltas and phrases tool names. */
+	lastEvent = $state<HermesRunEvent | null>(null);
 
 	private abort?: AbortController;
 	private stopped = false;
@@ -162,6 +166,7 @@ export class ChatRunFollower {
 		// Replay-then-live hands back frames already held after a reconnect.
 		if (typeof event.seq !== 'number' || event.seq <= this.lastSeq) return;
 		this.lastSeq = event.seq;
+		this.lastEvent = event;
 
 		if (event.event === 'tool.started') this.toolCallCount += 1;
 

@@ -56,7 +56,12 @@
 <div class="flex min-h-0 flex-1">
 	<div class="flex min-w-0 flex-1 flex-col">
 		<div class="relative flex min-h-0 flex-1 flex-col">
-			<MuseHeader onOpenConversations={shell.openConversations} onNewChat={newChat} />
+			<MuseHeader
+				state={vm.muse.state}
+				status={vm.muse.status}
+				onOpenConversations={shell.openConversations}
+				onNewChat={newChat}
+			/>
 			<ChatThread {vm} {suggestions} />
 		</div>
 		<ChatComposer {vm} />
