@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ChatMessageBubble from '$lib/components/chat/ChatMessageBubble.svelte';
-	import CerberusIndicator from '$lib/components/chat/CerberusIndicator.svelte';
 	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
 	import ParallelComparison from '$lib/components/chat/ParallelComparison.svelte';
 	import ToolTrail from '$lib/components/chat/ToolTrail.svelte';
@@ -54,7 +53,9 @@
 </script>
 
 <div class="flex min-h-0 flex-1 flex-col">
-	<div class="flex-1 overflow-y-auto px-4 py-4 md:px-6">
+	<!-- 150px top inset: the Muse header (avatar + name pill) overlays the
+	     top of this scroller, and the first message must start below it. -->
+	<div class="flex-1 overflow-y-auto px-4 pt-[150px] pb-4 md:px-6">
 		<div class="mx-auto flex max-w-3xl flex-col gap-4">
 			{#if vm.isLoading}
 				<p class="text-muted-foreground text-sm">Loading conversation…</p>
@@ -63,15 +64,6 @@
 					class="flex flex-col items-center gap-6 py-8 text-center"
 					transition:flyUp={{ y: 12, duration: 280 }}
 				>
-					<img
-						src="/brand/hermie-hero.webp"
-						alt=""
-						class="size-24 object-contain drop-shadow-[0_0_24px_rgb(0_212_255/0.35)]"
-						width="687"
-						height="1024"
-						loading="lazy"
-						decoding="async"
-					/>
 					<div>
 						<h2 class="text-xl font-semibold lv-display">{emptyHeadline}</h2>
 						<p class="text-muted-foreground mt-2 max-w-md text-sm">{emptySupporting}</p>
@@ -98,11 +90,10 @@
 					{/if}
 				</div>
 			{:else}
+				<!-- The routing badge used to sit here. The transcript is for the
+				     conversation; which model answered is status, not content. -->
 				{#if vm.routing}
-					<div class="flex flex-col gap-1.5">
-						<CerberusIndicator routing={vm.routing} usage={vm.routeUsage} />
-						<ContextMeter routing={vm.routing} usage={vm.routeUsage} />
-					</div>
+					<ContextMeter routing={vm.routing} usage={vm.routeUsage} />
 				{/if}
 				{#if vm.fallbackNotice}
 					<FallbackBanner notice={vm.fallbackNotice} />

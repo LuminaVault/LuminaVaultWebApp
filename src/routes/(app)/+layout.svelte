@@ -207,28 +207,32 @@
 		</aside>
 
 		<div class="flex min-w-0 flex-1 flex-col">
-			<header
-				class="lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 border-border px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
-			>
-				<AppCommandHeader eyebrow={chrome.eyebrow} title={chrome.title} />
-				<div class="flex items-center gap-1">
-					<Button
-						variant="outline"
-						size="sm"
-						class="hidden gap-1.5 md:inline-flex"
-						onclick={() => (captureOpen = true)}
-					>
-						<Plus class="size-3.5" />
-						Capture
-					</Button>
-					<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
-				</div>
-			</header>
+			<!-- Chat routes bring their own Muse header (avatar, status, New chat);
+			     the shell's title bar above it would be a second header. -->
+			{#if !isChatRoute}
+				<header
+					class="lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 border-border px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
+				>
+					<AppCommandHeader eyebrow={chrome.eyebrow} title={chrome.title} />
+					<div class="flex items-center gap-1">
+						<Button
+							variant="outline"
+							size="sm"
+							class="hidden gap-1.5 md:inline-flex"
+							onclick={() => (captureOpen = true)}
+						>
+							<Plus class="size-3.5" />
+							Capture
+						</Button>
+						<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
+					</div>
+				</header>
+			{/if}
 
 			<main
-				class="flex min-h-0 flex-1 flex-col p-4 md:p-6 {isChatRoute
-					? 'pb-0'
-					: 'pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-6'}"
+				class="flex min-h-0 flex-1 flex-col {isChatRoute
+					? 'p-0'
+					: 'p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:p-6'}"
 			>
 				<!-- Page view models fetch per active vault on mount, so switching
 				     vaults has to remount the route subtree. Keying on the vault id

@@ -21,12 +21,19 @@
 </script>
 
 <div class="flex w-full flex-col gap-2">
+	<!--
+		Muse bubbles: filled, radius 24, no avatar and no name label — the header
+		already says who is talking. The agent gets nearly the full width because
+		its answers carry markdown, lists and source chips; the user's own words
+		stay a bubble. The slide-in is `slideInX`, which stands still under
+		reduced motion.
+	-->
 	<article class="flex w-full {isUser ? 'justify-end' : 'justify-start'}">
 		<div
 			transition:slideInX={{ x: isUser ? 22 : -22, delay: 20 }}
-			class="max-w-[min(100%,42rem)] rounded-2xl px-4 py-3 text-sm leading-relaxed {isUser
-				? 'bg-primary/15 border-primary/30 border text-foreground'
-				: 'bg-card/80 border-border/70 border'}"
+			class="rounded-3xl px-4 py-3 text-[15px] leading-normal {isUser
+				? 'bg-muse-user-bubble text-muse-user-text max-w-[85%]'
+				: 'muse-agent-bubble bg-muse-agent-bubble text-muse-text max-w-[94%]'}"
 		>
 			{#if isUser}
 				<p class="whitespace-pre-wrap">{message.content}</p>
@@ -52,7 +59,7 @@
 			{/if}
 
 			{#if pending}
-				<span class="text-primary mt-2 inline-block animate-pulse">▍</span>
+				<span class="text-primary mt-2 inline-block motion-safe:animate-pulse">▍</span>
 			{/if}
 		</div>
 	</article>
@@ -72,3 +79,10 @@
 		</div>
 	{/if}
 </div>
+
+<style>
+	/* Light mode only: gray-100 on the near-white canvas needs an edge. */
+	.muse-agent-bubble {
+		box-shadow: inset 0 0 0 1px var(--muse-agent-bubble-stroke);
+	}
+</style>

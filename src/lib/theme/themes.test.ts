@@ -154,6 +154,27 @@ describe('palette.css', () => {
 		expect(utilities).not.toContain('7 13 30');
 	});
 
+	// The Muse contract asks for #0096ff behind white text, which measures about
+	// 3.1:1. A user's own words are body copy, so the bubble has to clear AA.
+	it('muse user bubble text clears WCAG AA in both modes', () => {
+		const luminance = (hex: string) => {
+			const [r, g, b] = hexToChannels(hex).map((c) => {
+				const s = c / 255;
+				return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+			});
+			return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		};
+		for (const selector of [':root', ':root:not(.dark)']) {
+			const source = block(selector)!;
+			const bubble = declaration(source, '--muse-user-bubble');
+			const text = declaration(source, '--muse-user-text');
+			expect(bubble, selector).toMatch(/^#[0-9a-f]{6}$/i);
+			expect(text, selector).toMatch(/^#[0-9a-f]{6}$/i);
+			const [hi, lo] = [luminance(bubble!), luminance(text!)].sort((a, b) => b - a);
+			expect((hi + 0.05) / (lo + 0.05), selector).toBeGreaterThanOrEqual(4.5);
+		}
+	});
+
 	it('the swatch matches the palette it previews', () => {
 		for (const theme of variants) {
 			const dark = block(`:root.dark[${THEME_ATTRIBUTE}='${theme.id}']`)!;
