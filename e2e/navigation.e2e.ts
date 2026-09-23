@@ -51,7 +51,11 @@ test.describe('navigation', () => {
 			// The shell owns the one and only h1, and it names this route.
 			await expect(page.locator('h1')).toHaveCount(1);
 			await expect(shellTitle(page)).toHaveText(destination.title);
-			await expect(shellEyebrow(page)).toHaveText(destination.group);
+			// Chat swaps the shell's title bar for the Muse header, which has
+			// an h1 but no eyebrow; its group is still asserted by the sidebar.
+			if (destination.href !== '/chat') {
+				await expect(shellEyebrow(page)).toHaveText(destination.group);
+			}
 
 			// The sidebar agrees about where we are.
 			await expect(

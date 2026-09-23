@@ -73,7 +73,7 @@
 <!-- `data-guide` anchors the guided-start spotlight for step `ask`
      (docs/guided-start.md). -->
 <div
-	class="lv-composer-strip sticky bottom-0 z-30 -mx-4 px-4 py-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:static md:mx-0 md:px-0 md:pb-4"
+	class="lv-composer-strip sticky bottom-0 z-30 px-4 py-4 pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:static md:px-6 md:pb-4"
 	data-guide="chat"
 >
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -142,7 +142,7 @@
 			{/if}
 		</div>
 		<textarea
-			class="lv-composer-field focus-visible:ring-ring/50 min-h-[4.5rem] w-full resize-y px-4 py-3 text-sm outline-none focus-visible:ring-2"
+			class="bg-muse-pill text-muse-text placeholder:text-muse-text-secondary focus-visible:ring-ring/50 min-h-[4.5rem] w-full resize-y rounded-3xl px-4 py-3 text-[15px] leading-normal outline-none focus-visible:ring-2"
 			placeholder="Ask Lumina anything…"
 			bind:value={vm.composer}
 			disabled={vm.isStreaming}

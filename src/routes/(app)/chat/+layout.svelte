@@ -2,16 +2,17 @@
 	import { onMount } from 'svelte';
 	import { startRevalidation } from '$lib/api/revalidate';
 	import ConversationList from '$lib/components/chat/ConversationList.svelte';
-	import { Button } from '$lib/components/ui/button';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
 	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
 	import { openChats } from '$lib/chat/open-chats.svelte';
 	import { session } from '$lib/stores/session.svelte';
-	import ChatTabStrip from '$lib/components/chat/ChatTabStrip.svelte';
-	import { Menu } from '@lucide/svelte';
+	import { setChatShell } from '$lib/chat/chat-shell-context';
 
 	let { children } = $props();
 	let sheetOpen = $state(false);
+
+	// The button that opens the sheet lives in each page's `MuseHeader`.
+	setChatShell({ openConversations: () => (sheetOpen = true) });
 
 	onMount(() => {
 		void conversationsListVm.load();
@@ -28,27 +29,17 @@
 	$effect(() => openChats.useVault(session.activeVaultId));
 </script>
 
-<div class="-mx-4 -mb-6 flex min-h-[calc(100dvh-5.5rem)] flex-col md:-mx-6">
+<!--
+	Full-bleed Muse canvas. The app shell drops its own header and padding on
+	chat routes, so this fills the column down to the dock.
+-->
+<div class="bg-muse-canvas text-muse-text flex h-dvh min-h-0 flex-col">
 	<div class="flex min-h-0 flex-1 overflow-hidden">
 		<aside class="border-border hidden w-72 shrink-0 border-r bg-black/10 md:block">
 			<ConversationList />
 		</aside>
 
 		<div class="flex min-w-0 flex-1 flex-col">
-			<div class="border-border flex items-center gap-2 border-b px-4 py-2 md:px-6">
-				<Button
-					variant="outline"
-					size="icon-sm"
-					class="md:hidden"
-					aria-label="Open conversations"
-					onclick={() => (sheetOpen = true)}
-				>
-					<Menu class="size-4" />
-				</Button>
-				<p class="shrink-0 text-sm font-medium">Think</p>
-				<ChatTabStrip />
-			</div>
-
 			{@render children()}
 		</div>
 	</div>

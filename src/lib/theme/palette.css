@@ -50,6 +50,22 @@
 	--lv-graph-neutral: #67e8f9;
 	--lv-graph-star: #9fd4ff;
 
+	/* Muse chat — the cross-app chat surface (see the Muse chat contract).
+	   Semantic names, so the four apps can share one spec and map it to their
+	   own themes. Dark first; the light block below restates every one.
+
+	   The user bubble is not the contract's #0096ff: white text on it measures
+	   ~3.1:1 and fails AA for body copy, so it is darkened to the nearest blue
+	   that clears 4.5:1 (`themes.test.ts` measures it). */
+	--muse-canvas: #070d1e;
+	--muse-agent-bubble: rgb(255 255 255 / 0.07);
+	--muse-agent-bubble-stroke: transparent;
+	--muse-user-bubble: #0070c9;
+	--muse-user-text: #ffffff;
+	--muse-pill: rgb(255 255 255 / 0.1);
+	--muse-text: #ffffff;
+	--muse-text-secondary: rgb(255 255 255 / 0.72);
+
 	/* Distinctive typography — vault / luminous knowledge character.
 	   Headings lean refined serif (bookish, archival) rather than generic Inter/sans.
 	   Body stays highly readable. Avoid AI-slop defaults.
@@ -126,6 +142,17 @@
 	--lv-graph-supports: #047857;
 	--lv-graph-neutral: #0e7490;
 	--lv-graph-star: #94a3b8;
+
+	/* Muse chat, light. gray-100 on this near-white canvas is barely a shape,
+	   so the agent bubble gets a hairline; the pill cannot be white-on-white. */
+	--muse-canvas: var(--lv-background-base);
+	--muse-agent-bubble: #f3f4f6;
+	--muse-agent-bubble-stroke: rgb(10 16 32 / 0.08);
+	--muse-user-bubble: #075fa8;
+	--muse-user-text: #ffffff;
+	--muse-pill: rgb(10 16 32 / 0.06);
+	--muse-text: #0a1020;
+	--muse-text-secondary: #4e586b;
 
 	--background: var(--lv-background-base);
 	--foreground: var(--lv-text-primary);
@@ -352,6 +379,14 @@
 	--color-lv-accent: var(--lv-accent);
 	--color-lv-background: var(--lv-background-base);
 	--color-lv-surface: var(--lv-surface);
+
+	--color-muse-canvas: var(--muse-canvas);
+	--color-muse-agent-bubble: var(--muse-agent-bubble);
+	--color-muse-user-bubble: var(--muse-user-bubble);
+	--color-muse-user-text: var(--muse-user-text);
+	--color-muse-pill: var(--muse-pill);
+	--color-muse-text: var(--muse-text);
+	--color-muse-text-secondary: var(--muse-text-secondary);
 
 	/* Distinctive typography tokens (see :root for stacks) */
 	--font-display: var(--lv-font-display);
