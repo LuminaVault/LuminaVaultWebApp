@@ -632,6 +632,9 @@ export class ChatViewModel {
 			case 'error':
 				this.pendingAssistant = '';
 				this.pendingSources = [];
+				// The same buttons an HTTP refusal offers; none for a plain error.
+				this.recoveryActions = event.cta ?? [];
+				this.recoveryRetryAfterSeconds = null;
 				this.phase = { failed: event.message };
 				this.abortController?.abort();
 				break;

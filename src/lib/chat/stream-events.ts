@@ -1,4 +1,5 @@
 import { decodeHvJson } from '$lib/api/json-keys';
+import type { StructuredAPIErrorCta } from '$lib/api/structured-error';
 import type { components } from '$lib/types/generated/api';
 import type {
 	ProviderFallbackNoticeDTO,
@@ -19,7 +20,10 @@ export type ParsedStreamEvent =
 	| { kind: 'usage'; usage: RouterUsageDTO }
 	| { kind: 'parallel'; progress: ParallelStreamEventDTO }
 	| { kind: 'done' }
-	| { kind: 'error'; message: string }
+	/** `code` and `cta` are present when the server knows the ways out
+	 *  (LuminaVaultShared 5.20.0 `errorDetail`): the same recovery actions an
+	 *  HTTP error envelope carries, so the chat can offer the same buttons. */
+	| { kind: 'error'; message: string; code?: string; cta?: StructuredAPIErrorCta[] }
 	| { kind: 'linkSaved' }
 	/** This turn escalated to a Hermes agent run. `done` follows immediately
 	 *  and does NOT mean the turn finished — the answer and the tool trail
@@ -52,7 +56,7 @@ export function parseStreamEvent(data: Uint8Array): ParsedStreamEvent {
 		case 'done':
 			return { kind: 'done' };
 		case 'error':
-			return { kind: 'error', message: String(event.payload ?? 'Stream failed.') };
+			return parseErrorEvent(event);
 		case 'link_saved':
 			return { kind: 'linkSaved' };
 		case 'hermes_run':
@@ -60,4 +64,18 @@ export function parseStreamEvent(data: Uint8Array): ParsedStreamEvent {
 		default:
 			return { kind: 'unknown' };
 	}
+}
+
+function isRecoveryAction(token: unknown): token is StructuredAPIErrorCta {
+	return token === 'add_key' || token === 'switch_to_managed' || token === 'upgrade';
+}
+
+/** `code` and `cta` ride beside `payload`, so an error frame from an older
+ *  server — or a plain one — parses exactly as before. */
+function parseErrorEvent(event: QueryStreamEvent): ParsedStreamEvent {
+	const message = String(event.payload ?? 'Stream failed.');
+	const detail = event as { code?: unknown; cta?: unknown };
+	if (typeof detail.code !== 'string') return { kind: 'error', message };
+	const cta = Array.isArray(detail.cta) ? detail.cta.filter(isRecoveryAction) : [];
+	return { kind: 'error', message, code: detail.code, cta };
 }
