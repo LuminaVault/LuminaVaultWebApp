@@ -42,6 +42,21 @@ describe('ChatRunFollower', () => {
 		expect(follower.trail.map((item) => item.title)).toEqual(['Run finished']);
 	});
 
+	it('keeps the newest event, deltas included, and ignores replayed ones', () => {
+		const follower = new ChatRunFollower('run-1', scripted([[]]), { sleep: noSleep });
+		expect(follower.lastEvent).toBeNull();
+
+		follower.ingest(frame({ event: 'tool.started', seq: 1, payload: { tool: 'web_search' } }));
+		expect(follower.lastEvent?.event).toBe('tool.started');
+
+		follower.ingest(frame({ event: 'message.delta', seq: 2, payload: { delta: 'Hi' } }));
+		expect(follower.lastEvent?.event).toBe('message.delta');
+
+		// A replayed frame after a reconnect is not news.
+		follower.ingest(frame({ event: 'tool.started', seq: 1, payload: { tool: 'web_search' } }));
+		expect(follower.lastEvent?.seq).toBe(2);
+	});
+
 	it('builds a trail from tool events', async () => {
 		const api = scripted([
 			[

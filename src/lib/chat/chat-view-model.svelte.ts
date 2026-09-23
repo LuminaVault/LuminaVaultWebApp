@@ -22,6 +22,7 @@ import { ChatRunFollower } from '$lib/chat/chat-run-follower.svelte';
 import { shellActivity } from '$lib/shell/status.svelte';
 import { PreviewStore } from '$lib/chat/preview-store.svelte';
 import type { ToolTrailItem } from '$lib/chat/tool-trail';
+import { MUSE_CELEBRATE_MS, museState, type MuseView } from '$lib/chat/muse-state';
 import type { components } from '$lib/types/generated/api';
 
 export type ChatAgentMode = components['schemas']['ChatAgentModeDTO'];
@@ -88,7 +89,14 @@ export class ChatViewModel {
 	syncLocalConversations = $state(true);
 	localEndpoint = $state<LocalEndpointConfiguration | null>(null);
 	executionLabel = $state<string | null>(null);
+	/** The composer has focus. Hermie is "listening" while it does. */
+	composerFocused = $state(false);
+	/** Dictation is recording. The same "listening" as a focused composer. */
+	voiceCapturing = $state(false);
+	/** A turn just succeeded. Held for `MUSE_CELEBRATE_MS`, then dropped. */
+	celebrating = $state(false);
 
+	private celebrationTimer: ReturnType<typeof setTimeout> | null = null;
 	private abortController: AbortController | null = null;
 	private llmConfigVersion = readLlmConfigVersion();
 	private readonly onConversationCreated?: (id: string) => void;
@@ -106,6 +114,34 @@ export class ChatViewModel {
 
 	get canSend(): boolean {
 		return this.composer.trim().length > 0 && !this.isStreaming && this.phase !== 'starting';
+	}
+
+	/** What the Muse header shows: Hermie's state and the line under his
+	 *  name. The rules are in `muse-state.ts`; this only gathers the inputs. */
+	get muse(): MuseView {
+		return museState({
+			phase: this.phase,
+			lastTrailEvent: this.runFollower?.lastEvent ?? null,
+			composerFocused: this.composerFocused || this.voiceCapturing,
+			hasAnswerText: this.pendingAssistant.length > 0,
+			celebrating: this.celebrating
+		});
+	}
+
+	/** Starts the short celebration for a turn that finished well. */
+	private celebrate(): void {
+		this.clearCelebration();
+		this.celebrating = true;
+		this.celebrationTimer = setTimeout(() => {
+			this.celebrationTimer = null;
+			this.celebrating = false;
+		}, MUSE_CELEBRATE_MS);
+	}
+
+	private clearCelebration(): void {
+		if (this.celebrationTimer !== null) clearTimeout(this.celebrationTimer);
+		this.celebrationTimer = null;
+		this.celebrating = false;
 	}
 
 	get hasPendingAssistant(): boolean {
@@ -172,6 +208,7 @@ export class ChatViewModel {
 
 	reset(): void {
 		this.cancelStream();
+		this.clearCelebration();
 		this.messages = [];
 		this.composer = '';
 		this.pendingAssistant = '';
@@ -211,6 +248,7 @@ export class ChatViewModel {
 		if (!content || this.isStreaming) return;
 
 		this.checkLlmConfigBump();
+		this.clearCelebration();
 		this.fallbackNotice = null;
 		this.routing = null;
 		this.routeUsage = null;
@@ -286,6 +324,7 @@ export class ChatViewModel {
 
 			if (this.pendingAssistant.length > 0 && this.phase === 'streaming') {
 				this.finalizeAssistantTurn();
+				this.celebrate();
 			}
 			// A delegated turn is still running on the run feed, so leaving the
 			// phase alone keeps the composer disabled until the run ends.
@@ -298,7 +337,10 @@ export class ChatViewModel {
 				if (this.pendingAssistant.length > 0) {
 					this.finalizeAssistantTurn();
 				}
-				this.phase = 'idle';
+				// A stream `error` frame sets the failure and then aborts to end
+				// the read, which lands here. Overwriting it with `idle` erased
+				// the failure the frame had just reported.
+				if (typeof this.phase !== 'object') this.phase = 'idle';
 				return;
 			}
 			this.applySendFailure(err);
@@ -437,6 +479,7 @@ export class ChatViewModel {
 			}
 			this.finalizeAssistantTurn();
 			this.phase = 'idle';
+			this.celebrate();
 		} catch (err) {
 			if (prepared && this.conversationId) {
 				await this.cancelPreparedExecution(this.conversationId, prepared.executionID);
@@ -519,6 +562,7 @@ export class ChatViewModel {
 	 */
 	dispose(): void {
 		this.cancelStream();
+		this.clearCelebration();
 		this.stopFollowing();
 		this.runFollower = null;
 	}
@@ -583,6 +627,7 @@ export class ChatViewModel {
 				if (this.phase === 'delegated') break;
 				this.finalizeAssistantTurn();
 				this.phase = 'idle';
+				this.celebrate();
 				break;
 			case 'error':
 				this.pendingAssistant = '';
@@ -625,6 +670,9 @@ export class ChatViewModel {
 			if (this.runFollower !== follower) return;
 			this.followedRunID = null;
 			this.commitRunAnswer(follower);
+			// Only a run that says it completed earns the celebration: a
+			// cancelled, lost or failed one reached `finished` too.
+			if (follower.lastEvent?.event === 'run.completed') this.celebrate();
 		});
 	}
 

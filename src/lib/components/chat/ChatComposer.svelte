@@ -19,6 +19,27 @@
 		sendSpring.set(vm.canSend ? 1 : 0.94, { instant: shouldReduceMotion() });
 	});
 
+	let textarea = $state<HTMLTextAreaElement | null>(null);
+
+	// Hermie "listens" while the composer has focus. Focus and blur events
+	// alone leave that stuck on: disabling the textarea for a turn does not
+	// reliably fire `blur`, and neither does unmounting it — and the view
+	// model outlives this component, kept by the open tabs. So re-read the
+	// real focus whenever a turn starts or ends, and drop it on unmount.
+	//
+	// `current` is captured because the conversation page swaps `vm` under a
+	// mounted composer when the tab changes, and the cleanup must clear the
+	// view model it set, not the one that replaced it.
+	$effect(() => {
+		const current = vm;
+		void current.isStreaming;
+		current.composerFocused = textarea !== null && document.activeElement === textarea;
+		return () => {
+			current.composerFocused = false;
+			current.voiceCapturing = false;
+		};
+	});
+
 	let dragging = $state(false);
 	let fileInput = $state<HTMLInputElement | null>(null);
 
@@ -142,12 +163,15 @@
 			{/if}
 		</div>
 		<textarea
+			bind:this={textarea}
 			class="bg-muse-pill text-muse-text placeholder:text-muse-text-secondary focus-visible:ring-ring/50 min-h-[4.5rem] w-full resize-y rounded-3xl px-4 py-3 text-[15px] leading-normal outline-none focus-visible:ring-2"
 			placeholder="Ask Lumina anything…"
 			bind:value={vm.composer}
 			disabled={vm.isStreaming}
 			onkeydown={handleKeydown}
-			onpaste={handlePaste}></textarea>
+			onpaste={handlePaste}
+			onfocus={() => (vm.composerFocused = true)}
+			onblur={() => (vm.composerFocused = false)}></textarea>
 		<div class="flex items-center justify-between gap-2">
 			<p class="text-muted-foreground text-xs">Enter to send · Shift+Enter for newline</p>
 			<div class="flex items-center gap-2">
@@ -183,6 +207,7 @@
 				>
 					<VoiceInputButton
 						disabled={vm.isStreaming}
+						onRecordingChange={(recording) => (vm.voiceCapturing = recording)}
 						onTranscript={(text) => {
 							// Appended, not replaced: dictation is usually added to
 							// something already half-typed.

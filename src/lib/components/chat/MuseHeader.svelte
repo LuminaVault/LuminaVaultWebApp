@@ -10,30 +10,35 @@
 	 * avatar; it is a plain gradient, not a blur, because the contract makes the
 	 * gradient the required path and blur the optional one.
 	 *
-	 * Stage A renders a fixed state. `state` and `status` are props so the
-	 * state wiring can drive them without touching this markup.
+	 * `state` and `status` come from `muse-state.ts` by way of the chat view
+	 * model's `muse`. This component only draws them: there is no "working"
+	 * mascot art, so working is the idle art with a ring around it — a
+	 * spinning arc, or a still stroke when the user prefers reduced motion.
 	 */
 	import HermieMascot from '$lib/components/onboarding/HermieMascot.svelte';
 	import ChatTabStrip from '$lib/components/chat/ChatTabStrip.svelte';
-	import type { HermieState } from '$lib/onboarding/hermie-state';
+	import { MUSE_COPY, museMascotState, type MuseState } from '$lib/chat/muse-state';
 	import { Menu, Plus } from '@lucide/svelte';
 
 	let {
 		name = 'Hermie',
-		status = 'Ready',
+		status = MUSE_COPY.ready,
 		state = 'idle',
 		onOpenConversations,
 		onNewChat
 	}: {
 		name?: string;
 		status?: string;
-		state?: HermieState;
+		state?: MuseState;
 		onOpenConversations?: () => void;
 		onNewChat: () => void;
 	} = $props();
 </script>
 
-<header class="muse-header pointer-events-none absolute inset-x-0 top-0 z-20 h-[150px]">
+<header
+	class="muse-header pointer-events-none absolute inset-x-0 top-0 z-20 h-[150px]"
+	data-muse-state={state}
+>
 	<!-- The shell's title bar is hidden on chat routes, and with it the page's
 	     only h1. The route keeps one for assistive tech; the avatar and pill
 	     are what a sighted user reads instead. -->
@@ -70,13 +75,20 @@
 	</div>
 
 	<div class="absolute top-1 left-1/2 flex -translate-x-1/2 flex-col items-center">
-		<div class="grid size-[110px] place-items-center">
-			<HermieMascot {state} class="size-[110px] object-contain" />
+		<div class="relative grid size-[110px] place-items-center">
+			{#if state === 'working'}
+				<span class="muse-header__ring" data-testid="muse-ring" aria-hidden="true"></span>
+			{/if}
+			<HermieMascot state={museMascotState(state)} class="size-[110px] object-contain" />
 		</div>
+		<!-- The status line is the live region, read whole: "Hermie is
+		     thinking" rather than a bare "is thinking". It changes per phase,
+		     never per token, so a screen reader is not flooded. -->
 		<div
 			class="bg-muse-pill -mt-3 flex flex-col items-center rounded-full px-4 py-1 text-center backdrop-blur-sm"
 			role="status"
 			aria-live="polite"
+			aria-atomic="true"
 		>
 			<span class="text-muse-text text-[15px] leading-5 font-semibold">{name}</span>
 			<span class="text-muse-text-secondary text-[13px] leading-4">{status}</span>
@@ -85,6 +97,47 @@
 </header>
 
 <style>
+	/*
+	 * The working ring. Outside the no-preference query it is a still stroke:
+	 * that is the reduced-motion rendering, and — as in `HermieMascot` — the
+	 * safe default for a user agent that matches neither preference. The
+	 * motion only exists inside the query, so nothing can revive it for a
+	 * user who asked for stillness.
+	 */
+	.muse-header__ring {
+		--muse-ring: var(--lv-secondary);
+		position: absolute;
+		/* Tight enough that the spinning arc, 2px outside this box, still
+		   clears the top of the header. */
+		inset: -2px;
+		border-radius: 9999px;
+		border: 2px solid var(--muse-ring);
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.muse-header__ring {
+			border-color: color-mix(in srgb, var(--muse-ring) 30%, transparent);
+		}
+
+		/* A quarter-turn arc, spun with `transform` so it stays on the
+		   compositor. The mask cuts the conic fill down to the border's width. */
+		.muse-header__ring::after {
+			content: '';
+			position: absolute;
+			inset: -2px;
+			border-radius: inherit;
+			background: conic-gradient(from 0deg, transparent 0 62%, var(--muse-ring) 100%);
+			mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
+			animation: muse-ring-spin 1.1s linear infinite;
+		}
+	}
+
+	@keyframes muse-ring-spin {
+		to {
+			transform: rotate(1turn);
+		}
+	}
+
 	.muse-header__scrim {
 		background: linear-gradient(
 			180deg,
