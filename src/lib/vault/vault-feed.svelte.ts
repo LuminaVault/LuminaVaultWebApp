@@ -18,10 +18,10 @@
  */
 
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
-import type { ApiClient } from '$lib/api/client';
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { parityEndpoints } from '$lib/parity/endpoints';
-import type { VaultFile, VaultListResponse } from '$lib/parity/types';
+import type { ApiClient } from '#lib/api/client.js';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { parityEndpoints } from '#lib/parity/endpoints.js';
+import type { VaultFile, VaultListResponse } from '#lib/parity/types.js';
 
 /** A row taken off screen whose DELETE has not been sent yet. */
 interface PendingRemoval {

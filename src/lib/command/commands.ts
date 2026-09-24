@@ -11,9 +11,9 @@
  * expect from a palette, and it is why this is not just `includes()`.
  */
 import type { Component } from 'svelte';
-import type { Pathname } from '$app/types';
-import { navGroups } from '$lib/navigation/sections';
-import { settingsGroups } from '$lib/settings/sections';
+import type { Path } from '$app/types';
+import { navGroups } from '#lib/navigation/sections.js';
+import { settingsGroups } from '#lib/settings/sections.js';
 
 export interface Command {
 	/** Stable across renders, so keyed lists do not thrash while filtering. */
@@ -25,7 +25,7 @@ export interface Command {
 	/** A real route of this app, not a free string — same reasoning as
 	 *  `NavItem.href`: deleting a route breaks this at compile time instead of
 	 *  shipping a palette entry that 404s. */
-	href: Pathname;
+	href: Path;
 	icon?: Component;
 	/** Extra words that should match but are not worth showing. */
 	keywords?: string[];

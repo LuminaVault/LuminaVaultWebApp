@@ -1,22 +1,22 @@
 <script lang="ts">
 	// Phone navigation. Five primary destinations keep their brand artwork —
 	// they are the same five iOS puts in its tab bar — and "More" opens the
-	// full grouped index from `$lib/navigation/sections`, so nothing in the app
+	// full grouped index from `#lib/navigation/sections.js`, so nothing in the app
 	// is unreachable on a phone.
-	import { resolveRoute } from '$lib/navigation/resolve-route';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { page } from '$app/state';
-	import { navGroups, navIsActive } from '$lib/navigation/sections';
-	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
+	import { navGroups, navIsActive } from '#lib/navigation/sections.js';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 
 	const dockItems = [
 		// `iconSize` is the file's intrinsic pixel size (static/icons/tab), so the
 		// browser reserves the box before the image arrives.
-		{ href: '/home', label: 'Home', icon: '/icons/tab/home.webp', iconSize: 512 },
-		{ href: '/chat', label: 'Chat', icon: '/icons/tab/think.webp', iconSize: 512 },
-		{ href: '/spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp', iconSize: 512 },
-		{ href: '/brain', label: 'Brain', icon: '/icons/tab/brain.svg', iconSize: 24 },
-		{ href: '/settings', label: 'Settings', icon: '/icons/tab/settings.webp', iconSize: 512 }
+		{ href: 'home', label: 'Home', icon: '/icons/tab/home.webp', iconSize: 512 },
+		{ href: 'chat', label: 'Chat', icon: '/icons/tab/think.webp', iconSize: 512 },
+		{ href: 'spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp', iconSize: 512 },
+		{ href: 'brain', label: 'Brain', icon: '/icons/tab/brain.svg', iconSize: 24 },
+		{ href: 'settings', label: 'Settings', icon: '/icons/tab/settings.webp', iconSize: 512 }
 	] as const;
 
 	let sheetOpen = $state(false);

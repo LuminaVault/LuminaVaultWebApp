@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '$lib/api/client';
-import { GUIDED_START_NOTHING_PENDING_LINE } from '$lib/onboarding/guided-start-steps';
+import type { ApiClient } from '#lib/api/client.js';
+import { GUIDED_START_NOTHING_PENDING_LINE } from '#lib/onboarding/guided-start-steps.js';
 
 // The singleton refuses to memoise outside a browser, so the flag has to be
 // steerable to cover both halves of that guard.
 const envMock = vi.hoisted(() => ({ browser: true }));
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	get browser() {
 		return envMock.browser;
 	}
 }));
 
 const { CELEBRATION_MS, createGuidedStartStore, guidedStart, resetGuidedStart } =
-	await import('$lib/onboarding/guided-start.svelte');
+	await import('#lib/onboarding/guided-start.svelte.js');
 
 const request = vi.fn();
 const api = { request } as unknown as ApiClient;

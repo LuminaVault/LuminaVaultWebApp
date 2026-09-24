@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { createConnectionsViewModel } from '$lib/settings/connections.svelte';
-	import { connectionHealthClass, connectionHealthLabel } from '$lib/settings/types';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { createConnectionsViewModel } from '#lib/settings/connections.svelte.js';
+	import { connectionHealthClass, connectionHealthLabel } from '#lib/settings/types.js';
 	import { RefreshCcw } from '@lucide/svelte';
 
 	const vm = createConnectionsViewModel();

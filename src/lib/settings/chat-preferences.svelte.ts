@@ -1,6 +1,6 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { session } from '$lib/stores/session.svelte';
-import type { ChatPreferencesDTO, ChatPreferencesGetResponse } from '$lib/settings/types';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { session } from '#lib/stores/session.svelte.js';
+import type { ChatPreferencesDTO, ChatPreferencesGetResponse } from '#lib/settings/types.js';
 
 class ChatPreferencesViewModel {
 	preferences = $state<ChatPreferencesDTO>({

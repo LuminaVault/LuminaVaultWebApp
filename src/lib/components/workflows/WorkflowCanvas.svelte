@@ -11,13 +11,13 @@
 		type Node
 	} from '@xyflow/svelte';
 	import '@xyflow/svelte/dist/style.css';
-	import type { WorkflowEditor } from '$lib/workflows/workflow-editor.svelte';
+	import type { WorkflowEditor } from '#lib/workflows/workflow-editor.svelte.js';
 	import {
 		applyCanvasToWorkflowDefinition,
 		workflowCanvasSignature,
 		workflowEdgesFromDefinition,
 		workflowNodesFromDefinition
-	} from '$lib/workflows/workflow-canvas-state';
+	} from '#lib/workflows/workflow-canvas-state.js';
 
 	let { editor }: { editor: WorkflowEditor } = $props();
 	let loadedSignature = $state<string | null>(null);

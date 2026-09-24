@@ -6,11 +6,11 @@
 // `notifications`, `plugins` and `soul` were unreachable from anywhere in the
 // product. Both surfaces render from this file now.
 
-import type { Pathname } from '$app/types';
+import type { Path } from '$app/types';
 
 export interface SettingsSection {
 	/** A route of this app — see the note on `NavItem.href`. */
-	href: Pathname;
+	href: Path;
 	title: string;
 	description: string;
 	/**
@@ -31,22 +31,22 @@ export const settingsGroups: SettingsGroup[] = [
 		group: 'Personal',
 		items: [
 			{
-				href: '/settings/appearance',
+				href: 'settings/appearance',
 				title: 'Appearance',
 				description: 'Light or dark, for this browser.'
 			},
 			{
-				href: '/settings/chat',
+				href: 'settings/chat',
 				title: 'Chat',
 				description: 'How conversations behave, and what the composer does.'
 			},
 			{
-				href: '/settings/soul',
+				href: 'settings/soul',
 				title: 'Personality',
 				description: 'Describe how Lumina should think, write, and respond to you.'
 			},
 			{
-				href: '/settings/notifications',
+				href: 'settings/notifications',
 				title: 'Notifications',
 				description: 'Choose which notifications Lumina sends to your devices.'
 			}
@@ -56,17 +56,17 @@ export const settingsGroups: SettingsGroup[] = [
 		group: 'Intelligence',
 		items: [
 			{
-				href: '/settings/intelligence',
+				href: 'settings/intelligence',
 				title: 'Intelligence',
 				description: 'Use the managed brain, or bring your own keys and models.'
 			},
 			{
-				href: '/settings/self-improvement',
+				href: 'settings/self-improvement',
 				title: 'Self-improvement',
 				description: 'Let Lumina refine its own memory and personality, with your approval.'
 			},
 			{
-				href: '/router',
+				href: 'router',
 				title: 'Cerberus router',
 				description: 'Routing profiles, task rules, budgets, and how each model performs.',
 				external: true
@@ -77,27 +77,27 @@ export const settingsGroups: SettingsGroup[] = [
 		group: 'Connections',
 		items: [
 			{
-				href: '/settings/connections',
+				href: 'settings/connections',
 				title: 'Connections',
 				description: 'Live status for every provider, gateway, account, and server.'
 			},
 			{
-				href: '/settings/hermes',
+				href: 'settings/hermes',
 				title: 'Hermes server',
 				description: 'Connect your own Hermes, or stay on the managed one.'
 			},
 			{
-				href: '/settings/agent-connections',
+				href: 'settings/agent-connections',
 				title: 'Agent connections',
 				description: 'Keys so Claude Code, Codex, or Hermes can search this vault.'
 			},
 			{
-				href: '/settings/gateways',
+				href: 'settings/gateways',
 				title: 'Messaging gateways',
 				description: 'Telegram, Discord, Slack, WhatsApp, and more.'
 			},
 			{
-				href: '/settings/server',
+				href: 'settings/server',
 				title: 'Server connection',
 				description: 'Point the app at a different LuminaVault server and test it first.'
 			}
@@ -107,12 +107,12 @@ export const settingsGroups: SettingsGroup[] = [
 		group: 'Data',
 		items: [
 			{
-				href: '/settings/data-access',
+				href: 'settings/data-access',
 				title: 'Data access',
 				description: 'Choose what Lumina can read: Health, Calendar, Reminders, Photos, and Files.'
 			},
 			{
-				href: '/settings/plugins',
+				href: 'settings/plugins',
 				title: 'Plugins',
 				description: 'Browse the catalog and manage what you have installed.'
 			}
@@ -122,12 +122,12 @@ export const settingsGroups: SettingsGroup[] = [
 		group: 'Account',
 		items: [
 			{
-				href: '/settings/billing',
+				href: 'settings/billing',
 				title: 'Plan',
 				description: 'What your account is on, and where to change it.'
 			},
 			{
-				href: '/settings/account',
+				href: 'settings/account',
 				title: 'Account',
 				description: 'Your sign-in details, a full export, and deleting everything.'
 			}
@@ -137,12 +137,12 @@ export const settingsGroups: SettingsGroup[] = [
 		group: 'Tools',
 		items: [
 			{
-				href: '/settings/setup',
+				href: 'settings/setup',
 				title: 'Setup with Lumina',
 				description: 'Ask the agent to connect Claude, Codex, Hermes, or anything else.'
 			},
 			{
-				href: '/settings/diagnostics',
+				href: 'settings/diagnostics',
 				title: 'Diagnostics',
 				description: 'Test every connection and review what recently went wrong.'
 			}
@@ -154,7 +154,9 @@ export const settingsGroups: SettingsGroup[] = [
 export const settingsSections: SettingsSection[] = settingsGroups.flatMap((g) => g.items);
 
 export function settingsIsActive(href: string, pathname: string): boolean {
-	return pathname === href || pathname.startsWith(`${href}/`);
+	// Section hrefs are `Path`s, which have no leading slash (SvelteKit 3).
+	const route = `/${href}`;
+	return pathname === route || pathname.startsWith(`${route}/`);
 }
 
 /** The section a pathname belongs to, for the mobile picker's current label. */

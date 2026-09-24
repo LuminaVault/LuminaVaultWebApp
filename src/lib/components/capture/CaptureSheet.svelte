@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		Sheet,
 		SheetContent,
 		SheetDescription,
 		SheetHeader,
 		SheetTitle
-	} from '$lib/components/ui/sheet';
-	import { captureNote, captureSafariLink, isProbablyUrl } from '$lib/capture/capture';
+	} from '#lib/components/ui/sheet/index.js';
+	import { captureNote, captureSafariLink, isProbablyUrl } from '#lib/capture/capture.js';
 	import { toast } from 'svelte-sonner';
 	import { FileUp, Link as LinkIcon, NotebookPen } from '@lucide/svelte';
 
@@ -70,22 +70,17 @@
 					variant={mode === 'note' ? 'default' : 'outline'}
 					size="sm"
 					class="flex-1 gap-1.5"
-					onclick={() => (mode = 'note')}
+					onclick={() => (mode = 'note')}><NotebookPen class="size-3.5" />Note</Button
 				>
-					<NotebookPen class="size-3.5" />
-					Note
-				</Button>
+
 				<Button
 					role="tab"
 					aria-selected={mode === 'link'}
 					variant={mode === 'link' ? 'default' : 'outline'}
 					size="sm"
 					class="flex-1 gap-1.5"
-					onclick={() => (mode = 'link')}
+					onclick={() => (mode = 'link')}><LinkIcon class="size-3.5" />Link</Button
 				>
-					<LinkIcon class="size-3.5" />
-					Link
-				</Button>
 			</div>
 
 			{#if mode === 'note'}
@@ -119,12 +114,9 @@
 				variant="ghost"
 				size="sm"
 				class="gap-1.5"
-				href={resolve('/import')}
-				onclick={() => (open = false)}
+				href={resolve('import')}
+				onclick={() => (open = false)}><FileUp class="size-3.5" />Files and photos →</Button
 			>
-				<FileUp class="size-3.5" />
-				Files and photos →
-			</Button>
 		</div>
 	</SheetContent>
 </Sheet>

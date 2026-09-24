@@ -1,26 +1,26 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import AppCommandHeader from '$lib/components/shell/AppCommandHeader.svelte';
-	import MobileDock from '$lib/components/shell/MobileDock.svelte';
-	import StatusBar from '$lib/components/shell/StatusBar.svelte';
-	import CaptureSheet from '$lib/components/capture/CaptureSheet.svelte';
+	import AppCommandHeader from '#lib/components/shell/AppCommandHeader.svelte';
+	import MobileDock from '#lib/components/shell/MobileDock.svelte';
+	import StatusBar from '#lib/components/shell/StatusBar.svelte';
+	import CaptureSheet from '#lib/components/capture/CaptureSheet.svelte';
 	import { Plus } from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { ScrollArea } from '$lib/components/ui/scroll-area';
-	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
-	import { navGroups, navIsActive, routeChrome } from '$lib/navigation/sections';
-	import CommandPalette from '$lib/components/command/CommandPalette.svelte';
-	import { pageChrome } from '$lib/navigation/page-chrome.svelte';
-	import { session } from '$lib/stores/session.svelte';
-	import { teamsStore } from '$lib/teams/teams.svelte';
-	import { flyUp } from '$lib/motion';
-	import { guidedStart } from '$lib/onboarding/guided-start.svelte';
-	import { GUIDED_START_TOTAL_STEPS, guidedStepIndex } from '$lib/onboarding/guided-start-steps';
-	import { isGuideTargetOnRoute } from '$lib/onboarding/guide-routes';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
+	import { ensureSessionBootstrapped } from '#lib/auth/session-init.js';
+	import { navGroups, navIsActive, routeChrome } from '#lib/navigation/sections.js';
+	import CommandPalette from '#lib/components/command/CommandPalette.svelte';
+	import { pageChrome } from '#lib/navigation/page-chrome.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { teamsStore } from '#lib/teams/teams.svelte.js';
+	import { flyUp } from '#lib/motion.js';
+	import { guidedStart } from '#lib/onboarding/guided-start.svelte.js';
+	import { GUIDED_START_TOTAL_STEPS, guidedStepIndex } from '#lib/onboarding/guided-start-steps.js';
+	import { isGuideTargetOnRoute } from '#lib/onboarding/guide-routes.js';
 
 	let { children } = $props();
 
@@ -59,12 +59,12 @@
 	 * authenticated page pays for this node.
 	 */
 	type StepLayerComponent =
-		typeof import('$lib/components/onboarding/GuidedStepLayer.svelte').default;
+		typeof import('#lib/components/onboarding/GuidedStepLayer.svelte').default;
 	let StepLayer = $state<StepLayerComponent | null>(null);
 
 	$effect(() => {
 		if (!stepHere || StepLayer) return;
-		void import('$lib/components/onboarding/GuidedStepLayer.svelte').then((module) => {
+		void import('#lib/components/onboarding/GuidedStepLayer.svelte').then((module) => {
 			StepLayer = module.default;
 		});
 	});
@@ -84,7 +84,7 @@
 		return { eyebrow: derived.eyebrow, title: pageChrome.title ?? derived.title };
 	});
 
-	const isChatRoute = $derived(navIsActive('/chat', page.url.pathname));
+	const isChatRoute = $derived(navIsActive('chat', page.url.pathname));
 
 	onMount(() => {
 		const onFocus = () => {
@@ -96,12 +96,12 @@
 			await ensureSessionBootstrapped();
 
 			if (!session.isAuthenticated) {
-				await goto(resolve(`/login?redirect=${encodeURIComponent(page.url.pathname)}`));
+				await goto(resolve(`login?redirect=${encodeURIComponent(page.url.pathname)}`));
 				return;
 			}
 
 			if (!session.vaultInitialized) {
-				await goto(resolve('/vault/create'));
+				await goto(resolve('vault/create'));
 				return;
 			}
 
@@ -115,7 +115,7 @@
 
 	async function logout() {
 		await session.signOut();
-		await goto(resolve('/login'));
+		await goto(resolve('login'));
 	}
 
 	let paletteOpen = $state(false);
@@ -173,7 +173,7 @@
 						value={teamsStore.activeVault?.id}
 						onchange={async (event) => {
 							teamsStore.selectVault(event.currentTarget.value);
-							await invalidateAll();
+							await refreshAll();
 						}}
 					>
 						{#each teamsStore.vaults as vault (vault.id)}
@@ -219,11 +219,9 @@
 							variant="outline"
 							size="sm"
 							class="hidden gap-1.5 md:inline-flex"
-							onclick={() => (captureOpen = true)}
+							onclick={() => (captureOpen = true)}><Plus class="size-3.5" />Capture</Button
 						>
-							<Plus class="size-3.5" />
-							Capture
-						</Button>
+
 						<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
 					</div>
 				</header>
@@ -238,7 +236,7 @@
 				     vaults has to remount the route subtree. Keying on the vault id
 				     buys exactly what the old window.location.reload() did, without
 				     throwing away the app shell and re-running the session
-				     bootstrap. `invalidateAll` above covers any load functions. -->
+				     bootstrap. `refreshAll` above covers any load functions. -->
 				{#key session.activeVaultId}
 					<div class="flex min-h-0 flex-1 flex-col" transition:flyUp={{ y: 10, duration: 220 }}>
 						{@render children()}

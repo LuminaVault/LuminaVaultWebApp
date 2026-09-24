@@ -9,7 +9,7 @@ import type {
 const request = vi.fn();
 const requestStream = vi.fn();
 
-vi.mock('$lib/stores/session.svelte', () => ({
+vi.mock('#lib/stores/session.svelte.js', () => ({
 	session: { api: { request, requestStream } }
 }));
 

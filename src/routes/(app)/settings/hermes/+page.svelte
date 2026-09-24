@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import DashboardLinkCard from '$lib/components/hermes/DashboardLinkCard.svelte';
-	import MirrorStatusCard from '$lib/components/hermes/MirrorStatusCard.svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { formatRelativeTime } from '$lib/dashboard/format';
-	import { createHermesConfigViewModel } from '$lib/settings/hermes-config.svelte';
-	import { createHermesMirrorViewModel } from '$lib/settings/hermes-mirror.svelte';
+	import DashboardLinkCard from '#lib/components/hermes/DashboardLinkCard.svelte';
+	import MirrorStatusCard from '#lib/components/hermes/MirrorStatusCard.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { formatRelativeTime } from '#lib/dashboard/format.js';
+	import { createHermesConfigViewModel } from '#lib/settings/hermes-config.svelte.js';
+	import { createHermesMirrorViewModel } from '#lib/settings/hermes-mirror.svelte.js';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createHermesConfigViewModel();

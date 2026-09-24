@@ -1,5 +1,5 @@
-import { decodeHvJson } from '$lib/api/json-keys';
-import type { components } from '$lib/types/generated/api';
+import { decodeHvJson } from '#lib/api/json-keys.js';
+import type { components } from '#lib/types/generated/api.js';
 import type { HermesGatewayApplyJobStatus, HermesGatewayApplyStep } from './types';
 
 type HermesGatewayApplyJobState = components['schemas']['HermesGatewayApplyJobState'];

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ToolTrailItem } from '$lib/chat/tool-trail';
+	import type { ToolTrailItem } from '#lib/chat/tool-trail.js';
 	import { CircleCheck, CircleDashed, Hand, TriangleAlert, Wrench } from '@lucide/svelte';
 
 	let { item, onPreview }: { item: ToolTrailItem; onPreview?: () => void } = $props();

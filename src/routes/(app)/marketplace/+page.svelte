@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { marketplaceStore } from '$lib/marketplace/marketplace-store.svelte';
-	import type { PluginCategory } from '$lib/marketplace/types';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { marketplaceStore } from '#lib/marketplace/marketplace-store.svelte.js';
+	import type { PluginCategory } from '#lib/marketplace/types.js';
 	import { PackageOpen, Search, ShieldCheck, Star } from '@lucide/svelte';
 
 	const categories: Array<{ value: PluginCategory | 'all'; label: string }> = [
@@ -94,7 +94,7 @@
 		<section aria-label="Marketplace results" class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
 			{#each marketplaceStore.plugins as plugin (plugin.slug)}
 				<a
-					href={resolve(`/marketplace/${plugin.slug}`)}
+					href={resolve(`marketplace/${plugin.slug}`)}
 					class="border-border bg-card/55 hover:border-primary/55 active:scale-[0.99] group flex min-h-48 flex-col rounded-2xl border p-5 transition"
 				>
 					<div class="flex items-start justify-between gap-3">
@@ -142,7 +142,8 @@
 		class="border-border flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-sm"
 	>
 		<p class="text-muted-foreground">Build an extension for your team or the community.</p>
-		<a class="text-primary hover:underline" href={resolve('/marketplace/publisher')}
+
+		<a class="text-primary hover:underline" href={resolve('marketplace/publisher')}
 			>Publisher dashboard</a
 		>
 	</footer>

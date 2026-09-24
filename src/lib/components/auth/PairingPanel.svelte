@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onDestroy, onMount } from 'svelte';
 	import QRCode from 'qrcode';
-	import { APP_LINKS } from '$lib/brand/copy';
-	import { Button } from '$lib/components/ui/button';
-	import { session } from '$lib/stores/session.svelte';
-	import { pairingQrPayload } from '$lib/types/pairing';
+	import { APP_LINKS } from '#lib/brand/copy.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { pairingQrPayload } from '#lib/types/pairing.js';
 
 	type Props = {
 		onApproved?: () => void | Promise<void>;

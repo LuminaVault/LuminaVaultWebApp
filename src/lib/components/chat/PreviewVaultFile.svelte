@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { session } from '$lib/stores/session.svelte';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
 
 	let { path }: { path: string } = $props();
 

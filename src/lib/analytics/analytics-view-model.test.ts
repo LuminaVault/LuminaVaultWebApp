@@ -3,8 +3,8 @@ import type { AnalyticsOverview, Recommendation } from './analytics-view-model.s
 
 const request = vi.fn();
 
-vi.mock('$lib/stores/session.svelte', () => ({ session: { api: { request } } }));
-vi.mock('$lib/teams/teams.svelte', () => ({
+vi.mock('#lib/stores/session.svelte.js', () => ({ session: { api: { request } } }));
+vi.mock('#lib/teams/teams.svelte.js', () => ({
 	teamsStore: { activeVault: { id: 'personal', isPersonal: true, name: 'Personal' } }
 }));
 
@@ -70,13 +70,13 @@ describe('AnalyticsViewModel', () => {
 
 	it('allows only supported internal recommendation destinations', () => {
 		expect(analyticsRecommendationDestination('/memories?filter=unused')).toBe(
-			'/memories?filter=unused'
+			'memories?filter=unused'
 		);
-		expect(analyticsRecommendationDestination('/analytics#models')).toBe('/analytics#models');
+		expect(analyticsRecommendationDestination('/analytics#models')).toBe('analytics#models');
 		expect(analyticsRecommendationDestination('https://attacker.example/memories')).toBe(
-			'/analytics'
+			'analytics'
 		);
-		expect(analyticsRecommendationDestination('/settings')).toBe('/analytics');
+		expect(analyticsRecommendationDestination('/settings')).toBe('analytics');
 	});
 
 	it('removes a recommendation after snoozing it', async () => {

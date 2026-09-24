@@ -1,8 +1,8 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { isAPIError } from '$lib/api/errors';
-import { parseStructuredAPIError, type StructuredAPIErrorCta } from '$lib/api/structured-error';
-import { parseStreamEvent } from '$lib/chat/stream-events';
-import { bumpLlmConfigVersion, readLlmConfigVersion } from '$lib/chat/llm-config-version';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { isAPIError } from '#lib/api/errors.js';
+import { parseStructuredAPIError, type StructuredAPIErrorCta } from '#lib/api/structured-error.js';
+import { parseStreamEvent } from '#lib/chat/stream-events.js';
+import { bumpLlmConfigVersion, readLlmConfigVersion } from '#lib/chat/llm-config-version.js';
 import type {
 	ChatMessage,
 	ChatPhase,
@@ -14,28 +14,28 @@ import type {
 	QueryHitDTO,
 	RouterRoutingEventDTO,
 	RouterUsageDTO
-} from '$lib/chat/types';
-import { isStreamingPhase } from '$lib/chat/types';
-import { guidedStart } from '$lib/onboarding/guided-start.svelte';
-import { session } from '$lib/stores/session.svelte';
-import { ChatRunFollower } from '$lib/chat/chat-run-follower.svelte';
-import { shellActivity } from '$lib/shell/status.svelte';
-import { PreviewStore } from '$lib/chat/preview-store.svelte';
-import type { ToolTrailItem } from '$lib/chat/tool-trail';
-import { MUSE_CELEBRATE_MS, museState, type MuseView } from '$lib/chat/muse-state';
-import type { components } from '$lib/types/generated/api';
+} from '#lib/chat/types.js';
+import { isStreamingPhase } from '#lib/chat/types.js';
+import { guidedStart } from '#lib/onboarding/guided-start.svelte.js';
+import { session } from '#lib/stores/session.svelte.js';
+import { ChatRunFollower } from '#lib/chat/chat-run-follower.svelte.js';
+import { shellActivity } from '#lib/shell/status.svelte.js';
+import { PreviewStore } from '#lib/chat/preview-store.svelte.js';
+import type { ToolTrailItem } from '#lib/chat/tool-trail.js';
+import { MUSE_CELEBRATE_MS, museState, type MuseView } from '#lib/chat/muse-state.js';
+import type { components } from '#lib/types/generated/api.js';
 
 export type ChatAgentMode = components['schemas']['ChatAgentModeDTO'];
 export type ChatAttachment = components['schemas']['ChatAttachmentDTO'];
-import { telemetry } from '$lib/telemetry/posthog';
+import { telemetry } from '#lib/telemetry/posthog.js';
 import {
 	chooseExecution,
 	localEndpointAvailable,
 	streamLocalChat,
 	type HybridExecutionProfile,
 	type LocalEndpointConfiguration
-} from '$lib/chat/hybrid-execution';
-import { EncryptedLocalStore } from '$lib/chat/encrypted-local-store';
+} from '#lib/chat/hybrid-execution.js';
+import { EncryptedLocalStore } from '#lib/chat/encrypted-local-store.js';
 import { SvelteMap, SvelteSet, SvelteURLSearchParams } from 'svelte/reactivity';
 
 function newMessageId(): string {
@@ -779,7 +779,7 @@ export class ChatViewModel {
 		this.pendingFollowUps = [];
 	}
 
-	private reduceParallelEvent(event: import('$lib/chat/types').ParallelStreamEventDTO): void {
+	private reduceParallelEvent(event: import('#lib/chat/types.js').ParallelStreamEventDTO): void {
 		this.parallelExecutionId = event.executionID;
 		if (event.status) this.parallelStatus = event.status;
 		if (!event.outputID) return;

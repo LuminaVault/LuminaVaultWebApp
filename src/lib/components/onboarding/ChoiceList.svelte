@@ -1,5 +1,5 @@
 <script lang="ts" generics="Id extends string">
-	import type { Choice } from '$lib/onboarding/choices';
+	import type { Choice } from '#lib/onboarding/choices.js';
 	import { Check } from '@lucide/svelte';
 
 	type Props = {

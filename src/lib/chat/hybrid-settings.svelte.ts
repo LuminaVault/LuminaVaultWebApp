@@ -1,11 +1,11 @@
-import { EncryptedLocalStore } from '$lib/chat/encrypted-local-store';
+import { EncryptedLocalStore } from '#lib/chat/encrypted-local-store.js';
 import {
 	localEndpointAvailable,
 	type HybridExecutionProfile,
 	type LocalEndpointConfiguration,
 	type LocalEndpointKind
-} from '$lib/chat/hybrid-execution';
-import { session } from '$lib/stores/session.svelte';
+} from '#lib/chat/hybrid-execution.js';
+import { session } from '#lib/stores/session.svelte.js';
 import { SvelteURL } from 'svelte/reactivity';
 
 interface HybridPreferences {

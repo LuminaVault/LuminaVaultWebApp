@@ -16,7 +16,7 @@ describe('favicon', () => {
 		expect(existsSync(fileURLToPath(new URL('../assets/favicon.svg', import.meta.url)))).toBe(
 			false
 		);
-		expect(layout).not.toContain('$lib/assets/favicon.svg');
+		expect(layout).not.toContain('#lib/assets/favicon.svg');
 	});
 
 	it('points the tab icon at the canonical Lumina mark', () => {

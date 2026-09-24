@@ -4,7 +4,7 @@ import { allCommands, filterCommands, score, subsequenceMatch, type Command } fr
 function command(label: string, group = 'Work', keywords?: string[]): Command {
 	// `href` is a real route union; these fixtures only exercise matching and
 	// ordering, so any valid route will do.
-	return { id: label, label, group, href: '/chat', keywords };
+	return { id: label, label, group, href: 'chat', keywords };
 }
 
 describe('subsequenceMatch', () => {
@@ -97,8 +97,8 @@ describe('allCommands', () => {
 	it('includes both navigation destinations and settings sections', () => {
 		const commands = allCommands();
 		expect(commands.length).toBeGreaterThan(20);
-		expect(commands.some((c) => c.href === '/chat')).toBe(true);
-		expect(commands.some((c) => c.href.startsWith('/settings/'))).toBe(true);
+		expect(commands.some((c) => c.href === 'chat')).toBe(true);
+		expect(commands.some((c) => c.href.startsWith('settings/'))).toBe(true);
 	});
 
 	it('gives every command a unique id', () => {
@@ -108,7 +108,7 @@ describe('allCommands', () => {
 
 	it('reaches every settings section by typing "settings"', () => {
 		const settings = filterCommands(allCommands(), 'settings').filter((c) =>
-			c.href.startsWith('/settings/')
+			c.href.startsWith('settings/')
 		);
 		expect(settings.length).toBeGreaterThan(5);
 	});

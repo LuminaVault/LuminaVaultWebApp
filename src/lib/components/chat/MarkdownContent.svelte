@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { renderChatMarkdown } from '$lib/chat/markdown';
+	import { renderChatMarkdown } from '#lib/chat/markdown.js';
 
 	let {
 		source,

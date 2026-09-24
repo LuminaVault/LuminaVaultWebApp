@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { KICKERS } from '$lib/brand/copy';
+	import { KICKERS } from '#lib/brand/copy.js';
 
 	const cards = [
 		{

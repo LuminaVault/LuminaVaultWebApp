@@ -2,12 +2,12 @@
 	// Declares a page's title and describes it. The title goes to the shell
 	// header rather than being drawn again here — every page that used this was
 	// rendering an `<h1>` directly beneath the shell's own.
-	import { dev } from '$app/environment';
+	import { dev } from '$app/env';
 	import { page } from '$app/state';
 	import type { Snippet } from 'svelte';
 	import EndpointTag from './EndpointTag.svelte';
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
-	import { pageEndpoints } from '$lib/parity/page-endpoints';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
+	import { pageEndpoints } from '#lib/parity/page-endpoints.js';
 
 	let {
 		title,

@@ -5,13 +5,13 @@
 	//
 	// The header lives here rather than on each page so the two tabs read as one
 	// section rather than two settings that happen to be adjacent.
-	import { RouteTabs, type RouteTab } from '$lib/components/ui/tabs';
+	import { RouteTabs, type RouteTab } from '#lib/components/ui/tabs/index.js';
 
 	let { children } = $props();
 
 	const tabs: RouteTab[] = [
-		{ href: '/settings/intelligence', label: 'Brain', exact: true },
-		{ href: '/settings/intelligence/keys', label: 'Keys & models' }
+		{ href: 'settings/intelligence', label: 'Brain', exact: true },
+		{ href: 'settings/intelligence/keys', label: 'Keys & models' }
 	];
 </script>
 

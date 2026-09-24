@@ -1,7 +1,7 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { formatSettingsError } from '$lib/settings/errors';
-import type { HermesGatewayCatalogEntry } from '$lib/settings/types';
-import { session } from '$lib/stores/session.svelte';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { formatSettingsError } from '#lib/settings/errors.js';
+import type { HermesGatewayCatalogEntry } from '#lib/settings/types.js';
+import { session } from '#lib/stores/session.svelte.js';
 
 export class GatewaysListViewModel {
 	items = $state<HermesGatewayCatalogEntry[]>([]);

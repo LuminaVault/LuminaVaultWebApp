@@ -1,17 +1,17 @@
 <script lang="ts">
-	import type { Pathname } from '$app/types';
+	import type { Path } from '$app/types';
 	import DashboardCardShell from './DashboardCardShell.svelte';
 
 	let {
 		tools = [],
 		count = 0,
 		loading = false,
-		href = '/skills'
+		href = 'skills'
 	}: {
 		tools?: string[];
 		count?: number;
 		loading?: boolean;
-		href?: Pathname;
+		href?: Path;
 	} = $props();
 </script>
 

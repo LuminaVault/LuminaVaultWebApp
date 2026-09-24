@@ -3,9 +3,9 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import {
 		chainEndCopy,
 		deleteRoom,
@@ -15,10 +15,10 @@
 		stopRoom,
 		type AgentRoom,
 		type AgentRoomMessage
-	} from '$lib/api/agent-rooms';
-	import { friendlyLoadError } from '$lib/dashboard/format';
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/api/agent-rooms.js';
+	import { friendlyLoadError } from '#lib/dashboard/format.js';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { toast } from 'svelte-sonner';
 	import { ArrowLeft, CircleStop, Send, Trash2 } from '@lucide/svelte';
 
@@ -108,7 +108,7 @@
 		if (!room) return;
 		try {
 			await deleteRoom(session.api, room.id);
-			await goto(resolve('/agents/rooms'));
+			await goto(resolve('agents/rooms'));
 		} catch (err) {
 			toast.error(friendlyLoadError(err, 'Could not delete the room.'));
 		}
@@ -132,7 +132,7 @@
 <div class="mx-auto flex h-full max-w-3xl flex-col gap-4 pb-6">
 	<header class="flex flex-wrap items-center gap-3">
 		<a
-			href={resolve('/agents/rooms')}
+			href={resolve('agents/rooms')}
 			aria-label="Back to rooms"
 			class="hover:bg-muted rounded-lg p-2"><ArrowLeft class="size-4" /></a
 		>

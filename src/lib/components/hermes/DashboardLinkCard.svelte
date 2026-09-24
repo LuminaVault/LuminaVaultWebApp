@@ -8,13 +8,13 @@
 	// from the server (no read endpoint returns it), the view model empties it
 	// as soon as the request settles, and "saved" is conveyed by naming the host
 	// that was linked rather than by echoing anything secret.
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		createHermesDashboardViewModel,
 		type HermesDashboardViewModel
-	} from '$lib/settings/hermes-dashboard.svelte';
+	} from '#lib/settings/hermes-dashboard.svelte.js';
 
 	let {
 		vm = createHermesDashboardViewModel(),

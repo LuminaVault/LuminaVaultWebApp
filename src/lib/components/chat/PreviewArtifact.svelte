@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { session } from '$lib/stores/session.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import type { HermesArtifact } from '$lib/api/hermes-artifacts';
+	import { session } from '#lib/stores/session.svelte.js';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import type { HermesArtifact } from '#lib/api/hermes-artifacts.js';
 	import { ExternalLink } from '@lucide/svelte';
 
 	let { id }: { id: string } = $props();

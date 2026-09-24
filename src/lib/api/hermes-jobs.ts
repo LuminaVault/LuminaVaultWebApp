@@ -1,5 +1,5 @@
-import type { RequestOptions } from '$lib/api/client';
-import { hermesMirrorPaths, type HermesMirroredJob } from '$lib/api/hermes-mirror';
+import type { RequestOptions } from '#lib/api/client.js';
+import { hermesMirrorPaths, type HermesMirroredJob } from '#lib/api/hermes-mirror.js';
 
 export interface HermesJobsApi {
 	request<T>(path: string, options?: RequestOptions): Promise<T>;

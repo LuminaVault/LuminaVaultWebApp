@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { CTA, KICKERS } from '$lib/brand/copy';
+	import { CTA, KICKERS } from '#lib/brand/copy.js';
 </script>
 
 <section id="brain" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">

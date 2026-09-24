@@ -8,7 +8,7 @@
  * "Loading…" or "Stop" forever after an error, which leaves no way to try
  * again.
  *
- * `$lib/voice/speak` is mocked: the endpoint, the object-URL lifecycle and the
+ * `#lib/voice/speak.js` is mocked: the endpoint, the object-URL lifecycle and the
  * single-player rule are that module's concern, and are not what this file is
  * about. Follows `ExportVaultButton.svelte.test.ts`.
  */
@@ -24,7 +24,7 @@ vi.hoisted(() => {
 });
 
 const { speak, stopSpeaking } = vi.hoisted(() => ({ speak: vi.fn(), stopSpeaking: vi.fn() }));
-vi.mock('$lib/voice/speak', () => ({ speak, stopSpeaking }));
+vi.mock('#lib/voice/speak.js', () => ({ speak, stopSpeaking }));
 
 const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }));
 vi.mock('svelte-sonner', () => ({ toast: { error: toastError } }));

@@ -1,9 +1,9 @@
 <script lang="ts" module>
-	import type { Pathname } from '$app/types';
+	import type { Path } from '$app/types';
 
 	export interface RouteTab {
 		/** A route of this app, checked against the generated route tree. */
-		href: Pathname;
+		href: Path;
 		label: string;
 		/** Exact match only. Use for a parent whose children are sibling tabs. */
 		exact?: boolean;
@@ -19,9 +19,9 @@
 	// links in a `<nav>` and marks the current one with `aria-current`, while
 	// wearing `tabsListVariants` and `tabsTriggerClass` so it is visually the
 	// same control. One implementation for every route-level tab strip.
-	import { resolveRoute } from '$lib/navigation/resolve-route';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { page } from '$app/state';
-	import { cn } from '$lib/utils.js';
+	import { cn } from '#lib/utils.js';
 	import { tabsListVariants } from './tabs-list.svelte';
 	import { tabsTriggerClass } from './tabs-trigger.svelte';
 
@@ -29,16 +29,15 @@
 		tabs,
 		label,
 		class: className
-	}: {
-		tabs: RouteTab[];
+
 		/** Names the strip for assistive tech, e.g. "Today sections". */
-		label: string;
-		class?: string;
-	} = $props();
+	}: { tabs: RouteTab[]; label: string; class?: string } = $props();
 
 	function isActive(tab: RouteTab): boolean {
 		const path = page.url.pathname;
-		return tab.exact ? path === tab.href : path === tab.href || path.startsWith(`${tab.href}/`);
+		// `Path` has no leading slash (SvelteKit 3); `pathname` does.
+		const route = `/${tab.href}`;
+		return tab.exact ? path === route : path === route || path.startsWith(`${route}/`);
 	}
 </script>
 

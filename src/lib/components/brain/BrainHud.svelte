@@ -2,7 +2,7 @@
 	// Floating identity + layer switch for the brain canvas. Pointer events are
 	// off on the block so orbiting still works through the label; only the
 	// toggle re-enables them.
-	import type { BrainGraphMode } from '$lib/brain/graph-3d';
+	import type { BrainGraphMode } from '#lib/brain/graph-3d.js';
 
 	let {
 		mode,

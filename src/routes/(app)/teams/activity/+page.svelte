@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { decodeHvJson } from '$lib/api/json-keys';
-	import { session } from '$lib/stores/session.svelte';
-	import { teamsStore } from '$lib/teams/teams.svelte';
-	import type { VaultActivity } from '$lib/teams/types';
+	import { decodeHvJson } from '#lib/api/json-keys.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { teamsStore } from '#lib/teams/teams.svelte.js';
+	import type { VaultActivity } from '#lib/teams/types.js';
 
 	onMount(() => {
 		const vault = teamsStore.activeVault;

@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { openChats } from '$lib/chat/open-chats.svelte';
-	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
+	import { openChats } from '#lib/chat/open-chats.svelte.js';
+	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
 	import { X } from '@lucide/svelte';
 
 	function titleFor(conversationId: string): string {
@@ -19,7 +19,7 @@
 		// Closing a background tab stays put; closing the one on screen moves
 		// to its neighbour, or to a new chat when it was the last.
 		if (!wasActive) return;
-		void goto(next ? resolve(`/chat/${next}`) : resolve('/chat'));
+		void goto(next ? resolve(`chat/${next}`) : resolve('chat'));
 	}
 </script>
 
@@ -38,7 +38,7 @@
 						: 'border-border/60 hover:bg-muted/40'}"
 				>
 					<a
-						href={resolve(`/chat/${tab.conversationId}`)}
+						href={resolve(`chat/${tab.conversationId}`)}
 						aria-current={current ? 'page' : undefined}
 						class="flex max-w-44 items-center gap-1.5 py-1 pr-1 pl-2.5"
 					>

@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { PUBLIC_API_BASE_URL } from '$env/static/public';
+	import { PUBLIC_API_BASE_URL } from '$app/env/public';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		getApiBaseUrlOverride,
 		getEffectiveApiBaseUrl,
 		isValidApiBaseUrl,
 		probeHealth,
 		setApiBaseUrlOverride
-	} from '$lib/settings/api-base-url';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/settings/api-base-url.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { toast } from 'svelte-sonner';
 
 	let urlInput = $state(getApiBaseUrlOverride() ?? PUBLIC_API_BASE_URL);
@@ -45,7 +45,7 @@
 			session.resetApiClient();
 			await session.signOut();
 			toast.success('Server URL saved. Sign in again against the new host.');
-			await goto(resolve('/login'));
+			await goto(resolve('login'));
 		} finally {
 			testing = false;
 		}

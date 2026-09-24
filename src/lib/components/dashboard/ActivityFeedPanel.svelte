@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Brain, MessageCircle, Trophy, Zap } from '@lucide/svelte';
 	import DashboardCardShell from './DashboardCardShell.svelte';
-	import { formatRelativeTime } from '$lib/dashboard/format';
-	import type { ActivityFeedItemDTO } from '$lib/dashboard/home-view-model.svelte';
+	import { formatRelativeTime } from '#lib/dashboard/format.js';
+	import type { ActivityFeedItemDTO } from '#lib/dashboard/home-view-model.svelte.js';
 
 	let {
 		items = [],

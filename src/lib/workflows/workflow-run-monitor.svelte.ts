@@ -1,4 +1,4 @@
-import { session } from '$lib/stores/session.svelte';
+import { session } from '#lib/stores/session.svelte.js';
 import type { WorkflowLimitsDTO, WorkflowRunDTO, WorkflowRunEventDTO } from './types';
 
 const terminal = new Set(['succeeded', 'failed', 'cancelled', 'timedOut', 'paused']);

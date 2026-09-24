@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import SpaceCard from '$lib/components/spaces/SpaceCard.svelte';
-	import { Button } from '$lib/components/ui/button';
+	import SpaceCard from '#lib/components/spaces/SpaceCard.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import {
 		Dialog,
 		DialogContent,
@@ -11,11 +11,11 @@
 		DialogFooter,
 		DialogHeader,
 		DialogTitle
-	} from '$lib/components/ui/dialog';
-	import { Input } from '$lib/components/ui/input';
-	import { ALL_CATEGORIES_SLUG, DELETE_SPACE_MESSAGE } from '$lib/spaces/constants';
-	import { spacesVm, type SpaceDTO } from '$lib/spaces/spaces-view-model.svelte';
-	import { createStagger, flyUp } from '$lib/motion';
+	} from '#lib/components/ui/dialog/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { ALL_CATEGORIES_SLUG, DELETE_SPACE_MESSAGE } from '#lib/spaces/constants.js';
+	import { spacesVm, type SpaceDTO } from '#lib/spaces/spaces-view-model.svelte.js';
+	import { createStagger, flyUp } from '#lib/motion.js';
 	import { Plus, Search } from '@lucide/svelte';
 
 	let deleteTarget = $state<SpaceDTO | null>(null);
@@ -53,10 +53,8 @@
 				Organise notes into folders — search and filter by category.
 			</p>
 		</div>
-		<Button href={resolve('/spaces/new')} class="gap-2">
-			<Plus class="size-4" />
-			New space
-		</Button>
+
+		<Button href={resolve('spaces/new')} class="gap-2"><Plus class="size-4" />New space</Button>
 	</header>
 
 	<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -104,7 +102,7 @@
 					: 'No spaces match your search or filter.'}
 			</p>
 			{#if spacesVm.spaces.length === 0}
-				<Button href={resolve('/spaces/new')} class="mt-4">Create space</Button>
+				<Button href={resolve('spaces/new')} class="mt-4">Create space</Button>
 			{/if}
 		</div>
 	{:else}
@@ -114,7 +112,7 @@
 					<SpaceCard
 						{space}
 						href="/spaces/{space.id}"
-						onEdit={() => goto(resolve(`/spaces/${space.id}/edit`))}
+						onEdit={() => goto(resolve(`spaces/${space.id}/edit`))}
 						onDelete={() => openDelete(space)}
 					/>
 				</div>
@@ -130,12 +128,13 @@
 			<DialogDescription>{DELETE_SPACE_MESSAGE}</DialogDescription>
 		</DialogHeader>
 		<DialogFooter class="gap-2 sm:justify-end">
-			<Button variant="outline" onclick={() => (deleteOpen = false)} disabled={deleting}>
-				Cancel
-			</Button>
-			<Button variant="destructive" onclick={confirmDelete} disabled={deleting}>
-				{deleting ? 'Deleting…' : 'Delete space'}
-			</Button>
+			<Button variant="outline" onclick={() => (deleteOpen = false)} disabled={deleting}
+				>Cancel</Button
+			>
+
+			<Button variant="destructive" onclick={confirmDelete} disabled={deleting}
+				>{deleting ? 'Deleting…' : 'Delete space'}</Button
+			>
 		</DialogFooter>
 	</DialogContent>
 </Dialog>

@@ -1,6 +1,6 @@
-import { decodeHvJson } from '$lib/api/json-keys';
-import { isAPIError } from '$lib/api/errors';
-import { parseStructuredAPIError } from '$lib/api/structured-error';
+import { decodeHvJson } from '#lib/api/json-keys.js';
+import { isAPIError } from '#lib/api/errors.js';
+import { parseStructuredAPIError } from '#lib/api/structured-error.js';
 
 export function readHttpErrorMessage(error: unknown): string | null {
 	if (!isAPIError(error) || error.kind !== 'httpError') return null;

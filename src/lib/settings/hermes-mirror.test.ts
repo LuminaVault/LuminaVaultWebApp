@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { RequestOptions } from '$lib/api/client';
-import { APIError } from '$lib/api/errors';
-import type { HermesMirrorApi, HermesMirrorStatus } from '$lib/api/hermes-mirror';
-import type { TelemetryEvent, TelemetryProperties } from '$lib/telemetry/posthog';
+import type { RequestOptions } from '#lib/api/client.js';
+import { APIError } from '#lib/api/errors.js';
+import type { HermesMirrorApi, HermesMirrorStatus } from '#lib/api/hermes-mirror.js';
+import type { TelemetryEvent, TelemetryProperties } from '#lib/telemetry/posthog.js';
 import {
 	describeDashboardIssue,
 	HermesMirrorViewModel,

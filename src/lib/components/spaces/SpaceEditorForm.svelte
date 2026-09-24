@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { SPACE_ICON_CHOICES } from '$lib/spaces/constants';
-	import { slugifyName } from '$lib/spaces/slug';
-	import type { SpaceEditorPayload, SpaceDTO } from '$lib/spaces/spaces-view-model.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { SPACE_ICON_CHOICES } from '#lib/spaces/constants.js';
+	import { slugifyName } from '#lib/spaces/slug.js';
+	import type { SpaceEditorPayload, SpaceDTO } from '#lib/spaces/spaces-view-model.svelte.js';
 
 	let {
 		mode,

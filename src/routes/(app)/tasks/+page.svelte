@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import MetricTile from '$lib/components/parity/MetricTile.svelte';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import SectionPanel from '$lib/components/parity/SectionPanel.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import { formatDateTime } from '$lib/parity/format';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import MetricTile from '#lib/components/parity/MetricTile.svelte';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import SectionPanel from '#lib/components/parity/SectionPanel.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { formatDateTime } from '#lib/parity/format.js';
 	import type {
 		Project,
 		ProjectListResponse,
@@ -20,8 +20,8 @@
 		TaskListResponse,
 		Todo,
 		TodoListResponse
-	} from '$lib/parity/types';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/parity/types.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { RefreshCw } from '@lucide/svelte';
 
 	let tasks = $state<Task[]>([]);
@@ -180,7 +180,7 @@
 					{#each sessions as item (item.id)}
 						<a
 							class="rounded-lg border border-border/70 bg-card/40 p-3 hover:border-primary/40"
-							href={resolve(`/chat/${item.id}`)}
+							href={resolve(`chat/${item.id}`)}
 						>
 							<p class="font-medium">{item.title}</p>
 							<p class="text-muted-foreground mt-1 line-clamp-2 text-sm">{item.preview}</p>

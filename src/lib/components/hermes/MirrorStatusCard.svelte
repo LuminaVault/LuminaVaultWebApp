@@ -3,21 +3,21 @@
 	// that keep the two in step. Mounted under Settings › Hermes once a Hermes
 	// of the user's own is connected; the view model owns every state.
 	import { onMount } from 'svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import MetricTile from '$lib/components/parity/MetricTile.svelte';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { formatRelativeTime } from '$lib/dashboard/format';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import MetricTile from '#lib/components/parity/MetricTile.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { formatRelativeTime } from '#lib/dashboard/format.js';
 	import {
 		createHermesMirrorViewModel,
 		type HermesMirrorViewModel
-	} from '$lib/settings/hermes-mirror.svelte';
+	} from '#lib/settings/hermes-mirror.svelte.js';
 	import type {
 		HermesMirrorSyncStatus,
 		HermesMirrorTransportKind,
 		HermesMirrorVaultState
-	} from '$lib/api/hermes-mirror';
+	} from '#lib/api/hermes-mirror.js';
 
 	let { vm = createHermesMirrorViewModel() }: { vm?: HermesMirrorViewModel } = $props();
 

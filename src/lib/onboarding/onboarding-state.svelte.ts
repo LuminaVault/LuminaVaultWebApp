@@ -1,7 +1,7 @@
 /**
  * `GET`/`PATCH /v1/onboarding` as a rune class.
  *
- * Shaped after `$lib/home/home-glance.svelte.ts`: the `ApiClient` is injected
+ * Shaped after `#lib/home/home-glance.svelte.ts`: the `ApiClient` is injected
  * rather than read off the session singleton (importing the session here would
  * drag `$env` into every test that touches onboarding), the endpoint keeps its
  * own `CardState`, and a failed read never throws at a caller.
@@ -20,10 +20,15 @@
  * whole migration; the function body already reads the right key.
  */
 
-import type { ApiClient } from '$lib/api/client';
-import { failedState, loadedState, loadingState, type CardState } from '$lib/dashboard/card-state';
-import { friendlyLoadError } from '$lib/dashboard/format';
-import type { components } from '$lib/types/generated/api';
+import type { ApiClient } from '#lib/api/client.js';
+import {
+	failedState,
+	loadedState,
+	loadingState,
+	type CardState
+} from '#lib/dashboard/card-state.js';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import type { components } from '#lib/types/generated/api.js';
 import type { GuidedStartSnapshot } from './guided-start-reducer';
 
 type OnboardingStateDTO = components['schemas']['OnboardingStateDTO'];

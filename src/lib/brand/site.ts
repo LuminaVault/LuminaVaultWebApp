@@ -1,11 +1,11 @@
-import { env } from '$env/dynamic/public';
+import { PUBLIC_SITE_URL } from '$app/env/public';
 
 /**
  * Where this deployment lives. Crawlers resolve `og:image` against the page
  * URL, so the image reference has to be absolute, and the value is per
  * environment — staging must not advertise the production origin.
  *
- * `$env/dynamic/public` rather than `static`: it is read on the server during
+ * Dynamic rather than `static: true` in `src/env.ts`: it is read on the server during
  * SSR and the sitemap route, and a missing value must degrade rather than
  * fail the build.
  */
@@ -23,7 +23,7 @@ export function normalizeOrigin(value: string | undefined | null): string {
 
 /** This deployment's canonical origin, no trailing slash. */
 export function siteOrigin(): string {
-	return normalizeOrigin(env.PUBLIC_SITE_URL);
+	return normalizeOrigin(PUBLIC_SITE_URL);
 }
 
 /** `path` as an absolute URL. An input that is already absolute passes through. */

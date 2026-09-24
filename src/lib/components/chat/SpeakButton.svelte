@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-	import { speak, stopSpeaking } from '$lib/voice/speak';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { speak, stopSpeaking } from '#lib/voice/speak.js';
 	import { toast } from 'svelte-sonner';
 	import { Square, Volume2 } from '@lucide/svelte';
 

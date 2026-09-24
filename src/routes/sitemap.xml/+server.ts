@@ -1,5 +1,5 @@
-import { locales, localizeUrl } from '$lib/paraglide/runtime';
-import { siteOrigin } from '$lib/brand/site';
+import { locales, localizeUrl } from '#lib/paraglide/runtime.js';
+import { siteOrigin } from '#lib/brand/site.js';
 
 export const prerender = true;
 

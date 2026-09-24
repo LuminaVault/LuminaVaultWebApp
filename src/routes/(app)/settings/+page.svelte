@@ -1,8 +1,8 @@
 <script lang="ts">
-	// Renders from `$lib/settings/sections` so this page and the layout rail can
+	// Renders from `#lib/settings/sections.js` so this page and the layout rail can
 	// no longer disagree about which settings exist.
-	import SettingsLinkRow from '$lib/components/settings/SettingsLinkRow.svelte';
-	import { settingsGroups } from '$lib/settings/sections';
+	import SettingsLinkRow from '#lib/components/settings/SettingsLinkRow.svelte';
+	import { settingsGroups } from '#lib/settings/sections.js';
 </script>
 
 <div class="flex max-w-2xl flex-col gap-8">

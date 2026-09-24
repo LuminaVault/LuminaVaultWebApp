@@ -2,12 +2,12 @@
 	// Who you are as a publisher: the application if you have not applied, your
 	// standing if you have.
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		publisherStore,
 		type PublisherApplication
-	} from '$lib/marketplace/publisher-store.svelte';
+	} from '#lib/marketplace/publisher-store.svelte.js';
 	import CheckCircle2 from '@lucide/svelte/icons/check-circle-2';
 	import Clock3 from '@lucide/svelte/icons/clock-3';
 
@@ -83,10 +83,13 @@
 
 	{#if store.isVerified}
 		<p class="text-muted-foreground text-sm">
-			You are approved to publish. <a
-				href={resolve('/marketplace/publisher/submit')}
-				class="text-primary hover:underline">Submit a package</a
-			>.
+			You are approved to publish.
+
+			<a href={resolve('marketplace/publisher/submit')} class="text-primary hover:underline"
+				>Submit a package</a
+			>
+
+			.
 		</p>
 	{:else}
 		<p class="text-muted-foreground text-sm">

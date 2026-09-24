@@ -3,11 +3,11 @@
 	// proposed and done lives on the Reviews tab.
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Switch } from '$lib/components/ui/switch';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { createSelfImprovementViewModel } from '$lib/settings/self-improvement.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { createSelfImprovementViewModel } from '#lib/settings/self-improvement.svelte.js';
 	import { toast } from 'svelte-sonner';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 	import Save from '@lucide/svelte/icons/save';
@@ -127,6 +127,7 @@
 			<Button class="gap-1" onclick={() => void save()} disabled={vm.isWorking || !vm.canManage}
 				><Save class="size-4" />Save settings</Button
 			>
+
 			<Button
 				variant="outline"
 				onclick={() => void runCurator(true)}
@@ -149,9 +150,12 @@
 			<p class="border-primary/35 bg-primary/5 rounded-lg border px-4 py-3 text-sm">
 				{vm.pendingChanges.length} proposed change{vm.pendingChanges.length === 1 ? '' : 's'} waiting
 				on you.
-				<a href={resolve('/settings/self-improvement/reviews')} class="text-primary hover:underline"
+
+				<a href={resolve('settings/self-improvement/reviews')} class="text-primary hover:underline"
 					>Review {vm.pendingChanges.length === 1 ? 'it' : 'them'}</a
-				>.
+				>
+
+				.
 			</p>
 		{/if}
 

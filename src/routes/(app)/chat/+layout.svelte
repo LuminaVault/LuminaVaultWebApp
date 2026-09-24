@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { startRevalidation } from '$lib/api/revalidate';
-	import ConversationList from '$lib/components/chat/ConversationList.svelte';
-	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
-	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
-	import { openChats } from '$lib/chat/open-chats.svelte';
-	import { session } from '$lib/stores/session.svelte';
-	import { setChatShell } from '$lib/chat/chat-shell-context';
+	import { startRevalidation } from '#lib/api/revalidate.js';
+	import ConversationList from '#lib/components/chat/ConversationList.svelte';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
+	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
+	import { openChats } from '#lib/chat/open-chats.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { setChatShell } from '#lib/chat/chat-shell-context.js';
 
 	let { children } = $props();
 	let sheetOpen = $state(false);

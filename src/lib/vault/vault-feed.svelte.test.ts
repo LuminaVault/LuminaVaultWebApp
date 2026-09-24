@@ -11,8 +11,8 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '$lib/api/client';
-import type { VaultFile } from '$lib/parity/types';
+import type { ApiClient } from '#lib/api/client.js';
+import type { VaultFile } from '#lib/parity/types.js';
 import { createVaultFeed } from './vault-feed.svelte';
 
 function file(path: string, sizeBytes = 120): VaultFile {

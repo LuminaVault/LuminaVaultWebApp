@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { WorkspaceViewModel } from '$lib/workspace/workspace-view-model.svelte';
+	import type { WorkspaceViewModel } from '#lib/workspace/workspace-view-model.svelte.js';
 	import { ChevronUp, File, Folder } from '@lucide/svelte';
 
 	let { vm }: { vm: WorkspaceViewModel } = $props();

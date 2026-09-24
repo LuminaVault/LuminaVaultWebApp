@@ -1,4 +1,4 @@
-import type { ApiClient } from '$lib/api/client';
+import type { ApiClient } from '#lib/api/client.js';
 
 /** `luminavault-export-YYYY-MM-DD.zip` — dated, because people run this more than once. */
 export function vaultExportFilename(now: Date = new Date()): string {

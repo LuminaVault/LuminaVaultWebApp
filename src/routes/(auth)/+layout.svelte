@@ -3,11 +3,11 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import AuthShell from '$lib/components/auth/AuthShell.svelte';
-	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
-	import { session } from '$lib/stores/session.svelte';
-	import { hasCompletedFunnel } from '$lib/onboarding/funnel';
-	import { postAuthPath } from '$lib/types/auth';
+	import AuthShell from '#lib/components/auth/AuthShell.svelte';
+	import { ensureSessionBootstrapped } from '#lib/auth/session-init.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { hasCompletedFunnel } from '#lib/onboarding/funnel.js';
+	import { postAuthPath } from '#lib/types/auth.js';
 
 	let { children } = $props();
 	let ready = $state(false);
@@ -33,7 +33,7 @@
 			if (session.isAuthenticated) {
 				if (path === '/vault/create') {
 					if (session.vaultInitialized) {
-						await goto(resolve('/home'));
+						await goto(resolve('home'));
 						return;
 					}
 				} else if (publicPaths.includes(path)) {
@@ -44,7 +44,7 @@
 					return;
 				}
 			} else if (path === '/vault/create') {
-				await goto(resolve('/login'));
+				await goto(resolve('login'));
 				return;
 			}
 

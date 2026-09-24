@@ -6,7 +6,7 @@
  * belong on the capture and ingestion path, which already handles them and
  * returns a vault file the user can attach by reference.
  */
-import type { components } from '$lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type ChatAttachment = components['schemas']['ChatAttachmentDTO'];
 

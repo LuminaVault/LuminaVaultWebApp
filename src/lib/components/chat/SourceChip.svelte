@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import type { QueryHitDTO } from '$lib/chat/types';
+	import type { QueryHitDTO } from '#lib/chat/types.js';
 
 	let { source }: { source: QueryHitDTO } = $props();
 
@@ -29,11 +29,10 @@
 	 */
 	const href = $derived.by(() => {
 		if (!citation?.path) return null;
-		const params = new URLSearchParams({
-			path: citation.path,
-			line: String(citation.startLine)
-		});
-		return resolve(`/vault?${params}`);
+
+		const params = new URLSearchParams({ path: citation.path, line: String(citation.startLine) });
+
+		return resolve(`vault?${params}`);
 	});
 
 	/** Everything, for hover: the full trail then the matched text. */

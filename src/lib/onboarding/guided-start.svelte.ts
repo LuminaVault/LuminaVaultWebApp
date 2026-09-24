@@ -18,10 +18,10 @@
  * A local signal (`noteLocalAction`) only makes the next poll happen sooner.
  */
 
-import { browser } from '$app/environment';
-import type { ApiClient } from '$lib/api/client';
-import type { components } from '$lib/types/generated/api';
-import type { TelemetryEvent, TelemetryProperties } from '$lib/telemetry/posthog';
+import { browser } from '$app/env';
+import type { ApiClient } from '#lib/api/client.js';
+import type { components } from '#lib/types/generated/api.js';
+import type { TelemetryEvent, TelemetryProperties } from '#lib/telemetry/posthog.js';
 import {
 	emptyGuidedStartState,
 	isStepComplete,
@@ -94,7 +94,7 @@ export function pollDelayForAttempt(attempt: number): number {
 	return POLL_DELAYS_MS[attempt] ?? POLL_STEADY_MS;
 }
 
-/** The slice of `$lib/telemetry/posthog` this store uses, so tests can fake it. */
+/** The slice of `#lib/telemetry/posthog.js` this store uses, so tests can fake it. */
 export interface GuidedStartTelemetry {
 	capture(event: TelemetryEvent, properties?: TelemetryProperties): void;
 }
@@ -111,12 +111,12 @@ export interface GuidedStartStoreOptions {
 
 /**
  * The real sink, loaded lazily. A static import would pull
- * `$env/dynamic/public` into every test that touches this store, which is the
+ * dynamic `$app/env/public` into every test that touches this store, which is the
  * same reason `HomeGlance` takes its `ApiClient` by injection.
  */
 const lazyTelemetry: GuidedStartTelemetry = {
 	capture(event, properties) {
-		void import('$lib/telemetry/posthog')
+		void import('#lib/telemetry/posthog.js')
 			.then((module) => module.telemetry.capture(event, properties))
 			.catch(() => {
 				// Analytics never surfaces as an app error.

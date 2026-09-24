@@ -1,18 +1,14 @@
 <script lang="ts">
-	import type { Pathname } from '$app/types';
-	import { Badge } from '$lib/components/ui/badge';
+	import type { Path } from '$app/types';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import DashboardCardShell from './DashboardCardShell.svelte';
-	import type { TaskDTO } from '$lib/dashboard/home-view-model.svelte';
+	import type { TaskDTO } from '#lib/dashboard/home-view-model.svelte.js';
 
 	let {
 		jobs = [],
 		loading = false,
-		href = '/studio'
-	}: {
-		jobs?: TaskDTO[];
-		loading?: boolean;
-		href?: Pathname;
-	} = $props();
+		href = 'studio'
+	}: { jobs?: TaskDTO[]; loading?: boolean; href?: Path } = $props();
 </script>
 
 <DashboardCardShell title="Active jobs" {href} {loading}>

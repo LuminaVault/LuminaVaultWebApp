@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Switch } from '$lib/components/ui/switch';
-	import { createChatPreferencesViewModel } from '$lib/settings/chat-preferences.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import { createChatPreferencesViewModel } from '#lib/settings/chat-preferences.svelte.js';
 
 	const vm = createChatPreferencesViewModel();
 

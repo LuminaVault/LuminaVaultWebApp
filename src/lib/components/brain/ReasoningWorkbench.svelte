@@ -2,14 +2,14 @@
 	// The reasoning side panel: trace a question across the knowledge graph,
 	// read the evidence behind an answer, and confirm or dismiss the
 	// connections the extractor proposed.
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import type { BrainGraphMode } from '$lib/brain/graph-3d';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import type { BrainGraphMode } from '#lib/brain/graph-3d.js';
 	import type {
 		KnowledgeEdge,
 		KnowledgeEvidence,
 		KnowledgeWorkbenchViewModel
-	} from '$lib/brain/knowledge-view-model.svelte';
+	} from '#lib/brain/knowledge-view-model.svelte.js';
 
 	let {
 		knowledge,

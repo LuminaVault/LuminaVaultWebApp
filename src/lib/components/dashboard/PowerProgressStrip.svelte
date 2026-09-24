@@ -1,20 +1,20 @@
 <script lang="ts">
 	import { Tween } from 'svelte/motion';
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import type { Pathname } from '$app/types';
-	import { powerLevelProgress } from '$lib/dashboard/format';
-	import { shouldReduceMotion, springPresets } from '$lib/motion';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import type { Path } from '$app/types';
+	import { powerLevelProgress } from '#lib/dashboard/format.js';
+	import { shouldReduceMotion, springPresets } from '#lib/motion.js';
 
 	let {
 		powerLevel = null,
 		powerXP = null,
 		rankTitle = null,
-		href = '/today/achievements'
+		href = 'today/achievements'
 	}: {
 		powerLevel?: number | null;
 		powerXP?: number | null;
 		rankTitle?: string | null;
-		href?: Pathname;
+		href?: Path;
 	} = $props();
 
 	const target = $derived(

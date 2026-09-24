@@ -9,8 +9,8 @@
  * - `LuminaVaultServer/Sources/App/Auth/Errors/AuthError.swift` — status codes + messages
  */
 
-import { isAPIError, type APIError } from '$lib/api/errors';
-import { parseStructuredAPIError } from '$lib/api/structured-error';
+import { isAPIError, type APIError } from '#lib/api/errors.js';
+import { parseStructuredAPIError } from '#lib/api/structured-error.js';
 
 export const MIN_PASSWORD_LENGTH = 12;
 export const USERNAME_MIN_LENGTH = 3;

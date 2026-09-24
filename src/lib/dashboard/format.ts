@@ -1,4 +1,4 @@
-import { isAPIError, apiErrorMessage } from '$lib/api/errors';
+import { isAPIError, apiErrorMessage } from '#lib/api/errors.js';
 
 /**
  * `fallback` names the thing that failed, for the one case where nothing else

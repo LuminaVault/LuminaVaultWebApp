@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import MetricTile from '$lib/components/parity/MetricTile.svelte';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import { formatDateTime } from '$lib/parity/format';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import MetricTile from '#lib/components/parity/MetricTile.svelte';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { formatDateTime } from '#lib/parity/format.js';
 	import type {
 		Achievement,
 		AchievementsListResponse,
 		AchievementsRecentResponse
-	} from '$lib/parity/types';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/parity/types.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { RefreshCw } from '@lucide/svelte';
 
 	let achievements = $state<Achievement[]>([]);

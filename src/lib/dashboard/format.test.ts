@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cardValue, failedState, loadedState, loadingState } from './card-state';
 import { formatTokenCount, friendlyLoadError, powerLevelProgress } from './format';
-import { APIError } from '$lib/api/errors';
+import { APIError } from '#lib/api/errors.js';
 
 describe('card-state', () => {
 	it('extracts loaded value', () => {

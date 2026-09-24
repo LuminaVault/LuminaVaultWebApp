@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import HermieMascot from './HermieMascot.svelte';
-import { HERMIE_STATES, type HermieState } from '$lib/onboarding/hermie-state';
+import { HERMIE_STATES, type HermieState } from '#lib/onboarding/hermie-state.js';
 
 function mascot(container: HTMLElement): HTMLElement {
 	const wrapper = container.querySelector<HTMLElement>('.hermie');

@@ -10,9 +10,14 @@
  * still shows something offline.
  */
 
-import type { ApiClient } from '$lib/api/client';
-import { failedState, loadedState, loadingState, type CardState } from '$lib/dashboard/card-state';
-import type { components } from '$lib/types/generated/api';
+import type { ApiClient } from '#lib/api/client.js';
+import {
+	failedState,
+	loadedState,
+	loadingState,
+	type CardState
+} from '#lib/dashboard/card-state.js';
+import type { components } from '#lib/types/generated/api.js';
 
 export type NewsTickerResponse = components['schemas']['NewsTickerResponse'];
 export type NewsTickerItem = components['schemas']['NewsTickerItemDTO'];

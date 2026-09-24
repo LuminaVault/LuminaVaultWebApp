@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { SETUP_PRESETS, setupPrompt, type SetupPreset } from '$lib/settings/setup-prompts';
-	import { guidedStart } from '$lib/onboarding/guided-start.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { SETUP_PRESETS, setupPrompt, type SetupPreset } from '#lib/settings/setup-prompts.js';
+	import { guidedStart } from '#lib/onboarding/guided-start.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { toast } from 'svelte-sonner';
 
 	let preset = $state<SetupPreset>('claude');
@@ -28,12 +28,12 @@
 	 */
 	async function showMeAround() {
 		await guidedStart(session.api, session.activeVaultId).reopen('settings');
-		await goto(resolve('/home'));
+		await goto(resolve('home'));
 	}
 
 	async function sendToLumina() {
 		const params = new URLSearchParams({ setup: preset, prompt });
-		await goto(resolve(`/chat?${params.toString()}`));
+		await goto(resolve(`chat?${params.toString()}`));
 	}
 </script>
 
@@ -43,9 +43,12 @@
 			<p class="mt-1 text-sm text-muted-foreground">
 				Copy a setup prompt or send it to chat. Lumina configures Claude, Codex, Hermes, or anything
 				else you describe. To let those agents search this vault from your laptop, create a key in
-				<a class="text-primary underline" href={resolve('/settings/agent-connections')}
+
+				<a class="text-primary underline" href={resolve('settings/agent-connections')}
 					>Agent connections</a
-				>.
+				>
+
+				.
 			</p>
 		</div>
 	</header>
@@ -65,10 +68,8 @@
 					class="rounded-full border px-4 py-2 text-sm transition-colors {preset === option.id
 						? 'border-primary bg-primary/10 text-primary'
 						: 'border-border text-muted-foreground hover:border-primary/40'}"
-					onclick={() => (preset = option.id)}
+					onclick={() => (preset = option.id)}>{option.label}</button
 				>
-					{option.label}
-				</button>
 			{/each}
 		</div>
 		{#if preset === 'anything'}
@@ -89,8 +90,10 @@
 			class="max-h-72 overflow-auto rounded-lg border border-border bg-muted/30 p-4 text-xs leading-5 whitespace-pre-wrap">{prompt}</pre>
 		<div class="mt-4 flex flex-wrap gap-2">
 			<Button onclick={() => void sendToLumina()}>Send to Lumina</Button>
+
 			<Button variant="outline" onclick={() => void copyPrompt()}>Copy prompt</Button>
-			<Button variant="ghost" href={resolve('/settings/intelligence')}>Configure manually</Button>
+
+			<Button variant="ghost" href={resolve('settings/intelligence')}>Configure manually</Button>
 		</div>
 	</SettingsSection>
 </div>

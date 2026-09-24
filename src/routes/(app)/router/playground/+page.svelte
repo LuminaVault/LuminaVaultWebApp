@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { createParallelPlaygroundViewModel } from '$lib/parallel/parallel-playground-view-model.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { createParallelPlaygroundViewModel } from '#lib/parallel/parallel-playground-view-model.svelte.js';
 	import { CheckCircle2, CircleDashed, Play, Save, Square, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 

@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import {
 		listHermesArtifacts,
 		type HermesArtifact,
 		type HermesArtifactKind
-	} from '$lib/api/hermes-artifacts';
-	import { describeHermesMirrorError } from '$lib/api/hermes-mirror';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/api/hermes-artifacts.js';
+	import { describeHermesMirrorError } from '#lib/api/hermes-mirror.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { RefreshCw } from '@lucide/svelte';
 
 	type Filter = 'all' | HermesArtifactKind;

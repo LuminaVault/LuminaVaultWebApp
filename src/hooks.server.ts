@@ -1,10 +1,15 @@
-import { sequence } from '@sveltejs/kit/hooks';
-import type { Handle } from '@sveltejs/kit';
-import { PUBLIC_API_BASE_URL } from '$env/static/public';
-import { env } from '$env/dynamic/public';
-import { normalizeHost } from '$lib/telemetry/posthog';
-import { getTextDirection } from '$lib/paraglide/runtime';
-import { paraglideMiddleware } from '$lib/paraglide/server';
+import { sequence, type Handle } from '@sveltejs/kit/hooks';
+
+import {
+	PUBLIC_API_BASE_URL,
+	PUBLIC_POSTHOG_HOST,
+	PUBLIC_GOOGLE_CLIENT_ID,
+	PUBLIC_APPLE_SERVICES_ID
+} from '$app/env/public';
+
+import { normalizeHost } from '#lib/telemetry/posthog.js';
+import { getTextDirection } from '#lib/paraglide/runtime.js';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
 
 // Audit W5 — the `better-auth` scaffold (cookie sessions + SQLite via drizzle) was wired
 // here but the app authenticates entirely against the LuminaVault API with bearer tokens;
@@ -29,7 +34,7 @@ function apiOrigin(): string {
 // untouched. Present even when the key is empty: the host is public and it
 // keeps the header identical between environments.
 function analyticsOrigin(): string {
-	return normalizeHost(env.PUBLIC_POSTHOG_HOST);
+	return normalizeHost(PUBLIC_POSTHOG_HOST);
 }
 
 // Third-party sign-in SDKs, and only when a provider is actually configured
@@ -42,8 +47,8 @@ function analyticsOrigin(): string {
 // sign in through a popup, so both need frame-src as well — a missing frame-src
 // renders the Google button as a blank box with nothing in the console.
 function oauthHosts(): { script: string[]; connect: string[]; frame: string[] } {
-	const google = env.PUBLIC_GOOGLE_CLIENT_ID?.trim();
-	const apple = env.PUBLIC_APPLE_SERVICES_ID?.trim();
+	const google = PUBLIC_GOOGLE_CLIENT_ID?.trim();
+	const apple = PUBLIC_APPLE_SERVICES_ID?.trim();
 	const script: string[] = [];
 	const connect: string[] = [];
 	const frame: string[] = [];
@@ -105,9 +110,10 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 };
 
 const handleParaglide: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request, locale }) => {
-		event.request = request;
-
+	// `event.request` is readonly in SvelteKit 3. Nothing is lost by not
+	// swapping in paraglide's request: the strategy has no `url` step, so it is a
+	// same-URL clone, and `reroute` in hooks.ts already de-localizes paths.
+	paraglideMiddleware(event.request, ({ locale }) => {
 		return resolve(event, {
 			transformPageChunk: ({ html }) =>
 				html

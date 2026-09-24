@@ -10,7 +10,7 @@
  * auth scope, an audit trail and a confirmation step rather than four more
  * functions here.
  */
-import type { components } from '$lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type WorkspaceStatus = components['schemas']['HermesWorkspaceStatusDTO'];
 export type WorkspaceListing = components['schemas']['HermesWorkspaceListingDTO'];

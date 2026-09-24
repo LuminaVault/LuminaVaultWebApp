@@ -1,5 +1,5 @@
-import { apiErrorMessage, isAPIError } from '$lib/api/errors';
-import { session } from '$lib/stores/session.svelte';
+import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
+import { session } from '#lib/stores/session.svelte.js';
 import type {
 	MarketplacePlugin,
 	MarketplaceReview,

@@ -19,9 +19,9 @@
 		detectSoleUrl,
 		placeholderPath,
 		type SavedCapture
-	} from '$lib/capture/capture';
-	import VoiceInputButton from '$lib/components/chat/VoiceInputButton.svelte';
-	import { Button } from '$lib/components/ui/button';
+	} from '#lib/capture/capture.js';
+	import VoiceInputButton from '#lib/components/chat/VoiceInputButton.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { Link, Paperclip, X } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 

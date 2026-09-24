@@ -1,11 +1,14 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import ExportVaultButton from '$lib/components/vault/ExportVaultButton.svelte';
-	import { createAccountViewModel, DELETE_CONFIRMATION_PHRASE } from '$lib/settings/account.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import ExportVaultButton from '#lib/components/vault/ExportVaultButton.svelte';
+	import {
+		createAccountViewModel,
+		DELETE_CONFIRMATION_PHRASE
+	} from '#lib/settings/account.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
 
 	const vm = createAccountViewModel();
 </script>
@@ -30,9 +33,8 @@
 				<dd>{session.username ?? '—'}</dd>
 			</div>
 		</dl>
-		<a class="text-primary text-sm underline" href={resolve('/settings/billing')}>
-			See your plan
-		</a>
+
+		<a class="text-primary text-sm underline" href={resolve('settings/billing')}>See your plan</a>
 	</SettingsSection>
 
 	<SettingsSection

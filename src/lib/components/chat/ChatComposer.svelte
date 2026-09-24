@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import VoiceInputButton from './VoiceInputButton.svelte';
-	import { readAttachments, linkAttachment } from '$lib/chat/attachments';
+	import { readAttachments, linkAttachment } from '#lib/chat/attachments.js';
 	import { Paperclip, X } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
-	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
-	import { shouldReduceMotion, springPresets } from '$lib/motion';
+	import type { ChatViewModel } from '#lib/chat/chat-view-model.svelte.js';
+	import { shouldReduceMotion, springPresets } from '#lib/motion.js';
 	import { Spring } from 'svelte/motion';
 	import { Square } from '@lucide/svelte';
 

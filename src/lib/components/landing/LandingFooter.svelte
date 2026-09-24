@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { BRAND, CTA, KICKERS, LEGAL_LINKS } from '$lib/brand/copy';
+	import { BRAND, CTA, KICKERS, LEGAL_LINKS } from '#lib/brand/copy.js';
 
 	const year = new Date().getFullYear();
 </script>

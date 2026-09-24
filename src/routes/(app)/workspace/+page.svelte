@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { session } from '$lib/stores/session.svelte';
-	import { WorkspaceViewModel } from '$lib/workspace/workspace-view-model.svelte';
-	import FileTree from '$lib/components/workspace/FileTree.svelte';
-	import ReviewList from '$lib/components/workspace/ReviewList.svelte';
-	import DiffView from '$lib/components/workspace/DiffView.svelte';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { WorkspaceViewModel } from '#lib/workspace/workspace-view-model.svelte.js';
+	import FileTree from '#lib/components/workspace/FileTree.svelte';
+	import ReviewList from '#lib/components/workspace/ReviewList.svelte';
+	import DiffView from '#lib/components/workspace/DiffView.svelte';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import { GitBranch } from '@lucide/svelte';
 
 	const vm = new WorkspaceViewModel(session.api);

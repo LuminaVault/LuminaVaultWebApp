@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import type { Pathname } from '$app/types';
-	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import type { Path } from '$app/types';
+	import type { HomeSummaryResponse } from '#lib/dashboard/home-view-model.svelte.js';
 
 	interface KpiTile {
 		label: string;
 		/** Where the figure comes from, checked against the route tree. */
-		href: Pathname;
+		href: Path;
 		value: number;
 		delta: string | null;
 	}
@@ -25,25 +25,25 @@
 		return [
 			{
 				label: 'Done',
-				href: '/today',
+				href: 'today',
 				value: stats?.done ?? 0,
 				delta: delta(stats?.done ?? 0, stats?.previousDone ?? 0)
 			},
 			{
 				label: 'Captures',
-				href: '/memories',
+				href: 'memories',
 				value: stats?.captures ?? 0,
 				delta: delta(stats?.captures ?? 0, stats?.previousCaptures ?? 0)
 			},
 			{
 				label: 'Skill runs',
-				href: '/skills',
+				href: 'skills',
 				value: stats?.skillRuns ?? 0,
 				delta: delta(stats?.skillRuns ?? 0, stats?.previousSkillRuns ?? 0)
 			},
 			{
 				label: 'Tokens',
-				href: '/analytics',
+				href: 'analytics',
 				value: stats?.tokens ?? 0,
 				delta: delta(stats?.tokens ?? 0, stats?.previousTokens ?? 0)
 			}

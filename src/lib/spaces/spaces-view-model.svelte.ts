@@ -1,6 +1,6 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { session } from '$lib/stores/session.svelte';
-import type { components } from '$lib/types/generated/api';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { session } from '#lib/stores/session.svelte.js';
+import type { components } from '#lib/types/generated/api.js';
 import { ALL_CATEGORIES_SLUG } from './constants';
 
 export type SpaceDTO = components['schemas']['SpaceDTO'];

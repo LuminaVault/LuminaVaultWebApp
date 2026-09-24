@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RequestOptions, StreamRequestOptions } from '$lib/api/client';
+import type { RequestOptions, StreamRequestOptions } from '#lib/api/client.js';
 import {
 	agentRoomsPaths,
 	chainEndCopy,

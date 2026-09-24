@@ -2,13 +2,13 @@
 	// The playground was reachable only from a button on the router page. It is
 	// the same subject seen two ways — how requests are routed, and what a
 	// given prompt does across models — so it becomes a tab.
-	import { RouteTabs, type RouteTab } from '$lib/components/ui/tabs';
+	import { RouteTabs, type RouteTab } from '#lib/components/ui/tabs/index.js';
 
 	let { children } = $props();
 
 	const tabs: RouteTab[] = [
-		{ href: '/router', label: 'Routing', exact: true },
-		{ href: '/router/playground', label: 'Playground' }
+		{ href: 'router', label: 'Routing', exact: true },
+		{ href: 'router/playground', label: 'Playground' }
 	];
 </script>
 

@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import PluginHeader from '$lib/components/marketplace/PluginHeader.svelte';
-	import PluginInstallPanel from '$lib/components/marketplace/PluginInstallPanel.svelte';
-	import PluginReviews from '$lib/components/marketplace/PluginReviews.svelte';
-	import { marketplaceStore } from '$lib/marketplace/marketplace-store.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import PluginHeader from '#lib/components/marketplace/PluginHeader.svelte';
+	import PluginInstallPanel from '#lib/components/marketplace/PluginInstallPanel.svelte';
+	import PluginReviews from '#lib/components/marketplace/PluginReviews.svelte';
+	import { marketplaceStore } from '#lib/marketplace/marketplace-store.svelte.js';
 	import type {
 		MarketplacePlugin,
 		MarketplaceReview,
 		PluginPermission
-	} from '$lib/marketplace/types';
+	} from '#lib/marketplace/types.js';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 
 	let plugin = $state<MarketplacePlugin | null>(null);
@@ -25,15 +25,16 @@
 	let installMessage = $state<string | null>(null);
 	let rating = $state(5);
 	let reviewBody = $state('');
-
 	let hasAllPermissions = $derived(
 		plugin?.latestVersion.permissions.every((permission) =>
 			selectedPermissions.includes(permission)
 		) ?? false
 	);
+
 	let currentInstall = $derived(
 		plugin ? marketplaceStore.installsBySlug.get(plugin.slug) : undefined
 	);
+
 	let isUpgrade = $derived(
 		currentInstall?.marketplaceVersionId !== undefined &&
 			currentInstall.marketplaceVersionId !== plugin?.latestVersion.id
@@ -129,7 +130,7 @@
 
 <div class="mx-auto max-w-6xl pb-12">
 	<a
-		href={resolve('/marketplace')}
+		href={resolve('marketplace')}
 		class="text-muted-foreground hover:text-foreground inline-flex items-center gap-2 text-sm"
 	>
 		<ArrowLeft class="size-4" aria-hidden="true" />Marketplace

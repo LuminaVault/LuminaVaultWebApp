@@ -15,9 +15,9 @@
 
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { browser } from '$app/environment';
-	import BrainCoreSphere from '$lib/components/dashboard/BrainCoreSphere.svelte';
-	import { activityColor, brainPalette } from '$lib/brain/brain-palette';
+	import { browser } from '$app/env';
+	import BrainCoreSphere from '#lib/components/dashboard/BrainCoreSphere.svelte';
+	import { activityColor, brainPalette } from '#lib/brain/brain-palette.js';
 
 	let {
 		nodes,
@@ -25,9 +25,10 @@
 		interactive = false,
 		maxNodes = 60,
 		height = 200
+
+		/** Optional explicit links; when omitted a nearest-neighbor mesh is derived. */
 	}: {
 		nodes: MiniGraphNode[];
-		/** Optional explicit links; when omitted a nearest-neighbor mesh is derived. */
 		links?: MiniGraphLink[] | null;
 		interactive?: boolean;
 		maxNodes?: number;

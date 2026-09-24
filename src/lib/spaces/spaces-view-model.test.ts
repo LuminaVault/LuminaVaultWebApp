@@ -2,11 +2,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const request = vi.fn();
 
-vi.mock('$lib/stores/session.svelte', () => ({
+vi.mock('#lib/stores/session.svelte.js', () => ({
 	session: { api: { request } }
 }));
 
-const { SpacesViewModel } = await import('$lib/spaces/spaces-view-model.svelte');
+const { SpacesViewModel } = await import('#lib/spaces/spaces-view-model.svelte.js');
 
 const sampleSpace = {
 	id: '00000000-0000-4000-8000-000000000001',

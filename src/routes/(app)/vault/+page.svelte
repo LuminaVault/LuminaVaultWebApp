@@ -2,20 +2,20 @@
 	import { tick, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { startRevalidation } from '$lib/api/revalidate';
-	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import MetricTile from '$lib/components/parity/MetricTile.svelte';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import ExportVaultButton from '$lib/components/vault/ExportVaultButton.svelte';
-	import { shouldReduceMotion } from '$lib/motion';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import { formatBytes, formatDateTime, truncateMiddle } from '$lib/parity/format';
-	import type { VaultFile } from '$lib/parity/types';
-	import { session } from '$lib/stores/session.svelte';
-	import { createVaultFeed } from '$lib/vault/vault-feed.svelte';
+	import { startRevalidation } from '#lib/api/revalidate.js';
+	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import MetricTile from '#lib/components/parity/MetricTile.svelte';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import ExportVaultButton from '#lib/components/vault/ExportVaultButton.svelte';
+	import { shouldReduceMotion } from '#lib/motion.js';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { formatBytes, formatDateTime, truncateMiddle } from '#lib/parity/format.js';
+	import type { VaultFile } from '#lib/parity/types.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
 	import { RefreshCw, Search } from '@lucide/svelte';
 
 	// The listing is shared with the capture home; this page owns only the
@@ -176,9 +176,10 @@
 		>
 			<span class="text-muted-foreground">Showing notes in</span>
 			<span class="font-mono font-medium">{spaceFilter}</span>
-			<Button variant="ghost" size="sm" class="ml-auto" href={resolve('/vault')}>
-				Show all notes
-			</Button>
+
+			<Button variant="ghost" size="sm" class="ml-auto" href={resolve('vault')}
+				>Show all notes</Button
+			>
 		</div>
 	{/if}
 
@@ -252,6 +253,7 @@
 										: 'hover:bg-muted/40'}"
 									onclick={() => (viewMode = 'rendered')}>Rendered</button
 								>
+
 								<button
 									type="button"
 									class="px-2 py-1 transition-colors {viewMode === 'source'

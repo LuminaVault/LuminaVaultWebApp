@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { RequestOptions } from '$lib/api/client';
-import type { LLMPreferencesGetResponse } from '$lib/settings/types';
+import type { RequestOptions } from '#lib/api/client.js';
+import type { LLMPreferencesGetResponse } from '#lib/settings/types.js';
 import { LlmPreferencesViewModel, type LlmPreferencesApi } from './llm-preferences.svelte';
 
 const managedResponse: LLMPreferencesGetResponse = {

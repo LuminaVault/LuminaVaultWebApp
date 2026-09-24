@@ -1,6 +1,6 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import type { ChatInboxItemDTO, ConversationDTO } from '$lib/chat/types';
-import { session } from '$lib/stores/session.svelte';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import type { ChatInboxItemDTO, ConversationDTO } from '#lib/chat/types.js';
+import { session } from '#lib/stores/session.svelte.js';
 
 class ConversationsListViewModel {
 	items = $state<ChatInboxItemDTO[]>([]);

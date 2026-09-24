@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { PreviewStore } from '$lib/chat/preview-store.svelte';
-	import { previewLabel } from '$lib/chat/preview-target';
+	import type { PreviewStore } from '#lib/chat/preview-store.svelte.js';
+	import { previewLabel } from '#lib/chat/preview-target.js';
 	import { X } from '@lucide/svelte';
 	import PreviewArtifact from './PreviewArtifact.svelte';
 	import PreviewToolOutput from './PreviewToolOutput.svelte';

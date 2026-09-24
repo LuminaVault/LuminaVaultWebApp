@@ -3,15 +3,15 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount, untrack } from 'svelte';
-	import ChatComposer from '$lib/components/chat/ChatComposer.svelte';
-	import ChatThread from '$lib/components/chat/ChatThread.svelte';
-	import PreviewRail from '$lib/components/chat/PreviewRail.svelte';
-	import MuseHeader from '$lib/components/chat/MuseHeader.svelte';
-	import { getChatShell } from '$lib/chat/chat-shell-context';
-	import { createChatViewModel, type ChatViewModel } from '$lib/chat/chat-view-model.svelte';
-	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
-	import { openChats } from '$lib/chat/open-chats.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import ChatComposer from '#lib/components/chat/ChatComposer.svelte';
+	import ChatThread from '#lib/components/chat/ChatThread.svelte';
+	import PreviewRail from '#lib/components/chat/PreviewRail.svelte';
+	import MuseHeader from '#lib/components/chat/MuseHeader.svelte';
+	import { getChatShell } from '#lib/chat/chat-shell-context.js';
+	import { createChatViewModel, type ChatViewModel } from '#lib/chat/chat-view-model.svelte.js';
+	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
+	import { openChats } from '#lib/chat/open-chats.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
 
 	const shell = getChatShell();
 
@@ -26,7 +26,7 @@
 			onConversationCreated: async (createdId) => {
 				await conversationsListVm.load();
 				if (createdId !== id) {
-					await goto(resolve(`/chat/${createdId}`), { replaceState: true });
+					await goto(resolve(`chat/${createdId}`), { replace: true });
 				}
 			}
 		});
@@ -58,7 +58,7 @@
 
 	function newChat() {
 		vm?.reset();
-		void goto(resolve('/chat'));
+		void goto(resolve('chat'));
 	}
 </script>
 

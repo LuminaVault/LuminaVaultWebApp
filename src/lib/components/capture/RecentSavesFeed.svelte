@@ -10,12 +10,12 @@
 	 * page's job, so a row is a link to it rather than an expander.
 	 */
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { formatBytes, formatDateTime } from '$lib/parity/format';
-	import type { VaultFile } from '$lib/parity/types';
-	import type { VaultFeed } from '$lib/vault/vault-feed.svelte';
-	import VaultRowActions from '$lib/components/vault/VaultRowActions.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { formatBytes, formatDateTime } from '#lib/parity/format.js';
+	import type { VaultFile } from '#lib/parity/types.js';
+	import type { VaultFeed } from '#lib/vault/vault-feed.svelte.js';
+	import VaultRowActions from '#lib/components/vault/VaultRowActions.svelte';
 	import { FileText, Image, Link, Paperclip } from '@lucide/svelte';
 
 	let { feed }: { feed: VaultFeed } = $props();
@@ -66,8 +66,8 @@
 				class="group border-border/60 hover:border-primary/40 bg-background/40 flex items-start gap-2 rounded-xl border px-3 py-2.5 transition-colors"
 			>
 				<a
-					href="{resolve('/vault')}?path={encodeURIComponent(file.path)}"
-					data-sveltekit-preload-data="off"
+					href="{resolve('vault')}?path={encodeURIComponent(file.path)}"
+					data-sveltekit-preload-data="false"
 					class="flex min-w-0 flex-1 items-start gap-3"
 				>
 					<span class="text-primary mt-0.5 shrink-0" aria-hidden="true">

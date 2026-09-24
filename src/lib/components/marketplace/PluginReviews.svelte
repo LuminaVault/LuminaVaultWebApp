@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Ratings summary, the form for leaving one, and everyone else's.
-	import { Button } from '$lib/components/ui/button';
-	import type { MarketplacePlugin, MarketplaceReview } from '$lib/marketplace/types';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import type { MarketplacePlugin, MarketplaceReview } from '#lib/marketplace/types.js';
 	import Star from '@lucide/svelte/icons/star';
 
 	let {

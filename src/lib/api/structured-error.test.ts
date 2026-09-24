@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseStructuredAPIError, structuredErrorMessage } from '$lib/api/structured-error';
+import { parseStructuredAPIError, structuredErrorMessage } from '#lib/api/structured-error.js';
 
 describe('parseStructuredAPIError', () => {
 	it('reads nested error envelope', () => {

@@ -2,11 +2,11 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { redirectAfterAuth } from '$lib/auth/session-init';
-	import { session } from '$lib/stores/session.svelte';
-	import { telemetry } from '$lib/telemetry/posthog';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { redirectAfterAuth } from '#lib/auth/session-init.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { telemetry } from '#lib/telemetry/posthog.js';
 
 	let code = $state('');
 	let error = $state<string | null>(null);
@@ -14,7 +14,7 @@
 
 	onMount(() => {
 		if (!session.mfaChallengeId) {
-			void goto(resolve('/login'));
+			void goto(resolve('login'));
 		}
 	});
 
@@ -61,7 +61,7 @@
 		</Button>
 	</form>
 
-	<a href={resolve('/login')} class="text-muted-foreground text-center text-sm hover:underline">
-		Back to sign in
-	</a>
+	<a href={resolve('login')} class="text-muted-foreground text-center text-sm hover:underline"
+		>Back to sign in</a
+	>
 </div>

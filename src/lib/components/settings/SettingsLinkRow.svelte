@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import type { Pathname } from '$app/types';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import type { Path } from '$app/types';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 
@@ -9,11 +9,12 @@
 		title,
 		description,
 		external = false
+
+		/** Destination is outside /settings. The glyph says so before the tap. */
 	}: {
-		href: Pathname;
+		href: Path;
 		title: string;
 		description?: string;
-		/** Destination is outside /settings. The glyph says so before the tap. */
 		external?: boolean;
 	} = $props();
 </script>

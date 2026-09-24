@@ -6,7 +6,7 @@
  * the sentence), Enter inserting a newline instead of saving, and text
  * disappearing from the box when a save fails.
  *
- * `$lib/capture/capture`'s network functions are mocked — which endpoint each
+ * `#lib/capture/capture`'s network functions are mocked — which endpoint each
  * kind goes to is `capture.ts`'s concern and is covered by its own tests, plus
  * `home-capture.e2e.ts` end to end. `detectSoleUrl` is deliberately *not*
  * mocked: the routing decision is what this component is for.
@@ -28,8 +28,8 @@ const { captureNote, captureSafariLink, captureFile } = vi.hoisted(() => ({
 	captureFile: vi.fn()
 }));
 
-vi.mock('$lib/capture/capture', async (importOriginal) => {
-	const actual = await importOriginal<typeof import('$lib/capture/capture')>();
+vi.mock('#lib/capture/capture.js', async (importOriginal) => {
+	const actual = await importOriginal<typeof import('#lib/capture/capture.js')>();
 	return { ...actual, captureNote, captureSafariLink, captureFile };
 });
 

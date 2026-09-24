@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { Switch } from '$lib/components/ui/switch';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import {
 		listAgentInstances,
 		listAgentSessions,
@@ -13,9 +13,9 @@
 		type AgentInstance,
 		type AgentInstanceErrorDTO,
 		type AgentSession
-	} from '$lib/api/agents';
-	import { formatRelativeTime, friendlyLoadError } from '$lib/dashboard/format';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/api/agents.js';
+	import { formatRelativeTime, friendlyLoadError } from '#lib/dashboard/format.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { Bot, MessagesSquare, RefreshCw, Server } from '@lucide/svelte';
 
 	let instances = $state<AgentInstance[]>([]);
@@ -86,10 +86,10 @@
 		title="Agents"
 		description="Every agent working for you — in the app, on Telegram, on your own server — with each conversation's full log."
 	>
-		<Button href={resolve('/agents/rooms')} variant="outline" size="sm" class="gap-1">
-			<MessagesSquare class="size-3.5" />
-			Rooms
-		</Button>
+		<Button href={resolve('agents/rooms')} variant="outline" size="sm" class="gap-1"
+			><MessagesSquare class="size-3.5" />Rooms</Button
+		>
+
 		<Button
 			variant="outline"
 			size="sm"
@@ -142,7 +142,8 @@
 					<p class="text-muted-foreground text-xs">
 						Link it to see its Telegram, Discord and scheduled sessions here, across every profile.
 					</p>
-					<a class="text-primary text-sm underline" href={resolve('/settings/hermes')}
+
+					<a class="text-primary text-sm underline" href={resolve('settings/hermes')}
 						>Link your Hermes</a
 					>
 				</article>
@@ -216,7 +217,7 @@
 						<li>
 							<a
 								href="{resolve(
-									`/agents/${encodeURIComponent(s.instanceID)}/${encodeURIComponent(s.id)}`
+									`agents/${encodeURIComponent(s.instanceID)}/${encodeURIComponent(s.id)}`
 								)}{s.profile ? `?profile=${encodeURIComponent(s.profile)}` : ''}"
 								class="hover:bg-muted/40 flex flex-col gap-1 p-3 sm:flex-row sm:items-center sm:gap-4"
 							>

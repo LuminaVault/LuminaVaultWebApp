@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { progressFraction, type FunnelStep } from '$lib/onboarding/funnel';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { progressFraction, type FunnelStep } from '#lib/onboarding/funnel.js';
 	import { ArrowLeft } from '@lucide/svelte';
 
 	type Props = {

@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '$lib/api/client';
+import type { ApiClient } from '#lib/api/client.js';
 import {
 	createOnboardingState,
 	guidedStartDismissedAt,
 	guidedStartSnapshot,
 	type OnboardingSnapshot
-} from '$lib/onboarding/onboarding-state.svelte';
+} from '#lib/onboarding/onboarding-state.svelte.js';
 
 const request = vi.fn();
 const api = { request } as unknown as ApiClient;

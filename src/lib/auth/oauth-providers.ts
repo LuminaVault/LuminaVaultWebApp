@@ -19,8 +19,7 @@ export interface ConfiguredProvider {
 /**
  * The public env this reads: `PUBLIC_GOOGLE_CLIENT_ID` and
  * `PUBLIC_APPLE_SERVICES_ID`. Typed as an open record rather than those two
- * keys so `$env/dynamic/public` — whose type is an index signature over
- * `PUBLIC_${string}` — can be passed straight in.
+ * keys so tests can pass a partial env.
  */
 export type OAuthEnv = Readonly<Record<string, string | undefined>>;
 

@@ -37,9 +37,9 @@ export const KICKERS = {
  * for people who already have a vault.
  */
 export const CTA = {
-	primary: { label: 'Create your vault', href: '/register' },
-	signIn: { label: 'Sign in', href: '/login' },
-	constellation: { label: 'Open the constellation', href: '/register' }
+	primary: { label: 'Create your vault', href: 'register' },
+	signIn: { label: 'Sign in', href: 'login' },
+	constellation: { label: 'Open the constellation', href: 'register' }
 } as const;
 
 /**

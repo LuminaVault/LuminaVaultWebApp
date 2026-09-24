@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '$lib/api/client';
-import { createNewsTicker, timeAgo } from '$lib/news/news-ticker.svelte';
+import type { ApiClient } from '#lib/api/client.js';
+import { createNewsTicker, timeAgo } from '#lib/news/news-ticker.svelte.js';
 
 /**
  * One mock per test rather than a shared `vi.fn()` reset in `beforeEach`:

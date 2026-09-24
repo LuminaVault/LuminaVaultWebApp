@@ -3,7 +3,7 @@
 		LiveParallelOutput,
 		ParallelExecutionStatusDTO,
 		ParallelStrategyDTO
-	} from '$lib/chat/types';
+	} from '#lib/chat/types.js';
 	import { CheckCircle2, CircleDashed, TriangleAlert, XCircle } from '@lucide/svelte';
 
 	let {

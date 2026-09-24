@@ -11,9 +11,9 @@
  * comes back as a 415 or 413.
  */
 
-import { parityEndpoints } from '$lib/parity/endpoints';
-import { session } from '$lib/stores/session.svelte';
-import type { components } from '$lib/types/generated/api';
+import { parityEndpoints } from '#lib/parity/endpoints.js';
+import { session } from '#lib/stores/session.svelte.js';
+import type { components } from '#lib/types/generated/api.js';
 
 export type VisionSearchResponse = components['schemas']['VisionSearchResponse'];
 export type VisionSearchHit = components['schemas']['VisionSearchHit'];

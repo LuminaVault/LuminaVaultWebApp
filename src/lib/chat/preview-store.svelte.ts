@@ -18,12 +18,13 @@
  * That turns a convention into something a test can hold: feed a completed
  * tool through the reducer and assert the rail is still closed.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
+
 import {
 	formatPreviewTarget,
 	parsePreviewTarget,
 	type PreviewTarget
-} from '$lib/chat/preview-target';
+} from '#lib/chat/preview-target.js';
 
 const OPEN_KEY = 'lv.chat.preview.open';
 const WIDTH_KEY = 'lv.chat.preview.width';

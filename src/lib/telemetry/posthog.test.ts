@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$app/environment', () => ({ browser: true }));
-vi.mock('$env/dynamic/public', () => ({
-	env: { PUBLIC_POSTHOG_KEY: 'phc_test', PUBLIC_POSTHOG_HOST: 'https://eu.i.posthog.com/' }
+vi.mock('$app/env', () => ({ browser: true }));
+vi.mock('$app/env/public', () => ({
+	PUBLIC_POSTHOG_KEY: 'phc_test',
+	PUBLIC_POSTHOG_HOST: 'https://eu.i.posthog.com/'
 }));
 
 const { DEFAULT_POSTHOG_HOST, Telemetry, normalizeHost, telemetryConfigFromEnv } =

@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { session } from '$lib/stores/session.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import type { HermesRunEvent } from '$lib/chat/tool-trail';
+	import { session } from '#lib/stores/session.svelte.js';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import type { HermesRunEvent } from '#lib/chat/tool-trail.js';
 
 	let { runID, seq }: { runID: string; seq: number } = $props();
 

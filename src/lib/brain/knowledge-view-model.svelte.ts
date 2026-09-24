@@ -1,5 +1,5 @@
-import { session } from '$lib/stores/session.svelte';
-import type { components } from '$lib/types/generated/api';
+import { session } from '#lib/stores/session.svelte.js';
+import type { components } from '#lib/types/generated/api.js';
 
 export type KnowledgeEvidence = components['schemas']['KnowledgeEvidenceDTO'];
 export type KnowledgeNode = components['schemas']['KnowledgeNodeDTO'];

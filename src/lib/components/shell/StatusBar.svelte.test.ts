@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import StatusBar from './StatusBar.svelte';
-import { connection, shellActivity } from '$lib/shell/status.svelte';
+import { connection, shellActivity } from '#lib/shell/status.svelte.js';
 
 beforeEach(() => {
 	shellActivity.clear();

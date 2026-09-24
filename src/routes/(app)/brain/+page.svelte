@@ -1,27 +1,27 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { BrainGraphViewModel } from '$lib/brain/brain-view-model.svelte';
+	import { BrainGraphViewModel } from '#lib/brain/brain-view-model.svelte.js';
 	import {
 		createBrainGraph,
 		type BrainGraphHandle,
 		type BrainGraphMode,
 		type KnowledgeRenderLink,
 		type KnowledgeRenderNode
-	} from '$lib/brain/graph-3d';
+	} from '#lib/brain/graph-3d.js';
 	import {
 		KnowledgeWorkbenchViewModel,
 		type KnowledgeEdge,
 		type KnowledgeEvidence
-	} from '$lib/brain/knowledge-view-model.svelte';
-	import { cardErrorMessage, isCardLoading } from '$lib/dashboard/card-state';
-	import BrainFilterBar from '$lib/components/brain/BrainFilterBar.svelte';
-	import BrainHud from '$lib/components/brain/BrainHud.svelte';
-	import BrainNodeSheet from '$lib/components/brain/BrainNodeSheet.svelte';
-	import ReasoningWorkbench from '$lib/components/brain/ReasoningWorkbench.svelte';
+	} from '#lib/brain/knowledge-view-model.svelte.js';
+	import { cardErrorMessage, isCardLoading } from '#lib/dashboard/card-state.js';
+	import BrainFilterBar from '#lib/components/brain/BrainFilterBar.svelte';
+	import BrainHud from '#lib/components/brain/BrainHud.svelte';
+	import BrainNodeSheet from '#lib/components/brain/BrainNodeSheet.svelte';
+	import ReasoningWorkbench from '#lib/components/brain/ReasoningWorkbench.svelte';
 
 	const vm = new BrainGraphViewModel();
 	const knowledge = new KnowledgeWorkbenchViewModel();
@@ -53,7 +53,7 @@
 	}
 
 	// The query string is the single source of truth for what the graph shows,
-	// so both controls navigate instead of mutating local state. `noScroll`
+	// so both controls navigate instead of mutating local state. `reset: false`
 	// keeps the canvas from jumping; the effect below rebuilds the scene.
 	function applyFilters(): void {
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local builder for the URL below; the URL, not this object, is the state.
@@ -63,14 +63,14 @@
 		if (model) query.set('model', model);
 		if (source) query.set('source', source);
 		if (dateRange) query.set('dateRange', dateRange);
-		void goto(resolve(`/brain?${query}`), { noScroll: true, keepFocus: true });
+		void goto(resolve(`brain?${query}`), { reset: false });
 	}
 
 	function setGraphMode(mode: BrainGraphMode): void {
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local builder for the URL below; the URL, not this object, is the state.
 		const query = new URLSearchParams(page.url.search);
 		query.set('graph', mode);
-		void goto(resolve(`/brain?${query}`), { noScroll: true, keepFocus: true });
+		void goto(resolve(`brain?${query}`), { reset: false });
 	}
 
 	// Re-runs on Apply, the layer toggle, a deep link and browser back/forward
@@ -132,7 +132,7 @@
 						highlightedKnowledgeEdgeIDs: () => knowledge.highlightedKnowledgeEdgeIDs,
 						onMemoryNode: (node) => {
 							if (node.kind === 'space') {
-								void goto(resolve(`/spaces/${node.spaceID ?? node.id}`));
+								void goto(resolve(`spaces/${node.spaceID ?? node.id}`));
 								return;
 							}
 							void vm.openNode(node);
@@ -190,7 +190,7 @@
 	}
 
 	function evidenceMemory(evidence: KnowledgeEvidence): void {
-		void goto(resolve(`/memories?memory=${encodeURIComponent(evidence.memoryID)}`));
+		void goto(resolve(`memories?memory=${encodeURIComponent(evidence.memoryID)}`));
 	}
 
 	function explainEdge(edge: KnowledgeEdge): void {

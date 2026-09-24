@@ -21,7 +21,7 @@ import { render } from 'vitest-browser-svelte';
 import ExportVaultButton from './ExportVaultButton.svelte';
 
 // `ExportVaultButton` pulls in `session.svelte.ts`, which pulls in the
-// telemetry module, which reads `$env/dynamic/public`. Outside an actual
+// telemetry module, which reads dynamic `$app/env/public`. Outside an actual
 // SvelteKit page load that module expects SvelteKit's dev client to have
 // already set `globalThis.__sveltekit_dev.env` (normally injected by the
 // dev server's HTML response) — Vitest's browser harness serves its own
@@ -37,7 +37,7 @@ vi.hoisted(() => {
 });
 
 const { downloadVaultExport } = vi.hoisted(() => ({ downloadVaultExport: vi.fn() }));
-vi.mock('$lib/vault/export', () => ({ downloadVaultExport }));
+vi.mock('#lib/vault/export.js', () => ({ downloadVaultExport }));
 
 const { toastSuccess, toastError } = vi.hoisted(() => ({
 	toastSuccess: vi.fn(),

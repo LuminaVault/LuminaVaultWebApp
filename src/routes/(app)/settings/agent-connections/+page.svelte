@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Switch } from '$lib/components/ui/switch';
-	import { createAgentConnectionsViewModel } from '$lib/settings/agent-connections.svelte';
-	import { AGENT_CLIENT_KINDS, agentClientLabel } from '$lib/settings/mcp-setup';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import { createAgentConnectionsViewModel } from '#lib/settings/agent-connections.svelte.js';
+	import { AGENT_CLIENT_KINDS, agentClientLabel } from '#lib/settings/mcp-setup.js';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createAgentConnectionsViewModel();

@@ -1,6 +1,6 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { parseStreamEvent } from '$lib/chat/stream-events';
-import { session } from '$lib/stores/session.svelte';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { parseStreamEvent } from '#lib/chat/stream-events.js';
+import { session } from '#lib/stores/session.svelte.js';
 import type {
 	ParallelExecutionDetailDTO,
 	ParallelExecutionsResponse,

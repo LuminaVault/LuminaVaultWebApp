@@ -2,14 +2,14 @@
 	// Boards was a top-level route with a single inbound link from the sidebar,
 	// and Activity was reachable only from a text link inside the Teams page.
 	// Both are views of the same shared vault, so they become tabs of it.
-	import { RouteTabs, type RouteTab } from '$lib/components/ui/tabs';
+	import { RouteTabs, type RouteTab } from '#lib/components/ui/tabs/index.js';
 
 	let { children } = $props();
 
 	const tabs: RouteTab[] = [
-		{ href: '/teams', label: 'Members', exact: true },
-		{ href: '/teams/boards', label: 'Boards' },
-		{ href: '/teams/activity', label: 'Activity' }
+		{ href: 'teams', label: 'Members', exact: true },
+		{ href: 'teams/boards', label: 'Boards' },
+		{ href: 'teams/activity', label: 'Activity' }
 	];
 </script>
 
