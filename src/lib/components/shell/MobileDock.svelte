@@ -8,6 +8,9 @@
 	import { navGroups, navIsActive } from '#lib/navigation/sections.js';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import UnreadBadge from '#lib/components/shell/UnreadBadge.svelte';
+	import { chatUnread } from '#lib/shell/status.svelte.js';
+	import { unreadLabel } from '#lib/chat/unread.js';
 
 	const dockItems = [
 		// `iconSize` is the file's intrinsic pixel size (static/icons/tab), so the
@@ -40,16 +43,28 @@
 						: 'text-muted-foreground'}"
 					aria-current={active ? 'page' : undefined}
 				>
-					<img
-						src={item.icon}
-						alt=""
-						class="size-6 object-contain opacity-90"
-						width={item.iconSize}
-						height={item.iconSize}
-						loading="lazy"
-						decoding="async"
-					/>
+					<span class="relative">
+						<img
+							src={item.icon}
+							alt=""
+							class="size-6 object-contain opacity-90"
+							width={item.iconSize}
+							height={item.iconSize}
+							loading="lazy"
+							decoding="async"
+						/>
+						{#if item.href === 'chat'}
+							<UnreadBadge
+								count={chatUnread.total}
+								decorative
+								class="absolute -top-1.5 -right-2.5"
+							/>
+						{/if}
+					</span>
 					<span>{item.label}</span>
+					{#if item.href === 'chat' && chatUnread.total > 0}
+						<span class="sr-only">{unreadLabel(chatUnread.total)}</span>
+					{/if}
 				</a>
 			</li>
 		{/each}
@@ -89,6 +104,9 @@
 						>
 							<item.icon class="size-4 shrink-0" aria-hidden="true" />
 							{item.label}
+							{#if item.href === 'chat'}
+								<UnreadBadge count={chatUnread.total} class="ml-auto" />
+							{/if}
 						</a>
 					{/each}
 				</div>

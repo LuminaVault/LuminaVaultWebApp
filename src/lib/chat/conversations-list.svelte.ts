@@ -1,6 +1,8 @@
 import { friendlyLoadError } from '#lib/dashboard/format.js';
 import type { ChatInboxItemDTO, ConversationDTO } from '#lib/chat/types.js';
 import { session } from '#lib/stores/session.svelte.js';
+import { messageOrigin } from '#lib/chat/proactive.js';
+import type { UnreadMessageInput } from '#lib/chat/unread.js';
 
 class ConversationsListViewModel {
 	items = $state<ChatInboxItemDTO[]>([]);
@@ -26,6 +28,21 @@ class ConversationsListViewModel {
 		} finally {
 			this.isLoading = false;
 		}
+	}
+
+	/**
+	 * One thread's messages, reduced to what the unread badge reads. Throws on
+	 * failure; `chatUnread.refresh` keeps the previous count when it does.
+	 */
+	async threadMessages(id: string): Promise<UnreadMessageInput[]> {
+		const detail = await session.api.request<{
+			messages: Array<{ role: string; origin?: string | null; createdAt?: string | null }>;
+		}>(`/v1/conversations/${id}`);
+		return (detail.messages ?? []).map((m) => ({
+			role: m.role,
+			origin: messageOrigin(m.origin),
+			createdAt: m.createdAt ?? null
+		}));
 	}
 
 	upsert(conversation: ConversationDTO): void {

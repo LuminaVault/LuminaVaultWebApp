@@ -5,6 +5,8 @@
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
 	import { formatRelativeTime } from '#lib/dashboard/format.js';
+	import UnreadBadge from '#lib/components/shell/UnreadBadge.svelte';
+	import { chatUnread } from '#lib/shell/status.svelte.js';
 	import { MessageSquarePlus, Trash2 } from '@lucide/svelte';
 
 	let { onSelect }: { onSelect?: () => void } = $props();
@@ -39,6 +41,7 @@
 				<p class="text-muted-foreground px-2 py-4 text-xs">No conversations yet.</p>
 			{:else}
 				{#each conversationsListVm.conversations as conversation (conversation.id)}
+					{@const unread = chatUnread.countFor(conversation.id)}
 					<div
 						class="group hover:bg-muted/60 flex items-start gap-2 rounded-lg px-3 py-2 text-sm transition-colors {page
 							.url.pathname === `/chat/${conversation.id}`
@@ -51,9 +54,14 @@
 							onclick={() => onSelect?.()}
 						>
 							<div class="flex items-center justify-between gap-2">
-								<p class="truncate font-medium">{titleFor(conversation)}</p>
-								<p class="text-muted-foreground shrink-0 text-[0.68rem]">
-									{formatRelativeTime(conversation.lastMessageAt)}
+								<p class="truncate font-medium {unread > 0 ? 'text-foreground' : ''}">
+									{titleFor(conversation)}
+								</p>
+								<p class="flex shrink-0 items-center gap-1.5 text-[0.68rem]">
+									<span class="text-muted-foreground"
+										>{formatRelativeTime(conversation.lastMessageAt)}</span
+									>
+									<UnreadBadge count={unread} />
 								</p>
 							</div>
 							{#if conversation.preview}

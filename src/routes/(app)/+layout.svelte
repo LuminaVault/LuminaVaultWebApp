@@ -3,10 +3,14 @@
 	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import AppCommandHeader from '#lib/components/shell/AppCommandHeader.svelte';
 	import MobileDock from '#lib/components/shell/MobileDock.svelte';
 	import StatusBar from '#lib/components/shell/StatusBar.svelte';
+	import UnreadBadge from '#lib/components/shell/UnreadBadge.svelte';
+	import { startRevalidation } from '#lib/api/revalidate.js';
+	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
+	import { chatUnread } from '#lib/shell/status.svelte.js';
 	import CaptureSheet from '#lib/components/capture/CaptureSheet.svelte';
 	import { Plus } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -85,6 +89,46 @@
 	});
 
 	const isChatRoute = $derived(navIsActive('chat', page.url.pathname));
+
+	/**
+	 * The Chat badge: proactive messages Hermie posted since this browser last
+	 * opened his thread. The inbox is the only thing polled; `chatUnread` fetches
+	 * the thread itself only when its row moved. Chat routes already keep the
+	 * inbox fresh from their own layout, so this poller stands down there
+	 * rather than doubling the requests.
+	 */
+	$effect(() => {
+		const items = conversationsListVm.items;
+		untrack(() => void chatUnread.refresh(items, (id) => conversationsListVm.threadMessages(id)));
+	});
+
+	// Counts belong to the vault they were read in.
+	$effect(() => {
+		void session.activeVaultId;
+		untrack(() => chatUnread.clear());
+	});
+
+	let inboxPoll: ReturnType<typeof startRevalidation> | null = null;
+	$effect(() => {
+		if (!ready || isChatRoute) return;
+		const handle = startRevalidation(() => conversationsListVm.load({ silent: true }), {
+			intervalMs: 60_000,
+			minGapMs: 15_000
+		});
+		inboxPoll = handle;
+		void handle.refreshNow();
+		return () => {
+			handle.stop();
+			inboxPoll = null;
+		};
+	});
+
+	// Moving between pages is a cheap moment to look again; the 15s gap above
+	// keeps a burst of clicks to one request.
+	$effect(() => {
+		void page.url.pathname;
+		untrack(() => void inboxPoll?.refreshNow());
+	});
 
 	onMount(() => {
 		const onFocus = () => {
@@ -198,6 +242,9 @@
 								>
 									<item.icon class="size-4 shrink-0" aria-hidden="true" />
 									{item.label}
+									{#if item.href === 'chat'}
+										<UnreadBadge count={chatUnread.total} class="ml-auto" />
+									{/if}
 								</a>
 							{/each}
 						</div>

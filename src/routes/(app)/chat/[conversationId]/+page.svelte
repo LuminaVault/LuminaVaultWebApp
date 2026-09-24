@@ -12,6 +12,8 @@
 	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
 	import { openChats } from '#lib/chat/open-chats.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
+	import { chatUnread } from '#lib/shell/status.svelte.js';
+	import { laterOf, latestMessageAt } from '#lib/chat/unread.js';
 
 	const shell = getChatShell();
 
@@ -45,6 +47,30 @@
 		const { vm: instance, created } = untrack(() => openChats.open(id, () => buildViewModel(id)));
 		vm = instance;
 		if (created) void instance.loadConversation(id);
+	});
+
+	/**
+	 * Opening a thread reads it: the Chat badge clears, and the watermark moves
+	 * to the newest thing this view knows about — the loaded transcript or the
+	 * inbox row, whichever is later. Re-run as either changes, so a reply sent
+	 * here or a poll landing while the thread is open keeps it read.
+	 */
+	$effect(() => {
+		const id = conversationId;
+		if (!id) return;
+		chatUnread.view(id);
+		return () => chatUnread.view(null);
+	});
+
+	$effect(() => {
+		const id = conversationId;
+		const current = vm;
+		if (!id || !current || current.isLoading) return;
+		const messages = current.messages;
+		const row = conversationsListVm.items.find((item) => item.id === id);
+		const seen = laterOf(latestMessageAt(messages), row?.lastMessageAt ?? null);
+		const proactive = messages.some((message) => message.origin === 'proactive');
+		untrack(() => chatUnread.markSeen(id, seen, { proactive }));
 	});
 
 	onMount(async () => {

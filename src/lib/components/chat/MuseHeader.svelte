@@ -19,6 +19,8 @@
 	import ChatTabStrip from '#lib/components/chat/ChatTabStrip.svelte';
 	import { MUSE_COPY, museMascotState, type MuseState } from '#lib/chat/muse-state.js';
 	import { Menu, Plus } from '@lucide/svelte';
+	import { unreadBadgeText, unreadLabel } from '#lib/chat/unread.js';
+	import { chatUnread } from '#lib/shell/status.svelte.js';
 
 	let {
 		name = 'Hermie',
@@ -33,6 +35,10 @@
 		onOpenConversations?: () => void;
 		onNewChat: () => void;
 	} = $props();
+
+	// On a phone the list is behind this button, so it carries the badge the
+	// sidebar entry would otherwise show.
+	const unread = $derived(chatUnread.total);
 </script>
 
 <header
@@ -53,11 +59,20 @@
 			-->
 			<button
 				type="button"
-				class="bg-muse-pill text-muse-text pointer-events-auto grid size-10 shrink-0 place-items-center rounded-full transition-opacity hover:opacity-80 md:invisible"
-				aria-label="Open conversations"
+				class="bg-muse-pill text-muse-text pointer-events-auto relative grid size-10 shrink-0 place-items-center rounded-full transition-opacity hover:opacity-80 md:invisible"
+				aria-label={unread > 0
+					? `Open conversations, ${unreadLabel(unread)}`
+					: 'Open conversations'}
 				onclick={() => onOpenConversations?.()}
 			>
 				<Menu class="size-[18px]" aria-hidden="true" />
+				{#if unread > 0}
+					<span
+						class="bg-muse-user-bubble text-muse-user-text absolute -top-0.5 -right-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[11px] leading-none font-semibold tabular-nums"
+						data-testid="unread-badge"
+						aria-hidden="true">{unreadBadgeText(unread)}</span
+					>
+				{/if}
 			</button>
 			<div class="pointer-events-auto hidden min-w-0 md:block">
 				<ChatTabStrip />
