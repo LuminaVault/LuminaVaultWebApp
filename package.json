@@ -69,10 +69,10 @@
 		"wrangler": "^4.97.0"
 	},
 	"dependencies": {
-		"3d-force-graph": "^1.80.0",
 		"@internationalized/date": "^3.8.2",
 		"@lucide/svelte": "^1.18.0",
 		"@xyflow/svelte": "1.6.2",
+		"3d-force-graph": "^1.80.0",
 		"bits-ui": "^2.18.1",
 		"chart.js": "^4.5.1",
 		"clsx": "^2.1.1",
