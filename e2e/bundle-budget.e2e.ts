@@ -11,7 +11,7 @@
  * it silently defeats the point.
  */
 
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,7 +23,14 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // against this repo's actual build output, not assumed).
 const IMMUTABLE = join(ROOT, '.svelte-kit/output/client/_app/immutable');
 const NODES = join(IMMUTABLE, 'nodes');
-const GENERATED_NODES = join(ROOT, '.svelte-kit/generated/client/nodes');
+// Where SvelteKit writes its per-route re-exports moved in a SvelteKit update:
+// `generated/build/client/nodes` now, `generated/client/nodes` before. Take whichever this build produced so the budget can't silently
+// depend on one layout.
+const GENERATED_NODES =
+	[
+		join(ROOT, '.svelte-kit/generated/build/client/nodes'),
+		join(ROOT, '.svelte-kit/generated/client/nodes')
+	].find((dir) => existsSync(dir)) ?? join(ROOT, '.svelte-kit/generated/build/client/nodes');
 
 /**
  * Landing (`/`) — the first paint a stranger gets. Re-measured 2026-09-17
