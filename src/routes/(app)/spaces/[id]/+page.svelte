@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { formatRelativeTime } from '$lib/dashboard/format';
@@ -12,7 +12,7 @@
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 
-	const id = $derived($page.params.id);
+	const id = $derived(page.params.id);
 
 	onMount(async () => {
 		if (!id) {

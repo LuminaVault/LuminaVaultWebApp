@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
-	import { page } from '$app/stores';
+	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
@@ -13,7 +13,7 @@
 	let submitting = $state(false);
 	let error = $state<string | null>(null);
 
-	const id = $derived($page.params.id);
+	const id = $derived(page.params.id);
 
 	onMount(async () => {
 		if (!id) {
