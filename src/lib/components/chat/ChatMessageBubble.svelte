@@ -3,6 +3,7 @@
 	import SourceChip from '#lib/components/chat/SourceChip.svelte';
 	import SpeakButton from '#lib/components/chat/SpeakButton.svelte';
 	import type { ChatMessage } from '#lib/chat/types.js';
+	import { proactiveCaption } from '#lib/chat/proactive.js';
 	// `flyUp`, not `svelte/transition`'s `fly`: the built-in consults nothing,
 	// and a JS transition has no stylesheet behind it to catch it.
 	import { flyUp, slideInX } from '#lib/motion.js';
@@ -12,15 +13,27 @@
 		pending = false,
 		onFollowUp
 	}: {
-		message: Pick<ChatMessage, 'role' | 'content' | 'sources' | 'followUps'>;
+		message: Pick<ChatMessage, 'role' | 'content' | 'sources' | 'followUps'> &
+			Partial<Pick<ChatMessage, 'origin' | 'sourceLabel' | 'createdAt'>>;
 		pending?: boolean;
 		onFollowUp?: (text: string) => void;
 	} = $props();
 
 	const isUser = $derived(message.role === 'user');
+	/** "Briefing · 07:00" / "Standing task" / "From …" on a proactive message. */
+	const caption = $derived(isUser ? null : proactiveCaption(message));
 </script>
 
 <div class="flex w-full flex-col gap-2">
+	{#if caption}
+		<!-- Same bubble as a reply; only this line says Hermie spoke unasked. -->
+		<p
+			class="text-muse-text-secondary -mb-1 px-1 text-[11px] font-semibold tracking-[0.08em] uppercase"
+			data-testid="proactive-caption"
+		>
+			{caption}
+		</p>
+	{/if}
 	<!--
 		Muse bubbles: filled, radius 24, no avatar and no name label — the header
 		already says who is talking. The agent gets nearly the full width because

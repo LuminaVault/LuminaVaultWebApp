@@ -8,6 +8,7 @@
 	import ApprovalPrompt from '#lib/components/chat/ApprovalPrompt.svelte';
 	import ArtifactStrip from '#lib/components/chat/ArtifactStrip.svelte';
 	import ContextMeter from '#lib/components/chat/ContextMeter.svelte';
+	import JobProposalCard from '#lib/components/chat/JobProposalCard.svelte';
 	import type { ChatViewModel } from '#lib/chat/chat-view-model.svelte.js';
 	// `flyUp`, not `svelte/transition`'s `fly`: the built-in consults nothing,
 	// and a JS transition has no stylesheet behind it to catch it.
@@ -159,6 +160,18 @@
 					<ChatMessageBubble
 						message={{ role: 'assistant', content: vm.delegatedAnswer }}
 						pending={vm.phase === 'delegated'}
+					/>
+				{/if}
+
+				<!-- The standing-task offer belongs to the newest turn, so it sits
+				     after that turn's answer; a new send clears it. -->
+				{#if vm.standingTask.proposal}
+					<JobProposalCard
+						proposal={vm.standingTask.proposal}
+						busy={vm.standingTask.busy}
+						error={vm.standingTask.error}
+						onConfirm={() => void vm.confirmStandingTask()}
+						onDismiss={() => vm.standingTask.dismiss()}
 					/>
 				{/if}
 

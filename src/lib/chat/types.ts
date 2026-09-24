@@ -1,4 +1,5 @@
 import type { components } from '#lib/types/generated/api.js';
+import type { MessageOrigin } from '#lib/chat/proactive.js';
 
 export type QueryStreamEvent = components['schemas']['QueryStreamEvent'];
 export type QueryHitDTO = components['schemas']['QueryHitDTO'];
@@ -21,6 +22,11 @@ export interface ChatMessage {
 	sources?: QueryHitDTO[];
 	followUps?: string[];
 	parallelExecutionID?: string;
+	/** `proactive` when Hermie posted it unasked; absent means an ordinary reply. */
+	origin?: MessageOrigin;
+	/** Who posted a proactive message — a skill or `job-<slug>`, not a title. */
+	sourceLabel?: string | null;
+	createdAt?: string;
 }
 
 export interface LiveParallelOutput {

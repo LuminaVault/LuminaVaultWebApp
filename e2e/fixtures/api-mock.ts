@@ -190,6 +190,9 @@ const ROUTES: Record<string, Entry> = {
 	/* /chat */
 	'GET /v1/chat/inbox': json(p.chatInbox),
 	'GET /v1/me/suggestions': json(p.chatSuggestions),
+	// Every cloud turn is classified for a standing task in the background.
+	// Most turns are not one; `muse-proactive.e2e.ts` overrides this.
+	'POST /v1/jobs/detect': json({ isJob: false }),
 
 	/* /studio */
 	'GET /v1/workflow-templates': json(p.workflowTemplates),
@@ -249,6 +252,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/me/connections': json(p.connectionsSummary),
 	'GET /v1/me/connections/events': json(p.connectionEvents),
 	'GET /v1/calendar/status': json(p.calendarStatus),
+	'GET /v1/mail/gmail/status': json(p.gmailStatus),
+	'GET /v1/me/location': json(p.lastKnownLocation),
 	'GET /v1/settings/hermes': json(p.hermesConfig),
 	/* Linking a BYO Hermes dashboard — the credential entry above the mirror card */
 	'PUT /v1/me/hermes/cron/config': json(p.hermesCronConfigAccepted),
