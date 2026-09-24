@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { createRouterViewModel } from '$lib/router/router-view-model.svelte';
-	import { ROUTING_POLICIES, type RouterProfileDTO } from '$lib/router/types';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { createRouterViewModel } from '#lib/router/router-view-model.svelte.js';
+	import { ROUTING_POLICIES, type RouterProfileDTO } from '#lib/router/types.js';
 	import {
 		Activity,
 		ArrowRight,

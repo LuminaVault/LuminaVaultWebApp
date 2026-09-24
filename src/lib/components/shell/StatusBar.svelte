@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import { connection, shellActivity } from '$lib/shell/status.svelte';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import { connection, shellActivity } from '#lib/shell/status.svelte.js';
 	import { CloudOff, Loader2 } from '@lucide/svelte';
 
 	// It reports live state, so a screen reader should hear it change without

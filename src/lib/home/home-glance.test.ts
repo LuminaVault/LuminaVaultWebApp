@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ApiClient } from '$lib/api/client';
-import { createHomeGlance } from '$lib/home/home-glance.svelte';
+import type { ApiClient } from '#lib/api/client.js';
+import { createHomeGlance } from '#lib/home/home-glance.svelte.js';
 
 const request = vi.fn();
 const api = { request } as unknown as ApiClient;

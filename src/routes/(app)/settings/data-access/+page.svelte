@@ -1,12 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import { formatDateTime } from '$lib/parity/format';
-	import type { AppleConsentResponse } from '$lib/parity/types';
-	import type { components } from '$lib/types/generated/api';
-	import { session } from '$lib/stores/session.svelte';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { formatDateTime } from '#lib/parity/format.js';
+	import type { AppleConsentResponse } from '#lib/parity/types.js';
+	import type { components } from '#lib/types/generated/api';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { toast } from 'svelte-sonner';
 
 	type Consent = AppleConsentResponse['consents'][number];

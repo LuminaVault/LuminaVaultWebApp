@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Switch } from '$lib/components/ui/switch';
-	import MetricTile from '$lib/components/parity/MetricTile.svelte';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import SectionPanel from '$lib/components/parity/SectionPanel.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { describeHermesMirrorError, setMirroredSkillEnabled } from '$lib/api/hermes-mirror';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import { formatDateTime } from '$lib/parity/format';
-	import type { Skill, SkillListResponse } from '$lib/parity/types';
-	import type { ImprovementResource } from '$lib/settings/self-improvement.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import MetricTile from '#lib/components/parity/MetricTile.svelte';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import SectionPanel from '#lib/components/parity/SectionPanel.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { describeHermesMirrorError, setMirroredSkillEnabled } from '#lib/api/hermes-mirror.js';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { formatDateTime } from '#lib/parity/format.js';
+	import type { Skill, SkillListResponse } from '#lib/parity/types.js';
+	import type { ImprovementResource } from '#lib/settings/self-improvement.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { toast } from 'svelte-sonner';
 	import { RefreshCw } from '@lucide/svelte';
 

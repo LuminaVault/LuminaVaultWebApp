@@ -13,11 +13,11 @@
 	 * one number because a toast that outlives the window offers an Undo that
 	 * silently does nothing.
 	 */
-	import * as Dialog from '$lib/components/ui/dialog';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import type { VaultFile } from '$lib/parity/types';
-	import type { VaultFeed } from '$lib/vault/vault-feed.svelte';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import type { VaultFile } from '#lib/parity/types.js';
+	import type { VaultFeed } from '#lib/vault/vault-feed.svelte.js';
 	import { Pencil, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 

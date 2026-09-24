@@ -1,4 +1,4 @@
-import type { components } from '$lib/types/generated/api';
+import type { components } from '#lib/types/generated/api';
 export type WorkflowTriggerKind = 'manual' | 'chat' | 'schedule' | 'webhook';
 export type WorkflowNodeKind =
 	| 'trigger'

@@ -1,5 +1,5 @@
-import { structuredErrorMessage } from '$lib/api/structured-error';
-import type { components } from '$lib/types/generated/api';
+import { structuredErrorMessage } from '#lib/api/structured-error.js';
+import type { components } from '#lib/types/generated/api';
 
 /**
  * Sourced from the generated spec rather than restated here.

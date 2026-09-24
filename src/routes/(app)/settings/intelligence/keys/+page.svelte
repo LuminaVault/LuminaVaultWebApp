@@ -3,11 +3,11 @@
 	// mode, so in Managed mode this says so rather than showing a dead form.
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { createLlmPreferencesViewModel } from '$lib/settings/llm-preferences.svelte';
-	import { PROVIDER_OPTIONS } from '$lib/settings/types';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { createLlmPreferencesViewModel } from '#lib/settings/llm-preferences.svelte.js';
+	import { PROVIDER_OPTIONS } from '#lib/settings/types.js';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createLlmPreferencesViewModel();
@@ -30,10 +30,11 @@
 		description="LuminaVault runs the model for you, so there is no key to add and no routing to configure."
 	>
 		<p class="text-muted-foreground text-sm">
-			Switch to bring-your-own-keys on <a
-				href={resolve('/settings/intelligence')}
-				class="text-primary hover:underline">Brain</a
-			> to choose your own provider and model.
+			Switch to bring-your-own-keys on
+
+			<a href={resolve('settings/intelligence')} class="text-primary hover:underline">Brain</a>
+
+			to choose your own provider and model.
 		</p>
 	</SettingsSection>
 {:else}

@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { ScrollArea } from '$lib/components/ui/scroll-area';
-	import { conversationsListVm } from '$lib/chat/conversations-list.svelte';
-	import { formatRelativeTime } from '$lib/dashboard/format';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
+	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
+	import { formatRelativeTime } from '#lib/dashboard/format.js';
 	import { MessageSquarePlus, Trash2 } from '@lucide/svelte';
 
 	let { onSelect }: { onSelect?: () => void } = $props();
@@ -23,9 +23,10 @@
 <div class="flex h-full flex-col">
 	<div class="border-border flex items-center justify-between border-b px-3 py-3">
 		<p class="text-sm font-medium">Conversations</p>
-		<Button href={resolve('/chat')} variant="ghost" size="icon-sm" aria-label="New chat">
-			<MessageSquarePlus class="size-4" />
-		</Button>
+
+		<Button href={resolve('chat')} variant="ghost" size="icon-sm" aria-label="New chat"
+			><MessageSquarePlus class="size-4" /></Button
+		>
 	</div>
 
 	<ScrollArea class="flex-1">
@@ -45,7 +46,7 @@
 							: 'text-muted-foreground'}"
 					>
 						<a
-							href={resolve(`/chat/${conversation.id}`)}
+							href={resolve(`chat/${conversation.id}`)}
 							class="min-w-0 flex-1"
 							onclick={() => onSelect?.()}
 						>

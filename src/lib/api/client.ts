@@ -1,5 +1,5 @@
-import { parseStructuredAPIError } from '$lib/api/structured-error';
-import { PUBLIC_API_BASE_URL } from '$env/static/public';
+import { parseStructuredAPIError } from '#lib/api/structured-error.js';
+import { PUBLIC_API_BASE_URL } from '$app/env/public';
 import { APIError, type PaymentRequiredBody, isAPIError } from './errors';
 import { decodeHvJson, encodeHvJson } from './json-keys';
 import { TokenRefreshCoordinator } from './refresh-coordinator';
@@ -60,6 +60,7 @@ export class ApiClient {
 		this.refreshHandler = options.refreshHandler;
 		this.onAuthFailure = options.onAuthFailure;
 		this.onPaymentRequired = options.onPaymentRequired;
+
 		this.refreshCoordinator =
 			options.refreshHandler != null
 				? (options.refreshCoordinator ?? new TokenRefreshCoordinator())

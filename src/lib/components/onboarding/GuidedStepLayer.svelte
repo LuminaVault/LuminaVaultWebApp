@@ -36,8 +36,8 @@
 		GUIDED_START_SKIP_LABEL,
 		type GuideTarget,
 		type GuidedStepId
-	} from '$lib/onboarding/guided-start-steps';
-	import { hermieState } from '$lib/onboarding/hermie-state';
+	} from '#lib/onboarding/guided-start-steps.js';
+	import { hermieState } from '#lib/onboarding/hermie-state.js';
 	import HermieMascot from './HermieMascot.svelte';
 	import { onMount } from 'svelte';
 

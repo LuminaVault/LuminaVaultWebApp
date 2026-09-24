@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ProviderFallbackNoticeDTO } from '$lib/chat/types';
+	import type { ProviderFallbackNoticeDTO } from '#lib/chat/types.js';
 
 	let { notice }: { notice: ProviderFallbackNoticeDTO } = $props();
 </script>

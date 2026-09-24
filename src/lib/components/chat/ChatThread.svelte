@@ -1,17 +1,17 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import ChatMessageBubble from '$lib/components/chat/ChatMessageBubble.svelte';
-	import FallbackBanner from '$lib/components/chat/FallbackBanner.svelte';
-	import ParallelComparison from '$lib/components/chat/ParallelComparison.svelte';
-	import ToolTrail from '$lib/components/chat/ToolTrail.svelte';
-	import AgentTerminal from '$lib/components/chat/AgentTerminal.svelte';
-	import ApprovalPrompt from '$lib/components/chat/ApprovalPrompt.svelte';
-	import ArtifactStrip from '$lib/components/chat/ArtifactStrip.svelte';
-	import ContextMeter from '$lib/components/chat/ContextMeter.svelte';
-	import type { ChatViewModel } from '$lib/chat/chat-view-model.svelte';
+	import ChatMessageBubble from '#lib/components/chat/ChatMessageBubble.svelte';
+	import FallbackBanner from '#lib/components/chat/FallbackBanner.svelte';
+	import ParallelComparison from '#lib/components/chat/ParallelComparison.svelte';
+	import ToolTrail from '#lib/components/chat/ToolTrail.svelte';
+	import AgentTerminal from '#lib/components/chat/AgentTerminal.svelte';
+	import ApprovalPrompt from '#lib/components/chat/ApprovalPrompt.svelte';
+	import ArtifactStrip from '#lib/components/chat/ArtifactStrip.svelte';
+	import ContextMeter from '#lib/components/chat/ContextMeter.svelte';
+	import type { ChatViewModel } from '#lib/chat/chat-view-model.svelte.js';
 	// `flyUp`, not `svelte/transition`'s `fly`: the built-in consults nothing,
 	// and a JS transition has no stylesheet behind it to catch it.
-	import { flyUp, scheduleThrottledScroll } from '$lib/motion';
+	import { flyUp, scheduleThrottledScroll } from '#lib/motion.js';
 
 	let {
 		vm,
@@ -197,7 +197,7 @@
 							<div class="flex flex-wrap gap-2">
 								{#if vm.recoveryActions.includes('add_key')}
 									<a
-										href={resolve('/settings/intelligence')}
+										href={resolve('settings/intelligence')}
 										class="text-primary text-sm font-medium underline-offset-4 hover:underline"
 									>
 										Add API key

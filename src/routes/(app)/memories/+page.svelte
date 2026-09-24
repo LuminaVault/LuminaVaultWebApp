@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import MetricTile from '$lib/components/parity/MetricTile.svelte';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import SectionPanel from '$lib/components/parity/SectionPanel.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { Badge } from '$lib/components/ui/badge';
-	import { parityEndpoints } from '$lib/parity/endpoints';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import MetricTile from '#lib/components/parity/MetricTile.svelte';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import SectionPanel from '#lib/components/parity/SectionPanel.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { toast } from 'svelte-sonner';
-	import { formatDateTime } from '$lib/parity/format';
+	import { formatDateTime } from '#lib/parity/format.js';
 	import type {
 		Memory,
 		MemoryLineageResponse,
 		MemoryListResponse,
 		MemorySearchResponse
-	} from '$lib/parity/types';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/parity/types.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { RefreshCw, Search } from '@lucide/svelte';
 
 	let memories = $state<Memory[]>([]);

@@ -3,12 +3,12 @@
 	// routing live on the Keys & models tab.
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Switch } from '$lib/components/ui/switch';
-	import { createLlmPreferencesViewModel } from '$lib/settings/llm-preferences.svelte';
-	import { HybridSettingsViewModel } from '$lib/chat/hybrid-settings.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import { createLlmPreferencesViewModel } from '#lib/settings/llm-preferences.svelte.js';
+	import { HybridSettingsViewModel } from '#lib/chat/hybrid-settings.svelte.js';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createLlmPreferencesViewModel();
@@ -51,9 +51,11 @@
 			{/each}
 		</div>
 		<p class="text-muted-foreground mt-3 text-xs">
-			Either mode works with <a href={resolve('/router')} class="text-primary hover:underline"
-				>Auto (Smart) routing</a
-			> — it picks the smallest sufficient model per request, so easy turns stay fast and cheap while
+			Either mode works with
+
+			<a href={resolve('router')} class="text-primary hover:underline">Auto (Smart) routing</a>
+
+			— it picks the smallest sufficient model per request, so easy turns stay fast and cheap while
 			hard ones get the strongest brain.
 		</p>
 	</SettingsSection>
@@ -156,10 +158,13 @@
 
 	{#if vm.mode === 'byok'}
 		<p class="text-muted-foreground text-sm">
-			Add your provider key and pick a model on <a
-				href={resolve('/settings/intelligence/keys')}
-				class="text-primary hover:underline">Keys & models</a
-			>.
+			Add your provider key and pick a model on
+
+			<a href={resolve('settings/intelligence/keys')} class="text-primary hover:underline"
+				>Keys & models</a
+			>
+
+			.
 		</p>
 	{/if}
 

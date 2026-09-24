@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Minus, TrendingDown, TrendingUp } from '@lucide/svelte';
 	import DashboardCardShell from './DashboardCardShell.svelte';
-	import type { RetrievalHealthResponse } from '$lib/dashboard/home-view-model.svelte';
+	import type { RetrievalHealthResponse } from '#lib/dashboard/home-view-model.svelte.js';
 
 	let {
 		health = null,

@@ -1,4 +1,4 @@
-import type { RequestOptions } from '$lib/api/client';
+import type { RequestOptions } from '#lib/api/client.js';
 
 export type HermesArtifactKind = 'image' | 'file' | 'link';
 

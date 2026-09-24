@@ -1,10 +1,14 @@
 <script lang="ts">
 	// The sticky action rail: what you are granting, what it needs configured,
 	// and the install / upgrade / uninstall decision.
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import PluginPermissionList from './PluginPermissionList.svelte';
-	import type { MarketplacePlugin, PluginInstall, PluginPermission } from '$lib/marketplace/types';
+	import type {
+		MarketplacePlugin,
+		PluginInstall,
+		PluginPermission
+	} from '#lib/marketplace/types.js';
 	import Check from '@lucide/svelte/icons/check';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';

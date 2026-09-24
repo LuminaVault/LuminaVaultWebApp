@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { isFunnelStep } from '$lib/onboarding/funnel';
+import { isFunnelStep } from '#lib/onboarding/funnel.js';
 import type { PageLoad } from './$types';
 
 /**

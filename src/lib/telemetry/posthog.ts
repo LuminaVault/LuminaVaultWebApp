@@ -24,12 +24,12 @@
  * dashboard URL and token never reach telemetry.
  */
 
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 // Dynamic rather than static: `$env/static/public` fails the build when the
 // variable is absent, and CI / the deploy workflow only set
 // `PUBLIC_API_BASE_URL`. Dynamic public env is still baked into prerendered
 // pages and forwarded to the client, so the behaviour is the same.
-import { env } from '$env/dynamic/public';
+import { PUBLIC_POSTHOG_KEY, PUBLIC_POSTHOG_HOST } from '$app/env/public';
 
 export const DEFAULT_POSTHOG_HOST = 'https://eu.i.posthog.com';
 
@@ -105,13 +105,17 @@ export function normalizeHost(raw: string | undefined | null): string {
 /** Reads the public env; exported so the CSP hook and the client agree on the host. */
 export function telemetryConfigFromEnv(): TelemetryConfig {
 	return {
-		key: (env.PUBLIC_POSTHOG_KEY ?? '').trim(),
-		host: normalizeHost(env.PUBLIC_POSTHOG_HOST)
+		key: (PUBLIC_POSTHOG_KEY ?? '').trim(),
+		host: normalizeHost(PUBLIC_POSTHOG_HOST)
 	};
 }
 
 type Pending =
-	| { op: 'capture'; event: string; properties?: Record<string, unknown> }
+	| {
+			op: 'capture';
+			event: string;
+			properties?: Record<string, unknown>;
+	  }
 	| { op: 'identify'; distinctId: string }
 	| { op: 'reset' };
 

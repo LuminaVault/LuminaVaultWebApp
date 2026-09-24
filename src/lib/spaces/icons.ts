@@ -1,6 +1,6 @@
 import type { Component } from 'svelte';
 import type { LucideProps } from '@lucide/svelte';
-import type { SpaceIconChoice } from '$lib/spaces/constants';
+import type { SpaceIconChoice } from '#lib/spaces/constants.js';
 import {
 	Book,
 	Briefcase,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APIError } from '$lib/api/errors';
+import { APIError } from '#lib/api/errors.js';
 import {
 	confirmEmailErrorMessage,
 	normalizeUsername,

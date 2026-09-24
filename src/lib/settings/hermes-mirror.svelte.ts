@@ -12,10 +12,14 @@ import {
 	type HermesDashboardCapabilities,
 	type HermesMirrorApi,
 	type HermesMirrorStatus
-} from '$lib/api/hermes-mirror';
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { session } from '$lib/stores/session.svelte';
-import { telemetry, type TelemetryEvent, type TelemetryProperties } from '$lib/telemetry/posthog';
+} from '#lib/api/hermes-mirror.js';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { session } from '#lib/stores/session.svelte.js';
+import {
+	telemetry,
+	type TelemetryEvent,
+	type TelemetryProperties
+} from '#lib/telemetry/posthog.js';
 
 export type HermesMirrorViewState =
 	| { kind: 'loading' }

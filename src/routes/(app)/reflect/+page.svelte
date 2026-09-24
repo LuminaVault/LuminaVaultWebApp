@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import { REFLECTION_SKILLS, canRun, type ReflectionSkill } from '$lib/reflect/skills';
-	import { session } from '$lib/stores/session.svelte';
-	import type { components } from '$lib/types/generated/api';
+	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { REFLECTION_SKILLS, canRun, type ReflectionSkill } from '#lib/reflect/skills.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import type { components } from '#lib/types/generated/api';
 	import { toast } from 'svelte-sonner';
 	import { ArrowLeft, Sparkles } from '@lucide/svelte';
 
@@ -82,7 +82,10 @@
 
 		<p class="text-muted-foreground text-sm">
 			Past reflections are saved to your vault and listed with every other skill output on
-			<a class="underline hover:text-foreground" href={resolve('/skills')}>Skills</a>.
+
+			<a class="underline hover:text-foreground" href={resolve('skills')}>Skills</a>
+
+			.
 		</p>
 	{:else}
 		<div class="flex items-center gap-2">
@@ -133,10 +136,9 @@
 						Saved to
 						<a
 							class="underline hover:text-foreground"
-							href="{resolve('/vault')}?path={encodeURIComponent(result.savedPath)}"
+							href="{resolve('vault')}?path={encodeURIComponent(result.savedPath)}"
+							>{result.savedPath}</a
 						>
-							{result.savedPath}
-						</a>
 					</p>
 				{/if}
 			</article>

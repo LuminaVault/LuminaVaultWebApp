@@ -11,9 +11,9 @@ import {
 	activityFromCreatedAt,
 	brainPalette,
 	radiusForScore
-} from '$lib/brain/brain-palette';
-import type { MemoryGraphNode, MemoryGraphResponse } from '$lib/brain/brain-view-model.svelte';
-import type { KnowledgeEdge, KnowledgeNode } from '$lib/brain/knowledge-view-model.svelte';
+} from '#lib/brain/brain-palette.js';
+import type { MemoryGraphNode, MemoryGraphResponse } from '#lib/brain/brain-view-model.svelte.js';
+import type { KnowledgeEdge, KnowledgeNode } from '#lib/brain/knowledge-view-model.svelte.js';
 
 export type BrainGraphMode = 'memory' | 'knowledge';
 

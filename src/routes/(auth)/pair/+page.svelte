@@ -14,7 +14,7 @@
 	 */
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { APP_LINKS } from '$lib/brand/copy';
+	import { APP_LINKS } from '#lib/brand/copy.js';
 
 	// Only the pairing id travels in the link: the confirmation code stays on
 	// the screen that started the sign-in, so that approving requires seeing it.
@@ -64,7 +64,7 @@
 		</p>
 	{/if}
 
-	<a href={resolve('/login')} class="text-muted-foreground text-center text-sm hover:underline">
-		Back to sign in
-	</a>
+	<a href={resolve('login')} class="text-muted-foreground text-center text-sm hover:underline"
+		>Back to sign in</a
+	>
 </div>

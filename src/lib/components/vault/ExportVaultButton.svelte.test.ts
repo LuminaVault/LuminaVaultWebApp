@@ -37,7 +37,7 @@ vi.hoisted(() => {
 });
 
 const { downloadVaultExport } = vi.hoisted(() => ({ downloadVaultExport: vi.fn() }));
-vi.mock('$lib/vault/export', () => ({ downloadVaultExport }));
+vi.mock('#lib/vault/export.js', () => ({ downloadVaultExport }));
 
 const { toastSuccess, toastError } = vi.hoisted(() => ({
 	toastSuccess: vi.fn(),

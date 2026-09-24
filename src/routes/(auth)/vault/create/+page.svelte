@@ -2,16 +2,16 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import {
 		createHermesVault,
 		describeHermesMirrorError,
 		type HermesVaultCreateResult
-	} from '$lib/api/hermes-mirror';
-	import { isAPIError } from '$lib/api/errors';
-	import type { HermesConfigGetResponse } from '$lib/settings/types';
-	import { session } from '$lib/stores/session.svelte';
-	import { telemetry } from '$lib/telemetry/posthog';
+	} from '#lib/api/hermes-mirror.js';
+	import { isAPIError } from '#lib/api/errors.js';
+	import type { HermesConfigGetResponse } from '#lib/settings/types.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { telemetry } from '#lib/telemetry/posthog.js';
 
 	let error = $state<string | null>(null);
 	let loading = $state(false);
@@ -52,7 +52,7 @@
 		loading = true;
 		error = null;
 		try {
-			if (await ensureLuminaVault()) await goto(resolve('/home'));
+			if (await ensureLuminaVault()) await goto(resolve('home'));
 		} finally {
 			loading = false;
 		}
@@ -151,7 +151,7 @@
 	{/if}
 
 	{#if done}
-		<Button class="w-full" onclick={() => void goto(resolve('/home'))}>Continue</Button>
+		<Button class="w-full" onclick={() => void goto(resolve('home'))}>Continue</Button>
 	{:else}
 		<Button class="w-full" disabled={busy} onclick={createVault}>
 			{loading ? 'Creating…' : 'Create My Vault'}

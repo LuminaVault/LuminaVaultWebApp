@@ -2,15 +2,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const request = vi.fn();
 
-vi.mock('$lib/stores/session.svelte', () => ({
+vi.mock('#lib/stores/session.svelte.js', () => ({
 	session: { api: { request } }
 }));
 
-vi.mock('$lib/dashboard/health', () => ({
+vi.mock('#lib/dashboard/health.js', () => ({
 	isApiOnline: vi.fn(async () => true)
 }));
 
-const { HomeViewModel } = await import('$lib/dashboard/home-view-model.svelte');
+const { HomeViewModel } = await import('#lib/dashboard/home-view-model.svelte.js');
 
 describe('HomeViewModel.refresh', () => {
 	beforeEach(() => {

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Identity of a listing: who made it, what it claims to do, what it looks
 	// like. Everything above the fold that is not an action.
-	import type { MarketplacePlugin } from '$lib/marketplace/types';
+	import type { MarketplacePlugin } from '#lib/marketplace/types.js';
 	import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
 	import ShieldCheck from '@lucide/svelte/icons/shield-check';
 

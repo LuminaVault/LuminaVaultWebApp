@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import ContextMeter from './ContextMeter.svelte';
-import type { RouterRoutingEventDTO, RouterUsageDTO } from '$lib/chat/types';
+import type { RouterRoutingEventDTO, RouterUsageDTO } from '#lib/chat/types.js';
 
 function routing(over: Partial<RouterRoutingEventDTO> = {}): RouterRoutingEventDTO {
 	return {

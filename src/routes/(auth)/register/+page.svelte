@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		MIN_PASSWORD_LENGTH,
 		normalizeUsername,
@@ -10,11 +10,11 @@
 		validatePassword,
 		validatePasswordConfirmation,
 		validateUsername
-	} from '$lib/auth/forms';
-	import OAuthButtons from '$lib/components/auth/OAuthButtons.svelte';
-	import { redirectAfterAuth } from '$lib/auth/session-init';
-	import { session } from '$lib/stores/session.svelte';
-	import { telemetry } from '$lib/telemetry/posthog';
+	} from '#lib/auth/forms.js';
+	import OAuthButtons from '#lib/components/auth/OAuthButtons.svelte';
+	import { redirectAfterAuth } from '#lib/auth/session-init.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { telemetry } from '#lib/telemetry/posthog.js';
 
 	let email = $state('');
 	let username = $state('');
@@ -177,9 +177,14 @@
 
 		<p class="text-muted-foreground text-center text-xs">
 			By creating an account you agree to the
-			<a href={resolve('/terms')} class="underline hover:text-foreground">Terms</a>
+
+			<a href={resolve('terms')} class="underline hover:text-foreground">Terms</a>
+
 			and the
-			<a href={resolve('/privacy')} class="underline hover:text-foreground">Privacy Policy</a>.
+
+			<a href={resolve('privacy')} class="underline hover:text-foreground">Privacy Policy</a>
+
+			.
 		</p>
 	</form>
 
@@ -187,6 +192,7 @@
 
 	<p class="text-muted-foreground text-center text-sm">
 		Already have an account?
-		<a href={resolve('/login')} class="text-foreground hover:underline">Sign in</a>
+
+		<a href={resolve('login')} class="text-foreground hover:underline">Sign in</a>
 	</p>
 </div>

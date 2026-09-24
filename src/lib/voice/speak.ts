@@ -11,8 +11,8 @@
  * to trigger.
  */
 
-import { parityEndpoints } from '$lib/parity/endpoints';
-import { session } from '$lib/stores/session.svelte';
+import { parityEndpoints } from '#lib/parity/endpoints.js';
+import { session } from '#lib/stores/session.svelte.js';
 
 let current: { audio: HTMLAudioElement; url: string } | null = null;
 

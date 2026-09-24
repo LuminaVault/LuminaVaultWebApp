@@ -1,15 +1,15 @@
 <script lang="ts">
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
-	import WorkflowCanvas from '$lib/components/workflows/WorkflowCanvas.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { session } from '$lib/stores/session.svelte';
-	import { labels, WorkflowEditor } from '$lib/workflows/workflow-editor.svelte';
-	import type { WorkflowLimitsDTO, WorkflowNodeKind } from '$lib/workflows/types';
+	import WorkflowCanvas from '#lib/components/workflows/WorkflowCanvas.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { labels, WorkflowEditor } from '#lib/workflows/workflow-editor.svelte.js';
+	import type { WorkflowLimitsDTO, WorkflowNodeKind } from '#lib/workflows/types.js';
 	import { ArrowLeft, Copy, KeyRound, Play, Save, Send, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -76,6 +76,7 @@
 				toast.error(
 					editor.validationIssues[0]?.message ?? 'Fix validation errors before publishing.'
 				);
+
 				return;
 			}
 			await editor.publish();
@@ -88,7 +89,7 @@
 	async function run() {
 		try {
 			const queued = await editor.run();
-			await goto(resolve(`/studio/runs/${queued.id}`));
+			await goto(resolve(`studio/runs/${queued.id}`));
 		} catch {
 			toast.error('Publish the workflow before running it.');
 		}
@@ -116,7 +117,7 @@
 		<header class="flex flex-wrap items-center justify-between gap-3">
 			<div class="flex min-w-0 items-center gap-3">
 				<a
-					href={resolve('/studio')}
+					href={resolve('studio')}
 					aria-label="Back to Studio"
 					class="hover:bg-muted rounded-lg p-2"><ArrowLeft class="size-4" /></a
 				>
@@ -140,7 +141,9 @@
 			<div class="flex gap-2">
 				<Button variant="outline" class="gap-1" disabled={!canAuthor} onclick={() => void run()}
 					><Play class="size-4" />Run</Button
-				><Button
+				>
+
+				<Button
 					variant="outline"
 					class="gap-1"
 					onclick={() => void save()}
@@ -247,7 +250,8 @@
 									: ''}"
 								onclick={() => (editor.selectedNodeID = node.id)}>{index + 1}. {node.name}</button
 							>
-						</li>{/each}
+						</li>
+					{/each}
 				</ol>
 				{#if editor.versions.length}
 					<h3 class="mt-6 px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">

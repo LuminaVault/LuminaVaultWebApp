@@ -5,7 +5,7 @@
  * picker and a ten-card view model, and pulling any of that back under the
  * composer would put a report where the box should be. So this reads three
  * cheap endpoints and nothing else: it must never import
- * `createHomeViewModel` or `$lib/dashboard/lazy-loader`, both of which drag
+ * `createHomeViewModel` or `#lib/dashboard/lazy-loader.js`, both of which drag
  * chart code into the `/home` route node and through its size budget
  * (`e2e/bundle-budget.e2e.ts`).
  *
@@ -13,10 +13,15 @@
  * its own tile instead of blanking the strip.
  */
 
-import type { ApiClient } from '$lib/api/client';
-import { failedState, loadedState, loadingState, type CardState } from '$lib/dashboard/card-state';
-import { friendlyLoadError } from '$lib/dashboard/format';
-import type { components } from '$lib/types/generated/api';
+import type { ApiClient } from '#lib/api/client.js';
+import {
+	failedState,
+	loadedState,
+	loadingState,
+	type CardState
+} from '#lib/dashboard/card-state.js';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import type { components } from '#lib/types/generated/api';
 
 type HomeSummaryResponse = components['schemas']['HomeSummaryResponse'];
 type KBCompilePendingResponse = components['schemas']['KBCompilePendingResponse'];

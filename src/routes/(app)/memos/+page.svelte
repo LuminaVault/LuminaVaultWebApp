@@ -1,14 +1,14 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import { formatDateTime } from '$lib/parity/format';
-	import { session } from '$lib/stores/session.svelte';
-	import type { components } from '$lib/types/generated/api';
+	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { formatDateTime } from '#lib/parity/format.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import type { components } from '#lib/types/generated/api';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { NotebookPen, RefreshCw } from '@lucide/svelte';
@@ -102,20 +102,17 @@
 					aria-checked={depth === 'quick'}
 					variant={depth === 'quick' ? 'default' : 'outline'}
 					size="sm"
-					onclick={() => (depth = 'quick')}
+					onclick={() => (depth = 'quick')}>Quick</Button
 				>
-					Quick
-				</Button>
+
 				<Button
 					type="button"
 					role="radio"
 					aria-checked={depth === 'deep'}
 					variant={depth === 'deep' ? 'default' : 'outline'}
 					size="sm"
-					onclick={() => (depth = 'deep')}
+					onclick={() => (depth = 'deep')}>Deep</Button
 				>
-					Deep
-				</Button>
 			</div>
 
 			<Button type="submit" class="ml-auto gap-1.5" disabled={!topic.trim() || generating}>
@@ -154,7 +151,7 @@
 						at its path — the same deep-link a citation chip uses.
 					-->
 					<a
-						href="{resolve('/vault')}?path={encodeURIComponent(memo.path)}"
+						href="{resolve('vault')}?path={encodeURIComponent(memo.path)}"
 						class="border-border/80 bg-card/40 hover:border-border hover:bg-card/70 flex flex-col gap-1 rounded-2xl border px-4 py-3 transition-colors"
 					>
 						<span class="text-sm font-medium">{memo.title}</span>

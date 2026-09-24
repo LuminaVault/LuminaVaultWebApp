@@ -1,4 +1,4 @@
-import type { components } from '$lib/types/generated/api';
+import type { components } from '#lib/types/generated/api';
 
 export type ProviderID = components['schemas']['ProviderID'];
 export type LLMBrainMode = components['schemas']['LLMBrainMode'];

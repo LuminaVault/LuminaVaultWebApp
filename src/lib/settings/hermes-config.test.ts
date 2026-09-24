@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { RequestOptions } from '$lib/api/client';
-import { APIError } from '$lib/api/errors';
-import type { HermesConfigGetResponse } from '$lib/settings/types';
+import type { RequestOptions } from '#lib/api/client.js';
+import { APIError } from '#lib/api/errors.js';
+import type { HermesConfigGetResponse } from '#lib/settings/types.js';
 import { HermesConfigViewModel, type HermesConfigApi } from './hermes-config.svelte';
 
 class FakeHermesConfigApi implements HermesConfigApi {

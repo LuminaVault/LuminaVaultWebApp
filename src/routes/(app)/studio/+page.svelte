@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { workflowStore } from '$lib/workflows/workflow-store.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { workflowStore } from '#lib/workflows/workflow-store.svelte.js';
 	import {
 		Activity,
 		Check,
@@ -27,13 +27,13 @@
 
 	async function createWorkflow() {
 		const created = await workflowStore.create();
-		await goto(resolve(`/workflows/${created.workflow.id}`));
+		await goto(resolve(`workflows/${created.workflow.id}`));
 	}
 
 	async function useTemplate(templateID: string) {
 		try {
 			const created = await workflowStore.instantiateTemplate(templateID);
-			await goto(resolve(`/workflows/${created.workflow.id}`));
+			await goto(resolve(`workflows/${created.workflow.id}`));
 		} catch {
 			toast.error('Upgrade to Pro or Ultimate to build from this template.');
 		}
@@ -42,7 +42,7 @@
 	async function runTemplate(templateID: string) {
 		try {
 			const run = await workflowStore.runTemplate(templateID);
-			await goto(resolve(`/studio/runs/${run.id}`));
+			await goto(resolve(`studio/runs/${run.id}`));
 		} catch {
 			toast.error('This execution is not available on your current plan.');
 		}
@@ -223,7 +223,7 @@
 				<div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
 					{#each workflowStore.workflows as workflow (workflow.id)}
 						<a
-							href={resolve(`/workflows/${workflow.id}`)}
+							href={resolve(`workflows/${workflow.id}`)}
 							class="rounded-2xl border border-border bg-card/45 p-5 transition-colors hover:border-primary/50"
 						>
 							<div class="flex items-start justify-between gap-3">
@@ -255,7 +255,7 @@
 				<div class="overflow-hidden rounded-2xl border border-border">
 					{#each workflowStore.runs.slice(0, 12) as run (run.id)}
 						<a
-							href={resolve(`/studio/runs/${run.id}`)}
+							href={resolve(`studio/runs/${run.id}`)}
 							class="flex items-center justify-between gap-4 border-b border-border bg-card/40 px-4 py-3 last:border-0 hover:bg-muted/40"
 						>
 							<div>

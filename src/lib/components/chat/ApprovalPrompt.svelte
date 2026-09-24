@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { ToolTrailItem } from '$lib/chat/tool-trail';
+	import type { ToolTrailItem } from '#lib/chat/tool-trail.js';
 	import { Hand } from '@lucide/svelte';
 
 	let {

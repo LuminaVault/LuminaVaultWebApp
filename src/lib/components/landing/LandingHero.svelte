@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { BRAND, CTA, KICKERS } from '$lib/brand/copy';
+	import { BRAND, CTA, KICKERS } from '#lib/brand/copy.js';
 	import AppLinks from './AppLinks.svelte';
 
 	// Hero graphic: baseline static render until a constellation candidate is

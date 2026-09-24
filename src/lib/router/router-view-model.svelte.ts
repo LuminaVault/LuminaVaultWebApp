@@ -1,5 +1,5 @@
-import { formatSettingsError } from '$lib/settings/errors';
-import { session } from '$lib/stores/session.svelte';
+import { formatSettingsError } from '#lib/settings/errors.js';
+import { session } from '#lib/stores/session.svelte.js';
 import type {
 	LLMRoutingPolicy,
 	RouterBindingsResponse,

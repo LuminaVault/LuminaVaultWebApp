@@ -24,9 +24,13 @@ import {
 	type HermesDashboardApi,
 	type HermesDashboardLinkOutcome,
 	type HermesDashboardUrlWarning
-} from '$lib/api/hermes-dashboard';
-import { session } from '$lib/stores/session.svelte';
-import { telemetry, type TelemetryEvent, type TelemetryProperties } from '$lib/telemetry/posthog';
+} from '#lib/api/hermes-dashboard.js';
+import { session } from '#lib/stores/session.svelte.js';
+import {
+	telemetry,
+	type TelemetryEvent,
+	type TelemetryProperties
+} from '#lib/telemetry/posthog.js';
 
 export interface HermesDashboardAnalytics {
 	capture(event: TelemetryEvent, properties?: TelemetryProperties): void;

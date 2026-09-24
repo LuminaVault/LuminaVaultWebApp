@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Chart as ChartClass, ChartConfiguration, ChartType } from 'chart.js';
-	import { createLazyLoader } from '$lib/dashboard/lazy-loader';
+	import { createLazyLoader } from '#lib/dashboard/lazy-loader.js';
 
 	// chart.js was a static import, which put all 73 KB gz of it inside the
 	// `/home` route node — parsed before the first card could paint. The type

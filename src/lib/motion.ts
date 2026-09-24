@@ -4,7 +4,7 @@
  * Focus: high-impact staggered entrances, springy interactions, respectful reduced-motion.
  *
  * Usage examples:
- *   import { createStagger, flyUp, springHover } from '$lib/motion';
+ *   import { createStagger, flyUp, springHover } from '#lib/motion.js';
  *   <div transition:flyUp={{ delay: createStagger(i) }} >
  */
 import { prefersReducedMotion } from 'svelte/motion';

@@ -1,11 +1,11 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { session } from '$lib/stores/session.svelte';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { session } from '#lib/stores/session.svelte.js';
 import type {
 	ConnectionDiagnosticEventDTO,
 	ConnectionSummaryDTO,
 	ConnectionsSummaryResponse,
 	ConnectionsTestAllResponse
-} from '$lib/settings/types';
+} from '#lib/settings/types.js';
 
 class ConnectionsViewModel {
 	connections = $state<ConnectionSummaryDTO[]>([]);

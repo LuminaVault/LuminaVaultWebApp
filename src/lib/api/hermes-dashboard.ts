@@ -20,11 +20,11 @@
  *     failure is the one a real user hits, so it gets the fix, not the code.
  */
 
-import type { RequestOptions } from '$lib/api/client';
-import { HERMES_DASHBOARD_FIX_HINT, type HermesDashboardAuthMode } from '$lib/api/hermes-mirror';
-import { readHttpErrorMessage } from '$lib/settings/errors';
-import { HERMES_API_SERVER_PORT, isTailnetHost } from '$lib/settings/hermes-endpoint';
-import type { components } from '$lib/types/generated/api';
+import type { RequestOptions } from '#lib/api/client.js';
+import { HERMES_DASHBOARD_FIX_HINT, type HermesDashboardAuthMode } from '#lib/api/hermes-mirror.js';
+import { readHttpErrorMessage } from '#lib/settings/errors.js';
+import { HERMES_API_SERVER_PORT, isTailnetHost } from '#lib/settings/hermes-endpoint.js';
+import type { components } from '#lib/types/generated/api';
 
 export type HermesCronListResponse = components['schemas']['HermesCronListResponse'];
 export type HermesCronJob = components['schemas']['HermesCronJob'];

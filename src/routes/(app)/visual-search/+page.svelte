@@ -1,15 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { formatDateTime } from '$lib/parity/format';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { formatDateTime } from '#lib/parity/format.js';
 	import {
 		ACCEPTED_IMAGE_TYPES,
 		rejectImage,
 		searchByImage,
 		type VisionSearchHit
-	} from '$lib/vision/search';
+	} from '#lib/vision/search.js';
 	import { toast } from 'svelte-sonner';
 	import { ImageUp } from '@lucide/svelte';
 
@@ -132,8 +132,10 @@
 	{:else}
 		<p class="text-muted-foreground text-sm">
 			Looking for something you wrote instead?
-			<a class="underline hover:text-foreground" href={resolve('/memories')}>Search your memories</a
-			>.
+
+			<a class="underline hover:text-foreground" href={resolve('memories')}>Search your memories</a>
+
+			.
 		</p>
 	{/if}
 </div>

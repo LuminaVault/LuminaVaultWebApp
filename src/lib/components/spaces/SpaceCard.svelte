@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { formatRelativeTime } from '$lib/dashboard/format';
-	import { parseSpaceColor, resolveSpaceIcon } from '$lib/spaces/icons';
-	import type { SpaceDTO } from '$lib/spaces/spaces-view-model.svelte';
+	import { formatRelativeTime } from '#lib/dashboard/format.js';
+	import { parseSpaceColor, resolveSpaceIcon } from '#lib/spaces/icons.js';
+	import type { SpaceDTO } from '#lib/spaces/spaces-view-model.svelte.js';
 
 	let {
 		space,

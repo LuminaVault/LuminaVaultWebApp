@@ -1,7 +1,7 @@
 <script lang="ts">
-	import DashboardChart from '$lib/components/dashboard/DashboardChart.svelte';
+	import DashboardChart from '#lib/components/dashboard/DashboardChart.svelte';
 	import DashboardCardShell from './DashboardCardShell.svelte';
-	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
+	import type { HomeSummaryResponse } from '#lib/dashboard/home-view-model.svelte.js';
 
 	let { home }: { home: HomeSummaryResponse | null } = $props();
 

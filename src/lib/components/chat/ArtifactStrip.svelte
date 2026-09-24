@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { session } from '$lib/stores/session.svelte';
-	import { listHermesArtifacts, type HermesArtifact } from '$lib/api/hermes-artifacts';
-	import type { PreviewStore } from '$lib/chat/preview-store.svelte';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { listHermesArtifacts, type HermesArtifact } from '#lib/api/hermes-artifacts.js';
+	import type { PreviewStore } from '#lib/chat/preview-store.svelte.js';
 	import { FileText, Image as ImageIcon, Link as LinkIcon } from '@lucide/svelte';
 
 	let { sessionID, store }: { sessionID: string | null; store: PreviewStore } = $props();

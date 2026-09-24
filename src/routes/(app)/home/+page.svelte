@@ -16,19 +16,19 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { startRevalidation } from '$lib/api/revalidate';
-	import { isPlaceholderPath, type SavedCapture } from '$lib/capture/capture';
-	import HomeComposer from '$lib/components/capture/HomeComposer.svelte';
-	import HomeGlanceStrip from '$lib/components/capture/HomeGlanceStrip.svelte';
-	import NewsTickerStrip from '$lib/components/capture/NewsTickerStrip.svelte';
-	import RecentSavesFeed from '$lib/components/capture/RecentSavesFeed.svelte';
-	import { createHomeGlance } from '$lib/home/home-glance.svelte';
-	import { createNewsTicker } from '$lib/news/news-ticker.svelte';
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
-	import { guidedStart } from '$lib/onboarding/guided-start.svelte';
-	import type { GuidedStepId } from '$lib/onboarding/guided-start-steps';
-	import { session } from '$lib/stores/session.svelte';
-	import { createVaultFeed } from '$lib/vault/vault-feed.svelte';
+	import { startRevalidation } from '#lib/api/revalidate.js';
+	import { isPlaceholderPath, type SavedCapture } from '#lib/capture/capture.js';
+	import HomeComposer from '#lib/components/capture/HomeComposer.svelte';
+	import HomeGlanceStrip from '#lib/components/capture/HomeGlanceStrip.svelte';
+	import NewsTickerStrip from '#lib/components/capture/NewsTickerStrip.svelte';
+	import RecentSavesFeed from '#lib/components/capture/RecentSavesFeed.svelte';
+	import { createHomeGlance } from '#lib/home/home-glance.svelte.js';
+	import { createNewsTicker } from '#lib/news/news-ticker.svelte.js';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
+	import { guidedStart } from '#lib/onboarding/guided-start.svelte.js';
+	import type { GuidedStepId } from '#lib/onboarding/guided-start-steps.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
 
 	const displayName = $derived(session.email?.split('@')[0] || 'there');
 	setPageTitle(() => `Hey ${displayName}`);
@@ -69,12 +69,12 @@
 	 * remaining headroom on a card that a returning user never renders.
 	 */
 	type GuidedStartCardComponent =
-		typeof import('$lib/components/home/GuidedStartCard.svelte').default;
+		typeof import('#lib/components/home/GuidedStartCard.svelte').default;
 	let GuidedStartCard = $state<GuidedStartCardComponent | null>(null);
 
 	$effect(() => {
 		if (!cardVisible || GuidedStartCard) return;
-		void import('$lib/components/home/GuidedStartCard.svelte').then((module) => {
+		void import('#lib/components/home/GuidedStartCard.svelte').then((module) => {
 			GuidedStartCard = module.default;
 		});
 	});
@@ -124,7 +124,7 @@
 	 */
 	async function startGuidedStep(stepId: GuidedStepId): Promise<void> {
 		await guided.startStep(stepId, 'auto');
-		if (guided.activeStep?.target === 'chat') await goto(resolve('/chat'));
+		if (guided.activeStep?.target === 'chat') await goto(resolve('chat'));
 	}
 
 	function onSaved(saved: SavedCapture) {

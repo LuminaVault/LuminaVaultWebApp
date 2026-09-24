@@ -11,7 +11,7 @@
 	 * Pure presentation: it fetches nothing and owns no step. Everything it
 	 * shows arrives as props and every action leaves as a callback, so the
 	 * whole card can be rendered in a story or a test with three plain objects
-	 * and no server. The store (`$lib/onboarding/guided-start.svelte.ts`) is
+	 * and no server. The store (`#lib/onboarding/guided-start.svelte.ts`) is
 	 * what Home hands it.
 	 *
 	 * Hermie reacts, and he reacts in CSS. There is **no Rive artboard** — not
@@ -23,7 +23,7 @@
 	 * `.riv` ever lands, and why web should keep the CSS regardless.
 	 *
 	 * Which of the seven states is showing is not decided here: it is
-	 * `hermieStateForCard` in `$lib/onboarding/hermie-state`, next to the rest
+	 * `hermieStateForCard` in `#lib/onboarding/hermie-state.js`, next to the rest
 	 * of the guided-start logic, where the precedence questions can be
 	 * enumerated in a test. The one thing the card owns is the `happy` window,
 	 * because a completion is an *edge* and these props only describe levels.
@@ -33,11 +33,11 @@
 		GUIDED_START_HEADLINE,
 		GUIDED_START_STEPS,
 		type GuidedStepId
-	} from '$lib/onboarding/guided-start-steps';
-	import type { GuidedStartProgress } from '$lib/onboarding/guided-start-reducer';
-	import { HERMIE_HAPPY_MS, hermieStateForCard } from '$lib/onboarding/hermie-state';
-	import HermieMascot from '$lib/components/onboarding/HermieMascot.svelte';
-	import { Button } from '$lib/components/ui/button';
+	} from '#lib/onboarding/guided-start-steps.js';
+	import type { GuidedStartProgress } from '#lib/onboarding/guided-start-reducer.js';
+	import { HERMIE_HAPPY_MS, hermieStateForCard } from '#lib/onboarding/hermie-state.js';
+	import HermieMascot from '#lib/components/onboarding/HermieMascot.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { Check, X } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 

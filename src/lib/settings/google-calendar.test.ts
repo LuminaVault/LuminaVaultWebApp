@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RequestOptions } from '$lib/api/client';
+import type { RequestOptions } from '#lib/api/client.js';
 import {
 	disconnectCalendar,
 	readCalendarReturn,

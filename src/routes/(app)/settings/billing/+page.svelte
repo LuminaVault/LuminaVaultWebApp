@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { createBillingViewModel } from '$lib/settings/billing.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { createBillingViewModel } from '#lib/settings/billing.svelte.js';
 
 	const vm = createBillingViewModel();
 

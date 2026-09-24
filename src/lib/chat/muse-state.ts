@@ -36,10 +36,10 @@
  *  4. **listening** — the composer has focus or dictation is running.
  *  5. **idle** — "Ready".
  */
-import type { ChatPhase } from '$lib/chat/types';
-import type { HermesRunEvent } from '$lib/chat/tool-trail';
-import { field } from '$lib/chat/tool-trail';
-import type { HermieState } from '$lib/onboarding/hermie-state';
+import type { ChatPhase } from '#lib/chat/types.js';
+import type { HermesRunEvent } from '#lib/chat/tool-trail.js';
+import { field } from '#lib/chat/tool-trail.js';
+import type { HermieState } from '#lib/onboarding/hermie-state.js';
 
 export type MuseState = 'idle' | 'listening' | 'working' | 'celebrating' | 'failed';
 

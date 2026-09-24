@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { TerminalEntry } from '$lib/chat/terminal-transcript';
+	import type { TerminalEntry } from '#lib/chat/terminal-transcript.js';
 	import { ChevronDown, ChevronRight, Copy, SquareTerminal } from '@lucide/svelte';
 
 	let { entries, running }: { entries: readonly TerminalEntry[]; running: boolean } = $props();

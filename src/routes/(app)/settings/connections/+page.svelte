@@ -1,22 +1,22 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import type { Pathname } from '$app/types';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { createConnectionsViewModel } from '$lib/settings/connections.svelte';
+	import type { Path } from '$app/types';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { createConnectionsViewModel } from '#lib/settings/connections.svelte.js';
 	import {
 		connectionHealthClass,
 		connectionHealthLabel,
 		connectionHealthTone,
 		type ConnectionSummaryDTO
-	} from '$lib/settings/types';
+	} from '#lib/settings/types.js';
 	import { RefreshCcw } from '@lucide/svelte';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { session } from '$lib/stores/session.svelte';
-	import { friendlyLoadError } from '$lib/dashboard/format';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { friendlyLoadError } from '#lib/dashboard/format.js';
 	import { toast } from 'svelte-sonner';
 	import {
 		disconnectCalendar,
@@ -25,7 +25,7 @@
 		startCalendarConnect,
 		withoutCalendarReturn,
 		type CalendarStatus
-	} from '$lib/settings/google-calendar';
+	} from '#lib/settings/google-calendar.js';
 
 	const vm = createConnectionsViewModel();
 
@@ -74,12 +74,12 @@
 			if (result.ok) toast.success('Google Calendar connected.');
 			else toast.error(result.message);
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- same page, query stripped
-			replaceState(withoutCalendarReturn(page.url), page.state);
+			goto(withoutCalendarReturn(page.url), { shallow: true, replace: true, state: page.state });
 		}
 		void loadCalendar();
 	});
 
-	function hrefFor(connection: ConnectionSummaryDTO): Pathname | null {
+	function hrefFor(connection: ConnectionSummaryDTO): Path | null {
 		switch (connection.actionHint) {
 			case 'configure_provider':
 				return '/settings/intelligence';
@@ -223,13 +223,19 @@
 
 		<SettingsSection title="BYOK tip">
 			<p class="text-muted-foreground text-sm">
-				Bringing your own keys? An <span class="text-foreground font-medium">OpenRouter</span> key
-				is the easiest start — one key unlocks many models, which is best for
-				<a href={resolve('/router')} class="text-primary hover:underline">Auto (Smart) routing</a>.
-				Add it under
-				<a href={resolve('/settings/intelligence')} class="text-primary hover:underline"
+				Bringing your own keys? An
+				<span class="text-foreground font-medium">OpenRouter</span>
+				key is the easiest start — one key unlocks many models, which is best for
+
+				<a href={resolve('router')} class="text-primary hover:underline">Auto (Smart) routing</a>
+
+				. Add it under
+
+				<a href={resolve('settings/intelligence')} class="text-primary hover:underline"
 					>Intelligence</a
-				>.
+				>
+
+				.
 			</p>
 		</SettingsSection>
 	{/if}

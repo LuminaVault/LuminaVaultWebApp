@@ -18,9 +18,9 @@
  */
 
 import { sha256 } from 'js-sha256';
-import type { ApiClient } from '$lib/api/client';
-import { parityEndpoints } from '$lib/parity/endpoints';
-import type { components } from '$lib/types/generated/api';
+import type { ApiClient } from '#lib/api/client.js';
+import { parityEndpoints } from '#lib/parity/endpoints.js';
+import type { components } from '#lib/types/generated/api';
 
 export type IngestionBatch = components['schemas']['IngestionBatchDTO'];
 export type IngestionItem = components['schemas']['IngestionItemDTO'];

@@ -3,22 +3,22 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
-	import { session } from '$lib/stores/session.svelte';
-	import { BRAND } from '$lib/brand/copy';
-	import LandingNav from '$lib/components/landing/LandingNav.svelte';
-	import LandingHero from '$lib/components/landing/LandingHero.svelte';
-	import CapturePipeline from '$lib/components/landing/CapturePipeline.svelte';
-	import GatewayWall from '$lib/components/landing/GatewayWall.svelte';
-	import BrainShowcase from '$lib/components/landing/BrainShowcase.svelte';
-	import ByoSection from '$lib/components/landing/ByoSection.svelte';
-	import LandingFooter from '$lib/components/landing/LandingFooter.svelte';
+	import { ensureSessionBootstrapped } from '#lib/auth/session-init.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { BRAND } from '#lib/brand/copy.js';
+	import LandingNav from '#lib/components/landing/LandingNav.svelte';
+	import LandingHero from '#lib/components/landing/LandingHero.svelte';
+	import CapturePipeline from '#lib/components/landing/CapturePipeline.svelte';
+	import GatewayWall from '#lib/components/landing/GatewayWall.svelte';
+	import BrainShowcase from '#lib/components/landing/BrainShowcase.svelte';
+	import ByoSection from '#lib/components/landing/ByoSection.svelte';
+	import LandingFooter from '#lib/components/landing/LandingFooter.svelte';
 
 	// Signed-in users go straight to the app; ?stay=1 keeps the landing visible.
 	onMount(async () => {
 		await ensureSessionBootstrapped();
 		if (session.isAuthenticated && !page.url.searchParams.has('stay')) {
-			goto(resolve('/home'));
+			goto(resolve('home'));
 		}
 	});
 

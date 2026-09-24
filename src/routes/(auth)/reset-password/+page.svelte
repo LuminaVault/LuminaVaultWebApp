@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		MIN_PASSWORD_LENGTH,
 		resetPasswordErrorMessage,
@@ -11,10 +11,10 @@
 		validateEmail,
 		validatePassword,
 		validatePasswordConfirmation
-	} from '$lib/auth/forms';
-	import { redirectAfterAuth } from '$lib/auth/session-init';
-	import { session } from '$lib/stores/session.svelte';
-	import { telemetry } from '$lib/telemetry/posthog';
+	} from '#lib/auth/forms.js';
+	import { redirectAfterAuth } from '#lib/auth/session-init.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { telemetry } from '#lib/telemetry/posthog.js';
 
 	// The reset email carries a code, not a link, so the page accepts the
 	// email (and, for a mailed deep link, the code) from the query string.
@@ -171,9 +171,10 @@
 			<p class="text-sm text-primary" role="status">{notice}</p>
 		{/if}
 
-		<Button type="submit" class="w-full" disabled={loading || resending}>
-			{loading ? 'Changing password…' : 'Change password'}
-		</Button>
+		<Button type="submit" class="w-full" disabled={loading || resending}
+			>{loading ? 'Changing password…' : 'Change password'}</Button
+		>
+
 		<Button
 			type="button"
 			variant="ghost"
@@ -185,7 +186,7 @@
 		</Button>
 	</form>
 
-	<a href={resolve('/login')} class="text-muted-foreground text-center text-sm hover:underline">
-		Back to sign in
-	</a>
+	<a href={resolve('login')} class="text-muted-foreground text-center text-sm hover:underline"
+		>Back to sign in</a
+	>
 </div>

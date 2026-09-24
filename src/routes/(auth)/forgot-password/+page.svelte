@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { sendCodeErrorMessage, validateEmail } from '$lib/auth/forms';
-	import { session } from '$lib/stores/session.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { sendCodeErrorMessage, validateEmail } from '#lib/auth/forms.js';
+	import { session } from '#lib/stores/session.svelte.js';
 
 	let email = $state('');
 	let fieldError = $state<string | null>(null);
@@ -23,7 +23,7 @@
 			await session.forgotPassword(address);
 			// The server answers 204 whether or not the address exists; the reset
 			// page says so, and takes the email along so it is not typed twice.
-			await goto(resolve(`/reset-password?email=${encodeURIComponent(address)}`));
+			await goto(resolve(`reset-password?email=${encodeURIComponent(address)}`));
 		} catch (e) {
 			error = sendCodeErrorMessage(e);
 		} finally {
@@ -67,9 +67,10 @@
 	</form>
 
 	<div class="flex flex-col items-center gap-2 text-sm">
-		<a href={resolve('/reset-password')} class="text-muted-foreground hover:underline">
-			Already have a code?
-		</a>
-		<a href={resolve('/login')} class="text-muted-foreground hover:underline">Back to sign in</a>
+		<a href={resolve('reset-password')} class="text-muted-foreground hover:underline"
+			>Already have a code?</a
+		>
+
+		<a href={resolve('login')} class="text-muted-foreground hover:underline">Back to sign in</a>
 	</div>
 </div>

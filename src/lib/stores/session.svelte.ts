@@ -1,10 +1,10 @@
-import { browser } from '$app/environment';
-import { createApiClient, type ApiClient } from '$lib/api/client';
-import { APIError, apiErrorMessage, isAPIError } from '$lib/api/errors';
-import { TokenRefreshCoordinator } from '$lib/api/refresh-coordinator';
-import { resetGuidedStart } from '$lib/onboarding/guided-start.svelte';
-import { getEffectiveApiBaseUrl } from '$lib/settings/api-base-url';
-import { setTelemetryUser, telemetry } from '$lib/telemetry/posthog';
+import { browser } from '$app/env';
+import { createApiClient, type ApiClient } from '#lib/api/client.js';
+import { APIError, apiErrorMessage, isAPIError } from '#lib/api/errors.js';
+import { TokenRefreshCoordinator } from '#lib/api/refresh-coordinator.js';
+import { resetGuidedStart } from '#lib/onboarding/guided-start.svelte.js';
+import { getEffectiveApiBaseUrl } from '#lib/settings/api-base-url.js';
+import { setTelemetryUser, telemetry } from '#lib/telemetry/posthog.js';
 import {
 	MFA_CHALLENGE_STORAGE_KEY,
 	ME_REFRESH_INTERVAL_MS,
@@ -12,9 +12,9 @@ import {
 	type MeResponse,
 	type SignInResult,
 	type VaultStatusResponse
-} from '$lib/types/auth';
-import type { AuthResponse } from '$lib/types/auth';
-import type { PairingPollResponse, PairingStartResponse } from '$lib/types/pairing';
+} from '#lib/types/auth.js';
+import type { AuthResponse } from '#lib/types/auth.js';
+import type { PairingPollResponse, PairingStartResponse } from '#lib/types/pairing.js';
 
 /**
  * The refresh token's home. `localStorage`, not `sessionStorage`: the token is

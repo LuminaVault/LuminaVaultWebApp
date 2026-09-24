@@ -3,9 +3,9 @@
 	// flag, the call, and the success/error toast — so the vault page and the
 	// settings page (task 6) share one implementation instead of two copies of
 	// the same eleven lines.
-	import { Button } from '$lib/components/ui/button';
-	import { session } from '$lib/stores/session.svelte';
-	import { downloadVaultExport } from '$lib/vault/export';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { downloadVaultExport } from '#lib/vault/export.js';
 	import { Download } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 

@@ -1,8 +1,8 @@
 <script lang="ts">
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
 	import { mode, setMode } from 'mode-watcher';
-	import { themeVariant } from '$lib/theme/theme-variant.svelte';
-	import { themeVariants } from '$lib/theme/themes';
+	import { themeVariant } from '#lib/theme/theme-variant.svelte.js';
+	import { themeVariants } from '#lib/theme/themes.js';
 
 	type Mode = 'dark' | 'light' | 'system';
 

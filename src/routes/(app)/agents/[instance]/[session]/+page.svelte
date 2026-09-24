@@ -1,13 +1,13 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { getAgentSessionMessages, toolCallNames, type AgentMessage } from '$lib/api/agents';
-	import { friendlyLoadError } from '$lib/dashboard/format';
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
-	import { session } from '$lib/stores/session.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { getAgentSessionMessages, toolCallNames, type AgentMessage } from '#lib/api/agents.js';
+	import { friendlyLoadError } from '#lib/dashboard/format.js';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { ArrowLeft, RefreshCw, Wrench } from '@lucide/svelte';
 
 	const instance = $derived(page.params.instance ?? '');
@@ -57,9 +57,10 @@
 
 <div class="mx-auto flex max-w-3xl flex-col gap-4 pb-12">
 	<header class="flex items-center gap-3">
-		<a href={resolve('/agents')} aria-label="Back to Agents" class="hover:bg-muted rounded-lg p-2"
+		<a href={resolve('agents')} aria-label="Back to Agents" class="hover:bg-muted rounded-lg p-2"
 			><ArrowLeft class="size-4" /></a
 		>
+
 		<div class="min-w-0 flex-1">
 			<p class="truncate font-mono text-xs">{sessionID}</p>
 			<p class="text-muted-foreground text-xs">

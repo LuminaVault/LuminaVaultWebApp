@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { RequestOptions } from '$lib/api/client';
-import { APIError } from '$lib/api/errors';
-import type { HermesCronListResponse, HermesDashboardApi } from '$lib/api/hermes-dashboard';
-import type { TelemetryEvent, TelemetryProperties } from '$lib/telemetry/posthog';
+import type { RequestOptions } from '#lib/api/client.js';
+import { APIError } from '#lib/api/errors.js';
+import type { HermesCronListResponse, HermesDashboardApi } from '#lib/api/hermes-dashboard.js';
+import type { TelemetryEvent, TelemetryProperties } from '#lib/telemetry/posthog.js';
 import { HermesDashboardViewModel, type HermesDashboardAnalytics } from './hermes-dashboard.svelte';
 
 type Responder = (options?: RequestOptions) => unknown;

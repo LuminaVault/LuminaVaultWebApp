@@ -3,7 +3,7 @@
 	// versus reviewing what it has proposed and already done. The first tab
 	// keeps the original URL, so nothing that linked here breaks.
 	import { page } from '$app/state';
-	import { RouteTabs, type RouteTab } from '$lib/components/ui/tabs';
+	import { RouteTabs, type RouteTab } from '#lib/components/ui/tabs/index.js';
 
 	let { children } = $props();
 

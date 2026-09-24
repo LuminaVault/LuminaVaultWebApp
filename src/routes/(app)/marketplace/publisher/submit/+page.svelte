@@ -2,16 +2,16 @@
 	// The package submission form. Only approved publishers can submit, so
 	// unapproved ones get told where they stand instead of a form that 403s.
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		CATEGORY_OPTIONS,
 		PERMISSION_OPTIONS,
 		emptyPackageDraft,
 		publisherStore,
 		type PackageDraft
-	} from '$lib/marketplace/publisher-store.svelte';
-	import type { PluginPermission } from '$lib/marketplace/types';
+	} from '#lib/marketplace/publisher-store.svelte.js';
+	import type { PluginPermission } from '#lib/marketplace/types.js';
 	import PackagePlus from '@lucide/svelte/icons/package-plus';
 	import Send from '@lucide/svelte/icons/send';
 
@@ -41,9 +41,11 @@
 				Your publisher application is still in review. Packages can be submitted once it is
 				approved.
 			{:else}
-				<a href={resolve('/marketplace/publisher')} class="text-primary hover:underline"
+				<a href={resolve('marketplace/publisher')} class="text-primary hover:underline"
 					>Apply to publish</a
-				> before submitting a package.
+				>
+
+				before submitting a package.
 			{/if}
 		</p>
 	</div>
@@ -89,7 +91,9 @@
 				class="border-input bg-background mt-1 w-full rounded-lg border px-2.5 py-1.5 text-sm capitalize"
 				bind:value={draft.category}
 			>
-				{#each CATEGORY_OPTIONS as value (value)}<option {value}>{value}</option>{/each}
+				{#each CATEGORY_OPTIONS as value (value)}
+					<option {value}>{value}</option>
+				{/each}
 			</select>
 		</label>
 		<label class="text-sm" for="plugin-version">

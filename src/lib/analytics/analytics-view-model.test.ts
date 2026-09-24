@@ -3,8 +3,8 @@ import type { AnalyticsOverview, Recommendation } from './analytics-view-model.s
 
 const request = vi.fn();
 
-vi.mock('$lib/stores/session.svelte', () => ({ session: { api: { request } } }));
-vi.mock('$lib/teams/teams.svelte', () => ({
+vi.mock('#lib/stores/session.svelte.js', () => ({ session: { api: { request } } }));
+vi.mock('#lib/teams/teams.svelte.js', () => ({
 	teamsStore: { activeVault: { id: 'personal', isPersonal: true, name: 'Personal' } }
 }));
 

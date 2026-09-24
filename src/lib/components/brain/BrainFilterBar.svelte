@@ -1,8 +1,8 @@
 <script lang="ts">
 	// Memory-layer facet filters. The values are drafts — nothing reloads until
 	// Apply writes them to the query string, which is what drives the scene.
-	import type { CardState } from '$lib/dashboard/card-state';
-	import type { MemoryFacetsResponse } from '$lib/brain/brain-view-model.svelte';
+	import type { CardState } from '#lib/dashboard/card-state.js';
+	import type { MemoryFacetsResponse } from '#lib/brain/brain-view-model.svelte.js';
 
 	let {
 		provider = $bindable(),

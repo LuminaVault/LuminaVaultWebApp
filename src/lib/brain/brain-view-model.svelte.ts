@@ -1,7 +1,12 @@
-import { failedState, loadedState, loadingState, type CardState } from '$lib/dashboard/card-state';
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { session } from '$lib/stores/session.svelte';
-import type { components } from '$lib/types/generated/api';
+import {
+	failedState,
+	loadedState,
+	loadingState,
+	type CardState
+} from '#lib/dashboard/card-state.js';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { session } from '#lib/stores/session.svelte.js';
+import type { components } from '#lib/types/generated/api';
 
 export type MemoryGraphResponse = components['schemas']['MemoryGraphResponse'];
 export type MemoryGraphNode = components['schemas']['MemoryGraphNodeDTO'];

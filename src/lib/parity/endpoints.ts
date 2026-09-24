@@ -1,4 +1,4 @@
-import type { components } from '$lib/types/generated/api';
+import type { components } from '#lib/types/generated/api';
 
 type EdgeKind = components['schemas']['MemoryEdgeKindDTO'];
 

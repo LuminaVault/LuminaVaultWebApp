@@ -1,12 +1,12 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { session } from '$lib/stores/session.svelte';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { session } from '#lib/stores/session.svelte.js';
 import type {
 	AgentClientKind,
 	AgentConnectionDTO,
 	AgentConnectionIssuedResponse,
 	AgentConnectionSetupDTO,
 	AgentConnectionsListResponse
-} from '$lib/settings/mcp-setup';
+} from '#lib/settings/mcp-setup.js';
 
 export class AgentConnectionsViewModel {
 	connections = $state<AgentConnectionDTO[]>([]);

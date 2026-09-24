@@ -1,6 +1,6 @@
-import { decodeHvJson } from '$lib/api/json-keys';
-import type { StructuredAPIErrorCta } from '$lib/api/structured-error';
-import type { components } from '$lib/types/generated/api';
+import { decodeHvJson } from '#lib/api/json-keys.js';
+import type { StructuredAPIErrorCta } from '#lib/api/structured-error.js';
+import type { components } from '#lib/types/generated/api';
 import type {
 	ProviderFallbackNoticeDTO,
 	ParallelStreamEventDTO,

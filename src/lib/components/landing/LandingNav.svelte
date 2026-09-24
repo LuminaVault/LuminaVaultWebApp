@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { BRAND, CTA } from '$lib/brand/copy';
+	import { BRAND, CTA } from '#lib/brand/copy.js';
 
 	// The section anchors only exist on the landing page. Legal pages render
 	// this same nav and pass `false`, which also keeps the prerenderer from

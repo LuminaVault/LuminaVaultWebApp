@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { session } from '$lib/stores/session.svelte';
-	import type { MarketplacePublisher, MarketplaceSubmission } from '$lib/marketplace/types';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import type { MarketplacePublisher, MarketplaceSubmission } from '#lib/marketplace/types.js';
 	import { Check, ShieldAlert, X } from '@lucide/svelte';
 
 	let submissions = $state<MarketplaceSubmission[]>([]);

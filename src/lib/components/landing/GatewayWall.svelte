@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { KICKERS, LANDING } from '$lib/brand/copy';
+	import { KICKERS, LANDING } from '#lib/brand/copy.js';
 </script>
 
 <section id="gateways" class="lv-constellation scroll-mt-20 border-y border-border/60">

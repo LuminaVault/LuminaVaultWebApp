@@ -5,7 +5,7 @@
 	// Its own component because it is the one part of an install that is a
 	// security decision, and because the escalation warning here rendered
 	// completely unstyled until `--color-warning` was defined.
-	import type { PluginPermission } from '$lib/marketplace/types';
+	import type { PluginPermission } from '#lib/marketplace/types.js';
 	import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 
 	let {

@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { BRAND, LEGAL_LINKS } from '$lib/brand/copy';
-	import { LEGAL, type LegalDocument } from '$lib/brand/legal';
-	import LandingNav from '$lib/components/landing/LandingNav.svelte';
-	import LandingFooter from '$lib/components/landing/LandingFooter.svelte';
+	import { BRAND, LEGAL_LINKS } from '#lib/brand/copy.js';
+	import { LEGAL, type LegalDocument } from '#lib/brand/legal.js';
+	import LandingNav from '#lib/components/landing/LandingNav.svelte';
+	import LandingFooter from '#lib/components/landing/LandingFooter.svelte';
 
 	let { document, path }: { document: LegalDocument; path: '/privacy' | '/terms' } = $props();
 

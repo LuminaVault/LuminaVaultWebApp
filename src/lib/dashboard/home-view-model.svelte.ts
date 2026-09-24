@@ -1,9 +1,14 @@
-import { listMirroredJobs, type HermesMirroredJobsResponse } from '$lib/api/hermes-mirror';
-import { failedState, loadedState, loadingState, type CardState } from '$lib/dashboard/card-state';
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { isApiOnline } from '$lib/dashboard/health';
-import { session } from '$lib/stores/session.svelte';
-import type { components } from '$lib/types/generated/api';
+import { listMirroredJobs, type HermesMirroredJobsResponse } from '#lib/api/hermes-mirror.js';
+import {
+	failedState,
+	loadedState,
+	loadingState,
+	type CardState
+} from '#lib/dashboard/card-state.js';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { isApiOnline } from '#lib/dashboard/health.js';
+import { session } from '#lib/stores/session.svelte.js';
+import type { components } from '#lib/types/generated/api';
 
 export type DashboardStatsResponse = components['schemas']['DashboardStatsResponse'];
 export type DashboardProfileResponse = components['schemas']['DashboardProfileResponse'];

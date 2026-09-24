@@ -1,4 +1,4 @@
-import { env } from '$env/dynamic/public';
+import { PUBLIC_SITE_URL } from '$app/env/public';
 
 /**
  * Where this deployment lives. Crawlers resolve `og:image` against the page
@@ -23,7 +23,7 @@ export function normalizeOrigin(value: string | undefined | null): string {
 
 /** This deployment's canonical origin, no trailing slash. */
 export function siteOrigin(): string {
-	return normalizeOrigin(env.PUBLIC_SITE_URL);
+	return normalizeOrigin(PUBLIC_SITE_URL);
 }
 
 /** `path` as an absolute URL. An input that is already absolute passes through. */

@@ -1,22 +1,22 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import {
 		describeHermesMirrorError,
 		listMirroredJobs,
 		type HermesMirroredJob,
 		type HermesMirroredJobsSource
-	} from '$lib/api/hermes-mirror';
+	} from '#lib/api/hermes-mirror.js';
 	import {
 		deleteMirroredJob,
 		pauseMirroredJob,
 		resumeMirroredJob,
 		triggerMirroredJob
-	} from '$lib/api/hermes-jobs';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/api/hermes-jobs.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { toast } from 'svelte-sonner';
 	import { Pause, Play, RefreshCw, Trash2, Zap } from '@lucide/svelte';
 

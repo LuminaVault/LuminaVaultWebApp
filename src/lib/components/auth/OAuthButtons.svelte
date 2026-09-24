@@ -7,8 +7,8 @@
 		configuredProviders,
 		loadScriptOnce,
 		type OAuthProviderName
-	} from '$lib/auth/oauth-providers';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/auth/oauth-providers.js';
+	import { session } from '#lib/stores/session.svelte.js';
 
 	type Props = {
 		/** Called once the exchange has signed the session in. */

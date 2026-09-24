@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import { allCommands, filterCommands, type Command } from '$lib/command/commands';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import { allCommands, filterCommands, type Command } from '#lib/command/commands.js';
 	import { Search } from '@lucide/svelte';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();

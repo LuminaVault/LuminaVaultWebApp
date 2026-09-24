@@ -1,7 +1,7 @@
-import type { Pathname, PathnameWithSearchOrHash } from '$app/types';
-import { session } from '$lib/stores/session.svelte';
-import { teamsStore } from '$lib/teams/teams.svelte';
-import type { components } from '$lib/types/generated/api';
+import type { PathnameWithSearchOrHash, Path } from '$app/types';
+import { session } from '#lib/stores/session.svelte.js';
+import { teamsStore } from '#lib/teams/teams.svelte.js';
+import type { components } from '#lib/types/generated/api';
 
 export type AnalyticsRange = components['schemas']['AnalyticsRange'];
 export type AnalyticsOverview = components['schemas']['AnalyticsOverviewResponse'];
@@ -11,7 +11,7 @@ export type Recommendation = components['schemas']['AnalyticsRecommendationDTO']
 export type RecommendationDisposition = components['schemas']['AnalyticsRecommendationDisposition'];
 export type ModelFeedbackRating = components['schemas']['ModelFeedbackRating'];
 
-const recommendationPaths = new Set<Pathname>(['/analytics', '/memories']);
+const recommendationPaths = new Set<Path>(['/analytics', '/memories']);
 
 /**
  * Turns a server-supplied recommendation deep link into a destination this app
@@ -22,9 +22,10 @@ export function analyticsRecommendationDestination(deepLink: string): PathnameWi
 	try {
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Parses an untrusted string and is discarded; nothing observes it.
 		const parsed = new URL(deepLink, 'https://luminavault.local');
+
 		if (
 			parsed.origin !== 'https://luminavault.local' ||
-			!recommendationPaths.has(parsed.pathname as Pathname)
+			!recommendationPaths.has(parsed.pathname as Path)
 		) {
 			return '/analytics';
 		}

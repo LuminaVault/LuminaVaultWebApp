@@ -22,11 +22,11 @@
  * that can drift apart. `captureFile` here is the one-file case only.
  */
 
-import { isAPIError } from '$lib/api/errors';
-import { ingestFile } from '$lib/ingest/ingest';
-import { parityEndpoints } from '$lib/parity/endpoints';
-import type { CapturedLink } from '$lib/parity/types';
-import { session } from '$lib/stores/session.svelte';
+import { isAPIError } from '#lib/api/errors.js';
+import { ingestFile } from '#lib/ingest/ingest.js';
+import { parityEndpoints } from '#lib/parity/endpoints.js';
+import type { CapturedLink } from '#lib/parity/types.js';
+import { session } from '#lib/stores/session.svelte.js';
 
 export type CaptureResult = { path: string };
 

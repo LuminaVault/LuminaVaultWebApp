@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { startRevalidation } from '$lib/api/revalidate';
-	import ActiveJobsPanel from '$lib/components/dashboard/ActiveJobsPanel.svelte';
-	import ActivityChartCard from '$lib/components/dashboard/ActivityChartCard.svelte';
-	import ActivityFeedPanel from '$lib/components/dashboard/ActivityFeedPanel.svelte';
-	import CommandCenterHero from '$lib/components/dashboard/CommandCenterHero.svelte';
-	import CronsPreviewPanel from '$lib/components/dashboard/CronsPreviewPanel.svelte';
-	import MixDonutCard from '$lib/components/dashboard/MixDonutCard.svelte';
-	import PeriodChipBar from '$lib/components/dashboard/PeriodChipBar.svelte';
-	import PeriodKpiRow from '$lib/components/dashboard/PeriodKpiRow.svelte';
-	import PowerProgressStrip from '$lib/components/dashboard/PowerProgressStrip.svelte';
-	import RetrievalHealthTile from '$lib/components/dashboard/RetrievalHealthTile.svelte';
-	import SkillsPreviewPanel from '$lib/components/dashboard/SkillsPreviewPanel.svelte';
-	import SystemVitalsPanel from '$lib/components/dashboard/SystemVitalsPanel.svelte';
-	import ToolsPreviewPanel from '$lib/components/dashboard/ToolsPreviewPanel.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { cardValue, isCardLoading } from '$lib/dashboard/card-state';
-	import { createHomeViewModel } from '$lib/dashboard/home-view-model.svelte';
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
-	import { createStagger, flyUp } from '$lib/motion';
+	import { startRevalidation } from '#lib/api/revalidate.js';
+	import ActiveJobsPanel from '#lib/components/dashboard/ActiveJobsPanel.svelte';
+	import ActivityChartCard from '#lib/components/dashboard/ActivityChartCard.svelte';
+	import ActivityFeedPanel from '#lib/components/dashboard/ActivityFeedPanel.svelte';
+	import CommandCenterHero from '#lib/components/dashboard/CommandCenterHero.svelte';
+	import CronsPreviewPanel from '#lib/components/dashboard/CronsPreviewPanel.svelte';
+	import MixDonutCard from '#lib/components/dashboard/MixDonutCard.svelte';
+	import PeriodChipBar from '#lib/components/dashboard/PeriodChipBar.svelte';
+	import PeriodKpiRow from '#lib/components/dashboard/PeriodKpiRow.svelte';
+	import PowerProgressStrip from '#lib/components/dashboard/PowerProgressStrip.svelte';
+	import RetrievalHealthTile from '#lib/components/dashboard/RetrievalHealthTile.svelte';
+	import SkillsPreviewPanel from '#lib/components/dashboard/SkillsPreviewPanel.svelte';
+	import SystemVitalsPanel from '#lib/components/dashboard/SystemVitalsPanel.svelte';
+	import ToolsPreviewPanel from '#lib/components/dashboard/ToolsPreviewPanel.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { cardValue, isCardLoading } from '#lib/dashboard/card-state.js';
+	import { createHomeViewModel } from '#lib/dashboard/home-view-model.svelte.js';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
+	import { createStagger, flyUp } from '#lib/motion.js';
 
 	const vm = createHomeViewModel();
 

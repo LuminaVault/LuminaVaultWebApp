@@ -1,5 +1,5 @@
-import { formatSettingsError } from '$lib/settings/errors';
-import { session } from '$lib/stores/session.svelte';
+import { formatSettingsError } from '#lib/settings/errors.js';
+import { session } from '#lib/stores/session.svelte.js';
 
 export type ImprovementModelMode = 'economy' | 'main';
 export type ImprovementAvailability = 'managed' | 'compatible_byo' | 'read_only' | 'unavailable';

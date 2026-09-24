@@ -1,18 +1,18 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import { completeItem, contentSHA256, uploadChunks } from '$lib/ingest/ingest';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import type { IngestionBatch, IngestionBatchList } from '$lib/parity/types';
-	import type { components } from '$lib/types/generated/api';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import { completeItem, contentSHA256, uploadChunks } from '#lib/ingest/ingest.js';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import type { IngestionBatch, IngestionBatchList } from '#lib/parity/types.js';
+	import type { components } from '#lib/types/generated/api';
 	import {
 		pendingUploads,
 		removePendingUpload,
 		savePendingUpload,
 		type PendingIngestionUpload
-	} from '$lib/ingestion/upload-store';
-	import { session } from '$lib/stores/session.svelte';
-	import { telemetry } from '$lib/telemetry/posthog';
+	} from '#lib/ingestion/upload-store.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { telemetry } from '#lib/telemetry/posthog.js';
 	import { onMount } from 'svelte';
 	import { SvelteMap } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';

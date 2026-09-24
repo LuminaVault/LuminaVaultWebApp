@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Button } from '$lib/components/ui/button';
-	import { WorkflowRunMonitor } from '$lib/workflows/workflow-run-monitor.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { WorkflowRunMonitor } from '#lib/workflows/workflow-run-monitor.svelte.js';
 	import { ArrowLeft, CircleStop, Play, RefreshCw, RotateCcw, Wifi } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -25,7 +25,7 @@
 	async function retry() {
 		try {
 			const run = await monitor.retry();
-			await goto(resolve(`/studio/runs/${run.id}`));
+			await goto(resolve(`studio/runs/${run.id}`));
 		} catch {
 			toast.error('Could not retry this workflow.');
 		}
@@ -43,7 +43,7 @@
 		<header class="flex flex-wrap items-start justify-between gap-4">
 			<div class="flex min-w-0 items-start gap-3">
 				<a
-					href={resolve('/studio')}
+					href={resolve('studio')}
 					aria-label="Back to Studio"
 					class="rounded-lg p-2 hover:bg-muted"><ArrowLeft class="size-4" /></a
 				>

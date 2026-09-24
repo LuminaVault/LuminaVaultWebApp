@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import ChoiceList from '$lib/components/onboarding/ChoiceList.svelte';
-	import FunnelShell from '$lib/components/onboarding/FunnelShell.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import ChoiceList from '#lib/components/onboarding/ChoiceList.svelte';
+	import FunnelShell from '#lib/components/onboarding/FunnelShell.svelte';
 	import {
 		FUNNEL_CAPTURE_SOURCES,
 		FUNNEL_GOALS,
@@ -13,7 +13,7 @@
 		type FunnelCaptureSourceId,
 		type FunnelGoalId,
 		type FunnelPainPointId
-	} from '$lib/onboarding/choices';
+	} from '#lib/onboarding/choices.js';
 	import {
 		markFunnelCompleted,
 		nextStep,
@@ -21,7 +21,7 @@
 		readAnswers,
 		writeAnswers,
 		type FunnelAnswers
-	} from '$lib/onboarding/funnel';
+	} from '#lib/onboarding/funnel.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -49,15 +49,15 @@
 		const next = nextStep(data.step);
 		if (!next) {
 			markFunnelCompleted();
-			await goto(resolve('/vault/create'));
+			await goto(resolve('vault/create'));
 			return;
 		}
-		await goto(resolve(`/welcome/${next}`));
+		await goto(resolve(`welcome/${next}`));
 	}
 
 	async function back() {
 		const previous = previousStep(data.step);
-		if (previous) await goto(resolve(`/welcome/${previous}`));
+		if (previous) await goto(resolve(`welcome/${previous}`));
 	}
 
 	const onBack = $derived(previousStep(data.step) ? back : undefined);

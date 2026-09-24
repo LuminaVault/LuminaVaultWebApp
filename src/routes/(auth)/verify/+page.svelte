@@ -2,17 +2,17 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import {
 		confirmEmailErrorMessage,
 		sendCodeErrorMessage,
 		validateCode,
 		validateEmail
-	} from '$lib/auth/forms';
-	import { session } from '$lib/stores/session.svelte';
-	import { hasCompletedFunnel } from '$lib/onboarding/funnel';
-	import { postAuthPath } from '$lib/types/auth';
+	} from '#lib/auth/forms.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import { hasCompletedFunnel } from '#lib/onboarding/funnel.js';
+	import { postAuthPath } from '#lib/types/auth.js';
 
 	// Reachable signed in (straight after registering) or signed out (from a
 	// mailed deep link). The email is prefilled from whichever is known.

@@ -7,8 +7,8 @@
  * See `LuminaVaultServer/Sources/App/Agents/AgentsController.swift`.
  */
 
-import type { RequestOptions } from '$lib/api/client';
-import type { components } from '$lib/types/generated/api';
+import type { RequestOptions } from '#lib/api/client.js';
+import type { components } from '#lib/types/generated/api';
 
 export type AgentInstance = components['schemas']['AgentInstanceDTO'];
 export type AgentInstancesResponse = components['schemas']['AgentInstancesResponse'];

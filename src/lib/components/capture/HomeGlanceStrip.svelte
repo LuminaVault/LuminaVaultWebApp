@@ -9,24 +9,22 @@
 	 * dashboard is where a failure is worth explaining.
 	 */
 	import { resolve } from '$app/paths';
-	import MetricTile from '$lib/components/parity/MetricTile.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { cardValue } from '$lib/dashboard/card-state';
-	import type { HomeGlance } from '$lib/home/home-glance.svelte';
+	import MetricTile from '#lib/components/parity/MetricTile.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { cardValue } from '#lib/dashboard/card-state.js';
+	import type { HomeGlance } from '#lib/home/home-glance.svelte.js';
 	import { ArrowRight } from '@lucide/svelte';
 
 	let {
 		glance,
 		onsynced
-	}: {
-		glance: HomeGlance;
+
 		/**
 		 * A compile that came back without an error. Guided step 2 uses it to
 		 * ask the server sooner whether it latched `firstKBCompileCompleted`;
 		 * it is a hint about timing, never a claim that the step is done.
 		 */
-		onsynced?: () => void;
-	} = $props();
+	}: { glance: HomeGlance; onsynced?: () => void } = $props();
 
 	async function syncAndLearn(): Promise<void> {
 		await glance.syncAndLearn();
@@ -82,7 +80,7 @@
 					{plural(count, 'memory', 'memories')} to revisit today
 				</p>
 				<a
-					href={resolve('/today')}
+					href={resolve('today')}
 					class="text-xs text-muted-foreground transition-colors hover:text-foreground"
 				>
 					Daily review
@@ -94,7 +92,7 @@
 			<!-- The dashboard is one click from where it used to live, so the
 			     demotion is discoverable without opening the nav. -->
 			<a
-				href={resolve('/dashboard')}
+				href={resolve('dashboard')}
 				class="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
 			>
 				See dashboard

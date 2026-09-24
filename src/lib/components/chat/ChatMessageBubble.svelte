@@ -1,11 +1,11 @@
 <script lang="ts">
-	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
-	import SourceChip from '$lib/components/chat/SourceChip.svelte';
-	import SpeakButton from '$lib/components/chat/SpeakButton.svelte';
-	import type { ChatMessage } from '$lib/chat/types';
+	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
+	import SourceChip from '#lib/components/chat/SourceChip.svelte';
+	import SpeakButton from '#lib/components/chat/SpeakButton.svelte';
+	import type { ChatMessage } from '#lib/chat/types.js';
 	// `flyUp`, not `svelte/transition`'s `fly`: the built-in consults nothing,
 	// and a JS transition has no stylesheet behind it to catch it.
-	import { flyUp, slideInX } from '$lib/motion';
+	import { flyUp, slideInX } from '#lib/motion.js';
 
 	let {
 		message,

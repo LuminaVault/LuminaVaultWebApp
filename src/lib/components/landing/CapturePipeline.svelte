@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { KICKERS, LANDING } from '$lib/brand/copy';
+	import { KICKERS, LANDING } from '#lib/brand/copy.js';
 
 	// Pulse each step's lumen when it scrolls into view (product-true capture
 	// lifecycle: bright cyan pulse settling to a steady amber glow).

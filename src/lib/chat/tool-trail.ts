@@ -14,7 +14,7 @@
  * time, so rows would mean hundreds of one-character entries; the follower
  * folds them into a single streaming answer instead.
  */
-import type { components } from '$lib/types/generated/api';
+import type { components } from '#lib/types/generated/api';
 
 export type HermesRunEvent = components['schemas']['HermesRunEvent'];
 

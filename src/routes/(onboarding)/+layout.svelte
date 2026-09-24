@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
-	import { ensureSessionBootstrapped } from '$lib/auth/session-init';
-	import { session } from '$lib/stores/session.svelte';
+	import { ensureSessionBootstrapped } from '#lib/auth/session-init.js';
+	import { session } from '#lib/stores/session.svelte.js';
 
 	let { children } = $props();
 	let ready = $state(false);
@@ -20,11 +20,11 @@
 			await ensureSessionBootstrapped();
 
 			if (!session.isAuthenticated) {
-				await goto(resolve('/login'));
+				await goto(resolve('login'));
 				return;
 			}
 			if (session.vaultInitialized) {
-				await goto(resolve('/home'));
+				await goto(resolve('home'));
 				return;
 			}
 

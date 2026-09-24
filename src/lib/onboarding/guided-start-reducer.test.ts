@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	GUIDED_START_NOTHING_PENDING_LINE,
 	type GuidedStepId
-} from '$lib/onboarding/guided-start-steps';
+} from '#lib/onboarding/guided-start-steps.js';
 import {
 	emptyGuidedStartState,
 	progressOf,
@@ -11,7 +11,7 @@ import {
 	type GuidedStartEffect,
 	type GuidedStartSnapshot,
 	type GuidedStartState
-} from '$lib/onboarding/guided-start-reducer';
+} from '#lib/onboarding/guided-start-reducer.js';
 
 function snap(first = false, compile = false, query = false): GuidedStartSnapshot {
 	return {

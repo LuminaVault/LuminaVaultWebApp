@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { Pathname } from '$app/types';
+	import type { Path } from '$app/types';
 	import DashboardCardShell from './DashboardCardShell.svelte';
 
 	let {
@@ -11,7 +11,7 @@
 		tools?: string[];
 		count?: number;
 		loading?: boolean;
-		href?: Pathname;
+		href?: Path;
 	} = $props();
 </script>
 

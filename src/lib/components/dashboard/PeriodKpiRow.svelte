@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import type { Pathname } from '$app/types';
-	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import type { Path } from '$app/types';
+	import type { HomeSummaryResponse } from '#lib/dashboard/home-view-model.svelte.js';
 
 	interface KpiTile {
 		label: string;
 		/** Where the figure comes from, checked against the route tree. */
-		href: Pathname;
+		href: Path;
 		value: number;
 		delta: string | null;
 	}

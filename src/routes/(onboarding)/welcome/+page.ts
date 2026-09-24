@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { FUNNEL_STEPS } from '$lib/onboarding/funnel';
+import { FUNNEL_STEPS } from '#lib/onboarding/funnel.js';
 
 /** `/welcome` is the funnel's front door; the steps themselves own the URLs. */
 export function load() {

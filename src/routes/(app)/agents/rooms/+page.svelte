@@ -2,22 +2,22 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { Switch } from '$lib/components/ui/switch';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
 	import {
 		createRoom,
 		listRoomCandidates,
 		listRooms,
 		type AgentRoom,
 		type AgentRoomCandidate
-	} from '$lib/api/agent-rooms';
-	import { formatRelativeTime, friendlyLoadError } from '$lib/dashboard/format';
-	import { session } from '$lib/stores/session.svelte';
+	} from '#lib/api/agent-rooms.js';
+	import { formatRelativeTime, friendlyLoadError } from '#lib/dashboard/format.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { ArrowLeft, Plus } from '@lucide/svelte';
 
 	interface Seat {
@@ -77,7 +77,7 @@
 		creating = true;
 		try {
 			const created = await createRoom(session.api, { title: title.trim(), members });
-			await goto(resolve(`/agents/rooms/${created.room.id}`));
+			await goto(resolve(`agents/rooms/${created.room.id}`));
 		} catch (err) {
 			formError = friendlyLoadError(err, 'Could not create the room.');
 		} finally {
@@ -95,8 +95,8 @@
 		title="Rooms"
 		description="Put several of your agents in one thread. Write @name to hand a turn to an agent; they can hand it to each other."
 	>
-		<a href={resolve('/agents')} class="text-muted-foreground flex items-center gap-1 text-sm"
-			><ArrowLeft class="size-3.5" /> Agents</a
+		<a href={resolve('agents')} class="text-muted-foreground flex items-center gap-1 text-sm"
+			><ArrowLeft class="size-3.5" />Agents</a
 		>
 	</PageHeader>
 
@@ -157,7 +157,7 @@
 					{#each rooms as room (room.id)}
 						<li>
 							<a
-								href={resolve(`/agents/rooms/${room.id}`)}
+								href={resolve(`agents/rooms/${room.id}`)}
 								class="hover:bg-muted/40 flex flex-col gap-1 p-3 sm:flex-row sm:items-center sm:gap-4"
 							>
 								<span class="flex-1 truncate font-medium">{room.title}</span>

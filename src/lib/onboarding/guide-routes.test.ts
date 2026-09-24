@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { guideTargetRoute, isGuideTargetOnRoute } from '$lib/onboarding/guide-routes';
-import { GUIDED_START_STEPS } from '$lib/onboarding/guided-start-steps';
+import { guideTargetRoute, isGuideTargetOnRoute } from '#lib/onboarding/guide-routes.js';
+import { GUIDED_START_STEPS } from '#lib/onboarding/guided-start-steps.js';
 
 describe('guide target routes', () => {
 	it('teaches both Home targets on Home, and the chat target on /chat', () => {

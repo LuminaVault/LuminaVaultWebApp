@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { teamsStore } from '$lib/teams/teams.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { teamsStore } from '#lib/teams/teams.svelte.js';
 
 	let teamName = $state('');
 	let vaultName = $state('Shared Knowledge');

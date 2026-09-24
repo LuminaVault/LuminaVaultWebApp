@@ -10,8 +10,8 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import GuidedStartCard from './GuidedStartCard.svelte';
-import { progressOf, type GuidedStartSnapshot } from '$lib/onboarding/guided-start-reducer';
-import { HERMIE_HAPPY_MS } from '$lib/onboarding/hermie-state';
+import { progressOf, type GuidedStartSnapshot } from '#lib/onboarding/guided-start-reducer.js';
+import { HERMIE_HAPPY_MS } from '#lib/onboarding/hermie-state.js';
 
 function progress(over: Partial<GuidedStartSnapshot> = {}) {
 	return progressOf({

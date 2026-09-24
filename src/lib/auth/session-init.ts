@@ -1,9 +1,9 @@
 import { goto } from '$app/navigation';
 import type { PathnameWithSearchOrHash } from '$app/types';
-import { resolveRoute } from '$lib/navigation/resolve-route';
-import { session } from '$lib/stores/session.svelte';
-import { hasCompletedFunnel } from '$lib/onboarding/funnel';
-import { postAuthPath } from '$lib/types/auth';
+import { resolveRoute } from '#lib/navigation/resolve-route.js';
+import { session } from '#lib/stores/session.svelte.js';
+import { hasCompletedFunnel } from '#lib/onboarding/funnel.js';
+import { postAuthPath } from '#lib/types/auth.js';
 
 let bootstrapPromise: Promise<void> | null = null;
 

@@ -15,9 +15,9 @@
 	 * mascot art, so working is the idle art with a ring around it — a
 	 * spinning arc, or a still stroke when the user prefers reduced motion.
 	 */
-	import HermieMascot from '$lib/components/onboarding/HermieMascot.svelte';
-	import ChatTabStrip from '$lib/components/chat/ChatTabStrip.svelte';
-	import { MUSE_COPY, museMascotState, type MuseState } from '$lib/chat/muse-state';
+	import HermieMascot from '#lib/components/onboarding/HermieMascot.svelte';
+	import ChatTabStrip from '#lib/components/chat/ChatTabStrip.svelte';
+	import { MUSE_COPY, museMascotState, type MuseState } from '#lib/chat/muse-state.js';
 	import { Menu, Plus } from '@lucide/svelte';
 
 	let {

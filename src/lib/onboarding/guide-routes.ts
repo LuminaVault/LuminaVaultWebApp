@@ -22,7 +22,7 @@
  * coming back puts the spotlight straight back where it was.
  */
 
-import { navIsActive } from '$lib/navigation/sections';
+import { navIsActive } from '#lib/navigation/sections.js';
 import type { GuideTarget } from './guided-start-steps';
 
 /**

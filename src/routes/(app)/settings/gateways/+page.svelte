@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { createGatewaysListViewModel } from '$lib/settings/gateways.svelte';
-	import { gatewayStatusClass, gatewayStatusLabel } from '$lib/settings/types';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { createGatewaysListViewModel } from '#lib/settings/gateways.svelte.js';
+	import { gatewayStatusClass, gatewayStatusLabel } from '#lib/settings/types.js';
 
 	const vm = createGatewaysListViewModel();
 
@@ -21,7 +21,8 @@
 					Telegram, Discord, Slack, WhatsApp, and more.
 				</p>
 			</div>
-			<Button variant="outline" href={resolve('/settings/gateways/apply')}>Apply to Hermes</Button>
+
+			<Button variant="outline" href={resolve('settings/gateways/apply')}>Apply to Hermes</Button>
 		</div>
 	</header>
 
@@ -62,8 +63,8 @@
 			{#each vm.items as entry (entry.id)}
 				<a
 					href={entry.id === 'whatsapp' && entry.pairingKind === 'whatsappQR'
-						? resolve('/settings/gateways/whatsapp')
-						: resolve(`/settings/gateways/${entry.id}`)}
+						? resolve('settings/gateways/whatsapp')
+						: resolve(`settings/gateways/${entry.id}`)}
 					class="lv-sigil-frame bg-card/40 hover:border-primary/30 flex items-center gap-3 px-4 py-3 transition-colors"
 				>
 					<div class="min-w-0 flex-1">

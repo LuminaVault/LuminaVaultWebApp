@@ -1,7 +1,7 @@
-import { bumpLlmConfigVersion } from '$lib/chat/llm-config-version';
-import type { RequestOptions } from '$lib/api/client';
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { formatSettingsError } from '$lib/settings/errors';
+import { bumpLlmConfigVersion } from '#lib/chat/llm-config-version.js';
+import type { RequestOptions } from '#lib/api/client.js';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { formatSettingsError } from '#lib/settings/errors.js';
 import {
 	providerNeedsApiKey,
 	providerNeedsHostURL,
@@ -9,8 +9,8 @@ import {
 	type LLMPreferencesGetResponse,
 	type ModelRouteDTO,
 	type ProviderID
-} from '$lib/settings/types';
-import { session } from '$lib/stores/session.svelte';
+} from '#lib/settings/types.js';
+import { session } from '#lib/stores/session.svelte.js';
 
 export interface LlmPreferencesApi {
 	request<T>(path: string, options?: RequestOptions): Promise<T>;

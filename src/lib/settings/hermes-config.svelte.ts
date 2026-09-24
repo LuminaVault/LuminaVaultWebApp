@@ -1,14 +1,14 @@
-import { friendlyLoadError } from '$lib/dashboard/format';
-import { isAPIError } from '$lib/api/errors';
-import { formatSettingsError, readHttpErrorMessage } from '$lib/settings/errors';
+import { friendlyLoadError } from '#lib/dashboard/format.js';
+import { isAPIError } from '#lib/api/errors.js';
+import { formatSettingsError, readHttpErrorMessage } from '#lib/settings/errors.js';
 import {
 	describeHermesTestError,
 	inspectHermesBaseURL,
 	type HermesURLWarning
-} from '$lib/settings/hermes-endpoint';
-import type { HermesConfigGetResponse } from '$lib/settings/types';
-import { session } from '$lib/stores/session.svelte';
-import type { RequestOptions } from '$lib/api/client';
+} from '#lib/settings/hermes-endpoint.js';
+import type { HermesConfigGetResponse } from '#lib/settings/types.js';
+import { session } from '#lib/stores/session.svelte.js';
+import type { RequestOptions } from '#lib/api/client.js';
 
 export type HermesAuthMode = 'none' | 'bearer' | 'basic';
 

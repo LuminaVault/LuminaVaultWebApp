@@ -2,13 +2,13 @@
 	// What Lumina has proposed and what it has already run. Approving a patch is
 	// the one destructive action here, so it stays behind a confirm.
 	import { onMount } from 'svelte';
-	import { Button } from '$lib/components/ui/button';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
 	import {
 		createSelfImprovementViewModel,
 		type ImprovementChange
-	} from '$lib/settings/self-improvement.svelte';
+	} from '#lib/settings/self-improvement.svelte.js';
 	import { toast } from 'svelte-sonner';
 	import RefreshCw from '@lucide/svelte/icons/refresh-cw';
 

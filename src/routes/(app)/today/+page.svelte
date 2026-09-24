@@ -1,18 +1,18 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { startRevalidation } from '$lib/api/revalidate';
-	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import MetricTile from '$lib/components/parity/MetricTile.svelte';
-	import PageHeader from '$lib/components/parity/PageHeader.svelte';
-	import SectionPanel from '$lib/components/parity/SectionPanel.svelte';
-	import StatePanel from '$lib/components/parity/StatePanel.svelte';
-	import { friendlyLoadError } from '$lib/dashboard/format';
-	import { parityEndpoints } from '$lib/parity/endpoints';
-	import { formatDateOnly, formatDateTime } from '$lib/parity/format';
-	import type { MeTodayResponse, SkillOutput, SkillOutputListResponse } from '$lib/parity/types';
-	import { session } from '$lib/stores/session.svelte';
+	import { startRevalidation } from '#lib/api/revalidate.js';
+	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Badge } from '#lib/components/ui/badge/index.js';
+	import MetricTile from '#lib/components/parity/MetricTile.svelte';
+	import PageHeader from '#lib/components/parity/PageHeader.svelte';
+	import SectionPanel from '#lib/components/parity/SectionPanel.svelte';
+	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { friendlyLoadError } from '#lib/dashboard/format.js';
+	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { formatDateOnly, formatDateTime } from '#lib/parity/format.js';
+	import type { MeTodayResponse, SkillOutput, SkillOutputListResponse } from '#lib/parity/types.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { RefreshCw } from '@lucide/svelte';
 
 	let today = $state<MeTodayResponse | null>(null);

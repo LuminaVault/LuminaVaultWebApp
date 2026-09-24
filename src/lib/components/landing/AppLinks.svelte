@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { APP_LINKS, type AppLink } from '$lib/brand/copy';
+	import { APP_LINKS, type AppLink } from '#lib/brand/copy.js';
 	import { Apple, Smartphone } from '@lucide/svelte';
 
 	/**

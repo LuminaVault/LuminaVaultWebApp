@@ -12,7 +12,7 @@
 // and Workspace is the account.
 
 import type { Component } from 'svelte';
-import type { Pathname } from '$app/types';
+import type { Path } from '$app/types';
 import Bookmark from '@lucide/svelte/icons/bookmark';
 import Bot from '@lucide/svelte/icons/bot';
 import Brain from '@lucide/svelte/icons/brain';
@@ -47,7 +47,7 @@ export interface NavItem {
 	 * passes it through `resolve()` — that has to happen at render time rather
 	 * than here, because during SSR `resolve()` is request-scoped.
 	 */
-	href: Pathname;
+	href: Path;
 	label: string;
 	icon: Component;
 }

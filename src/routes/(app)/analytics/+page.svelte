@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import {
@@ -11,14 +11,14 @@
 		Search,
 		Sparkles
 	} from '@lucide/svelte';
-	import { Button } from '$lib/components/ui/button';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import {
 		createAnalyticsViewModel,
 		analyticsRecommendationDestination,
 		type AnalyticsRange,
 		type Recommendation
-	} from '$lib/analytics/analytics-view-model.svelte';
-	import { teamsStore } from '$lib/teams/teams.svelte';
+	} from '#lib/analytics/analytics-view-model.svelte.js';
+	import { teamsStore } from '#lib/teams/teams.svelte.js';
 
 	const vm = createAnalyticsViewModel();
 	const ranges: { value: AnalyticsRange; label: string }[] = [

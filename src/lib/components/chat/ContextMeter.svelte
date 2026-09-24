@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { RouterRoutingEventDTO, RouterUsageDTO } from '$lib/chat/types';
+	import type { RouterRoutingEventDTO, RouterUsageDTO } from '#lib/chat/types.js';
 
 	let { routing, usage }: { routing: RouterRoutingEventDTO | null; usage: RouterUsageDTO | null } =
 		$props();

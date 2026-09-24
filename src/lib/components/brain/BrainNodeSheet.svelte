@@ -1,10 +1,10 @@
 <script lang="ts">
 	// Detail drawer for a clicked graph node. Memory nodes fetch and render
 	// their full body; every other kind lives in the vault, so we say so.
-	import MarkdownContent from '$lib/components/chat/MarkdownContent.svelte';
-	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
-	import { cardErrorMessage, cardValue, isCardLoading } from '$lib/dashboard/card-state';
-	import type { BrainGraphViewModel } from '$lib/brain/brain-view-model.svelte';
+	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
+	import { cardErrorMessage, cardValue, isCardLoading } from '#lib/dashboard/card-state.js';
+	import type { BrainGraphViewModel } from '#lib/brain/brain-view-model.svelte.js';
 
 	let { vm }: { vm: BrainGraphViewModel } = $props();
 

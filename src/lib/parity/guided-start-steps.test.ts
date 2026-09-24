@@ -19,7 +19,7 @@ import {
 	GUIDED_START_SKIP_LABEL,
 	GUIDED_START_STEPS,
 	GUIDED_START_TOTAL_STEPS
-} from '$lib/onboarding/guided-start-steps';
+} from '#lib/onboarding/guided-start-steps.js';
 
 /** docs/guided-start.md § "The three steps", row for row. */
 const CONTRACT_STEPS = [

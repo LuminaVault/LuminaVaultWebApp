@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { WorkspaceViewModel } from '$lib/workspace/workspace-view-model.svelte';
-	import { churn } from '$lib/workspace/workspace';
+	import type { WorkspaceViewModel } from '#lib/workspace/workspace-view-model.svelte.js';
+	import { churn } from '#lib/workspace/workspace.js';
 
 	let { vm }: { vm: WorkspaceViewModel } = $props();
 

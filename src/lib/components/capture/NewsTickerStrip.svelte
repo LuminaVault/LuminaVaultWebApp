@@ -9,7 +9,7 @@
 	 * taller pushes the composer off the screen.
 	 */
 	import { resolve } from '$app/paths';
-	import type { NewsTicker } from '$lib/news/news-ticker.svelte';
+	import type { NewsTicker } from '#lib/news/news-ticker.svelte.js';
 
 	let { ticker }: { ticker: NewsTicker } = $props();
 </script>
@@ -26,7 +26,7 @@
 				{/if}
 			</h2>
 			<a
-				href={resolve('/marketplace/news-ticker')}
+				href={resolve('marketplace/news-ticker')}
 				class="text-muted-foreground text-xs hover:underline"
 			>
 				Manage

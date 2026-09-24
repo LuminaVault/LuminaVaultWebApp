@@ -7,8 +7,8 @@
  * `returnTo` must be on the server's allowed web origins.
  */
 
-import type { RequestOptions } from '$lib/api/client';
-import type { components } from '$lib/types/generated/api';
+import type { RequestOptions } from '#lib/api/client.js';
+import type { components } from '#lib/types/generated/api';
 
 export type CalendarStatus = components['schemas']['CalendarStatusResponse'];
 export type CalendarConnectStart = components['schemas']['CalendarConnectStartResponse'];

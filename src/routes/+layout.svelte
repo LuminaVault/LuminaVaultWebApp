@@ -1,19 +1,21 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import { locales, localizeHref } from '$lib/paraglide/runtime';
-	import { OG_IMAGE_PATH, absoluteUrl } from '$lib/brand/site';
+	import { locales, localizeHref } from '#lib/paraglide/runtime.js';
+	import { OG_IMAGE_PATH, absoluteUrl } from '#lib/brand/site.js';
 	import './layout.css';
-	import { Toaster } from '$lib/components/ui/sonner';
+	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { ModeWatcher } from 'mode-watcher';
-	import { telemetry } from '$lib/telemetry/posthog';
+	import { telemetry } from '#lib/telemetry/posthog.js';
 
 	let { children } = $props();
 
 	// One `$pageview` per client-side navigation, including the first load
 	// (`afterNavigate` runs once on mount). The wrapper is a no-op during SSR
 	// and when `PUBLIC_POSTHOG_KEY` is empty, and loads the SDK lazily.
-	afterNavigate(() => {
+	afterNavigate(({ shallow }) => {
+		if (shallow) return;
+
 		telemetry.capture('$pageview');
 	});
 </script>

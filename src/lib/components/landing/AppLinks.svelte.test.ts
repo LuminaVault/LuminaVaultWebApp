@@ -16,7 +16,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
-import type { AppLink } from '$lib/brand/copy';
+import type { AppLink } from '#lib/brand/copy.js';
 import AppLinks from './AppLinks.svelte';
 
 const pending: AppLink = {

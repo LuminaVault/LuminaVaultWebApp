@@ -14,7 +14,7 @@
  *    makes every `localStorage` access throw. Reads and writes are wrapped and
  *    the app renders the default rather than dying.
  */
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 import {
 	DEFAULT_VARIANT,
 	isThemeVariant,

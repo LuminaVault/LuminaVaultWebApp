@@ -1,12 +1,12 @@
 <script lang="ts">
 	// Phone navigation. Five primary destinations keep their brand artwork —
 	// they are the same five iOS puts in its tab bar — and "More" opens the
-	// full grouped index from `$lib/navigation/sections`, so nothing in the app
+	// full grouped index from `#lib/navigation/sections.js`, so nothing in the app
 	// is unreachable on a phone.
-	import { resolveRoute } from '$lib/navigation/resolve-route';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { page } from '$app/state';
-	import { navGroups, navIsActive } from '$lib/navigation/sections';
-	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
+	import { navGroups, navIsActive } from '#lib/navigation/sections.js';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 
 	const dockItems = [

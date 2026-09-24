@@ -1,7 +1,7 @@
 <script lang="ts">
 	import DashboardCardShell from './DashboardCardShell.svelte';
-	import { formatTokenCount } from '$lib/dashboard/format';
-	import type { HomeSummaryResponse } from '$lib/dashboard/home-view-model.svelte';
+	import { formatTokenCount } from '#lib/dashboard/format.js';
+	import type { HomeSummaryResponse } from '#lib/dashboard/home-view-model.svelte.js';
 
 	let {
 		home = null,

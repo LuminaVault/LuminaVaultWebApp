@@ -12,7 +12,7 @@
 	 * shared design brief whether or not a `.riv` ever exists.
 	 *
 	 * **If a real artboard ever lands**, the swap is this component's insides
-	 * and nothing else: the state vocabulary (`$lib/onboarding/hermie-state`)
+	 * and nothing else: the state vocabulary (`#lib/onboarding/hermie-state.js`)
 	 * and the reduced-motion gate are already the shape Rive wants — the
 	 * `state` number input and the `isPlaying` boolean, one for one.
 	 *
@@ -32,8 +32,8 @@
 	 * card sits on screen. Nothing here animates a colour, a shadow, a size or
 	 * a position.
 	 */
-	import type { HermieState } from '$lib/onboarding/hermie-state';
-	import { shouldReduceMotion } from '$lib/motion';
+	import type { HermieState } from '#lib/onboarding/hermie-state.js';
+	import { shouldReduceMotion } from '#lib/motion.js';
 
 	let {
 		state = 'idle',
@@ -54,7 +54,7 @@
 	//
 	// It stays because it is cheap and because it is a canary: `svelte/motion`'s
 	// `prefersReducedMotion` returning `false` under a real reduce preference
-	// would break every JS transition in `$lib/motion` too, and those have no
+	// would break every JS transition in `#lib/motion.js` too, and those have no
 	// stylesheet to fall back on.
 	const reduceMotion = $derived(shouldReduceMotion());
 </script>

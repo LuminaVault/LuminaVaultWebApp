@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import AgentTerminal from './AgentTerminal.svelte';
-import type { TerminalEntry } from '$lib/chat/terminal-transcript';
+import type { TerminalEntry } from '#lib/chat/terminal-transcript.js';
 
 const command = (over: Partial<TerminalEntry> = {}): TerminalEntry =>
 	({

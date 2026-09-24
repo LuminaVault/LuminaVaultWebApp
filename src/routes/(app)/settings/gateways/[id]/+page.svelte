@@ -1,14 +1,14 @@
 <script lang="ts">
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import SettingsSection from '$lib/components/settings/SettingsSection.svelte';
-	import { Button } from '$lib/components/ui/button';
-	import { Input } from '$lib/components/ui/input';
-	import { createGatewayDetailViewModel } from '$lib/settings/gateways.svelte';
-	import { formatRelativeTime } from '$lib/dashboard/format';
-	import { gatewayStatusClass, gatewayStatusLabel } from '$lib/settings/types';
+	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { createGatewayDetailViewModel } from '#lib/settings/gateways.svelte.js';
+	import { formatRelativeTime } from '#lib/dashboard/format.js';
+	import { gatewayStatusClass, gatewayStatusLabel } from '#lib/settings/types.js';
 	import { toast } from 'svelte-sonner';
 	import { ArrowLeft } from '@lucide/svelte';
 
@@ -19,7 +19,7 @@
 	$effect(() => {
 		if (!gatewayId) return;
 		if (gatewayId === 'whatsapp') {
-			void goto(resolve('/settings/gateways/whatsapp'));
+			void goto(resolve('settings/gateways/whatsapp'));
 			return;
 		}
 		vm = createGatewayDetailViewModel(gatewayId);
@@ -40,15 +40,10 @@
 	{@const detail = vm}
 	<div class="flex flex-col gap-6 pb-8">
 		<header class="flex flex-col gap-3">
-			<Button
-				variant="ghost"
-				size="sm"
-				class="w-fit gap-1 px-0"
-				href={resolve('/settings/gateways')}
+			<Button variant="ghost" size="sm" class="w-fit gap-1 px-0" href={resolve('settings/gateways')}
+				><ArrowLeft class="size-4" />Gateways</Button
 			>
-				<ArrowLeft class="size-4" />
-				Gateways
-			</Button>
+
 			<div>
 				{#if detail.entry}
 					<p class="text-muted-foreground mt-1 text-sm">{detail.entry.description}</p>

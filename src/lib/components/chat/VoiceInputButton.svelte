@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { Button } from '$lib/components/ui/button';
-	import { canRecord, startRecording, transcribe } from '$lib/voice/transcribe';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { canRecord, startRecording, transcribe } from '#lib/voice/transcribe.js';
 	import { toast } from 'svelte-sonner';
 	import { Mic, Square } from '@lucide/svelte';
 

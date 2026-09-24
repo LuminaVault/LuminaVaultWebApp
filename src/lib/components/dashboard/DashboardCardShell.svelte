@@ -4,9 +4,9 @@
 	// Built on `ui/card`, with loading and error states handled once, so no
 	// panel hand-rolls its own header, "See all" link or skeleton.
 	import type { Snippet } from 'svelte';
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import type { Pathname } from '$app/types';
-	import * as Card from '$lib/components/ui/card';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import type { Path } from '$app/types';
+	import * as Card from '#lib/components/ui/card/index.js';
 
 	let {
 		title,
@@ -23,7 +23,7 @@
 	}: {
 		title: string;
 		count?: number | string | null;
-		href?: Pathname | null;
+		href?: Path | null;
 		linkLabel?: string;
 		loading?: boolean;
 		error?: string | null;

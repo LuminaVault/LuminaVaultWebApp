@@ -1,15 +1,19 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	// Below md the section list used to be `hidden`, with no replacement, so
 	// every sub-page relied on a hand-copied "← Settings" button — and the three
 	// gateway detail pages had none, making them dead ends. The layout now owns
 	// both: a grouped rail above md, and a sheet picker below it.
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import { Button } from '$lib/components/ui/button';
-	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '$lib/components/ui/sheet';
-	import { currentSettingsSection, settingsGroups, settingsIsActive } from '$lib/settings/sections';
-	import { setPageTitle } from '$lib/navigation/page-chrome.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
+	import {
+		currentSettingsSection,
+		settingsGroups,
+		settingsIsActive
+	} from '#lib/settings/sections.js';
+	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
 
@@ -48,7 +52,7 @@
 		aria-label="Settings"
 	>
 		<a
-			href={resolve('/settings')}
+			href={resolve('settings')}
 			aria-current={isOverview ? 'page' : undefined}
 			class="{linkClass} py-2 font-semibold {isOverview
 				? 'bg-muted text-primary'
@@ -90,15 +94,14 @@
 		</SheetHeader>
 		<nav class="flex flex-col gap-5 px-4 pb-8" aria-label="All settings">
 			<a
-				href={resolve('/settings')}
+				href={resolve('settings')}
 				aria-current={isOverview ? 'page' : undefined}
 				onclick={() => (pickerOpen = false)}
 				class="{linkClass} min-h-11 font-semibold {isOverview
 					? 'bg-muted text-primary'
-					: 'text-muted-foreground'}"
+					: 'text-muted-foreground'}">Overview</a
 			>
-				Overview
-			</a>
+
 			{#each settingsGroups as section (section.group)}
 				<div class="flex flex-col gap-0.5">
 					<p class="lv-kicker mb-1.5 px-3">{section.group}</p>

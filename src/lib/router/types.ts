@@ -1,4 +1,4 @@
-import type { components } from '$lib/types/generated/api';
+import type { components } from '#lib/types/generated/api';
 
 export type RouterProfileDTO = components['schemas']['RouterProfileDTO'];
 export type RouterProfileWriteRequest = components['schemas']['RouterProfileWriteRequest'];

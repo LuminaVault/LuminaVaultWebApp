@@ -1,10 +1,10 @@
 <script lang="ts">
-	import { resolveRoute } from '$lib/navigation/resolve-route';
-	import type { Pathname } from '$app/types';
-	import BrainCoreSphere from '$lib/components/dashboard/BrainCoreSphere.svelte';
-	import MiniForceGraph, { type MiniGraphNode } from '$lib/components/brain/MiniForceGraph.svelte';
+	import { resolveRoute } from '#lib/navigation/resolve-route.js';
+	import type { Path } from '$app/types';
+	import BrainCoreSphere from '#lib/components/dashboard/BrainCoreSphere.svelte';
+	import MiniForceGraph, { type MiniGraphNode } from '#lib/components/brain/MiniForceGraph.svelte';
 	import DashboardCardShell from './DashboardCardShell.svelte';
-	import type { components } from '$lib/types/generated/api';
+	import type { components } from '#lib/types/generated/api';
 
 	type GraphPreviewNodeDTO = components['schemas']['GraphPreviewNodeDTO'];
 
@@ -20,7 +20,7 @@
 		providerName?: string | null;
 		agentOnline?: boolean;
 		networkOnline?: boolean;
-		brainHref?: Pathname;
+		brainHref?: Path;
 		graphPreview?: GraphPreviewNodeDTO[] | null;
 	} = $props();
 

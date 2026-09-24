@@ -23,15 +23,15 @@
  * named `hermes.run.event` frames this endpoint sends parse with no transport
  * change.
  */
-import { decodeHvJson } from '$lib/api/json-keys';
+import { decodeHvJson } from '#lib/api/json-keys.js';
 import {
 	isTerminal,
 	messageDelta,
 	toTrailItem,
 	type HermesRunEvent,
 	type ToolTrailItem
-} from '$lib/chat/tool-trail';
-import { applyTerminalEvent, type TerminalEntry } from '$lib/chat/terminal-transcript';
+} from '#lib/chat/tool-trail.js';
+import { applyTerminalEvent, type TerminalEntry } from '#lib/chat/terminal-transcript.js';
 
 /** Just the streaming call the follower needs.
  *

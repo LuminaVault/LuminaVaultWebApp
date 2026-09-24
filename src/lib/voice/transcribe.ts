@@ -7,8 +7,8 @@
  * browser's own `AudioContext` and rewritten as WAV before it is sent.
  */
 
-import { parityEndpoints } from '$lib/parity/endpoints';
-import { session } from '$lib/stores/session.svelte';
+import { parityEndpoints } from '#lib/parity/endpoints.js';
+import { session } from '#lib/stores/session.svelte.js';
 import { MAX_TRANSCRIBE_BYTES, downmixToMono, encodeWav, isAcceptedDirectly } from './audio';
 
 export type TranscribeResult = { text: string };

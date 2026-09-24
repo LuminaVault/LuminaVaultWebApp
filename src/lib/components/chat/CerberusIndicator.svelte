@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { RouterRoutingEventDTO, RouterUsageDTO } from '$lib/chat/types';
+	import type { RouterRoutingEventDTO, RouterUsageDTO } from '#lib/chat/types.js';
 	import { GitBranch, LoaderCircle } from '@lucide/svelte';
 
 	let { routing, usage }: { routing: RouterRoutingEventDTO; usage: RouterUsageDTO | null } =

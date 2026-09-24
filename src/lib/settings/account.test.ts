@@ -6,7 +6,7 @@
  * The block below covers `deleteAccount()` itself — the request, the
  * ordering of side effects around it, and both the success and failure
  * paths — none of which `confirmationMatches` alone exercises. Everything
- * here runs in the node project (no DOM needed): `$lib/stores/session.svelte`
+ * here runs in the node project (no DOM needed): `#lib/stores/session.svelte.js`
  * and `$app/navigation` are mocked so the assertions are on real call
  * arguments and call order, not on network or routing behaviour.
  */
@@ -22,7 +22,7 @@ const { request, clearLocalSession, formatError } = vi.hoisted(() => ({
 	)
 }));
 
-vi.mock('$lib/stores/session.svelte', () => ({
+vi.mock('#lib/stores/session.svelte.js', () => ({
 	session: {
 		api: { request },
 		clearLocalSession,
