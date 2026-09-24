@@ -62,7 +62,15 @@ export type TelemetryEvent =
 	| 'web_guided_start_step_timed_out'
 	| 'web_guided_start_dismissed'
 	| 'web_guided_start_reopened'
-	| 'web_guided_start_completed';
+	| 'web_guided_start_completed'
+	// The /welcome/[step] questionnaire (lib/onboarding/funnel-telemetry.ts).
+	// iOS sends these unprefixed as `onboarding_funnel_*`; `step` uses the iOS
+	// names so one funnel covers both.
+	| 'web_onboarding_funnel_view'
+	| 'web_onboarding_funnel_advance'
+	| 'web_onboarding_funnel_back'
+	| 'web_onboarding_funnel_answer'
+	| 'web_onboarding_funnel_completed';
 
 export type TelemetryProperties = Record<string, string | number | boolean | null | undefined>;
 

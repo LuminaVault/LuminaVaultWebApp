@@ -22,6 +22,7 @@
 		writeAnswers,
 		type FunnelAnswers
 	} from '#lib/onboarding/funnel.js';
+	import { createFunnelTelemetry } from '#lib/onboarding/funnel-telemetry.js';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -45,9 +46,26 @@
 		writeAnswers(answers);
 	}
 
+	const funnelTelemetry = createFunnelTelemetry();
+
+	// One view per screen, including arriving by the browser's back button.
+	$effect(() => {
+		funnelTelemetry.view(data.step);
+	});
+
+	/** The final pick on the screen being left, for the question screens. */
+	function reportAnswer() {
+		if (data.step === 'goal' && answers.goal) funnelTelemetry.answer('goal', answers.goal);
+		if (data.step === 'pain-points') funnelTelemetry.answer('pain-points', answers.painPoints);
+		if (data.step === 'sources') funnelTelemetry.answer('sources', answers.sources);
+	}
+
 	async function advance() {
+		reportAnswer();
+		funnelTelemetry.advance(data.step);
 		const next = nextStep(data.step);
 		if (!next) {
+			funnelTelemetry.completed();
 			markFunnelCompleted();
 			await goto(resolve('vault/create'));
 			return;
@@ -57,6 +75,7 @@
 
 	async function back() {
 		const previous = previousStep(data.step);
+		if (previous) funnelTelemetry.back(data.step);
 		if (previous) await goto(resolve(`welcome/${previous}`));
 	}
 
@@ -86,6 +105,7 @@
 	function answerCard(agreed: boolean) {
 		const card = currentCard;
 		if (!card) return;
+		funnelTelemetry.swipe(card.id, agreed);
 		if (agreed) update({ agreedCards: [...answers.agreedCards, card.id] });
 		cardIndex += 1;
 	}
