@@ -8,8 +8,8 @@
 	let { children } = $props();
 
 	const tabs: RouteTab[] = [
-		{ href: '/settings/self-improvement', label: 'Curator', exact: true },
-		{ href: '/settings/self-improvement/reviews', label: 'Reviews' }
+		{ href: 'settings/self-improvement', label: 'Curator', exact: true },
+		{ href: 'settings/self-improvement/reviews', label: 'Reviews' }
 	];
 
 	const blurb = $derived(

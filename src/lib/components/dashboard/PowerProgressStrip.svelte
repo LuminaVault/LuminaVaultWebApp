@@ -9,7 +9,7 @@
 		powerLevel = null,
 		powerXP = null,
 		rankTitle = null,
-		href = '/today/achievements'
+		href = 'today/achievements'
 	}: {
 		powerLevel?: number | null;
 		powerXP?: number | null;

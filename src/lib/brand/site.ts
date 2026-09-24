@@ -5,7 +5,7 @@ import { PUBLIC_SITE_URL } from '$app/env/public';
  * URL, so the image reference has to be absolute, and the value is per
  * environment — staging must not advertise the production origin.
  *
- * `$env/dynamic/public` rather than `static`: it is read on the server during
+ * Dynamic rather than `static: true` in `src/env.ts`: it is read on the server during
  * SSR and the sitemap route, and a missing value must degrade rather than
  * fail the build.
  */

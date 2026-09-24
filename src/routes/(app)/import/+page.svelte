@@ -4,7 +4,7 @@
 	import { completeItem, contentSHA256, uploadChunks } from '#lib/ingest/ingest.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import type { IngestionBatch, IngestionBatchList } from '#lib/parity/types.js';
-	import type { components } from '#lib/types/generated/api';
+	import type { components } from '#lib/types/generated/api.js';
 	import {
 		pendingUploads,
 		removePendingUpload,

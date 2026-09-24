@@ -8,7 +8,7 @@
  */
 
 import type { RequestOptions } from '#lib/api/client.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type CalendarStatus = components['schemas']['CalendarStatusResponse'];
 export type CalendarConnectStart = components['schemas']['CalendarConnectStartResponse'];
@@ -40,7 +40,10 @@ export type CalendarReturn = { ok: true } | { ok: false; message: string } | nul
  * Reads the result the server appended when Google sent the browser back.
  * `null` when this page load is not a return from Google.
  */
-export function readCalendarReturn(url: URL): CalendarReturn {
+// Both take the readonly shape `page.url` has in SvelteKit 3; neither mutates it.
+export function readCalendarReturn(url: {
+	readonly searchParams: Pick<URLSearchParams, 'get'>;
+}): CalendarReturn {
 	const status = url.searchParams.get('status');
 	if (status === 'ok') return { ok: true };
 	if (status !== 'error') return null;
@@ -55,8 +58,8 @@ export function readCalendarReturn(url: URL): CalendarReturn {
 }
 
 /** `url` without the `status`/`reason` the callback added. */
-export function withoutCalendarReturn(url: URL): string {
-	const clean = new URL(url);
+export function withoutCalendarReturn(url: { readonly href: string }): string {
+	const clean = new URL(url.href);
 	clean.searchParams.delete('status');
 	clean.searchParams.delete('reason');
 	return clean.pathname + (clean.search || '') + clean.hash;

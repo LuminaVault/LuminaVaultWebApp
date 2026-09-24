@@ -12,7 +12,7 @@
 
 import type { RequestOptions } from '#lib/api/client.js';
 import { formatSettingsError, readHttpErrorMessage } from '#lib/settings/errors.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type HermesMirrorStatus = components['schemas']['HermesMirrorStatusDTO'];
 export type HermesMirrorSyncScope = components['schemas']['HermesMirrorSyncScope'];

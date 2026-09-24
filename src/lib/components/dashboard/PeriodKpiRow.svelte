@@ -25,25 +25,25 @@
 		return [
 			{
 				label: 'Done',
-				href: '/today',
+				href: 'today',
 				value: stats?.done ?? 0,
 				delta: delta(stats?.done ?? 0, stats?.previousDone ?? 0)
 			},
 			{
 				label: 'Captures',
-				href: '/memories',
+				href: 'memories',
 				value: stats?.captures ?? 0,
 				delta: delta(stats?.captures ?? 0, stats?.previousCaptures ?? 0)
 			},
 			{
 				label: 'Skill runs',
-				href: '/skills',
+				href: 'skills',
 				value: stats?.skillRuns ?? 0,
 				delta: delta(stats?.skillRuns ?? 0, stats?.previousSkillRuns ?? 0)
 			},
 			{
 				label: 'Tokens',
-				href: '/analytics',
+				href: 'analytics',
 				value: stats?.tokens ?? 0,
 				delta: delta(stats?.tokens ?? 0, stats?.previousTokens ?? 0)
 			}

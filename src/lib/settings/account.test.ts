@@ -32,6 +32,9 @@ vi.mock('#lib/stores/session.svelte.js', () => ({
 
 const { goto } = vi.hoisted(() => ({ goto: vi.fn() }));
 vi.mock('$app/navigation', () => ({ goto }));
+// The real `$app/paths` needs SvelteKit's generated server module, which a
+// plain node test does not have. Base path is empty, so identity is exact.
+vi.mock('$app/paths', () => ({ resolve: (route: string) => route }));
 
 import {
 	DELETE_CONFIRMATION_PHRASE,

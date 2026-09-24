@@ -20,7 +20,7 @@
 
 import { browser } from '$app/env';
 import type { ApiClient } from '#lib/api/client.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 import type { TelemetryEvent, TelemetryProperties } from '#lib/telemetry/posthog.js';
 import {
 	emptyGuidedStartState,
@@ -111,7 +111,7 @@ export interface GuidedStartStoreOptions {
 
 /**
  * The real sink, loaded lazily. A static import would pull
- * `$env/dynamic/public` into every test that touches this store, which is the
+ * dynamic `$app/env/public` into every test that touches this store, which is the
  * same reason `HomeGlance` takes its `ApiClient` by injection.
  */
 const lazyTelemetry: GuidedStartTelemetry = {

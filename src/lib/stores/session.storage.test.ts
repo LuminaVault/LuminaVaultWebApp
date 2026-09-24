@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // The `server` vitest project runs in node, where `browser` is false and every
 // storage function would be a no-op. These tests are about what the browser
 // path does, so it is forced on.
-vi.mock('$app/environment', () => ({ browser: true }));
+vi.mock('$app/env', () => ({ browser: true }));
 
 import {
 	MIGRATION_SOURCE_KEY,

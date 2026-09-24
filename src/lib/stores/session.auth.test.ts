@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MFA_CHALLENGE_STORAGE_KEY } from '#lib/types/auth.js';
 
-vi.mock('$app/environment', () => ({ browser: true }));
+vi.mock('$app/env', () => ({ browser: true }));
 
 // Two independent maps: sessionStorage and localStorage are distinct stores
 // in a real browser, and the refresh token now lives in the latter while the

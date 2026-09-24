@@ -10,8 +10,8 @@
 	let { children } = $props();
 
 	const tabs: RouteTab[] = [
-		{ href: '/settings/intelligence', label: 'Brain', exact: true },
-		{ href: '/settings/intelligence/keys', label: 'Keys & models' }
+		{ href: 'settings/intelligence', label: 'Brain', exact: true },
+		{ href: 'settings/intelligence/keys', label: 'Keys & models' }
 	];
 </script>
 

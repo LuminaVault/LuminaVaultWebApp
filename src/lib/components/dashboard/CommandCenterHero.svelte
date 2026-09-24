@@ -4,7 +4,7 @@
 	import BrainCoreSphere from '#lib/components/dashboard/BrainCoreSphere.svelte';
 	import MiniForceGraph, { type MiniGraphNode } from '#lib/components/brain/MiniForceGraph.svelte';
 	import DashboardCardShell from './DashboardCardShell.svelte';
-	import type { components } from '#lib/types/generated/api';
+	import type { components } from '#lib/types/generated/api.js';
 
 	type GraphPreviewNodeDTO = components['schemas']['GraphPreviewNodeDTO'];
 
@@ -13,7 +13,7 @@
 		providerName = null,
 		agentOnline = true,
 		networkOnline = true,
-		brainHref = '/brain',
+		brainHref = 'brain',
 		graphPreview = null
 	}: {
 		modelName?: string | null;

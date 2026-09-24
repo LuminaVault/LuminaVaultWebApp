@@ -22,6 +22,7 @@
  * coming back puts the spotlight straight back where it was.
  */
 
+import type { Path } from '$app/types';
 import { navIsActive } from '#lib/navigation/sections.js';
 import type { GuideTarget } from './guided-start-steps';
 
@@ -29,14 +30,14 @@ import type { GuideTarget } from './guided-start-steps';
  * Target → route. Two steps share `/home` today, which is exactly why targets
  * are a separate vocabulary from step ids.
  */
-const ROUTE_OF: Record<GuideTarget, string> = {
-	composer: '/home',
-	sync: '/home',
-	chat: '/chat'
+const ROUTE_OF: Record<GuideTarget, Path> = {
+	composer: 'home',
+	sync: 'home',
+	chat: 'chat'
 };
 
 /** The route that teaches `target`. */
-export function guideTargetRoute(target: GuideTarget): string {
+export function guideTargetRoute(target: GuideTarget): Path {
 	return ROUTE_OF[target];
 }
 

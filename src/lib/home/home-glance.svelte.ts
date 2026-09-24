@@ -21,7 +21,7 @@ import {
 	type CardState
 } from '#lib/dashboard/card-state.js';
 import { friendlyLoadError } from '#lib/dashboard/format.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 type HomeSummaryResponse = components['schemas']['HomeSummaryResponse'];
 type KBCompilePendingResponse = components['schemas']['KBCompilePendingResponse'];

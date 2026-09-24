@@ -8,7 +8,7 @@
  */
 
 import type { RequestOptions } from '#lib/api/client.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type AgentInstance = components['schemas']['AgentInstanceDTO'];
 export type AgentInstancesResponse = components['schemas']['AgentInstancesResponse'];

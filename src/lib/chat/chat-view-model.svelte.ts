@@ -23,7 +23,7 @@ import { shellActivity } from '#lib/shell/status.svelte.js';
 import { PreviewStore } from '#lib/chat/preview-store.svelte.js';
 import type { ToolTrailItem } from '#lib/chat/tool-trail.js';
 import { MUSE_CELEBRATE_MS, museState, type MuseView } from '#lib/chat/muse-state.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type ChatAgentMode = components['schemas']['ChatAgentModeDTO'];
 export type ChatAttachment = components['schemas']['ChatAttachmentDTO'];

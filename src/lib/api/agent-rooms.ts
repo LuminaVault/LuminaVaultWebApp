@@ -7,7 +7,7 @@
  */
 
 import type { RequestOptions, StreamRequestOptions } from '#lib/api/client.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type AgentRoom = components['schemas']['AgentRoomDTO'];
 export type AgentRoomMember = components['schemas']['AgentRoomMemberDTO'];

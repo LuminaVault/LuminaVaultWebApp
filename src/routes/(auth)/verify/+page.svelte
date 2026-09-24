@@ -26,9 +26,7 @@
 	let verified = $state(false);
 
 	const continuePath = $derived(
-		session.isAuthenticated
-			? postAuthPath(session.vaultInitialized, hasCompletedFunnel())
-			: '/login'
+		session.isAuthenticated ? postAuthPath(session.vaultInitialized, hasCompletedFunnel()) : 'login'
 	);
 
 	async function submit(event: SubmitEvent) {

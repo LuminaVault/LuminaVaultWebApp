@@ -25,14 +25,7 @@ export default defineConfig({
 			},
 			adapter: adapter(),
 			preprocess: [mdsvex({ extensions: ['.svx', '.md'] })],
-			extensions: ['.svelte', '.svx', '.md'],
-			// @migration-task `typescript.config` is deprecated; configure TypeScript in tsconfig.json directly
-			typescript: {
-				config: (config) => ({
-					...config,
-					include: [...config.include, '../drizzle.config.ts']
-				})
-			}
+			extensions: ['.svelte', '.svx', '.md']
 		}),
 		paraglideVitePlugin({ project: './project.inlang', outdir: './src/lib/paraglide' })
 	],

@@ -23,7 +23,7 @@
 			// the first turn while it is still streaming.
 			openChats.adopt(id, vm);
 			await conversationsListVm.load();
-			await goto(resolve(`chat/${id}`), { replaceState: true });
+			await goto(resolve(`chat/${id}`), { replace: true });
 		}
 	});
 

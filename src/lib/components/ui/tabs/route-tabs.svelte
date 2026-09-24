@@ -35,7 +35,9 @@
 
 	function isActive(tab: RouteTab): boolean {
 		const path = page.url.pathname;
-		return tab.exact ? path === tab.href : path === tab.href || path.startsWith(`${tab.href}/`);
+		// `Path` has no leading slash (SvelteKit 3); `pathname` does.
+		const route = `/${tab.href}`;
+		return tab.exact ? path === route : path === route || path.startsWith(`${route}/`);
 	}
 </script>
 

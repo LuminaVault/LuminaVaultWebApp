@@ -1,4 +1,4 @@
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type AuthResponse = components['schemas']['AuthResponse'];
 
@@ -16,7 +16,7 @@ export type SignInResult = { kind: 'success' } | { kind: 'mfaRequired'; challeng
 export const MFA_CHALLENGE_STORAGE_KEY = 'lv_mfa_challenge_id';
 export const ME_REFRESH_INTERVAL_MS = 300_000;
 
-export type PostAuthPath = '/home' | '/vault/create' | '/welcome';
+export type PostAuthPath = 'home' | 'vault/create' | 'welcome';
 
 /**
  * Where to send the user after a successful sign-in or session restore.
@@ -31,6 +31,6 @@ export type PostAuthPath = '/home' | '/vault/create' | '/welcome';
  * behaviour rather than trapping the user in a funnel.
  */
 export function postAuthPath(vaultInitialized: boolean, onboardingCompleted = true): PostAuthPath {
-	if (vaultInitialized) return '/home';
-	return onboardingCompleted ? '/vault/create' : '/welcome';
+	if (vaultInitialized) return 'home';
+	return onboardingCompleted ? 'vault/create' : 'welcome';
 }

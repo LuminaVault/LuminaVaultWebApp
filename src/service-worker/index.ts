@@ -1,4 +1,3 @@
-/// <reference types="@sveltejs/kit" />
 /**
  * Offline shell for the app.
  *
@@ -26,16 +25,18 @@
  *     talk to a server it was built against.
  */
 
-import { build, version } from '$service-worker';
+import { version } from '$app/env';
+import { immutable } from '$app/manifest';
+import { self as sw } from '$app/service-worker';
 
 const CACHE = `lv-cache-${version}`;
 
 /**
  * The app shell — the minimum needed to boot the client — and nothing else.
  *
- * `build` is every chunk Vite emitted, which includes every route's page
+ * `immutable` is every chunk Vite emitted, which includes every route's page
  * chunk plus every lazily-imported dependency (three.js, 3d-force-graph, ...).
- * Precaching all of it (`[...build, ...files]`, the SvelteKit template
+ * Precaching all of it (`[...build, ...files]` under SvelteKit 2, the template
  * default this used to be) downloaded 245 entries / 9.01 MB on first load and
  * again after every deploy — including two 700KB+ chunks and 5.9 MB of
  * `static/` art (`icons` 4.1 MB, `brand` 1.8 MB) that most sessions never
@@ -48,18 +49,19 @@ const CACHE = `lv-cache-${version}`;
  * stylesheet — the one node every route loads). That's ~175 KB. Everything
  * else — per-route chunks, lazy 3D/graph chunks, `static/` art — is left for
  * the network-first handler below to cache as it's actually requested. Do
- * **not** widen this back to `build` or add `files` back in; that is the bug
+ * **not** widen this back to `immutable` or add `assets` back in; that is the bug
  * this comment exists to prevent someone from re-introducing.
  */
-const APP_SHELL = build.filter((path) =>
-	/\/entry\/|\/nodes\/0\.[^/]+\.(js|css)$|\/assets\/0\.[^/]+\.css$/.test(path)
-);
+// `immutable` paths are relative to the base path (`_app/immutable/...`), but
+// the fetch handler matches absolute pathnames, so resolve them against the
+// worker's scope — which is the base path — once, here.
+const APP_SHELL = immutable
+	.map(({ path }) => new URL(path, sw.registration.scope).pathname)
+	.filter((path) => /\/entry\/|\/nodes\/0\.[^/]+\.(js|css)$|\/assets\/0\.[^/]+\.css$/.test(path));
 const PRECACHE = new Set(APP_SHELL);
 
 /** The allowlist that decides Rule 1. See the header comment. */
 const CACHEABLE_DESTINATIONS = new Set(['document', 'style', 'script', 'image', 'font']);
-
-const sw = self as unknown as ServiceWorkerGlobalScope;
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(

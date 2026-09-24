@@ -110,9 +110,10 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 };
 
 const handleParaglide: Handle = ({ event, resolve }) =>
-	paraglideMiddleware(event.request, ({ request, locale }) => {
-		event.request = request;
-
+	// `event.request` is readonly in SvelteKit 3. Nothing is lost by not
+	// swapping in paraglide's request: the strategy has no `url` step, so it is a
+	// same-URL clone, and `reroute` in hooks.ts already de-localizes paths.
+	paraglideMiddleware(event.request, ({ locale }) => {
 		return resolve(event, {
 			transformPageChunk: ({ html }) =>
 				html

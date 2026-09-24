@@ -28,7 +28,7 @@ import {
 	type CardState
 } from '#lib/dashboard/card-state.js';
 import { friendlyLoadError } from '#lib/dashboard/format.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 import type { GuidedStartSnapshot } from './guided-start-reducer';
 
 type OnboardingStateDTO = components['schemas']['OnboardingStateDTO'];

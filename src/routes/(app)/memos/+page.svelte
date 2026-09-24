@@ -8,7 +8,7 @@
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatDateTime } from '#lib/parity/format.js';
 	import { session } from '#lib/stores/session.svelte.js';
-	import type { components } from '#lib/types/generated/api';
+	import type { components } from '#lib/types/generated/api.js';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import { NotebookPen, RefreshCw } from '@lucide/svelte';

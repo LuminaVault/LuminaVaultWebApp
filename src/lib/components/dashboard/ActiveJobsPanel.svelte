@@ -7,7 +7,7 @@
 	let {
 		jobs = [],
 		loading = false,
-		href = '/studio'
+		href = 'studio'
 	}: { jobs?: TaskDTO[]; loading?: boolean; href?: Path } = $props();
 </script>
 

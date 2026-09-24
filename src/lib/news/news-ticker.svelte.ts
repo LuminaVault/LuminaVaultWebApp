@@ -17,7 +17,7 @@ import {
 	loadingState,
 	type CardState
 } from '#lib/dashboard/card-state.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type NewsTickerResponse = components['schemas']['NewsTickerResponse'];
 export type NewsTickerItem = components['schemas']['NewsTickerItemDTO'];

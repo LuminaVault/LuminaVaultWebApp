@@ -1,4 +1,4 @@
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type ParallelStrategyDTO = components['schemas']['ParallelStrategyDTO'];
 export type ParallelExecutionStatusDTO = components['schemas']['ParallelExecutionStatusDTO'];

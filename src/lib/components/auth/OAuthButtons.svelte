@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { env } from '$env/dynamic/public';
+	import { PUBLIC_APPLE_SERVICES_ID, PUBLIC_GOOGLE_CLIENT_ID } from '$app/env/public';
 	import {
 		APPLE_SDK_SRC,
 		GOOGLE_SDK_SRC,
@@ -17,7 +17,7 @@
 
 	let { onSignedIn }: Props = $props();
 
-	const providers = configuredProviders(env);
+	const providers = configuredProviders({ PUBLIC_GOOGLE_CLIENT_ID, PUBLIC_APPLE_SERVICES_ID });
 	const google = $derived(providers.find((p) => p.provider === 'google'));
 	const apple = $derived(providers.find((p) => p.provider === 'apple'));
 

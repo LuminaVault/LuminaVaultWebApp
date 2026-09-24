@@ -67,7 +67,7 @@
 			>
 				<a
 					href="{resolve('vault')}?path={encodeURIComponent(file.path)}"
-					data-sveltekit-preload-data="off"
+					data-sveltekit-preload-data="false"
 					class="flex min-w-0 flex-1 items-start gap-3"
 				>
 					<span class="text-primary mt-0.5 shrink-0" aria-hidden="true">

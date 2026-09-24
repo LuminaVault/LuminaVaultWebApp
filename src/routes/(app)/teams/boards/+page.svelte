@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import type { components } from '#lib/types/generated/api';
+	import type { components } from '#lib/types/generated/api.js';
 
 	type BoardSummary = components['schemas']['KanbanBoardSummary'];
 	type Board = components['schemas']['KanbanBoard'];

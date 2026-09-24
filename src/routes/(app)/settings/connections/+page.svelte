@@ -82,15 +82,15 @@
 	function hrefFor(connection: ConnectionSummaryDTO): Path | null {
 		switch (connection.actionHint) {
 			case 'configure_provider':
-				return '/settings/intelligence';
+				return 'settings/intelligence';
 			case 'configure_hermes':
-				return '/settings/hermes';
+				return 'settings/hermes';
 			case 'configure_gateway':
-				return '/settings/gateways';
+				return 'settings/gateways';
 			case 'open_server_settings':
-				return '/settings/server';
+				return 'settings/server';
 			case 'view_diagnostics':
-				return '/settings/diagnostics';
+				return 'settings/diagnostics';
 			default:
 				return null;
 		}

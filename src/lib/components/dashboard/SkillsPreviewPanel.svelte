@@ -6,7 +6,7 @@
 		skills = [],
 		skillsCount = null,
 		loading = false,
-		href = '/skills'
+		href = 'skills'
 	}: {
 		skills?: string[];
 		skillsCount?: number | null;

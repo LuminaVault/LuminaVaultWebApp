@@ -26,7 +26,7 @@
 			onConversationCreated: async (createdId) => {
 				await conversationsListVm.load();
 				if (createdId !== id) {
-					await goto(resolve(`chat/${createdId}`), { replaceState: true });
+					await goto(resolve(`chat/${createdId}`), { replace: true });
 				}
 			}
 		});

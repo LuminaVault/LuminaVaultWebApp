@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolveRoute } from '#lib/navigation/resolve-route.js';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -84,7 +84,7 @@
 		return { eyebrow: derived.eyebrow, title: pageChrome.title ?? derived.title };
 	});
 
-	const isChatRoute = $derived(navIsActive('/chat', page.url.pathname));
+	const isChatRoute = $derived(navIsActive('chat', page.url.pathname));
 
 	onMount(() => {
 		const onFocus = () => {
@@ -173,7 +173,7 @@
 						value={teamsStore.activeVault?.id}
 						onchange={async (event) => {
 							teamsStore.selectVault(event.currentTarget.value);
-							await invalidateAll();
+							await refreshAll();
 						}}
 					>
 						{#each teamsStore.vaults as vault (vault.id)}
@@ -236,7 +236,7 @@
 				     vaults has to remount the route subtree. Keying on the vault id
 				     buys exactly what the old window.location.reload() did, without
 				     throwing away the app shell and re-running the session
-				     bootstrap. `invalidateAll` above covers any load functions. -->
+				     bootstrap. `refreshAll` above covers any load functions. -->
 				{#key session.activeVaultId}
 					<div class="flex min-h-0 flex-1 flex-col" transition:flyUp={{ y: 10, duration: 220 }}>
 						{@render children()}

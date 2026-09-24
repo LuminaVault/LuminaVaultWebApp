@@ -5,7 +5,7 @@ import { GUIDED_START_NOTHING_PENDING_LINE } from '#lib/onboarding/guided-start-
 // The singleton refuses to memoise outside a browser, so the flag has to be
 // steerable to cover both halves of that guard.
 const envMock = vi.hoisted(() => ({ browser: true }));
-vi.mock('$app/environment', () => ({
+vi.mock('$app/env', () => ({
 	get browser() {
 		return envMock.browser;
 	}

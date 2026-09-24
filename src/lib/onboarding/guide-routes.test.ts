@@ -4,9 +4,9 @@ import { GUIDED_START_STEPS } from '#lib/onboarding/guided-start-steps.js';
 
 describe('guide target routes', () => {
 	it('teaches both Home targets on Home, and the chat target on /chat', () => {
-		expect(guideTargetRoute('composer')).toBe('/home');
-		expect(guideTargetRoute('sync')).toBe('/home');
-		expect(guideTargetRoute('chat')).toBe('/chat');
+		expect(guideTargetRoute('composer')).toBe('home');
+		expect(guideTargetRoute('sync')).toBe('home');
+		expect(guideTargetRoute('chat')).toBe('chat');
 	});
 
 	it('knows a route for every target a step actually uses', () => {

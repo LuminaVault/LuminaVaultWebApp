@@ -24,7 +24,7 @@ import type { RequestOptions } from '#lib/api/client.js';
 import { HERMES_DASHBOARD_FIX_HINT, type HermesDashboardAuthMode } from '#lib/api/hermes-mirror.js';
 import { readHttpErrorMessage } from '#lib/settings/errors.js';
 import { HERMES_API_SERVER_PORT, isTailnetHost } from '#lib/settings/hermes-endpoint.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type HermesCronListResponse = components['schemas']['HermesCronListResponse'];
 export type HermesCronJob = components['schemas']['HermesCronJob'];

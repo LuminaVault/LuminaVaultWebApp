@@ -8,7 +8,7 @@ import {
 import { friendlyLoadError } from '#lib/dashboard/format.js';
 import { isApiOnline } from '#lib/dashboard/health.js';
 import { session } from '#lib/stores/session.svelte.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type DashboardStatsResponse = components['schemas']['DashboardStatsResponse'];
 export type DashboardProfileResponse = components['schemas']['DashboardProfileResponse'];

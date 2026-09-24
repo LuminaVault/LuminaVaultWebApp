@@ -61,51 +61,51 @@ export const navGroups: NavGroup[] = [
 	{
 		group: 'Daily',
 		items: [
-			{ href: '/home', label: 'Home', icon: House },
-			{ href: '/dashboard', label: 'Dashboard', icon: Gauge },
-			{ href: '/today', label: 'Today', icon: CalendarDays },
-			{ href: '/insights', label: 'Insights', icon: Lightbulb },
-			{ href: '/reflect', label: 'Reflect', icon: Telescope }
+			{ href: 'home', label: 'Home', icon: House },
+			{ href: 'dashboard', label: 'Dashboard', icon: Gauge },
+			{ href: 'today', label: 'Today', icon: CalendarDays },
+			{ href: 'insights', label: 'Insights', icon: Lightbulb },
+			{ href: 'reflect', label: 'Reflect', icon: Telescope }
 		]
 	},
 	{
 		group: 'Knowledge',
 		items: [
-			{ href: '/brain', label: 'Brain', icon: Brain },
-			{ href: '/memories', label: 'Memories', icon: Bookmark },
-			{ href: '/visual-search', label: 'Visual search', icon: ImageIcon },
-			{ href: '/artifacts', label: 'Artifacts', icon: Images },
-			{ href: '/spaces', label: 'Spaces', icon: LayoutGrid },
-			{ href: '/vault', label: 'Vault', icon: Vault },
-			{ href: '/import', label: 'Import', icon: Import }
+			{ href: 'brain', label: 'Brain', icon: Brain },
+			{ href: 'memories', label: 'Memories', icon: Bookmark },
+			{ href: 'visual-search', label: 'Visual search', icon: ImageIcon },
+			{ href: 'artifacts', label: 'Artifacts', icon: Images },
+			{ href: 'spaces', label: 'Spaces', icon: LayoutGrid },
+			{ href: 'vault', label: 'Vault', icon: Vault },
+			{ href: 'import', label: 'Import', icon: Import }
 		]
 	},
 	{
 		group: 'Work',
 		items: [
-			{ href: '/chat', label: 'Chat', icon: MessageSquare },
-			{ href: '/agents', label: 'Agents', icon: Bot },
-			{ href: '/memos', label: 'Notebook', icon: NotebookPen },
-			{ href: '/studio', label: 'Studio', icon: Workflow },
-			{ href: '/jobs', label: 'Jobs', icon: Timer },
-			{ href: '/tasks', label: 'Tasks', icon: ListChecks },
-			{ href: '/skills', label: 'Skills', icon: Sparkles },
-			{ href: '/workspace', label: 'Code', icon: GitBranch }
+			{ href: 'chat', label: 'Chat', icon: MessageSquare },
+			{ href: 'agents', label: 'Agents', icon: Bot },
+			{ href: 'memos', label: 'Notebook', icon: NotebookPen },
+			{ href: 'studio', label: 'Studio', icon: Workflow },
+			{ href: 'jobs', label: 'Jobs', icon: Timer },
+			{ href: 'tasks', label: 'Tasks', icon: ListChecks },
+			{ href: 'skills', label: 'Skills', icon: Sparkles },
+			{ href: 'workspace', label: 'Code', icon: GitBranch }
 		]
 	},
 	{
 		group: 'Intelligence',
 		items: [
-			{ href: '/analytics', label: 'Analytics', icon: ChartLine },
-			{ href: '/router', label: 'Router', icon: Route }
+			{ href: 'analytics', label: 'Analytics', icon: ChartLine },
+			{ href: 'router', label: 'Router', icon: Route }
 		]
 	},
 	{
 		group: 'Workspace',
 		items: [
-			{ href: '/teams', label: 'Teams', icon: Users },
-			{ href: '/marketplace', label: 'Marketplace', icon: Store },
-			{ href: '/settings', label: 'Settings', icon: Settings }
+			{ href: 'teams', label: 'Teams', icon: Users },
+			{ href: 'marketplace', label: 'Marketplace', icon: Store },
+			{ href: 'settings', label: 'Settings', icon: Settings }
 		]
 	}
 ];
@@ -118,8 +118,10 @@ export const navGroups: NavGroup[] = [
  * Today and Home. Every nav href is a distinct first segment, so comparing the
  * segment is both sufficient and unambiguous.
  */
-export function navIsActive(href: string, pathname: string): boolean {
-	return pathname === href || pathname.startsWith(`${href}/`);
+export function navIsActive(href: Path, pathname: string): boolean {
+	// `Path` has no leading slash (SvelteKit 3); `pathname` does.
+	const route = `/${href}`;
+	return pathname === route || pathname.startsWith(`${route}/`);
 }
 
 /**

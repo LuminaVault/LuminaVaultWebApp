@@ -16,9 +16,9 @@
 	});
 
 	const tabs: RouteTab[] = [
-		{ href: '/marketplace/publisher', label: 'Profile', exact: true },
-		{ href: '/marketplace/publisher/submit', label: 'Submit a package' },
-		{ href: '/marketplace/publisher/submissions', label: 'Submissions' }
+		{ href: 'marketplace/publisher', label: 'Profile', exact: true },
+		{ href: 'marketplace/publisher/submit', label: 'Submit a package' },
+		{ href: 'marketplace/publisher/submissions', label: 'Submissions' }
 	];
 
 	setPageTitle(() => 'Publisher');

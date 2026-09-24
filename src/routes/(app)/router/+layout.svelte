@@ -7,8 +7,8 @@
 	let { children } = $props();
 
 	const tabs: RouteTab[] = [
-		{ href: '/router', label: 'Routing', exact: true },
-		{ href: '/router/playground', label: 'Playground' }
+		{ href: 'router', label: 'Routing', exact: true },
+		{ href: 'router/playground', label: 'Playground' }
 	];
 </script>
 

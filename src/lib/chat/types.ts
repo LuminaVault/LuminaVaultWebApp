@@ -1,4 +1,4 @@
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type QueryStreamEvent = components['schemas']['QueryStreamEvent'];
 export type QueryHitDTO = components['schemas']['QueryHitDTO'];

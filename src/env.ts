@@ -1,6 +1,7 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 
-// @migration-task Review usage of dynamic environment variables. They fall back to the empty string if not present, which may not be what you want.
+// Dynamic public vars are optional: every reader treats an empty string as
+// "not configured" (telemetry off, OAuth button hidden, production site origin).
 export const variables = defineEnvVars({
 	PUBLIC_API_BASE_URL: { public: true, static: true },
 	PUBLIC_POSTHOG_HOST: { public: true, schema: (input) => input ?? '' },

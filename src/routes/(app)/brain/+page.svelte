@@ -53,7 +53,7 @@
 	}
 
 	// The query string is the single source of truth for what the graph shows,
-	// so both controls navigate instead of mutating local state. `noScroll`
+	// so both controls navigate instead of mutating local state. `reset: false`
 	// keeps the canvas from jumping; the effect below rebuilds the scene.
 	function applyFilters(): void {
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local builder for the URL below; the URL, not this object, is the state.
@@ -63,14 +63,14 @@
 		if (model) query.set('model', model);
 		if (source) query.set('source', source);
 		if (dateRange) query.set('dateRange', dateRange);
-		void goto(resolve(`brain?${query}`), { noScroll: true, keepFocus: true });
+		void goto(resolve(`brain?${query}`), { reset: false });
 	}
 
 	function setGraphMode(mode: BrainGraphMode): void {
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local builder for the URL below; the URL, not this object, is the state.
 		const query = new URLSearchParams(page.url.search);
 		query.set('graph', mode);
-		void goto(resolve(`brain?${query}`), { noScroll: true, keepFocus: true });
+		void goto(resolve(`brain?${query}`), { reset: false });
 	}
 
 	// Re-runs on Apply, the layer toggle, a deep link and browser back/forward

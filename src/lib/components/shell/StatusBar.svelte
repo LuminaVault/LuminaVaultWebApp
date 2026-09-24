@@ -51,10 +51,7 @@
 				/>
 				<!-- The point of this bar: the run keeps going after you leave the
 				     chat, and this is the way back to it. -->
-				<a
-					href={resolveRoute('/chat')}
-					class="text-foreground hover:text-primary transition-colors"
-				>
+				<a href={resolveRoute('chat')} class="text-foreground hover:text-primary transition-colors">
 					{runCount === 1 ? 'Agent working' : `${runCount} agents working`}
 				</a>
 			{/if}

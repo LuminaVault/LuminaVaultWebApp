@@ -3,7 +3,7 @@
 	import DashboardCardShell from './DashboardCardShell.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import type { HermesMirroredJob, HermesMirroredJobsResponse } from '#lib/api/hermes-mirror.js';
-	import type { components } from '#lib/types/generated/api';
+	import type { components } from '#lib/types/generated/api.js';
 
 	type CronJob = components['schemas']['DashboardCronJobDTO'];
 
@@ -24,7 +24,7 @@
 		 */
 		mirror = null,
 		loading = false,
-		href = '/jobs'
+		href = 'jobs'
 	}: {
 		jobs?: CronJob[];
 		count?: number;

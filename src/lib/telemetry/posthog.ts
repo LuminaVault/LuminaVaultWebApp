@@ -25,7 +25,7 @@
  */
 
 import { browser } from '$app/env';
-// Dynamic rather than static: `$env/static/public` fails the build when the
+// Dynamic rather than `static: true` in `src/env.ts`: a static var fails the build when the
 // variable is absent, and CI / the deploy workflow only set
 // `PUBLIC_API_BASE_URL`. Dynamic public env is still baked into prerendered
 // pages and forwarded to the client, so the behaviour is the same.

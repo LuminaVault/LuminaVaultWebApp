@@ -13,7 +13,7 @@
 
 import { parityEndpoints } from '#lib/parity/endpoints.js';
 import { session } from '#lib/stores/session.svelte.js';
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 export type VisionSearchResponse = components['schemas']['VisionSearchResponse'];
 export type VisionSearchHit = components['schemas']['VisionSearchHit'];

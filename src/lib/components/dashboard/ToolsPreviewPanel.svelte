@@ -6,7 +6,7 @@
 		tools = [],
 		count = 0,
 		loading = false,
-		href = '/skills'
+		href = 'skills'
 	}: {
 		tools?: string[];
 		count?: number;

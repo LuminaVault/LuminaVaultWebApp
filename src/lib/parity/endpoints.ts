@@ -1,4 +1,4 @@
-import type { components } from '#lib/types/generated/api';
+import type { components } from '#lib/types/generated/api.js';
 
 type EdgeKind = components['schemas']['MemoryEdgeKindDTO'];
 
