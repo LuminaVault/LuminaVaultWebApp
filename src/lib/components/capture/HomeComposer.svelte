@@ -9,7 +9,11 @@
 	 *
 	 * This is an additional entry point, not a replacement for the capture
 	 * sheet in the app shell. The sheet still handles capture from every other
-	 * page, and still owns the Space picker and the batch/file cases.
+	 * page and the batch/file cases.
+	 *
+	 * The Space picker only appears once the user has a Space. Without it a
+	 * capture from Home could only ever land in the inbox, while iOS files
+	 * the same capture wherever the user chose.
 	 */
 	import {
 		CAPTURE_FILE_EXTENSIONS,
@@ -22,8 +26,13 @@
 	} from '#lib/capture/capture.js';
 	import VoiceInputButton from '#lib/components/chat/VoiceInputButton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { session } from '#lib/stores/session.svelte.js';
+	import type { components } from '#lib/types/generated/api.js';
 	import { Link, Paperclip, X } from '@lucide/svelte';
+	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
+
+	type SpaceDTO = components['schemas']['SpaceDTO'];
 
 	let {
 		onSaved,
@@ -32,6 +41,20 @@
 		onSaved?: (saved: SavedCapture) => void;
 		spaceID?: string | null;
 	} = $props();
+
+	// Seeded once from the prop; after that the picker owns it.
+	// svelte-ignore state_referenced_locally
+	let selectedSpaceID = $state(spaceID ?? '');
+	let spaces = $state<SpaceDTO[]>([]);
+
+	onMount(async () => {
+		try {
+			spaces = (await session.api.request<{ spaces: SpaceDTO[] }>('/v1/spaces')).spaces;
+		} catch {
+			// No picker is better than a broken one; captures go to the inbox.
+			spaces = [];
+		}
+	});
 
 	let text = $state('');
 	let attachment = $state<File | null>(null);
@@ -73,7 +96,7 @@
 		try {
 			if (attachment) {
 				const file = attachment;
-				const saved = await captureFile(file, spaceID);
+				const saved = await captureFile(file, selectedSpaceID || null);
 				onSaved?.({
 					// An ingested file's path is the server's to choose, so the
 					// row is a placeholder until the listing catches up.
@@ -87,13 +110,13 @@
 					saved.enriched ? 'Saved. Reading it now so you can search it.' : 'Saved to your vault.'
 				);
 			} else if (detectedUrl) {
-				const { path } = await captureSafariLink(detectedUrl, null, spaceID);
+				const { path } = await captureSafariLink(detectedUrl, null, selectedSpaceID || null);
 				onSaved?.({ path, kind: 'link', title: hostOf(detectedUrl), enriching: true });
 				text = '';
 				toast.success('Link saved. Fetching the page…');
 			} else {
 				const body = text;
-				const { path } = await captureNote(body, spaceID);
+				const { path } = await captureNote(body, selectedSpaceID || null);
 				onSaved?.({ path, kind: 'note', title: firstLine(body), enriching: false });
 				text = '';
 				toast.success('Saved to your vault.');
@@ -185,6 +208,21 @@
 			disabled={saving}
 			onTranscript={(transcript) => (text = text ? `${text} ${transcript}` : transcript)}
 		/>
+
+		{#if spaces.length > 0}
+			<label class="sr-only" for="home-composer-space">Save to Space</label>
+			<select
+				id="home-composer-space"
+				bind:value={selectedSpaceID}
+				disabled={saving}
+				class="border-input bg-background text-muted-foreground ml-1 max-w-40 truncate rounded-lg border px-2 py-1 text-sm"
+			>
+				<option value="">Inbox</option>
+				{#each spaces as space (space.id)}
+					<option value={space.id}>{space.name}</option>
+				{/each}
+			</select>
+		{/if}
 
 		<div class="flex-1"></div>
 
