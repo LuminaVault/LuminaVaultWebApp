@@ -5,7 +5,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { createAgentConnectionsViewModel } from '#lib/settings/agent-connections.svelte.js';
-	import { AGENT_CLIENT_KINDS, agentClientLabel } from '#lib/settings/mcp-setup.js';
+	import { AGENT_CLIENT_KINDS, agentClientLabel, canWrite } from '#lib/settings/mcp-setup.js';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createAgentConnectionsViewModel();
@@ -28,8 +28,8 @@
 	<header class="flex flex-col gap-3">
 		<div>
 			<p class="text-muted-foreground mt-1 text-sm">
-				Give Claude Code, Codex, Hermes, or any MCP client a key so it can search this vault. The
-				key is shown once.
+				Give Claude Code, Codex, Hermes, or any MCP client a key so it can search this vault. A new
+				key can only search and read until you allow changes. The key is shown once.
 			</p>
 		</div>
 	</header>
@@ -94,11 +94,22 @@
 				<div class="text-sm">
 					<label class="font-medium" for="agent-personal">Health, Calendar &amp; Reminders</label>
 					<span class="text-muted-foreground block"
-						>Let this agent read your Apple Health, Apple and Google calendars and Reminders, and
-						add events or reminders. Only for the kinds of data you allowed in Apple data.</span
+						>Let this agent read your Apple Health, Apple and Google calendars and Reminders. Only
+						for the kinds of data you allowed in Apple data. Adding events or reminders also needs
+						Allow changes.</span
 					>
 				</div>
 				<Switch id="agent-personal" bind:checked={vm.allowPersonalData} />
+			</div>
+			<div class="flex items-start justify-between gap-3">
+				<div class="text-sm">
+					<label class="font-medium" for="agent-writes">Allow changes</label>
+					<span class="text-muted-foreground block"
+						>Let this agent rebuild your vault's search index and add calendar events or reminders.
+						Off, it can only search and read.</span
+					>
+				</div>
+				<Switch id="agent-writes" bind:checked={vm.allowWrites} />
 			</div>
 			<Button disabled={vm.isWorking} onclick={() => void vm.create()}>Create connection</Button>
 		</div>
@@ -141,6 +152,18 @@
 								/>
 								<label class="text-muted-foreground text-xs" for="personal-{connection.id}"
 									>Health, Calendar &amp; Reminders</label
+								>
+							</div>
+							<div class="mt-2 flex items-center gap-2">
+								<Switch
+									id="writes-{connection.id}"
+									checked={canWrite(connection)}
+									disabled={vm.isWorking}
+									onCheckedChange={(allow) =>
+										void vm.setAccess(connection.id, allow ? 'read_write' : 'read')}
+								/>
+								<label class="text-muted-foreground text-xs" for="writes-{connection.id}"
+									>Allow changes</label
 								>
 							</div>
 						</div>
