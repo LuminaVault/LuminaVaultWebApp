@@ -2,6 +2,7 @@ import { friendlyLoadError } from '#lib/dashboard/format.js';
 import { session } from '#lib/stores/session.svelte.js';
 import type {
 	AgentClientKind,
+	AgentConnectionAccess,
 	AgentConnectionDTO,
 	AgentConnectionIssuedResponse,
 	AgentConnectionSetupDTO,
@@ -15,6 +16,7 @@ export class AgentConnectionsViewModel {
 	nameInput = $state('');
 	selectedKind = $state<AgentClientKind>('claude_code');
 	allowPersonalData = $state(false);
+	allowWrites = $state(false);
 	isLoading = $state(false);
 	isWorking = $state(false);
 	error = $state<string | null>(null);
@@ -66,12 +68,14 @@ export class AgentConnectionsViewModel {
 					body: {
 						name,
 						clientKind: this.selectedKind,
-						allowPersonalData: this.allowPersonalData
+						allowPersonalData: this.allowPersonalData,
+						access: this.allowWrites ? 'read_write' : 'read'
 					}
 				}
 			);
 			this.nameInput = '';
 			this.allowPersonalData = false;
+			this.allowWrites = false;
 			const list = await session.api.request<AgentConnectionsListResponse>(
 				'/v1/me/agent-connections'
 			);
@@ -84,12 +88,23 @@ export class AgentConnectionsViewModel {
 	}
 
 	async setPersonalData(id: string, allow: boolean): Promise<void> {
+		await this.update(id, { allowPersonalData: allow });
+	}
+
+	async setAccess(id: string, access: AgentConnectionAccess): Promise<void> {
+		await this.update(id, { access });
+	}
+
+	private async update(
+		id: string,
+		body: { allowPersonalData?: boolean; access?: AgentConnectionAccess }
+	): Promise<void> {
 		this.isWorking = true;
 		this.error = null;
 		try {
 			const updated = await session.api.request<AgentConnectionDTO>(
 				`/v1/me/agent-connections/${id}`,
-				{ method: 'PATCH', bodyEncoding: 'json', body: { allowPersonalData: allow } }
+				{ method: 'PATCH', bodyEncoding: 'json', body }
 			);
 			this.connections = this.connections.map((c) => (c.id === id ? updated : c));
 		} catch (err) {
