@@ -11,6 +11,7 @@ export type Memory = components['schemas']['MemoryDTO'];
 export type MemoryListResponse = components['schemas']['MemoryListResponse'];
 export type MemorySearchResponse = components['schemas']['MemorySearchResponse'];
 export type MemoryLineageResponse = components['schemas']['MemoryLineageResponse'];
+export type MemoryProvenanceResponse = components['schemas']['MemoryProvenanceResponse'];
 export type MeTodayResponse = components['schemas']['MeTodayResponse'];
 export type SkillOutput = components['schemas']['SkillOutputDTO'];
 export type SkillOutputListResponse = components['schemas']['SkillOutputListResponse'];

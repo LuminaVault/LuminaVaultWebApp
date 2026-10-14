@@ -573,6 +573,28 @@ export const knowledgeGraph = {
 export const memoryList = { memories, limit: 50, offset: 0 };
 export const memorySearch = { memories, query: 'migration' };
 export const memoryLineage = { memory: memories[0], ancestors: [], descendants: [] };
+/** Saved by an agent key, then edited by the user — the two lines the Source panel names. */
+export const memoryProvenance = {
+	memoryID: 'mem-1',
+	contributions: [
+		{
+			id: 'contrib-1',
+			operation: 'create',
+			actor: 'model',
+			source: 'manual',
+			model: { provider: 'mcp:claude_code', model: 'work laptop' },
+			sourceReference: 'agent_connection:conn-1#save-1',
+			createdAt: EARLIER
+		},
+		{
+			id: 'contrib-2',
+			operation: 'update',
+			actor: 'user',
+			source: 'manual',
+			createdAt: NOW
+		}
+	]
+};
 
 export const spaces = [
 	{
