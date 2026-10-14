@@ -14,14 +14,23 @@
 		Memory,
 		MemoryLineageResponse,
 		MemoryListResponse,
+		MemoryProvenanceResponse,
 		MemorySearchResponse
 	} from '#lib/parity/types.js';
+	import {
+		MEMORY_KINDS,
+		describeContribution,
+		kindLabel,
+		type MemoryKind
+	} from '#lib/memories/memory-provenance.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { RefreshCw, Search } from '@lucide/svelte';
 
 	let memories = $state<Memory[]>([]);
 	let selected = $state<Memory | null>(null);
 	let lineage = $state<MemoryLineageResponse | null>(null);
+	let provenance = $state<MemoryProvenanceResponse | null>(null);
+	let kindFilter = $state<MemoryKind | undefined>();
 	let query = $state('');
 	let offset = $state(0);
 	let loading = $state(true);
@@ -66,7 +75,8 @@
 					limit: 50,
 					offset: nextOffset,
 					reviewState,
-					healthFilter
+					healthFilter,
+					kind: kindFilter
 				})
 			);
 			memories = response.memories ?? [];
@@ -128,6 +138,7 @@
 	let editing = $state(false);
 	let draftContent = $state('');
 	let draftTags = $state('');
+	let draftKind = $state<MemoryKind | ''>('');
 	let saving = $state(false);
 	let confirmingDelete = $state(false);
 	let deleting = $state(false);
@@ -136,6 +147,7 @@
 		if (!selected) return;
 		draftContent = selected.content;
 		draftTags = (selected.tags ?? []).join(', ');
+		draftKind = selected.kind ?? '';
 		editing = true;
 	}
 
@@ -160,7 +172,11 @@
 		try {
 			const updated = await session.api.request<Memory>(
 				parityEndpoints.memories.detail(selected.id),
-				{ method: 'PATCH', body: { content: trimmed, tags: parseTags(draftTags) } }
+				{
+					method: 'PATCH',
+					// An empty kind is sent as nothing: the server has no "unclassify".
+					body: { content: trimmed, tags: parseTags(draftTags), kind: draftKind || undefined }
+				}
 			);
 			applyLocally(updated);
 			editing = false;
@@ -215,8 +231,17 @@
 		editing = false;
 		confirmingDelete = false;
 		lineage = null;
+		provenance = null;
 		lineageError = null;
 		loadingLineage = true;
+		// Provenance is the "who saved this" line; a failure there must not
+		// hide the lineage, so it is fetched and failed separately.
+		void session.api
+			.request<MemoryProvenanceResponse>(parityEndpoints.memories.provenance(memory.id))
+			.then((response) => {
+				if (selected?.id === memory.id) provenance = response;
+			})
+			.catch(() => {});
 		try {
 			lineage = await session.api.request<MemoryLineageResponse>(
 				parityEndpoints.memories.lineage(memory.id)
@@ -306,6 +331,21 @@
 		>
 	</form>
 
+	<div class="flex flex-wrap gap-2" role="group" aria-label="Filter by kind">
+		{#each [{ id: undefined, plural: 'All' }, ...MEMORY_KINDS] as option (option.id ?? 'all')}
+			<Button
+				variant={kindFilter === option.id ? 'default' : 'outline'}
+				size="sm"
+				aria-pressed={kindFilter === option.id}
+				onclick={() => {
+					kindFilter = option.id;
+					query = '';
+					void loadPage(0);
+				}}>{option.plural}</Button
+			>
+		{/each}
+	</div>
+
 	<StatePanel
 		{loading}
 		{error}
@@ -326,6 +366,9 @@
 					>
 						<p class="line-clamp-3 text-sm">{memory.content}</p>
 						<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+							{#if kindLabel(memory.kind)}
+								<Badge variant="secondary">{kindLabel(memory.kind)}</Badge>
+							{/if}
 							<Badge variant="outline" class="capitalize">{memory.reviewState}</Badge>
 							<span>{formatDateTime(memory.createdAt)}</span>
 						</div>
@@ -395,6 +438,16 @@
 									aria-label="Tags"
 									placeholder="comma, separated, tags"
 								/>
+								<select
+									bind:value={draftKind}
+									aria-label="Kind"
+									class="border-input bg-background rounded-lg border px-3 py-2 text-sm"
+								>
+									<option value="" disabled={!!selected.kind}>Unclassified</option>
+									{#each MEMORY_KINDS as option (option.id)}
+										<option value={option.id}>{option.label}</option>
+									{/each}
+								</select>
 								<div class="flex gap-2">
 									<Button
 										size="sm"
@@ -444,6 +497,32 @@
 								</Button>
 							</div>
 						{/if}
+
+						<SectionPanel title="Source">
+							{#if provenance && provenance.contributions.length > 0}
+								<ul class="grid gap-2 text-sm">
+									{#each provenance.contributions as contribution (contribution.id)}
+										<li class="flex flex-wrap items-baseline justify-between gap-2">
+											<span>{describeContribution(contribution)}</span>
+											<span class="text-muted-foreground text-xs"
+												>{formatDateTime(contribution.createdAt)}</span
+											>
+										</li>
+									{/each}
+								</ul>
+							{:else}
+								<p class="text-muted-foreground text-sm">
+									Saved {formatDateTime(selected.createdAt)}
+								</p>
+							{/if}
+							{#if lineage?.vaultFile?.path}
+								<a
+									class="text-primary mt-2 inline-block text-sm underline-offset-4 hover:underline"
+									href={`/vault?path=${encodeURIComponent(lineage.vaultFile.path)}`}
+									>Open the note it came from</a
+								>
+							{/if}
+						</SectionPanel>
 
 						<SectionPanel title="Lineage">
 							{#if loadingLineage}

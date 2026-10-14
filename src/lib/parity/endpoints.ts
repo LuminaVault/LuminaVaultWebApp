@@ -93,6 +93,7 @@ export const parityEndpoints = {
 				offset?: number;
 				reviewState?: string;
 				healthFilter?: 'review-overdue' | 'pending' | 'unorganized' | 'unused';
+				kind?: 'preference' | 'decision' | 'fact' | 'note';
 			} = {}
 		) {
 			return withQuery('/v1/memory', options);
@@ -102,6 +103,9 @@ export const parityEndpoints = {
 		},
 		lineage(id: string) {
 			return `/v1/memory/${encodePathSegment(id)}/lineage`;
+		},
+		provenance(id: string) {
+			return `/v1/memory/${encodePathSegment(id)}/provenance`;
 		},
 		search() {
 			return '/v1/memory/search';

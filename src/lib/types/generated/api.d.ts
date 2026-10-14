@@ -3153,6 +3153,79 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/agent-connections': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List the caller's live agent keys for MCP.
+		 * @description Revoked keys are omitted. The plaintext token is never returned
+		 *     after the response that issued it; rows carry only `tokenPrefix`.
+		 */
+		get: operations['agentConnectionsList'];
+		put?: never;
+		/**
+		 * Issue a new agent key and its setup snippet.
+		 * @description The response is the only place the plaintext `token` ever appears.
+		 *     `access` defaults to `read` and `allowPersonalData` to `false`: a new
+		 *     key can search and read the vault and nothing more until the user
+		 *     grants more.
+		 */
+		post: operations['agentConnectionIssue'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/agent-connections/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Setup snippet for a client kind, with a placeholder token.
+		 * @description Issues nothing. Used to show the steps before a key exists.
+		 */
+		get: operations['agentConnectionPreview'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/agent-connections/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Revoke a key. It stops authenticating immediately. */
+		delete: operations['agentConnectionRevoke'];
+		options?: never;
+		head?: never;
+		/**
+		 * Change a key's personal-data grant, its access, or both.
+		 * @description Fields left out stay as they are. A body naming neither field is
+		 *     rejected. A `read` key gets an MCP tool error from every tool that
+		 *     writes (`index`, `calendar_create`, `reminder_create`).
+		 */
+		patch: operations['agentConnectionUpdate'];
+		trace?: never;
+	};
 	'/v1/me/connections': {
 		parameters: {
 			query?: never;
@@ -9364,6 +9437,62 @@ export interface components {
 			| 'open_plugin'
 			| 'open_server_settings'
 			| 'view_diagnostics';
+		/** @enum {string} */
+		AgentClientKind: 'claude_code' | 'codex' | 'hermes' | 'other';
+		/**
+		 * @description `read` keys can only call MCP tools that change nothing; `read_write`
+		 *     keys can also call the tools that write. Keys issued before this
+		 *     field existed were migrated to `read_write`.
+		 * @enum {string}
+		 */
+		AgentConnectionAccess: 'read' | 'read_write';
+		AgentConnectionDTO: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			clientKind: components['schemas']['AgentClientKind'];
+			tokenPrefix: string;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			lastUsedAt?: string;
+			allowPersonalData: boolean;
+			access: components['schemas']['AgentConnectionAccess'];
+		};
+		AgentConnectionsListResponse: {
+			connections: components['schemas']['AgentConnectionDTO'][];
+		};
+		AgentConnectionIssueRequest: {
+			name: string;
+			clientKind: components['schemas']['AgentClientKind'];
+			/** @default false */
+			allowPersonalData: boolean;
+			access?: components['schemas']['AgentConnectionAccess'];
+		};
+		AgentConnectionUpdateRequest: {
+			allowPersonalData?: boolean;
+			access?: components['schemas']['AgentConnectionAccess'];
+		};
+		AgentConnectionSetupDTO: {
+			kind: components['schemas']['AgentClientKind'];
+			url: string;
+			token: string;
+			configLabel: string;
+			configLang: string;
+			config: string;
+			safeLabel?: string;
+			safeLang?: string;
+			safe?: string;
+			export?: string;
+			safeNote?: string;
+			prompt: string;
+		};
+		AgentConnectionIssuedResponse: {
+			connection: components['schemas']['AgentConnectionDTO'];
+			/** @description Plaintext token. Returned once */
+			token: string;
+			setup: components['schemas']['AgentConnectionSetupDTO'];
+		};
 		ConnectionSummaryDTO: {
 			id: string;
 			kind: components['schemas']['ConnectionKind'];
@@ -9649,7 +9778,15 @@ export interface components {
 			 */
 			reviewState: 'auto' | 'pending' | 'approved' | 'rejected';
 			provenance?: components['schemas']['MemoryProvenanceSummaryDTO'];
+			kind?: components['schemas']['MemoryKind'];
 		};
+		/**
+		 * @description What kind of statement a memory is. Absent when unclassified, which
+		 *     is every memory saved before kinds existed. Clients must treat an
+		 *     unknown value as unclassified.
+		 * @enum {string}
+		 */
+		MemoryKind: 'preference' | 'decision' | 'fact' | 'note';
 		/** @enum {string} */
 		MemoryActorKindDTO: 'user' | 'model' | 'system';
 		/** @enum {string} */
@@ -9713,6 +9850,7 @@ export interface components {
 			tags?: string[];
 			/** Format: uuid */
 			sourceVaultFileId?: string;
+			kind?: components['schemas']['MemoryKind'];
 		};
 		MemorySearchRequest: {
 			query: string;
@@ -9740,6 +9878,8 @@ export interface components {
 			 * @enum {string}
 			 */
 			reviewState?: 'approved' | 'rejected';
+			/** @description Set or change the kind; omit to leave it as it is. */
+			kind?: components['schemas']['MemoryKind'];
 		};
 		MemoryLineageResponse: {
 			memory?: components['schemas']['MemoryDTO'];
@@ -10114,7 +10254,12 @@ export interface components {
 		 *     - `summary` — `string` (final summary, sent after all tokens)
 		 *     - `follow_ups` — `array<string>` (server-generated follow-up chips)
 		 *     - `done` — no payload (stream terminator)
-		 *     - `error` — `string` (stream-level error; client surfaces and aborts)
+		 *     - `error` — `string` (stream-level error; client surfaces and aborts).
+		 *       When the user can act on it, `code` and `cta` sit beside
+		 *       `payload` — the same code and recovery actions the HTTP
+		 *       `StructuredAPIErrorBody` would carry (e.g. `free_lane_exhausted`,
+		 *       `[add_key, switch_to_managed]`). Clients that ignore them keep the
+		 *       message.
 		 *     - `fallback` — `ProviderFallbackNoticeDTO` (HER-252 routing failover)
 		 *     - `routing` — `RouterRoutingEventDTO` (Cerberus route/phase)
 		 *     - `usage` — `RouterUsageDTO` (prompt-free terminal usage)
@@ -10150,6 +10295,17 @@ export interface components {
 				| 'hermes_run';
 			/** @description Case-specific payload; absent for `done`. */
 			payload?: unknown;
+			/**
+			 * @description `error` events only, and only when the user can act on the
+			 *     error: its machine reason (e.g. `free_lane_exhausted`,
+			 *     `byok_keys_required`).
+			 */
+			code?: string;
+			/**
+			 * @description `error` events only, alongside `code`: the recovery actions that
+			 *     are real for this caller. Render the ones you know.
+			 */
+			cta?: ('add_key' | 'switch_to_managed' | 'upgrade')[];
 		};
 		HermesWorkspaceRepoDTO: {
 			root: string;
@@ -16610,6 +16766,163 @@ export interface operations {
 			};
 		};
 	};
+	agentConnectionsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Live keys, newest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentConnectionsListResponse'];
+				};
+			};
+		};
+	};
+	agentConnectionIssue: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AgentConnectionIssueRequest'];
+			};
+		};
+		responses: {
+			/** @description The new key, its plaintext token, and setup instructions. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentConnectionIssuedResponse'];
+				};
+			};
+			/** @description `name_required` or `name_too_long`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	agentConnectionPreview: {
+		parameters: {
+			query?: {
+				clientKind?: components['schemas']['AgentClientKind'];
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Setup instructions carrying `AgentConnectionService.placeholderToken`. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentConnectionSetupDTO'];
+				};
+			};
+			/** @description `invalid_client_kind`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	agentConnectionRevoke: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Revoked. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No live key with this id for the caller. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	agentConnectionUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['AgentConnectionUpdateRequest'];
+			};
+		};
+		responses: {
+			/** @description The updated key. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AgentConnectionDTO'];
+				};
+			};
+			/** @description `invalid_id` or `nothing_to_update`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description No live key with this id for the caller. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
 	connectionsSummary: {
 		parameters: {
 			query?: never;
@@ -17221,6 +17534,8 @@ export interface operations {
 				reviewState?: string;
 				/** @description Actionable memory-health queue used by analytics recommendations. */
 				healthFilter?: 'review-overdue' | 'pending' | 'unorganized' | 'unused';
+				/** @description Only memories of this kind. Unclassified memories never match. */
+				kind?: components['schemas']['MemoryKind'];
 			};
 			header?: never;
 			path?: never;
