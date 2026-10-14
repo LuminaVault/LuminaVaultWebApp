@@ -83,4 +83,24 @@ test.describe('memory editing', () => {
 		const patch = api.calls.find((c) => c.method === 'PATCH' && c.path.startsWith('/v1/memory/'));
 		expect(patch, 'reviewing should PATCH reviewState').toBeTruthy();
 	});
+
+	test('the source panel says who saved a memory, in words', async ({ page }) => {
+		await gotoApp(page, '/memories');
+
+		await expect(page.getByText('Saved by Claude Code (work laptop)')).toBeVisible();
+		await expect(page.getByText('Edited by you')).toBeVisible();
+	});
+
+	test('a kind filter asks the server for that kind only', async ({ page, api }) => {
+		await gotoApp(page, '/memories');
+		await page.getByRole('button', { name: 'Decisions' }).click();
+
+		await expect
+			.poll(() =>
+				api.calls.some(
+					(c) => c.method === 'GET' && c.path === '/v1/memory' && c.search.includes('kind=decision')
+				)
+			)
+			.toBe(true);
+	});
 });

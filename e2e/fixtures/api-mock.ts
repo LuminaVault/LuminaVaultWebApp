@@ -155,6 +155,7 @@ const ROUTES: Record<string, Entry> = {
 	'POST /v1/memory/search': json(p.memorySearch),
 	'GET /v1/memory/:id': json(p.memories[0]),
 	'GET /v1/memory/:id/lineage': json(p.memoryLineage),
+	'GET /v1/memory/:id/provenance': json(p.memoryProvenance),
 	// Editing and moderating a single memory.
 	'PATCH /v1/memory/:id': json(p.memoryPatched),
 	'DELETE /v1/memory/:id': withStatus(204),
