@@ -18,7 +18,7 @@
 	import VaultRowActions from '#lib/components/vault/VaultRowActions.svelte';
 	import { session } from '#lib/stores/session.svelte.js';
 	import type { components } from '#lib/types/generated/api.js';
-	import { FileText, FolderInput, Image, Link, Paperclip } from '@lucide/svelte';
+	import { FileText, Image, Link, Paperclip } from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -136,12 +136,11 @@
 					<Button
 						variant="ghost"
 						size="sm"
-						class="text-primary shrink-0 gap-1 px-2 text-xs"
+						class="text-primary shrink-0 px-2 text-xs"
 						disabled={filing === file.path}
 						onclick={() => void fileInto(file, suggestion)}
 						title="Suggested from what the note says"
 					>
-						<FolderInput class="size-3.5" aria-hidden="true" />
 						File in {suggestion.name}?
 					</Button>
 				{/if}
