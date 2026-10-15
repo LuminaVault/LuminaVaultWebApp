@@ -103,4 +103,29 @@ test.describe('memory editing', () => {
 			)
 			.toBe(true);
 	});
+
+	test('choosing a Space moves the memory', async ({ page, api }) => {
+		await gotoApp(page, '/memories');
+		await page.getByRole('combobox', { name: 'Space' }).selectOption({ label: 'Work notes' });
+
+		await expect(page.getByText(/^Moved to/)).toBeVisible();
+		expect(
+			api.calls.some((c) => c.method === 'PATCH' && c.path.startsWith('/v1/memory/')),
+			'moving should PATCH the memory'
+		).toBe(true);
+	});
+
+	test('a Space link narrows the list to that Space', async ({ page, api }) => {
+		await gotoApp(page, '/memories?space=work-notes');
+
+		await expect(page.getByText('Only memories filed here.')).toBeVisible();
+		await expect
+			.poll(() =>
+				api.calls.some(
+					(c) =>
+						c.method === 'GET' && c.path === '/v1/memory' && c.search.includes('space=work-notes')
+				)
+			)
+			.toBe(true);
+	});
 });

@@ -81,6 +81,9 @@
 
 		<div class="flex flex-wrap gap-3">
 			<Button href="{resolve('vault')}?space={encodeURIComponent(space.slug)}">Browse notes</Button>
+			<Button variant="outline" href="{resolve('memories')}?space={encodeURIComponent(space.slug)}"
+				>Memories</Button
+			>
 			<Button variant="ghost" href={resolve('spaces')}>← All spaces</Button>
 		</div>
 	{/if}
