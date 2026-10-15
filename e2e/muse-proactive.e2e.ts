@@ -154,12 +154,14 @@ test.describe('Standing-task card', () => {
 		await expect(reply).toBeVisible();
 		await expect(card(page)).toHaveCount(0);
 		await expect(captions(page)).toHaveText(['Standing task']);
+		// The job links back to the chat it was proposed in.
 		expect(created).toEqual([
 			{
 				title: 'Dry spell alert',
 				cron: '0 7 * * *',
 				domain: 'life',
-				spec: weatherProposal.spec
+				spec: weatherProposal.spec,
+				conversationId: 'conv-1'
 			}
 		]);
 	});

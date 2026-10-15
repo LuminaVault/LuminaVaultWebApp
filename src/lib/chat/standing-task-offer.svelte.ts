@@ -25,7 +25,11 @@ export class StandingTaskOffer {
 
 	private probeToken = 0;
 
-	constructor(private readonly api: () => JobsApi) {}
+	constructor(
+		private readonly api: () => JobsApi,
+		/** The chat this offer lives in, so the job links back to it. */
+		private readonly conversationId: () => string | null = () => null
+	) {}
 
 	/** Classifies `text` in the background. Never throws. */
 	async probe(text: string): Promise<void> {
@@ -46,7 +50,7 @@ export class StandingTaskOffer {
 		this.busy = true;
 		this.error = null;
 		try {
-			const skill = await createJob(this.api(), proposal);
+			const skill = await createJob(this.api(), proposal, this.conversationId());
 			if (this.proposal !== proposal) return null;
 			this.proposal = null;
 			return jobConfirmationMessage(proposal, skill);

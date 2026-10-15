@@ -7168,6 +7168,7 @@ export interface components {
 			dailyRunCap: number;
 			apnsCategory?: components['schemas']['APNSCategory'];
 			bodyExcerpt: string;
+			origin?: components['schemas']['JobOriginDTO'];
 		};
 		SkillListResponse: {
 			skills: components['schemas']['SkillDTO'][];
@@ -7312,6 +7313,18 @@ export interface components {
 			spec: string;
 			/** Format: uuid */
 			spaceId?: string;
+			/**
+			 * Format: uuid
+			 * @description The chat the job was proposed in; must be one of the caller's. Recorded as the job's origin.
+			 */
+			conversationId?: string;
+		};
+		/** @description What a job was created from. Clients must tolerate kinds they do not know. */
+		JobOriginDTO: {
+			/** @enum {string} */
+			kind: 'conversation' | 'card';
+			/** Format: uuid */
+			id: string;
 		};
 		/** @enum {string} */
 		WorkflowTriggerKind: 'manual' | 'chat' | 'schedule' | 'webhook';

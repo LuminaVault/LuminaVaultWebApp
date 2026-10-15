@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -202,6 +203,17 @@
 							<p class="text-muted-foreground mt-3 text-sm leading-relaxed">
 								{selected.descriptionText}
 							</p>
+							{#if selected.origin?.kind === 'conversation'}
+								<a
+									class="text-primary mt-3 inline-block text-sm underline-offset-4 hover:underline"
+									href={resolve(`chat/${selected.origin.id}`)}>Created from a chat — open it</a
+								>
+							{:else if selected.origin?.kind === 'card'}
+								<a
+									class="text-primary mt-3 inline-block text-sm underline-offset-4 hover:underline"
+									href={resolve('teams/boards')}>Promoted from a board card — open boards</a
+								>
+							{/if}
 						</div>
 
 						{#if selected.source === 'hermes'}

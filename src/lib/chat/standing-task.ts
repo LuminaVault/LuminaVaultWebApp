@@ -40,18 +40,30 @@ export function isActionable(proposal: JobProposal | null | undefined): proposal
 	return Boolean(proposal?.isJob && proposal.cron?.trim() && proposal.spec?.trim());
 }
 
-export function jobCreateRequest(proposal: JobProposal): JobCreateRequest {
+/** `conversationId` is the chat the job was proposed in; the job links back to it. */
+export function jobCreateRequest(
+	proposal: JobProposal,
+	conversationId?: string | null
+): JobCreateRequest {
 	const request: JobCreateRequest = {
 		title: proposal.title?.trim() || 'Job',
 		cron: proposal.cron ?? '',
 		spec: proposal.spec ?? ''
 	};
 	if (proposal.domain) request.domain = proposal.domain;
+	if (conversationId) request.conversationId = conversationId;
 	return request;
 }
 
-export function createJob(api: JobsApi, proposal: JobProposal): Promise<SkillDTO> {
-	return api.request<SkillDTO>('/v1/jobs', { method: 'POST', body: jobCreateRequest(proposal) });
+export function createJob(
+	api: JobsApi,
+	proposal: JobProposal,
+	conversationId?: string | null
+): Promise<SkillDTO> {
+	return api.request<SkillDTO>('/v1/jobs', {
+		method: 'POST',
+		body: jobCreateRequest(proposal, conversationId)
+	});
 }
 
 function lowerFirst(text: string): string {
