@@ -23,12 +23,14 @@
 	});
 
 	/**
-	 * Deep link into the vault viewer at the cited line. Only offered when the
-	 * hit actually came from a file — a memory captured through chat has a line
-	 * range within its own text, which there is nothing to open.
+	 * A hit from a file opens the vault viewer at the cited line. Any other hit
+	 * is a memory with no file behind it (its line range is within its own
+	 * text), so it opens in Memories instead.
 	 */
 	const href = $derived.by(() => {
-		if (!citation?.path) return null;
+		// A memory with no file behind it opens in Memories, where its text,
+		// its source and its edit history are.
+		if (!citation?.path) return resolve(`memories?memory=${encodeURIComponent(source.id)}`);
 
 		const params = new URLSearchParams({ path: citation.path, line: String(citation.startLine) });
 
