@@ -94,6 +94,8 @@ export const parityEndpoints = {
 				reviewState?: string;
 				healthFilter?: 'review-overdue' | 'pending' | 'unorganized' | 'unused';
 				kind?: 'preference' | 'decision' | 'fact' | 'note';
+				/** A Space slug, or `inbox` for unfiled memories. */
+				space?: string;
 			} = {}
 		) {
 			return withQuery('/v1/memory', options);

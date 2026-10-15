@@ -24,13 +24,52 @@
 		type MemoryKind
 	} from '#lib/memories/memory-provenance.js';
 	import { session } from '#lib/stores/session.svelte.js';
+	import type { components } from '#lib/types/generated/api.js';
 	import { RefreshCw, Search } from '@lucide/svelte';
+
+	type SpaceDTO = components['schemas']['SpaceDTO'];
 
 	let memories = $state<Memory[]>([]);
 	let selected = $state<Memory | null>(null);
 	let lineage = $state<MemoryLineageResponse | null>(null);
 	let provenance = $state<MemoryProvenanceResponse | null>(null);
 	let kindFilter = $state<MemoryKind | undefined>();
+	/** `?space=<slug>` from a Space page, or `inbox`. */
+	let spaceFilter = $state<string | undefined>();
+	let spaces = $state<SpaceDTO[]>([]);
+	let moving = $state(false);
+
+	function spaceName(id: string | null | undefined): string | null {
+		return spaces.find((space) => space.id === id)?.name ?? null;
+	}
+
+	/**
+	 * Moves the selected memory to a Space, or out of every Space. A memory
+	 * that came from a note goes where its note goes, so the server moves the
+	 * note too — said out loud, because the note leaves its folder.
+	 */
+	async function moveSelected(spaceID: string) {
+		if (!selected || moving) return;
+		moving = true;
+		try {
+			const updated = await session.api.request<Memory>(
+				parityEndpoints.memories.detail(selected.id),
+				{ method: 'PATCH', body: { spaceId: spaceID || null } }
+			);
+			applyLocally(updated);
+			const where = spaceName(updated.spaceId) ?? 'Inbox';
+			toast.success(
+				lineage?.vaultFile?.path
+					? `Moved to ${where}, with the note it came from.`
+					: `Moved to ${where}.`
+			);
+			if (lineage?.vaultFile?.path) void selectMemory(updated);
+		} catch (cause) {
+			toast.error(cause instanceof Error ? cause.message : 'Could not move that.');
+		} finally {
+			moving = false;
+		}
+	}
 	let query = $state('');
 	let offset = $state(0);
 	let loading = $state(true);
@@ -58,7 +97,11 @@
 						? 'Unused knowledge'
 						: reviewState === 'pending'
 							? 'Pending review'
-							: null
+							: spaceFilter === 'inbox'
+								? 'Unfiled memories'
+								: spaceFilter
+									? `Memories in ${spaces.find((space) => space.slug === spaceFilter)?.name ?? spaceFilter}`
+									: null
 	);
 
 	const pendingCount = $derived(
@@ -76,7 +119,8 @@
 					offset: nextOffset,
 					reviewState,
 					healthFilter,
-					kind: kindFilter
+					kind: kindFilter,
+					space: spaceFilter
 				})
 			);
 			memories = response.memories ?? [];
@@ -260,6 +304,11 @@
 			? (requestedFilter as HealthFilter)
 			: undefined;
 		reviewState = params.get('reviewState') || undefined;
+		spaceFilter = params.get('space') || undefined;
+		void session.api
+			.request<{ spaces: SpaceDTO[] }>('/v1/spaces')
+			.then((response) => (spaces = response.spaces))
+			.catch(() => {});
 		void loadPage();
 	});
 </script>
@@ -288,7 +337,9 @@
 			<div>
 				<p class="text-sm font-medium">{activeQueueLabel}</p>
 				<p class="text-muted-foreground text-xs">
-					Showing the queue recommended by Usage Intelligence.
+					{spaceFilter
+						? 'Only memories filed here.'
+						: 'Showing the queue recommended by Usage Intelligence.'}
 				</p>
 			</div>
 			<Button
@@ -297,6 +348,7 @@
 				onclick={() => {
 					healthFilter = undefined;
 					reviewState = undefined;
+					spaceFilter = undefined;
 					history.replaceState(null, '', '/memories');
 					void loadPage(0);
 				}}>Show all</Button
@@ -368,6 +420,9 @@
 						<div class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 							{#if kindLabel(memory.kind)}
 								<Badge variant="secondary">{kindLabel(memory.kind)}</Badge>
+							{/if}
+							{#if spaceName(memory.spaceId)}
+								<Badge variant="outline">{spaceName(memory.spaceId)}</Badge>
 							{/if}
 							<Badge variant="outline" class="capitalize">{memory.reviewState}</Badge>
 							<span>{formatDateTime(memory.createdAt)}</span>
@@ -496,6 +551,24 @@
 									Reject
 								</Button>
 							</div>
+						{/if}
+
+						{#if spaces.length > 0}
+							<label class="flex items-center gap-2 text-sm">
+								<span class="text-muted-foreground">Space</span>
+								<select
+									value={selected.spaceId ?? ''}
+									disabled={moving}
+									onchange={(event) =>
+										void moveSelected((event.currentTarget as HTMLSelectElement).value)}
+									class="border-input bg-background rounded-lg border px-3 py-1.5 text-sm"
+								>
+									<option value="">Inbox</option>
+									{#each spaces as space (space.id)}
+										<option value={space.id}>{space.name}</option>
+									{/each}
+								</select>
+							</label>
 						{/if}
 
 						<SectionPanel title="Source">

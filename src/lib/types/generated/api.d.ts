@@ -9779,6 +9779,11 @@ export interface components {
 			reviewState: 'auto' | 'pending' | 'approved' | 'rejected';
 			provenance?: components['schemas']['MemoryProvenanceSummaryDTO'];
 			kind?: components['schemas']['MemoryKind'];
+			/**
+			 * Format: uuid
+			 * @description The Space the memory is filed in. Absent when unfiled.
+			 */
+			spaceId?: string;
 		};
 		/**
 		 * @description What kind of statement a memory is. Absent when unclassified, which
@@ -9880,6 +9885,14 @@ export interface components {
 			reviewState?: 'approved' | 'rejected';
 			/** @description Set or change the kind; omit to leave it as it is. */
 			kind?: components['schemas']['MemoryKind'];
+			/**
+			 * Format: uuid
+			 * @description Move the memory. A Space id files it there, `null` takes it out of
+			 *     every Space, and omitting the key leaves it where it is. A memory
+			 *     compiled from a note moves with its note: the note is moved into
+			 *     the target Space's folder.
+			 */
+			spaceId?: string | null;
 		};
 		MemoryLineageResponse: {
 			memory?: components['schemas']['MemoryDTO'];
@@ -17536,6 +17549,8 @@ export interface operations {
 				healthFilter?: 'review-overdue' | 'pending' | 'unorganized' | 'unused';
 				/** @description Only memories of this kind. Unclassified memories never match. */
 				kind?: components['schemas']['MemoryKind'];
+				/** @description A Space slug, or `inbox` for unfiled memories. 404 for an unknown slug. */
+				space?: string;
 			};
 			header?: never;
 			path?: never;
