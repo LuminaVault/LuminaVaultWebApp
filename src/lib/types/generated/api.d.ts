@@ -10724,6 +10724,14 @@ export interface components {
 			/** Format: date-time */
 			dueAt?: string;
 			enrichmentStatus?: string;
+			/**
+			 * Format: uuid
+			 * @description A Space the server suggests for this unfiled capture
+			 *     (`capture.autoFile.enabled`). Only a suggestion: nothing moves until
+			 *     the user files it with `POST /v1/vault/files/move`. Absent once the
+			 *     file has a `spaceId`.
+			 */
+			suggestedSpaceId?: string;
 		};
 		VaultListResponse: {
 			files: components['schemas']['VaultFileDTO'][];
