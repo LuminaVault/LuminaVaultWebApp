@@ -69,7 +69,10 @@ export class ChatViewModel {
 	 *  cleared when the conversation changes. */
 	readonly preview = new PreviewStore();
 	/** The standing-task card offered for the newest turn, if any. */
-	readonly standingTask = new StandingTaskOffer(() => session.api);
+	readonly standingTask = new StandingTaskOffer(
+		() => session.api,
+		() => this.conversationId
+	);
 	composer = $state('');
 	pendingAssistant = $state('');
 	pendingSources = $state<QueryHitDTO[]>([]);

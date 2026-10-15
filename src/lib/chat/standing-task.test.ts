@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { RequestOptions } from '#lib/api/client.js';
 import {
+	jobCreateRequest,
 	createJob,
 	detectJob,
 	isActionable,
@@ -130,5 +131,22 @@ describe('confirmation copy', () => {
 		expect(jobSourceLabel({ name: 'job-dry-spell' })).toBe('job-dry-spell');
 		expect(jobSourceLabel({ name: 'weather' })).toBe('job');
 		expect(jobSourceLabel(null)).toBe('job');
+	});
+});
+
+describe('the job links back to its chat', () => {
+	const proposal = {
+		isJob: true,
+		title: 'Weekly review',
+		cron: '0 9 * * 1',
+		spec: 'Summarize the week'
+	};
+
+	it('sends the conversation the job was proposed in', () => {
+		expect(jobCreateRequest(proposal, 'conv-1').conversationId).toBe('conv-1');
+	});
+
+	it('sends nothing when there is no conversation yet', () => {
+		expect('conversationId' in jobCreateRequest(proposal, null)).toBe(false);
 	});
 });
