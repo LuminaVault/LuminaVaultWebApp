@@ -38,6 +38,7 @@ import {
 	type LocalEndpointConfiguration
 } from '#lib/chat/hybrid-execution.js';
 import { EncryptedLocalStore } from '#lib/chat/encrypted-local-store.js';
+import { restoreSources } from '#lib/chat/restore-sources.js';
 import { SvelteMap, SvelteSet, SvelteURLSearchParams } from 'svelte/reactivity';
 
 function newMessageId(): string {
@@ -197,6 +198,7 @@ export class ChatViewModel {
 					content: string;
 					origin?: string | null;
 					sourceLabel?: string | null;
+					sourceMemoryIDs?: string[] | null;
 					createdAt?: string;
 				}>;
 			}>(`/v1/conversations/${id}`);
@@ -210,6 +212,20 @@ export class ChatViewModel {
 				sourceLabel: m.sourceLabel ?? null,
 				createdAt: m.createdAt
 			}));
+			// Chips arrive live only on the stream; rebuild them from the ids the
+			// server kept. Off the critical path: the transcript shows first.
+			void restoreSources(detail.messages, (memoryID) =>
+				session.api.request<{ id: string; content: string; createdAt?: string | null }>(
+					`/v1/memory/${encodeURIComponent(memoryID)}`
+				)
+			).then((byMessage) => {
+				if (this.conversationId !== detail.conversation.id || byMessage.size === 0) return;
+				this.messages = this.messages.map((message) =>
+					byMessage.has(message.id) && !message.sources?.length
+						? { ...message, sources: byMessage.get(message.id) }
+						: message
+				);
+			});
 		} catch (err) {
 			this.error = friendlyLoadError(err);
 		} finally {
