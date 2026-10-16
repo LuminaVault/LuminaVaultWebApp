@@ -49,7 +49,11 @@ test.describe('to revisit on home', () => {
 		await card(page).getByRole('button', { name: 'Soon' }).click();
 
 		await expect(card(page).getByRole('link', { name: second.snippet })).toBeVisible();
-		await expect(page.getByText('See it again in 3 days')).toBeVisible();
+		// The next card's Soon button carries the same text as its hint, so
+		// look for the confirmation in the toast region only.
+		await expect(
+			page.locator('[data-sonner-toast]').getByText('See it again in 3 days')
+		).toBeVisible();
 		expect(api.callsTo('POST', `/v1/memory/${first.memoryId}/review`)).toHaveLength(1);
 		await expect(card(page).getByText('2 of 3')).toBeVisible();
 	});
