@@ -137,6 +137,7 @@ const ROUTES: Record<string, Entry> = {
 	// "Your week" on /home reads 7 days; the recap dialog's other tab, 30.
 	'GET /v1/me/recap': ({ url }) =>
 		url.searchParams.get('range') === '30d' ? p.recapMonth : p.recapWeek,
+	'GET /v1/me/recap/period': json(p.periodRecap),
 	'GET /v1/skills/outputs': json(p.skillOutputs),
 	'GET /v1/achievements': json({ achievements: p.achievements }),
 	'GET /v1/achievements/recent': json({ unlocks: [p.achievements[0]] }),

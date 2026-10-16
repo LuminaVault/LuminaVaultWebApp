@@ -32,6 +32,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	{ href: '/today', label: 'Today', group: 'Daily', title: 'Today' },
 	{ href: '/insights', label: 'Insights', group: 'Daily', title: 'Insights' },
 	{ href: '/reflect', label: 'Reflect', group: 'Daily', title: 'Reflect' },
+	{ href: '/recap', label: 'Recap', group: 'Daily', title: 'Recap' },
 
 	// Knowledge
 	{ href: '/brain', label: 'Brain', group: 'Knowledge', title: 'Brain' },

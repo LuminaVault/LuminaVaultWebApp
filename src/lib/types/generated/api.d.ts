@@ -566,6 +566,69 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/resurface': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A few memories worth another look today.
+		 * @description Deterministic, no model call. Lanes are filled in priority order and
+		 *     deduped by memory: `due` (the user asked to see it again via
+		 *     `soon`/`later` on `POST /v1/memory/{id}/review` and that time has
+		 *     passed, oldest first), `onThisDay` (saved exactly a month, six months
+		 *     or a year ago — or this month/day two or more years ago — on the
+		 *     user's own calendar in `users.timezone`, longest ago first), and
+		 *     `fading` (a decision or preference not looked at for more than 30
+		 *     days, oldest first). Never returned: rejected or muted memories,
+		 *     model-made memories still pending approval, anything reviewed in the
+		 *     last 24 hours, and anything scheduled for a later review.
+		 */
+		get: operations['meResurface'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/recap/period': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The user's year or month in review, as a deck of cards.
+		 * @description Counts follow `/v1/me/recap`: `captures` are memories the user put
+		 *     in, `learned` memories Lumina distilled, and `messagesSent` the
+		 *     user's chat messages. Days, weekdays and hours are local to
+		 *     `users.timezone`. A running period covers up to today
+		 *     (`isComplete=false`) and is compared with the same stretch one
+		 *     period earlier.
+		 *
+		 *     `order` is the deck to play; clients skip kinds they do not know and
+		 *     kinds whose card is absent. `available=false` comes with an
+		 *     `unavailableReason` and no cards.
+		 *
+		 *     `themes` is the one card written by a model. The first view returns
+		 *     `status=pending` with a counted `fallbackSentence`, and the response
+		 *     is `Cache-Control: no-cache` so a later fetch picks up the written
+		 *     card. `shareText` holds numbers only, never memory content.
+		 */
+		get: operations['mePeriodRecap'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/location': {
 		parameters: {
 			query?: never;
@@ -3726,7 +3789,15 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Mark a memory as explicitly reviewed now. */
+		/**
+		 * Mark a memory as explicitly reviewed now.
+		 * @description Always sets `reviewedAt`, bumps `reviewCount` and records a
+		 *     `memory_reviewed` event. The optional body decides when it resurfaces
+		 *     in `GET /v1/me/resurface`: `kept` (the default, also what an empty
+		 *     body means) clears any schedule; `soon` schedules it 3 days out and
+		 *     `later` 30 days out (both lift an earlier `never`); `never` mutes it
+		 *     for good. The memory itself is never changed or removed.
+		 */
 		post: operations['memoryReview'];
 		delete?: never;
 		options?: never;
@@ -8288,6 +8359,41 @@ export interface components {
 			/** Format: date-time */
 			reviewedAt: string;
 			reviewCount: number;
+			/**
+			 * Format: date-time
+			 * @description When it resurfaces next; absent unless `soon` or `later` scheduled it.
+			 */
+			nextReviewAt?: string;
+			/** @description True once `never` was chosen. */
+			resurfaceMuted?: boolean;
+		};
+		/** @enum {string} */
+		MemoryReviewAction: 'kept' | 'soon' | 'later' | 'never';
+		MemoryReviewRequest: {
+			action: components['schemas']['MemoryReviewAction'];
+		};
+		/**
+		 * @description Clients decode unknown values as `unknown`.
+		 * @enum {string}
+		 */
+		ResurfaceReason: 'due' | 'onThisDay' | 'fading';
+		ResurfaceItemDTO: {
+			/** Format: uuid */
+			memoryId: string;
+			/** @description First ~160 characters, one line. */
+			snippet: string;
+			/** @description Raw memory kind (decision, preference, fact, note, …). */
+			kind?: string;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: uuid */
+			spaceId?: string;
+			reason: components['schemas']['ResurfaceReason'];
+			/** @description One line, e.g. "Saved a year ago today" or "A decision you haven't revisited since March 2026". */
+			why: string;
+		};
+		ResurfaceResponse: {
+			items: components['schemas']['ResurfaceItemDTO'][];
 		};
 		RelatedMemoryDTO: {
 			/** Format: uuid */
@@ -8371,6 +8477,148 @@ export interface components {
 			highlights: components['schemas']['RecapHighlightDTO'][];
 			/** @description Numbers only, never memory content. */
 			shareText: string;
+		};
+		/** @enum {string} */
+		RecapPeriodKind: 'year' | 'month';
+		/**
+		 * @description Clients must read an unknown value as `unknown`.
+		 * @enum {string}
+		 */
+		RecapUnavailableReason: 'periodInFuture' | 'beforeAccount' | 'notEnoughActivity';
+		/**
+		 * @description Clients must skip an unknown value.
+		 * @enum {string}
+		 */
+		RecapCardKind:
+			| 'intro'
+			| 'captures'
+			| 'peak'
+			| 'rhythm'
+			| 'topics'
+			| 'chats'
+			| 'skills'
+			| 'streak'
+			| 'achievements'
+			| 'themes'
+			| 'summary';
+		/**
+		 * @description The band with the most activity per hour: earlyBird 05–09,
+		 *     daytime 10–16, evening 17–21, nightOwl 22–04; balanced under ten
+		 *     events. Clients must read an unknown value as `unknown`.
+		 * @enum {string}
+		 */
+		RecapPersona: 'earlyBird' | 'daytime' | 'evening' | 'nightOwl' | 'balanced';
+		/**
+		 * @description Clients must read an unknown value as `unknown`.
+		 * @enum {string}
+		 */
+		RecapThemesStatus: 'ready' | 'pending' | 'fallback' | 'disabled';
+		RecapCountDTO: {
+			label: string;
+			count: number;
+		};
+		RecapBucketDTO: {
+			/** @description `yyyy-MM` in a year recap, `yyyy-MM-dd` in a month recap. */
+			key: string;
+			count: number;
+		};
+		RecapFirstCaptureDTO: {
+			/** Format: uuid */
+			memoryId: string;
+			/** Format: date */
+			date: string;
+			/** @description First line of the memory. App only, never the share card. */
+			title: string;
+		};
+		RecapCapturesCardDTO: {
+			captures: number;
+			learned: number;
+			previousCaptures: number;
+			previousLearned: number;
+			/** @description Captures + learned per month (year) or day (month), zero buckets included, oldest first. */
+			series: components['schemas']['RecapBucketDTO'][];
+			byKind: components['schemas']['RecapCountDTO'][];
+			firstCapture?: components['schemas']['RecapFirstCaptureDTO'];
+		};
+		RecapPeakCardDTO: {
+			busiest: components['schemas']['RecapBucketDTO'];
+			/** @description Seven counts, Monday first. */
+			weekdayCounts: number[];
+			/** @description 1 = Monday … 7 = Sunday. */
+			busiestWeekday: number;
+		};
+		RecapRhythmCardDTO: {
+			/** @description Twenty-four counts, local hour 0 first. */
+			hourCounts: number[];
+			peakHour: number;
+			persona: components['schemas']['RecapPersona'];
+		};
+		RecapTopicsCardDTO: {
+			topTags: components['schemas']['RecapCountDTO'][];
+			topSpace?: components['schemas']['RecapCountDTO'];
+		};
+		RecapChatsCardDTO: {
+			conversations: number;
+			messagesSent: number;
+			previousMessagesSent: number;
+		};
+		RecapSkillsCardDTO: {
+			runs: number;
+			topSkill?: components['schemas']['RecapCountDTO'];
+		};
+		RecapStreakCardDTO: {
+			longestDays: number;
+			/** Format: date */
+			longestStart?: string;
+			/** Format: date */
+			longestEnd?: string;
+			activeDays: number;
+			totalDays: number;
+		};
+		RecapAchievementDTO: {
+			key: string;
+			title: string;
+			/** Format: date-time */
+			unlockedAt: string;
+		};
+		RecapAchievementsCardDTO: {
+			unlocked: number;
+			items: components['schemas']['RecapAchievementDTO'][];
+		};
+		RecapThemesCardDTO: {
+			status: components['schemas']['RecapThemesStatus'];
+			headline?: string;
+			sentence?: string;
+			themes: string[];
+			/** @description Built from counts and tags; always present. */
+			fallbackSentence: string;
+		};
+		PeriodRecapResponse: {
+			period: components['schemas']['RecapPeriodKind'];
+			year: number;
+			month?: number;
+			/** @description First local day covered, `yyyy-MM-dd`; empty for a future period. */
+			start: string;
+			/** @description Last local day covered (today while running). */
+			end: string;
+			timezone: string;
+			isComplete: boolean;
+			available: boolean;
+			unavailableReason?: components['schemas']['RecapUnavailableReason'];
+			order: components['schemas']['RecapCardKind'][];
+			captures?: components['schemas']['RecapCapturesCardDTO'];
+			peak?: components['schemas']['RecapPeakCardDTO'];
+			rhythm?: components['schemas']['RecapRhythmCardDTO'];
+			topics?: components['schemas']['RecapTopicsCardDTO'];
+			chats?: components['schemas']['RecapChatsCardDTO'];
+			skills?: components['schemas']['RecapSkillsCardDTO'];
+			streak?: components['schemas']['RecapStreakCardDTO'];
+			achievements?: components['schemas']['RecapAchievementsCardDTO'];
+			themes?: components['schemas']['RecapThemesCardDTO'];
+			/** @description Numbers only, never memory content. */
+			shareText: string;
+			/** Format: date-time */
+			generatedAt: string;
 		};
 		/** @enum {string} */
 		TaskState: 'running' | 'queued' | 'completed' | 'failed';
@@ -9766,6 +10014,13 @@ export interface components {
 			token: string;
 			/** @enum {string} */
 			platform: 'ios' | 'android';
+			/**
+			 * @description The app's bundle id (e.g. `com.lumina.fernando.beta`). Pushes to
+			 *     this device use it as the APNs topic when it is the server's
+			 *     configured bundle id or a variant of it; any other value is
+			 *     ignored. Omit it to keep a previously stored value.
+			 */
+			bundleId?: string;
 		};
 		DeviceRegistrationResponse: {
 			/** Format: uuid */
@@ -12616,6 +12871,71 @@ export interface operations {
 				};
 			};
 			/** @description Range is not `7d` or `30d`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meResurface: {
+		parameters: {
+			query?: {
+				/** @description 1 to 10 (default 3). Anything else is a 400. */
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Up to `limit` memories, in lane order. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ResurfaceResponse'];
+				};
+			};
+			/** @description Limit is not an integer between 1 and 10. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	mePeriodRecap: {
+		parameters: {
+			query?: {
+				period?: 'year' | 'month';
+				/** @description Four-digit year. Defaults to the current local year. */
+				year?: number;
+				/** @description 1–12, only with `period=month`. Defaults to the current local month. */
+				month?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The recap, or `available=false` with a reason. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PeriodRecapResponse'];
+				};
+			};
+			/** @description Unknown period, a bad year or month, or `month` with `period=year`. */
 			400: {
 				headers: {
 					[name: string]: unknown;
@@ -17963,7 +18283,11 @@ export interface operations {
 			};
 			cookie?: never;
 		};
-		requestBody?: never;
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['MemoryReviewRequest'];
+			};
+		};
 		responses: {
 			/** @description Updated review metadata. */
 			200: {
@@ -17973,6 +18297,20 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['MemoryReviewResponse'];
 				};
+			};
+			/** @description Body is present but not a valid `MemoryReviewRequest`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such memory in this vault. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
