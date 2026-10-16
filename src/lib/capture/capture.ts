@@ -27,8 +27,17 @@ import { ingestFile } from '#lib/ingest/ingest.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
 import type { CapturedLink } from '#lib/parity/types.js';
 import { session } from '#lib/stores/session.svelte.js';
+import type { components } from '#lib/types/generated/api.js';
 
-export type CaptureResult = { path: string };
+type VaultUploadResponse = components['schemas']['VaultUploadResponse'];
+type MemoryRelatedResponse = components['schemas']['MemoryRelatedResponse'];
+
+/**
+ * `memoryId` is the recall memory the server wrote for a note, when it wrote
+ * one. It is absent when the memory write failed server-side (the file is
+ * still saved) and on any server that predates the field.
+ */
+export type CaptureResult = { path: string; memoryId?: string };
 
 /**
  * Where a captured note lands.
@@ -56,16 +65,46 @@ export async function captureNote(text: string, spaceID?: string | null): Promis
 	if (!trimmed) throw new Error('Nothing to capture.');
 
 	const path = notePath(trimmed);
-	await session.api.request(parityEndpoints.vault.upload(path, spaceID || undefined), {
-		method: 'POST',
-		rawBody: trimmed,
-		headers: { 'Content-Type': 'application/octet-stream' },
-		// The endpoint takes an idempotency key, and a double-tap on a slow
-		// connection is exactly the case it exists for.
-		idempotencyKey: crypto.randomUUID()
-	});
+	// `note` makes the server write the note's memory in the same call, so
+	// it can say what the note connects to straight away. Not `processed`:
+	// that would hide the file from Sync & Learn, and guided step 2 refuses
+	// to start when nothing is pending.
+	const response = await session.api.request<VaultUploadResponse | undefined>(
+		parityEndpoints.vault.upload(path, spaceID || undefined, { note: true }),
+		{
+			method: 'POST',
+			rawBody: trimmed,
+			headers: { 'Content-Type': 'application/octet-stream' },
+			// The endpoint takes an idempotency key, and a double-tap on a slow
+			// connection is exactly the case it exists for.
+			idempotencyKey: crypto.randomUUID()
+		}
+	);
 
-	return { path };
+	return withMemoryId({ path }, response);
+}
+
+function withMemoryId<T extends object>(
+	result: T,
+	response: VaultUploadResponse | undefined | null
+): T & { memoryId?: string } {
+	return response?.memoryId ? { ...result, memoryId: response.memoryId } : result;
+}
+
+/**
+ * How many memories a fresh save sits close to — "Connects to N". Zero on
+ * any failure: this is a garnish on a save that already worked, and an error
+ * here must never read as the save having failed.
+ */
+export async function relatedCount(memoryId: string, limit = 5): Promise<number> {
+	try {
+		const response = await session.api.request<MemoryRelatedResponse>(
+			parityEndpoints.memories.related(memoryId, limit)
+		);
+		return response.items?.length ?? 0;
+	} catch {
+		return 0;
+	}
 }
 
 /**
@@ -125,6 +164,20 @@ export function detectSoleUrl(text: string): string | null {
 	const tokens = text.trim().split(/\s+/).filter(Boolean);
 	if (tokens.length !== 1) return null;
 	return isProbablyUrl(tokens[0]) ? tokens[0] : null;
+}
+
+/** The host is all we can honestly show before the server has fetched the page. */
+export function hostOf(url: string): string {
+	try {
+		return new URL(url).hostname.replace(/^www\./, '');
+	} catch {
+		return url;
+	}
+}
+
+/** A note's first line — its title until the server has a better one. */
+export function firstLine(value: string): string {
+	return value.trim().split('\n', 1)[0] ?? '';
 }
 
 /**
@@ -191,6 +244,8 @@ export interface CapturedFile {
 	/** True when the file went through ingestion and Hermes will read it. */
 	enriched: boolean;
 	path?: string;
+	/** Only when the server reports one; a plain file upload does not. */
+	memoryId?: string;
 }
 
 /**
@@ -225,7 +280,8 @@ export async function captureFile(file: File, spaceID?: string | null): Promise<
 		if (!isIngestionUnavailable(cause)) throw cause;
 	}
 
-	return { enriched: false, path: await uploadFileRaw(file, contentType, spaceID) };
+	const raw = await uploadFileRaw(file, contentType, spaceID);
+	return withMemoryId({ enriched: false, path: raw.path }, raw.response);
 }
 
 /**
@@ -243,15 +299,18 @@ async function uploadFileRaw(
 	file: File,
 	contentType: string,
 	spaceID?: string | null
-): Promise<string> {
+): Promise<{ path: string; response: VaultUploadResponse | undefined }> {
 	const path = filePath(file.name);
-	await session.api.request(parityEndpoints.vault.upload(path, spaceID || undefined), {
-		method: 'POST',
-		rawBody: file,
-		headers: { 'Content-Type': contentType },
-		idempotencyKey: crypto.randomUUID()
-	});
-	return path;
+	const response = await session.api.request<VaultUploadResponse | undefined>(
+		parityEndpoints.vault.upload(path, spaceID || undefined),
+		{
+			method: 'POST',
+			rawBody: file,
+			headers: { 'Content-Type': contentType },
+			idempotencyKey: crypto.randomUUID()
+		}
+	);
+	return { path, response };
 }
 
 /** What a completed capture tells the feed, so it can show the row at once. */
@@ -267,6 +326,8 @@ export interface SavedCapture {
 	title: string;
 	/** A link is a placeholder on the server until enrichment rewrites it. */
 	enriching: boolean;
+	/** The memory the server wrote for it, when it says so — see `CaptureResult`. */
+	memoryId?: string;
 }
 
 const PLACEHOLDER_PREFIX = 'pending:';

@@ -59,9 +59,18 @@ export const parityEndpoints = {
 		 * Raw upload. `path` is a query param rather than a path segment here —
 		 * the body is the file's bytes, so the destination cannot also be in the
 		 * URL path. `space_id` files the capture into a Space in the same call.
+		 *
+		 * `note` marks a written note: the server then owns its recall memory
+		 * inline (create-or-update, re-embedded in the same call) and answers
+		 * with that memory's `memoryId`, which is what "Connects to N" asks
+		 * about. iOS sends the same flag for its text captures.
 		 */
-		upload(path: string, spaceID?: string) {
-			return withQuery('/v1/vault/files', { path, space_id: spaceID });
+		upload(path: string, spaceID?: string, options: { note?: boolean } = {}) {
+			return withQuery('/v1/vault/files', {
+				path,
+				space_id: spaceID,
+				note: options.note || undefined
+			});
 		},
 		/**
 		 * Rename or relocate within the tenant root. Body is `{path, newPath}`;
@@ -109,9 +118,25 @@ export const parityEndpoints = {
 		provenance(id: string) {
 			return `/v1/memory/${encodePathSegment(id)}/provenance`;
 		},
+		/**
+		 * Memories close to this one in meaning, nearest first. An empty list
+		 * is an answer — the server drops anything past its distance floor —
+		 * not a failure.
+		 */
+		related(id: string, limit?: number) {
+			return withQuery(`/v1/memory/${encodePathSegment(id)}/related`, { limit });
+		},
 		search() {
 			return '/v1/memory/search';
 		}
+	},
+	/**
+	 * The user's last 7 or 30 local days. Days are cut in the user's own
+	 * timezone on the server, so `start`/`end`/`daily[].date` are calendar
+	 * dates, not instants.
+	 */
+	recap(range: '7d' | '30d' = '7d') {
+		return withQuery('/v1/me/recap', { range });
 	},
 	today: {
 		snapshot() {
