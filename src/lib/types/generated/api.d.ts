@@ -566,6 +566,35 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/resurface': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A few memories worth another look today.
+		 * @description Deterministic, no model call. Lanes are filled in priority order and
+		 *     deduped by memory: `due` (the user asked to see it again via
+		 *     `soon`/`later` on `POST /v1/memory/{id}/review` and that time has
+		 *     passed, oldest first), `onThisDay` (saved exactly a month, six months
+		 *     or a year ago — or this month/day two or more years ago — on the
+		 *     user's own calendar in `users.timezone`, longest ago first), and
+		 *     `fading` (a decision or preference not looked at for more than 30
+		 *     days, oldest first). Never returned: rejected or muted memories,
+		 *     model-made memories still pending approval, anything reviewed in the
+		 *     last 24 hours, and anything scheduled for a later review.
+		 */
+		get: operations['meResurface'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/location': {
 		parameters: {
 			query?: never;
@@ -3726,7 +3755,15 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Mark a memory as explicitly reviewed now. */
+		/**
+		 * Mark a memory as explicitly reviewed now.
+		 * @description Always sets `reviewedAt`, bumps `reviewCount` and records a
+		 *     `memory_reviewed` event. The optional body decides when it resurfaces
+		 *     in `GET /v1/me/resurface`: `kept` (the default, also what an empty
+		 *     body means) clears any schedule; `soon` schedules it 3 days out and
+		 *     `later` 30 days out (both lift an earlier `never`); `never` mutes it
+		 *     for good. The memory itself is never changed or removed.
+		 */
 		post: operations['memoryReview'];
 		delete?: never;
 		options?: never;
@@ -8288,6 +8325,41 @@ export interface components {
 			/** Format: date-time */
 			reviewedAt: string;
 			reviewCount: number;
+			/**
+			 * Format: date-time
+			 * @description When it resurfaces next; absent unless `soon` or `later` scheduled it.
+			 */
+			nextReviewAt?: string;
+			/** @description True once `never` was chosen. */
+			resurfaceMuted?: boolean;
+		};
+		/** @enum {string} */
+		MemoryReviewAction: 'kept' | 'soon' | 'later' | 'never';
+		MemoryReviewRequest: {
+			action: components['schemas']['MemoryReviewAction'];
+		};
+		/**
+		 * @description Clients decode unknown values as `unknown`.
+		 * @enum {string}
+		 */
+		ResurfaceReason: 'due' | 'onThisDay' | 'fading';
+		ResurfaceItemDTO: {
+			/** Format: uuid */
+			memoryId: string;
+			/** @description First ~160 characters, one line. */
+			snippet: string;
+			/** @description Raw memory kind (decision, preference, fact, note, …). */
+			kind?: string;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: uuid */
+			spaceId?: string;
+			reason: components['schemas']['ResurfaceReason'];
+			/** @description One line, e.g. "Saved a year ago today" or "A decision you haven't revisited since March 2026". */
+			why: string;
+		};
+		ResurfaceResponse: {
+			items: components['schemas']['ResurfaceItemDTO'][];
 		};
 		RelatedMemoryDTO: {
 			/** Format: uuid */
@@ -9766,6 +9838,13 @@ export interface components {
 			token: string;
 			/** @enum {string} */
 			platform: 'ios' | 'android';
+			/**
+			 * @description The app's bundle id (e.g. `com.lumina.fernando.beta`). Pushes to
+			 *     this device use it as the APNs topic when it is the server's
+			 *     configured bundle id or a variant of it; any other value is
+			 *     ignored. Omit it to keep a previously stored value.
+			 */
+			bundleId?: string;
 		};
 		DeviceRegistrationResponse: {
 			/** Format: uuid */
@@ -12616,6 +12695,37 @@ export interface operations {
 				};
 			};
 			/** @description Range is not `7d` or `30d`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meResurface: {
+		parameters: {
+			query?: {
+				/** @description 1 to 10 (default 3). Anything else is a 400. */
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Up to `limit` memories, in lane order. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ResurfaceResponse'];
+				};
+			};
+			/** @description Limit is not an integer between 1 and 10. */
 			400: {
 				headers: {
 					[name: string]: unknown;
@@ -17963,7 +18073,11 @@ export interface operations {
 			};
 			cookie?: never;
 		};
-		requestBody?: never;
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['MemoryReviewRequest'];
+			};
+		};
 		responses: {
 			/** @description Updated review metadata. */
 			200: {
@@ -17973,6 +18087,20 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['MemoryReviewResponse'];
 				};
+			};
+			/** @description Body is present but not a valid `MemoryReviewRequest`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such memory in this vault. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
