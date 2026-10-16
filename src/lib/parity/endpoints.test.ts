@@ -49,6 +49,9 @@ describe('parityEndpoints', () => {
 		expect(parityEndpoints.vault.upload('inbox/a.md', undefined, { note: true })).toBe(
 			'/v1/vault/files?path=inbox%2Fa.md&note=true'
 		);
+		expect(
+			parityEndpoints.vault.upload('inbox/a.md', undefined, { note: true, processed: true })
+		).toBe('/v1/vault/files?path=inbox%2Fa.md&processed=true&note=true');
 		expect(parityEndpoints.vault.upload('inbox/a.png', 'sp-1')).toBe(
 			'/v1/vault/files?path=inbox%2Fa.png&space_id=sp-1'
 		);

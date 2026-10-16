@@ -64,11 +64,15 @@ export const parityEndpoints = {
 		 * inline (create-or-update, re-embedded in the same call) and answers
 		 * with that memory's `memoryId`, which is what "Connects to N" asks
 		 * about. iOS sends the same flag for its text captures.
+		 *
+		 * `processed` tells Sync & Learn to skip the file (its memory already
+		 * exists). Sent only when asked for; see `markNoteProcessed`.
 		 */
-		upload(path: string, spaceID?: string, options: { note?: boolean } = {}) {
+		upload(path: string, spaceID?: string, options: { note?: boolean; processed?: boolean } = {}) {
 			return withQuery('/v1/vault/files', {
 				path,
 				space_id: spaceID,
+				processed: options.processed || undefined,
 				note: options.note || undefined
 			});
 		},

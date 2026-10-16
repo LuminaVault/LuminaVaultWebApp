@@ -24,6 +24,8 @@
 
 import { isAPIError } from '#lib/api/errors.js';
 import { ingestFile } from '#lib/ingest/ingest.js';
+import { peekGuidedStartSnapshot } from '#lib/onboarding/guided-start.svelte.js';
+import type { GuidedStartSnapshot } from '#lib/onboarding/guided-start-reducer.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
 import type { CapturedLink } from '#lib/parity/types.js';
 import { session } from '#lib/stores/session.svelte.js';
@@ -65,12 +67,13 @@ export async function captureNote(text: string, spaceID?: string | null): Promis
 	if (!trimmed) throw new Error('Nothing to capture.');
 
 	const path = notePath(trimmed);
-	// `note` makes the server write the note's memory in the same call, so
-	// it can say what the note connects to straight away. Not `processed`:
-	// that would hide the file from Sync & Learn, and guided step 2 refuses
-	// to start when nothing is pending.
+	// `note` makes the server write the note's memory in the same call, so it
+	// can say what the note connects to straight away. `processed` (what iOS
+	// also sends) only once onboarding's Sync & Learn step has latched — see
+	// `markNoteProcessed`.
+	const processed = markNoteProcessed(peekGuidedStartSnapshot(session.activeVaultId));
 	const response = await session.api.request<VaultUploadResponse | undefined>(
-		parityEndpoints.vault.upload(path, spaceID || undefined, { note: true }),
+		parityEndpoints.vault.upload(path, spaceID || undefined, { note: true, processed }),
 		{
 			method: 'POST',
 			rawBody: trimmed,
@@ -82,6 +85,24 @@ export async function captureNote(text: string, spaceID?: string | null): Promis
 	);
 
 	return withMemoryId({ path }, response);
+}
+
+/**
+ * Whether a note upload may say `processed=true`.
+ *
+ * The server writes a note's memory inline, so iOS marks it processed and
+ * Sync & Learn skips the file. During onboarding that would be wrong: step 2
+ * ("Sync & Learn") refuses to start when nothing is pending
+ * (`LuminaVaultShared/docs/guided-start.md`), and a new web user's first
+ * saves are usually notes. So the flag follows the server's
+ * `firstKBCompileCompleted` latch — only `true` counts. Unknown (not loaded
+ * yet, or no store for this vault) and `false` both leave the note pending.
+ * This reads the latch; it never writes one.
+ */
+export function markNoteProcessed(
+	snapshot: Pick<GuidedStartSnapshot, 'firstKBCompileCompleted'> | null | undefined
+): boolean {
+	return snapshot?.firstKBCompileCompleted === true;
 }
 
 function withMemoryId<T extends object>(

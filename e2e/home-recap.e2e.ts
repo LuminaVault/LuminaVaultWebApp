@@ -105,6 +105,9 @@ test.describe('what a save connects to', () => {
 			(call) => call.method === 'POST' && call.path === '/v1/vault/files'
 		);
 		expect(upload?.search).toContain('note=true');
+		// A finished account (the default mock) has latched Sync & Learn, so the
+		// note is marked processed, as iOS does — its memory already exists.
+		expect(upload?.search).toContain('processed=true');
 		expect(api.callsTo('GET', '/v1/memory/mem-1/related')[0]?.search).toBe('?limit=5');
 
 		await connects.click();

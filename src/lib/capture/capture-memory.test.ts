@@ -8,19 +8,80 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { request, ingestFile } = vi.hoisted(() => ({
+const { request, ingestFile, peekGuidedStartSnapshot } = vi.hoisted(() => ({
 	request: vi.fn(),
-	ingestFile: vi.fn()
+	ingestFile: vi.fn(),
+	peekGuidedStartSnapshot: vi.fn()
 }));
 
-vi.mock('#lib/stores/session.svelte.js', () => ({ session: { api: { request } } }));
+vi.mock('#lib/stores/session.svelte.js', () => ({
+	session: { api: { request }, activeVaultId: 'vault-1' }
+}));
 vi.mock('#lib/ingest/ingest.js', () => ({ ingestFile }));
+vi.mock('#lib/onboarding/guided-start.svelte.js', () => ({ peekGuidedStartSnapshot }));
 
-import { captureFile, captureNote, relatedCount } from './capture';
+import { captureFile, captureNote, markNoteProcessed, relatedCount } from './capture';
 
 afterEach(() => {
 	request.mockReset();
 	ingestFile.mockReset();
+	peekGuidedStartSnapshot.mockReset();
+});
+
+const UPLOADED = { path: 'inbox/x.md', size: 4, contentType: 'text/markdown', sha256: 'a' };
+
+/**
+ * `processed=true` hides a note from Sync & Learn. iOS always sends it; the
+ * web sends it only once onboarding's step 2 has latched, because step 2
+ * refuses to start with nothing pending.
+ */
+describe('processed follows the Sync & Learn latch', () => {
+	it('marks the note processed once firstKBCompileCompleted has latched', async () => {
+		peekGuidedStartSnapshot.mockReturnValue({
+			firstCaptureCompleted: true,
+			firstKBCompileCompleted: true,
+			firstQueryCompleted: false
+		});
+		request.mockResolvedValue(UPLOADED);
+
+		await captureNote('After onboarding');
+
+		expect(peekGuidedStartSnapshot).toHaveBeenCalledWith('vault-1');
+		const url = request.mock.calls[0][0] as string;
+		expect(url).toContain('processed=true');
+		expect(url).toContain('note=true');
+	});
+
+	it('leaves the note pending while the latch is false', async () => {
+		peekGuidedStartSnapshot.mockReturnValue({
+			firstCaptureCompleted: true,
+			firstKBCompileCompleted: false,
+			firstQueryCompleted: false
+		});
+		request.mockResolvedValue(UPLOADED);
+
+		await captureNote('Mid onboarding');
+
+		const url = request.mock.calls[0][0] as string;
+		expect(url).not.toContain('processed');
+		expect(url).toContain('note=true');
+	});
+
+	it('leaves the note pending while the latch is unknown', async () => {
+		peekGuidedStartSnapshot.mockReturnValue(null);
+		request.mockResolvedValue(UPLOADED);
+
+		await captureNote('Before the first onboarding read');
+
+		expect(request.mock.calls[0][0]).not.toContain('processed');
+	});
+
+	it('counts only a real true', () => {
+		expect(markNoteProcessed({ firstKBCompileCompleted: true })).toBe(true);
+		expect(markNoteProcessed({ firstKBCompileCompleted: false })).toBe(false);
+		expect(markNoteProcessed(null)).toBe(false);
+		expect(markNoteProcessed(undefined)).toBe(false);
+	});
 });
 
 describe('captureNote', () => {

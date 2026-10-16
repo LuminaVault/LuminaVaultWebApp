@@ -541,6 +541,17 @@ export function guidedStart(api: ApiClient, vaultId: string | null): GuidedStart
 }
 
 /**
+ * The latches the app-wide store last read for `vaultId`, without creating a
+ * store or fetching anything — `null` when there is no store for that vault
+ * or its first `GET /v1/onboarding` has not landed. Read-only: callers use it
+ * to *follow* a latch (capture decides `processed` on it), never to set one.
+ */
+export function peekGuidedStartSnapshot(vaultId: string | null): GuidedStartSnapshot | null {
+	if (!shared || sharedVaultId !== vaultId) return null;
+	return shared.state.snapshot;
+}
+
+/**
  * Forget the app-wide instance. Called from `clearLocalSession()`, because a
  * second user signing in on the same tab would otherwise inherit the first
  * one's `dismissed`, open step and celebration, and have their

@@ -108,6 +108,13 @@ test.describe('guided start', () => {
 
 		await expect(card).toContainText('1 of 3');
 		await expect(bubble).toBeHidden();
+
+		// Step 2 is Sync & Learn, and it refuses to start with nothing pending.
+		// A note marked `processed` would be invisible to it, so until the
+		// compile latch is set the upload must leave that flag off.
+		const upload = api.callsTo('POST', '/v1/vault/files')[0];
+		expect(upload.search).toContain('note=true');
+		expect(upload.search).not.toContain('processed');
 	});
 
 	test('one save produces one nudge', async ({ page, api }) => {
