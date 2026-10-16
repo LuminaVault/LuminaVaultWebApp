@@ -137,6 +137,11 @@ const ROUTES: Record<string, Entry> = {
 	// "Your week" on /home reads 7 days; the recap dialog's other tab, 30.
 	'GET /v1/me/recap': ({ url }) =>
 		url.searchParams.get('range') === '30d' ? p.recapMonth : p.recapWeek,
+	// "To revisit": three on the Home card, ten on /today, and the Home
+	// glance tile's count. Sliced to `limit` the way the server caps it.
+	'GET /v1/me/resurface': ({ url }) => ({
+		items: p.resurfaceItems.slice(0, Number(url.searchParams.get('limit') ?? 3))
+	}),
 	'GET /v1/skills/outputs': json(p.skillOutputs),
 	'GET /v1/achievements': json({ achievements: p.achievements }),
 	'GET /v1/achievements/recent': json({ unlocks: [p.achievements[0]] }),
@@ -163,6 +168,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/memory/:id/related': json(p.memoryRelated),
 	// Editing and moderating a single memory.
 	'PATCH /v1/memory/:id': json(p.memoryPatched),
+	// Keep / Soon / Later / Never, from Home, /today and the detail pane.
+	'POST /v1/memory/:id/review': ({ params, body }) => p.memoryReviewed(params.id, body.action),
 	'DELETE /v1/memory/:id': withStatus(204),
 
 	/* /artifacts */

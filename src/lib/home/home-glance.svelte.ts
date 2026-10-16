@@ -25,7 +25,7 @@ import type { components } from '#lib/types/generated/api.js';
 
 type HomeSummaryResponse = components['schemas']['HomeSummaryResponse'];
 type KBCompilePendingResponse = components['schemas']['KBCompilePendingResponse'];
-type MeTodayResponse = components['schemas']['MeTodayResponse'];
+type ResurfaceResponse = components['schemas']['ResurfaceResponse'];
 
 /** The two numbers the strip takes from the home summary. */
 export interface GlanceSummary {
@@ -57,7 +57,11 @@ export class HomeGlance {
 	summary = $state<CardState<GlanceSummary>>(loadingState());
 	/** `GET /v1/memory-compile/pending` — no tile of its own; drives the action row. */
 	pending = $state<CardState<number>>(loadingState());
-	/** `GET /v1/me/today` — the To revisit tile. */
+	/**
+	 * `GET /v1/me/resurface` — the To revisit tile. It used to count
+	 * `memories` on `/v1/me/today`, which the server never sends, so the tile
+	 * read 0 for everyone. The count is capped at the endpoint's limit of 10.
+	 */
 	revisit = $state<CardState<number>>(loadingState());
 	/** True while a "Sync & Learn" compile is in flight. */
 	syncing = $state(false);
@@ -157,8 +161,8 @@ export class HomeGlance {
 
 	async #loadRevisit(): Promise<void> {
 		try {
-			const value = await this.#api.request<MeTodayResponse>('/v1/me/today');
-			this.revisit = loadedState(value.memories?.length ?? 0);
+			const value = await this.#api.request<ResurfaceResponse>('/v1/me/resurface?limit=10');
+			this.revisit = loadedState(value.items?.length ?? 0);
 		} catch (error) {
 			this.revisit = failedState(friendlyLoadError(error));
 		}

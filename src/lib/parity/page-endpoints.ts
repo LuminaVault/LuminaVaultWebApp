@@ -18,7 +18,12 @@ export const pageEndpoints: Record<string, string[]> = {
 		'GET /v1/insights/synthesis/latest',
 		'POST /v1/insights/{id}/dismiss'
 	],
-	'/today': ['GET /v1/me/today', 'GET /v1/skills/outputs'],
+	'/today': [
+		'GET /v1/me/today',
+		'GET /v1/skills/outputs',
+		'GET /v1/me/resurface',
+		'POST /v1/memory/{id}/review'
+	],
 	'/today/achievements': ['GET /v1/achievements', 'GET /v1/achievements/recent'],
 	'/today/health': ['GET /v1/health', 'GET /v1/health/daily'],
 	'/tasks': [
@@ -36,7 +41,8 @@ export const pageEndpoints: Record<string, string[]> = {
 		'GET /v1/memory',
 		'POST /v1/memory/search',
 		'GET /v1/memory/{id}/lineage',
-		'GET /v1/memory/{id}/related'
+		'GET /v1/memory/{id}/related',
+		'POST /v1/memory/{id}/review'
 	],
 	'/vault': ['GET /v1/vault/files', 'GET /v1/vault/files/{path}', 'GET /v1/vault/export'],
 	'/import': [

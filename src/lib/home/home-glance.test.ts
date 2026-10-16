@@ -20,7 +20,8 @@ function serveGets({
 	request.mockImplementation(async (path: string) => {
 		if (path.startsWith('/v1/dashboard/home')) return { memoriesToday, streakDays };
 		if (path === '/v1/memory-compile/pending') return { pendingFiles };
-		if (path === '/v1/me/today') return { memories: Array.from({ length: revisit }, () => ({})) };
+		if (path === '/v1/me/resurface?limit=10')
+			return { items: Array.from({ length: revisit }, () => ({})) };
 		throw new Error(`unexpected path ${path}`);
 	});
 }
@@ -47,6 +48,30 @@ describe('HomeGlance', () => {
 		expect(glance.recommendation).toEqual({ kind: 'sync', count: 2 });
 	});
 
+	it('counts what is waiting to resurface, not the today snapshot', async () => {
+		// `/v1/me/today` never carries `memories`, which is why the tile used
+		// to read 0 for everyone. It must not be asked at all now.
+		request.mockImplementation(async (path: string) => {
+			if (path.startsWith('/v1/dashboard/home')) return { memoriesToday: 0, streakDays: 0 };
+			if (path === '/v1/memory-compile/pending') return { pendingFiles: 0 };
+			if (path === '/v1/me/resurface?limit=10')
+				return {
+					items: [
+						{ memoryId: 'a', snippet: 'A', createdAt: '', reason: 'due', why: '' },
+						{ memoryId: 'b', snippet: 'B', createdAt: '', reason: 'fading', why: '' }
+					]
+				};
+			throw new Error(`unexpected path ${path}`);
+		});
+
+		const glance = createHomeGlance({ api });
+		await glance.load();
+
+		expect(glance.revisit).toEqual({ status: 'loaded', value: 2 });
+		expect(request).not.toHaveBeenCalledWith('/v1/me/today');
+		expect(glance.recommendation).toEqual({ kind: 'review', count: 2 });
+	});
+
 	it('recommends a review once nothing is left to learn', async () => {
 		serveGets({ memoriesToday: 1, streakDays: 1, pendingFiles: 0, revisit: 3 });
 
@@ -69,7 +94,7 @@ describe('HomeGlance', () => {
 		request.mockImplementation(async (path: string) => {
 			if (path.startsWith('/v1/dashboard/home')) throw new Error('summary unavailable');
 			if (path === '/v1/memory-compile/pending') return { pendingFiles: 0 };
-			if (path === '/v1/me/today') return { memories: [{}] };
+			if (path === '/v1/me/resurface?limit=10') return { items: [{}] };
 			throw new Error(`unexpected path ${path}`);
 		});
 
@@ -101,7 +126,7 @@ describe('HomeGlance', () => {
 		request.mockImplementation(async (path: string, options?: { method?: string }) => {
 			if (path.startsWith('/v1/dashboard/home')) return { memoriesToday: 0, streakDays: 0 };
 			if (path === '/v1/memory-compile/pending') return { pendingFiles };
-			if (path === '/v1/me/today') return { memories: [] };
+			if (path === '/v1/me/resurface?limit=10') return { items: [] };
 			if (path === '/v1/memory-compile' && options?.method === 'POST') {
 				pendingFiles = 0;
 				return { memoriesIngested: 2 };
@@ -162,7 +187,7 @@ describe('HomeGlance', () => {
 		request.mockImplementation(async (path: string) => {
 			if (path.startsWith('/v1/dashboard/home')) return { memoriesToday: 2, streakDays: 2 };
 			if (path === '/v1/memory-compile/pending') throw new Error('count unavailable');
-			if (path === '/v1/me/today') return { memories: [{}, {}, {}] };
+			if (path === '/v1/me/resurface?limit=10') return { items: [{}, {}, {}] };
 			throw new Error(`unexpected path ${path}`);
 		});
 
