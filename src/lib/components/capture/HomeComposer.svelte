@@ -15,12 +15,15 @@
 	 * capture from Home could only ever land in the inbox, while iOS files
 	 * the same capture wherever the user chose.
 	 */
+	import { announceSave } from '#lib/capture/announce.js';
 	import {
 		CAPTURE_FILE_EXTENSIONS,
 		captureFile,
 		captureNote,
 		captureSafariLink,
 		detectSoleUrl,
+		firstLine,
+		hostOf,
 		placeholderPath,
 		type SavedCapture
 	} from '#lib/capture/capture.js';
@@ -66,15 +69,6 @@
 
 	const accept = CAPTURE_FILE_EXTENSIONS.map((ext) => `.${ext}`).join(',');
 
-	/** The host is all we can honestly show before the server has fetched the page. */
-	function hostOf(url: string): string {
-		try {
-			return new URL(url).hostname.replace(/^www\./, '');
-		} catch {
-			return url;
-		}
-	}
-
 	function pickFile() {
 		fileInput?.click();
 	}
@@ -84,10 +78,6 @@
 		attachment = input.files?.[0] ?? null;
 		// Reset so choosing the same file twice in a row still fires a change.
 		input.value = '';
-	}
-
-	function firstLine(value: string): string {
-		return value.trim().split('\n', 1)[0] ?? '';
 	}
 
 	async function save() {
@@ -106,8 +96,9 @@
 					enriching: saved.enriched
 				});
 				attachment = null;
-				toast.success(
-					saved.enriched ? 'Saved. Reading it now so you can search it.' : 'Saved to your vault.'
+				void announceSave(
+					saved.enriched ? 'Saved. Reading it now so you can search it.' : 'Saved to your vault.',
+					saved.memoryId
 				);
 			} else if (detectedUrl) {
 				const { path } = await captureSafariLink(detectedUrl, null, selectedSpaceID || null);
@@ -116,10 +107,11 @@
 				toast.success('Link saved. Fetching the page…');
 			} else {
 				const body = text;
-				const { path } = await captureNote(body, selectedSpaceID || null);
-				onSaved?.({ path, kind: 'note', title: firstLine(body), enriching: false });
+				const { path, memoryId } = await captureNote(body, selectedSpaceID || null);
+				onSaved?.({ path, kind: 'note', title: firstLine(body), enriching: false, memoryId });
 				text = '';
-				toast.success('Saved to your vault.');
+				// "Connects to N" when the note has neighbours; the plain line otherwise.
+				void announceSave('Saved to your vault.', memoryId);
 			}
 		} catch (cause) {
 			// The text stays in the box on failure. Losing what someone just

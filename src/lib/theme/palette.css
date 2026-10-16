@@ -50,6 +50,14 @@
 	--lv-graph-neutral: #67e8f9;
 	--lv-graph-star: #9fd4ff;
 
+	/* Recap activity series (Your week, the recap dialog). Four hues that stay
+	   apart from each other in both themes; held constant across the accent
+	   variants so a chart reads the same whichever accent is on. */
+	--lv-recap-captures: #67e8f9;
+	--lv-recap-learned: #34d399;
+	--lv-recap-asked: #fbbf24;
+	--lv-recap-reviewed: #c4b5fd;
+
 	/* Muse chat — the cross-app chat surface (see the Muse chat contract).
 	   Semantic names, so the four apps can share one spec and map it to their
 	   own themes. Dark first; the light block below restates every one.
@@ -142,6 +150,11 @@
 	--lv-graph-supports: #047857;
 	--lv-graph-neutral: #0e7490;
 	--lv-graph-star: #94a3b8;
+
+	--lv-recap-captures: #0e7490;
+	--lv-recap-learned: #047857;
+	--lv-recap-asked: #b45309;
+	--lv-recap-reviewed: #6d28d9;
 
 	/* Muse chat, light. gray-100 on this near-white canvas is barely a shape,
 	   so the agent bubble gets a hairline; the pill cannot be white-on-white. */

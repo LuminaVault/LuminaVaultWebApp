@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import MetricTile from '#lib/components/parity/MetricTile.svelte';
@@ -28,6 +28,8 @@
 	import { RefreshCw, Search } from '@lucide/svelte';
 
 	type SpaceDTO = components['schemas']['SpaceDTO'];
+	type RelatedMemory = components['schemas']['RelatedMemoryDTO'];
+	type MemoryRelatedResponse = components['schemas']['MemoryRelatedResponse'];
 
 	let memories = $state<Memory[]>([]);
 	let selected = $state<Memory | null>(null);
@@ -38,6 +40,59 @@
 	let spaceFilter = $state<string | undefined>();
 	let spaces = $state<SpaceDTO[]>([]);
 	let moving = $state(false);
+
+	/**
+	 * What the selected memory sits close to in meaning. Empty is an answer
+	 * (the server drops anything past its distance floor), not a failure.
+	 */
+	let related = $state<RelatedMemory[]>([]);
+	let relatedLoading = $state(false);
+	let relatedSection = $state<HTMLElement | null>(null);
+	/**
+	 * `?related=1` — arrived from a "Connects to N" toast — scrolls the list
+	 * into view once, for the memory it was opened with, and never again.
+	 */
+	let scrollToRelatedFor: string | null = null;
+
+	async function loadRelated(memory: Memory) {
+		related = [];
+		relatedLoading = true;
+		try {
+			const response = await session.api.request<MemoryRelatedResponse>(
+				parityEndpoints.memories.related(memory.id, 5)
+			);
+			if (selected?.id !== memory.id) return;
+			related = response.items ?? [];
+		} catch {
+			if (selected?.id === memory.id) related = [];
+		} finally {
+			if (selected?.id === memory.id) relatedLoading = false;
+		}
+		if (scrollToRelatedFor === memory.id) {
+			scrollToRelatedFor = null;
+			await tick();
+			relatedSection?.scrollIntoView({ block: 'center' });
+		}
+	}
+
+	/** Opens a related memory the way a deep link would: by `?memory=`. */
+	async function openRelated(item: RelatedMemory) {
+		const url = new URL(window.location.href);
+		url.searchParams.set('memory', item.id);
+		url.searchParams.delete('related');
+		history.replaceState(history.state, '', url);
+		let target = memories.find((memory) => memory.id === item.id);
+		if (!target) {
+			try {
+				target = await session.api.request<Memory>(parityEndpoints.memories.detail(item.id));
+			} catch (cause) {
+				toast.error(cause instanceof Error ? cause.message : 'Could not open that memory.');
+				return;
+			}
+			memories = [target, ...memories];
+		}
+		await selectMemory(target);
+	}
 
 	function spaceName(id: string | null | undefined): string | null {
 		return spaces.find((space) => space.id === id)?.name ?? null;
@@ -278,6 +333,7 @@
 		provenance = null;
 		lineageError = null;
 		loadingLineage = true;
+		void loadRelated(memory);
 		// Provenance is the "who saved this" line; a failure there must not
 		// hide the lineage, so it is fetched and failed separately.
 		void session.api
@@ -305,6 +361,7 @@
 			: undefined;
 		reviewState = params.get('reviewState') || undefined;
 		spaceFilter = params.get('space') || undefined;
+		if (params.get('related') === '1') scrollToRelatedFor = params.get('memory');
 		void session.api
 			.request<{ spaces: SpaceDTO[] }>('/v1/spaces')
 			.then((response) => (spaces = response.spaces))
@@ -570,6 +627,41 @@
 								</select>
 							</label>
 						{/if}
+
+						<section
+							bind:this={relatedSection}
+							class="flex flex-col gap-2"
+							aria-labelledby="memory-related-heading"
+						>
+							<h3 id="memory-related-heading" class="text-sm font-semibold">Related</h3>
+							{#if relatedLoading}
+								<p class="text-muted-foreground text-sm">Finding what this connects to…</p>
+							{:else if related.length === 0}
+								<p class="text-muted-foreground text-sm">Nothing closely related yet.</p>
+							{:else}
+								<ul class="flex flex-col gap-1.5">
+									{#each related as item (item.id)}
+										<li>
+											<button
+												type="button"
+												class="hover:bg-muted/40 border-border/60 flex w-full flex-col gap-1.5 rounded-lg border px-3 py-2 text-left"
+												onclick={() => void openRelated(item)}
+											>
+												<span class="line-clamp-2 text-sm">{item.snippet}</span>
+												<span
+													class="text-muted-foreground flex flex-wrap items-center gap-2 text-xs"
+												>
+													{#if kindLabel(item.kind)}
+														<Badge variant="secondary">{kindLabel(item.kind)}</Badge>
+													{/if}
+													<span>{formatDateTime(item.createdAt)}</span>
+												</span>
+											</button>
+										</li>
+									{/each}
+								</ul>
+							{/if}
+						</section>
 
 						<SectionPanel title="Source">
 							{#if provenance && provenance.contributions.length > 0}

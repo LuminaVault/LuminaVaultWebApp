@@ -540,6 +540,32 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/recap': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * What the user did over their last 7 or 30 local days.
+		 * @description Days are the user's own calendar days in `users.timezone`, oldest
+		 *     first, with empty days included. `previousTotals` is the same-length
+		 *     window just before, for deltas. `captures` are memories the user put
+		 *     in (notes, links, files, chat saves); `learned` are memories Lumina
+		 *     distilled (Sync & Learn, kept replies); `asked` are messages the user
+		 *     sent in chat; `reviewed` are memory reviews. `shareText` holds numbers
+		 *     only, never memory content.
+		 */
+		get: operations['meRecap'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/location': {
 		parameters: {
 			query?: never;
@@ -3636,6 +3662,32 @@ export interface paths {
 		};
 		/** Trace a memory's source vault file + enrichment chain. */
 		get: operations['memoryLineage'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/memory/{id}/related': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		/**
+		 * Memories close to this one in meaning ("connects to N").
+		 * @description Nearest first, by the embedding already stored on the memory. Leaves
+		 *     out the memory itself, rejected memories, and anything past the
+		 *     cosine-distance floor (`memory.related.maxDistance`, default 0.45),
+		 *     so an empty list means nothing is really connected. Reading this
+		 *     does not count as a search hit.
+		 */
+		get: operations['memoryRelated'];
 		put?: never;
 		post?: never;
 		delete?: never;
@@ -8237,6 +8289,89 @@ export interface components {
 			reviewedAt: string;
 			reviewCount: number;
 		};
+		RelatedMemoryDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @description First ~160 characters, one line. */
+			snippet: string;
+			kind?: components['schemas']['MemoryKind'];
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: uuid */
+			spaceId?: string;
+			/**
+			 * Format: double
+			 * @description Cosine similarity.
+			 */
+			similarity: number;
+		};
+		MemoryRelatedResponse: {
+			/** Format: uuid */
+			memoryId: string;
+			items: components['schemas']['RelatedMemoryDTO'][];
+		};
+		RecapTotalsDTO: {
+			captures: number;
+			learned: number;
+			asked: number;
+			reviewed: number;
+			activeDays: number;
+			streakDays: number;
+		};
+		RecapDayDTO: {
+			/**
+			 * Format: date
+			 * @description Local day, `yyyy-MM-dd`.
+			 */
+			date: string;
+			captures: number;
+			learned: number;
+			asked: number;
+			reviewed: number;
+		};
+		RecapKindsDTO: {
+			preference: number;
+			decision: number;
+			fact: number;
+			note: number;
+		};
+		/**
+		 * @description Clients must read an unknown value as `unknown`.
+		 * @enum {string}
+		 */
+		RecapHighlightKind: 'decision' | 'preference' | 'achievement' | 'mostRevisited';
+		RecapHighlightDTO: {
+			kind: components['schemas']['RecapHighlightKind'];
+			/** @description A memory id, or an achievement key for `achievement`. */
+			refId: string;
+			title: string;
+			/** Format: date-time */
+			date: string;
+		};
+		MeRecapResponse: {
+			/** @enum {string} */
+			range: '7d' | '30d';
+			/**
+			 * Format: date
+			 * @description First local day of the range, `yyyy-MM-dd`.
+			 */
+			start: string;
+			/**
+			 * Format: date
+			 * @description Last local day (today), `yyyy-MM-dd`.
+			 */
+			end: string;
+			/** @description IANA zone the days are cut in. */
+			timezone: string;
+			totals: components['schemas']['RecapTotalsDTO'];
+			previousTotals: components['schemas']['RecapTotalsDTO'];
+			/** @description One entry per local day, oldest first, zero days included. */
+			daily: components['schemas']['RecapDayDTO'][];
+			kinds: components['schemas']['RecapKindsDTO'];
+			highlights: components['schemas']['RecapHighlightDTO'][];
+			/** @description Numbers only, never memory content. */
+			shareText: string;
+		};
 		/** @enum {string} */
 		TaskState: 'running' | 'queued' | 'completed' | 'failed';
 		/** @description A long-running server-side operation (HER-244 / HER-246). */
@@ -10757,6 +10892,12 @@ export interface components {
 			size: number;
 			contentType: string;
 			sha256: string;
+			/**
+			 * Format: uuid
+			 * @description The memory a note upload (`note=true`) created or updated, for
+			 *     `GET /v1/memory/{id}/related`. Absent for plain files.
+			 */
+			memoryId?: string;
 		};
 		VaultMoveRequest: {
 			from: string;
@@ -12449,6 +12590,37 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['MeTodayResponse'];
 				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meRecap: {
+		parameters: {
+			query?: {
+				/** @description `7d` (default) or `30d`. Anything else is a 400. */
+				range?: '7d' | '30d';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Recap for the range. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MeRecapResponse'];
+				};
+			};
+			/** @description Range is not `7d` or `30d`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 			429: components['responses']['RateLimited'];
 		};
@@ -17726,6 +17898,37 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['MemoryLineageResponse'];
 				};
+			};
+		};
+	};
+	memoryRelated: {
+		parameters: {
+			query?: {
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				id: components['parameters']['MemoryId'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Related memories. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MemoryRelatedResponse'];
+				};
+			};
+			/** @description No such memory in the caller's vault. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};

@@ -668,8 +668,98 @@ export const vaultUpload = {
 	path: 'inbox/2026-09-12-14-30-05-captured.md',
 	size: 27,
 	contentType: 'text/markdown',
-	sha256: 'b'.repeat(64)
+	sha256: 'b'.repeat(64),
+	// The memory a `note=true` upload wrote — what "Connects to N" asks about.
+	memoryId: 'mem-1'
 };
+
+/** `GET /v1/memory/{id}/related` — nearest first; never the memory itself. */
+export const memoryRelated = {
+	memoryId: 'mem-1',
+	items: [
+		{
+			id: 'mem-rel-1',
+			snippet: 'Gateway health checks belong on the Hermes dashboard.',
+			kind: 'decision',
+			createdAt: EARLIER,
+			similarity: 0.82
+		},
+		{
+			id: 'mem-rel-2',
+			snippet: 'The quarter plan leans on the migration write-up.',
+			createdAt: EARLIER,
+			similarity: 0.71
+		}
+	]
+};
+
+function recapDays(count: number, endDay: Date) {
+	return Array.from({ length: count }, (_, index) => {
+		const date = new Date(endDay);
+		date.setUTCDate(endDay.getUTCDate() - (count - 1 - index));
+		// A recognisable shape: quiet days, then a busy one, then a lighter one.
+		const busy = index === count - 2;
+		const light = index === count - 1 || index === count - 5;
+		return {
+			date: date.toISOString().slice(0, 10),
+			captures: busy ? 3 : light ? 1 : 0,
+			learned: busy ? 2 : 0,
+			asked: busy ? 1 : light ? 1 : 0,
+			reviewed: busy ? 1 : 0
+		};
+	});
+}
+
+function recap(range: '7d' | '30d') {
+	const days = range === '7d' ? 7 : 30;
+	const daily = recapDays(days, new Date('2026-10-15T00:00:00Z'));
+	const sum = (key: 'captures' | 'learned' | 'asked' | 'reviewed') =>
+		daily.reduce((total, day) => total + day[key], 0);
+	return {
+		range,
+		start: daily[0].date,
+		end: daily[daily.length - 1].date,
+		timezone: 'Europe/Lisbon',
+		totals: {
+			captures: sum('captures'),
+			learned: sum('learned'),
+			asked: sum('asked'),
+			reviewed: sum('reviewed'),
+			activeDays: 3,
+			streakDays: 2
+		},
+		previousTotals: {
+			captures: 2,
+			learned: 2,
+			asked: 5,
+			reviewed: 0,
+			activeDays: 2,
+			streakDays: 1
+		},
+		daily,
+		kinds: { preference: 1, decision: 2, fact: 0, note: 2 },
+		highlights: [
+			{
+				kind: 'decision',
+				refId: 'mem-1',
+				title: 'The migration write-up is the through-line of this quarter.',
+				date: '2026-10-14T10:00:00Z'
+			},
+			{
+				kind: 'achievement',
+				refId: 'streak_3',
+				title: 'Three days running',
+				date: '2026-10-15T08:00:00Z'
+			}
+		],
+		shareText: `My last ${days} days on LuminaVault: ${sum('captures')} captures, ${sum('learned')} things learned, ${sum('asked')} questions asked, a 2-day streak.`
+	};
+}
+
+/** `GET /v1/me/recap?range=7d` — Oct 9 to Oct 15. */
+export const recapWeek = recap('7d');
+/** `GET /v1/me/recap?range=30d` — Sep 16 to Oct 15. */
+export const recapMonth = recap('30d');
 
 /** `POST /v1/ingestions` — a captured link becomes a one-item batch. */
 export const ingestionBatchCreated = {

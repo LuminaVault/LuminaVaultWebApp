@@ -65,6 +65,13 @@ const LANDING_BUDGET_KB = 5.0;
  * ceiling did not move and did not need to. Note the 7.539 recorded above is
  * 0.16 KB adrift of a rebuild of the same tree, which is the same lesson this
  * comment block already teaches: trust the measurement, not the note.
+ *
+ * Re-measured 2026-10-16 for "Your week" and "Connects to N": **7.881 KB
+ * before, 7.954 KB after**. The strip and the recap dialog are both dynamic
+ * imports, and the save toast lives in `#lib/capture/announce.ts`, which the
+ * capture sheet shares, so only the lazy-import slot is in this node; moving
+ * the composer's two pure helpers into `capture.ts` paid for part of it.
+ * Headroom is now under 0.05 KB — the next addition here has to be lazy.
  */
 const HOME_BUDGET_KB = 8.0;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 1.05 MB gz (2026-09-18). */

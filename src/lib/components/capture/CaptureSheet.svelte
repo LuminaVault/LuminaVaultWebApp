@@ -9,6 +9,7 @@
 		SheetHeader,
 		SheetTitle
 	} from '#lib/components/ui/sheet/index.js';
+	import { announceSave } from '#lib/capture/announce.js';
 	import { captureNote, captureSafariLink, isProbablyUrl } from '#lib/capture/capture.js';
 	import { toast } from 'svelte-sonner';
 	import { FileUp, Link as LinkIcon, NotebookPen } from '@lucide/svelte';
@@ -36,8 +37,8 @@
 		saving = true;
 		try {
 			if (mode === 'note') {
-				const { path } = await captureNote(noteText);
-				toast.success('Saved to your vault.', { description: path });
+				const { path, memoryId } = await captureNote(noteText);
+				void announceSave('Saved to your vault.', memoryId, path);
 			} else {
 				const { path } = await captureSafariLink(linkUrl);
 				// The file exists now; the page behind it is fetched afterwards.

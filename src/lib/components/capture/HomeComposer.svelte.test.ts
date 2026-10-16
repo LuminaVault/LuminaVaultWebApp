@@ -33,6 +33,11 @@ vi.mock('#lib/capture/capture.js', async (importOriginal) => {
 	return { ...actual, captureNote, captureSafariLink, captureFile };
 });
 
+// The "Connects to N" toast is `announce.ts`'s concern and has its own tests;
+// here it is enough that the composer hands it the right memory.
+const { announceSave } = vi.hoisted(() => ({ announceSave: vi.fn() }));
+vi.mock('#lib/capture/announce.js', () => ({ announceSave }));
+
 const { toastError, toastSuccess } = vi.hoisted(() => ({
 	toastError: vi.fn(),
 	toastSuccess: vi.fn()
@@ -47,6 +52,7 @@ afterEach(() => {
 	captureFile.mockReset();
 	toastError.mockReset();
 	toastSuccess.mockReset();
+	announceSave.mockReset();
 });
 
 function composer(props: Record<string, unknown> = {}) {
@@ -182,5 +188,29 @@ describe('when a save fails', () => {
 		await save.click();
 
 		await expect.element(field).toHaveValue('');
+	});
+});
+
+describe('what a save connects to', () => {
+	it("hands the note's memory to the save announcement", async () => {
+		captureNote.mockResolvedValue({ path: 'inbox/note.md', memoryId: 'mem-1' });
+		const onSaved = vi.fn();
+		const { field, save } = composer({ onSaved });
+
+		await field.fill('Dentist moved to Thursday');
+		await save.click();
+
+		expect(announceSave).toHaveBeenCalledWith('Saved to your vault.', 'mem-1');
+		expect(onSaved).toHaveBeenCalledWith(expect.objectContaining({ memoryId: 'mem-1' }));
+	});
+
+	it('announces a plain save when the server wrote no memory', async () => {
+		captureNote.mockResolvedValue({ path: 'inbox/note.md' });
+		const { field, save } = composer();
+
+		await field.fill('A thought');
+		await save.click();
+
+		expect(announceSave).toHaveBeenCalledWith('Saved to your vault.', undefined);
 	});
 });

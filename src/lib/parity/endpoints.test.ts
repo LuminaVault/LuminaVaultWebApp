@@ -36,6 +36,27 @@ describe('parityEndpoints', () => {
 		).toBe('/v1/memory?limit=50&healthFilter=review-overdue');
 	});
 
+	it('builds the recap and related-memory paths', () => {
+		expect(parityEndpoints.recap()).toBe('/v1/me/recap?range=7d');
+		expect(parityEndpoints.recap('30d')).toBe('/v1/me/recap?range=30d');
+		expect(parityEndpoints.memories.related('abc 123', 5)).toBe(
+			'/v1/memory/abc%20123/related?limit=5'
+		);
+		expect(parityEndpoints.memories.related('abc')).toBe('/v1/memory/abc/related');
+	});
+
+	it('flags a written note on upload, and only then', () => {
+		expect(parityEndpoints.vault.upload('inbox/a.md', undefined, { note: true })).toBe(
+			'/v1/vault/files?path=inbox%2Fa.md&note=true'
+		);
+		expect(
+			parityEndpoints.vault.upload('inbox/a.md', undefined, { note: true, processed: true })
+		).toBe('/v1/vault/files?path=inbox%2Fa.md&processed=true&note=true');
+		expect(parityEndpoints.vault.upload('inbox/a.png', 'sp-1')).toBe(
+			'/v1/vault/files?path=inbox%2Fa.png&space_id=sp-1'
+		);
+	});
+
 	it('builds daily and work-management paths', () => {
 		expect(parityEndpoints.today.outputs({ limit: 20 })).toBe('/v1/skills/outputs?limit=20');
 		expect(parityEndpoints.work.tasks({ limit: 10 })).toBe('/v1/tasks?limit=10');

@@ -11,8 +11,13 @@ vi.mock('$app/env', () => ({
 	}
 }));
 
-const { CELEBRATION_MS, createGuidedStartStore, guidedStart, resetGuidedStart } =
-	await import('#lib/onboarding/guided-start.svelte.js');
+const {
+	CELEBRATION_MS,
+	createGuidedStartStore,
+	guidedStart,
+	peekGuidedStartSnapshot,
+	resetGuidedStart
+} = await import('#lib/onboarding/guided-start.svelte.js');
 
 const request = vi.fn();
 const api = { request } as unknown as ApiClient;
@@ -471,6 +476,20 @@ describe('the app-wide guided start instance', () => {
 		request.mockReset();
 		envMock.browser = true;
 		resetGuidedStart();
+	});
+
+	it('can be peeked at without creating a store or fetching', async () => {
+		expect(peekGuidedStartSnapshot(PERSONAL)).toBeNull();
+		expect(request).not.toHaveBeenCalled();
+
+		serve({ firstKBCompileCompleted: true }, fakeClock());
+		const personal = guidedStart(api, PERSONAL);
+		// A store that has not read the server yet knows nothing.
+		expect(peekGuidedStartSnapshot(PERSONAL)).toBeNull();
+		await personal.load();
+		expect(peekGuidedStartSnapshot(PERSONAL)?.firstKBCompileCompleted).toBe(true);
+		// Another vault's latches are not this one's.
+		expect(peekGuidedStartSnapshot(TEAM)).toBeNull();
 	});
 
 	it('is one store per tab, so the open step survives navigation', () => {
