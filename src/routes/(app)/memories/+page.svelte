@@ -23,6 +23,13 @@
 		kindLabel,
 		type MemoryKind
 	} from '#lib/memories/memory-provenance.js';
+	import ReviewActions from '#lib/components/resurface/ReviewActions.svelte';
+	import {
+		describeSchedule,
+		optimisticReview,
+		reviewToast,
+		type ReviewAction
+	} from '#lib/resurface/resurface.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import type { components } from '#lib/types/generated/api.js';
 	import { RefreshCw, Search } from '@lucide/svelte';
@@ -325,7 +332,44 @@
 		}
 	}
 
+	/**
+	 * "See this again": the resurfacing schedule for the selected memory, as
+	 * last chosen here. The DTO does not carry it, so a memory opened fresh
+	 * shows no choice rather than a guess. Optimistic through the shared
+	 * helper: the line changes at the click and goes back if the server says no.
+	 */
+	let resurfaceChoice = $state<ReviewAction | null>(null);
+	let resurfaceLine = $state<string | null>(null);
+	let resurfacing = $state(false);
+
+	async function scheduleResurface(action: ReviewAction) {
+		if (!selected || resurfacing) return;
+		const memory = selected;
+		const previous = { choice: resurfaceChoice, line: resurfaceLine };
+		resurfacing = true;
+		const response = await optimisticReview({
+			api: session.api,
+			memoryId: memory.id,
+			action,
+			apply: () => {
+				resurfaceChoice = action;
+				resurfaceLine = reviewToast(action);
+			},
+			rollback: () => {
+				if (selected?.id !== memory.id) return;
+				resurfaceChoice = previous.choice;
+				resurfaceLine = previous.line;
+			}
+		});
+		resurfacing = false;
+		if (response && selected?.id === memory.id) resurfaceLine = describeSchedule(response);
+	}
+
 	async function selectMemory(memory: Memory) {
+		if (selected?.id !== memory.id) {
+			resurfaceChoice = null;
+			resurfaceLine = null;
+		}
 		selected = memory;
 		editing = false;
 		confirmingDelete = false;
@@ -607,6 +651,26 @@
 								>
 									Reject
 								</Button>
+							</div>
+						{/if}
+
+						{#if selected.reviewState !== 'pending' && selected.reviewState !== 'rejected'}
+							<!--
+								Resurfacing never returns a rejected memory or one still
+								awaiting approval, so the schedule is offered only where it
+								means something. "Keep" lives on Home and /today; here it
+								would sit next to the moderation "Keep" above.
+							-->
+							<div class="flex flex-wrap items-center gap-2">
+								<p class="text-muted-foreground text-sm">See this again</p>
+								<ReviewActions
+									label="See this again"
+									actions={['soon', 'later', 'never']}
+									chosen={resurfaceChoice}
+									disabled={resurfacing}
+									onreview={(action) => void scheduleResurface(action)}
+								/>
+								<p class="text-muted-foreground text-xs" role="status">{resurfaceLine ?? ''}</p>
 							</div>
 						{/if}
 

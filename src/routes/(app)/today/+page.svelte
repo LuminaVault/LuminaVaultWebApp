@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { startRevalidation } from '#lib/api/revalidate.js';
 	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -8,12 +9,21 @@
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import SectionPanel from '#lib/components/parity/SectionPanel.svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import ReviewActions from '#lib/components/resurface/ReviewActions.svelte';
 	import { friendlyLoadError } from '#lib/dashboard/format.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatDateOnly, formatDateTime } from '#lib/parity/format.js';
 	import type { MeTodayResponse, SkillOutput, SkillOutputListResponse } from '#lib/parity/types.js';
+	import { createResurfaceQueue } from '#lib/resurface/resurface-queue.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { RefreshCw } from '@lucide/svelte';
+
+	/**
+	 * "To revisit": up to ten memories the server picked for another look,
+	 * answered in place. Loaded beside the snapshot, not inside it — a dead
+	 * resurfacing endpoint must not blank the rest of the day.
+	 */
+	const revisit = createResurfaceQueue({ api: session.api, limit: 10 });
 
 	let today = $state<MeTodayResponse | null>(null);
 	let outputs = $state<SkillOutput[]>([]);
@@ -26,6 +36,7 @@
 	async function load({ silent = false }: { silent?: boolean } = {}) {
 		if (!silent) loading = true;
 		error = null;
+		void revisit.load();
 		try {
 			const [todayResponse, outputResponse] = await Promise.all([
 				session.api.request<MeTodayResponse>(parityEndpoints.today.snapshot()),
@@ -70,7 +81,12 @@
 	<StatePanel {loading} {error} empty={!today && outputs.length === 0} onRetry={() => void load()}>
 		<div class="grid gap-3 sm:grid-cols-4">
 			<MetricTile label="Date" value={formatDateOnly(today?.date)} />
-			<MetricTile label="Memories today" value={today?.memories?.length ?? 0} />
+			<!-- It used to be "Memories today", counting a `memories` field the
+			     snapshot never carries, so it read 0 for everyone. -->
+			<MetricTile
+				label="To revisit"
+				value={revisit.status === 'loaded' ? revisit.items.length : '—'}
+			/>
 			<MetricTile label="Achievements" value={today?.achievements?.length ?? 0} />
 			<MetricTile
 				label="Output streak"
@@ -85,6 +101,46 @@
 				<p class="mt-2 text-sm leading-relaxed">{today.soulExcerpt}</p>
 			</section>
 		{/if}
+
+		<section class="flex flex-col gap-3" aria-labelledby="today-revisit-heading">
+			<div>
+				<h2 id="today-revisit-heading" class="text-base font-semibold">To revisit</h2>
+				<p class="text-muted-foreground mt-1 text-sm">
+					A few memories worth another look today. Keep one, or say when to see it again.
+				</p>
+			</div>
+			{#if revisit.status === 'loading'}
+				<p class="text-muted-foreground text-sm">Finding what to revisit…</p>
+			{:else if revisit.status === 'failed'}
+				<p class="text-muted-foreground text-sm">Couldn't load what to revisit.</p>
+			{:else}
+				<ul class="flex flex-col gap-2">
+					{#each revisit.items as item (item.memoryId)}
+						<li
+							class="border-border/70 bg-card/40 flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between"
+						>
+							<div class="flex min-w-0 flex-col gap-1">
+								<a
+									href={resolve(`memories?memory=${encodeURIComponent(item.memoryId)}`)}
+									class="hover:text-primary line-clamp-2 text-sm font-medium"
+								>
+									{item.snippet}
+								</a>
+								<p class="text-muted-foreground text-xs">{item.why}</p>
+							</div>
+							<ReviewActions
+								label="When to see this again: {item.snippet}"
+								onreview={(action) => void revisit.review(item.memoryId, action)}
+							/>
+						</li>
+					{:else}
+						<li class="text-muted-foreground rounded-lg border border-border/70 p-3 text-sm">
+							Nothing to revisit today.
+						</li>
+					{/each}
+				</ul>
+			{/if}
+		</section>
 
 		<div class="grid gap-6 lg:grid-cols-[1fr_22rem]">
 			<SectionPanel

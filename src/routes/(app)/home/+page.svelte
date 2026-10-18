@@ -80,16 +80,16 @@
 	});
 
 	/**
-	 * "Your week", lazy for the same budget reason. It sits with the news strip
-	 * behind the card's predicate: until the first thing is done there is no
-	 * week to look back on.
+	 * "Your week" and "To revisit", lazy for the same budget reason and in one
+	 * chunk (`HomeExtras`): a second `import()` slot alone put this node over.
+	 * They sit with the news strip behind the card's predicate: until the
+	 * first thing is done there is no week to look back on and nothing saved
+	 * that could come back.
 	 */
-	let YourWeekStrip = $state<typeof import('#lib/components/home/YourWeekStrip.svelte').default>();
+	let HomeExtras = $state<typeof import('#lib/components/home/HomeExtras.svelte').default>();
 	$effect(() => {
-		if (!cardVisible && !YourWeekStrip)
-			void import('#lib/components/home/YourWeekStrip.svelte').then(
-				(m) => (YourWeekStrip = m.default)
-			);
+		if (!cardVisible && !HomeExtras)
+			void import('#lib/components/home/HomeExtras.svelte').then((m) => (HomeExtras = m.default));
 	});
 
 	onMount(() => {
@@ -204,7 +204,7 @@
 	<!-- The same predicate as the card, inverted: while there is a first thing
 	     to do, there is nothing else competing with it. -->
 	{#if !cardVisible}
-		<YourWeekStrip />
+		<HomeExtras />
 		<NewsTickerStrip {ticker} />
 	{/if}
 

@@ -761,6 +761,60 @@ export const recapWeek = recap('7d');
 /** `GET /v1/me/recap?range=30d` — Sep 16 to Oct 15. */
 export const recapMonth = recap('30d');
 
+/**
+ * `GET /v1/me/resurface` — the server's lane order: due, on this day, fading.
+ * The mock slices it to the requested `limit` (default 3), so Home sees the
+ * first three and `/today` all four.
+ */
+export const resurfaceItems = [
+	{
+		memoryId: 'mem-r1',
+		snippet: 'Use advisory locks so two importers never run at once.',
+		kind: 'decision',
+		createdAt: '2026-10-09T09:00:00Z',
+		reason: 'due',
+		why: 'You asked to see this again'
+	},
+	{
+		memoryId: 'mem-r2',
+		snippet: 'Weekly reviews beat monthly ones for keeping notes alive.',
+		kind: 'preference',
+		createdAt: '2025-10-16T09:00:00Z',
+		reason: 'onThisDay',
+		why: 'Saved a year ago today'
+	},
+	{
+		memoryId: 'mem-r3',
+		snippet: 'Keep the release checklist next to the deploy script.',
+		kind: 'decision',
+		createdAt: '2026-03-02T09:00:00Z',
+		reason: 'fading',
+		why: "A decision you haven't revisited since March 2026"
+	},
+	{
+		memoryId: 'mem-r4',
+		snippet: 'Morning focus blocks work better without Slack open.',
+		kind: 'preference',
+		createdAt: '2026-04-11T09:00:00Z',
+		reason: 'fading',
+		why: "A preference you haven't revisited since April 2026"
+	}
+];
+
+/** `POST /v1/memory/{id}/review` — what the server says each answer scheduled. */
+export function memoryReviewed(memoryId: string, action: unknown) {
+	const days = action === 'soon' ? 3 : action === 'later' ? 30 : null;
+	return {
+		memoryId,
+		reviewedAt: NOW,
+		reviewCount: 1,
+		...(days === null
+			? {}
+			: { nextReviewAt: new Date(Date.parse(NOW) + days * 86_400_000).toISOString() }),
+		...(action === 'never' ? { resurfaceMuted: true } : {})
+	};
+}
+
 /** `POST /v1/ingestions` — a captured link becomes a one-item batch. */
 export const ingestionBatchCreated = {
 	id: 'batch-1',

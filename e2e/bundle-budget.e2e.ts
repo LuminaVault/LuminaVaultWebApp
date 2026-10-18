@@ -72,6 +72,15 @@ const LANDING_BUDGET_KB = 5.0;
  * capture sheet shares, so only the lazy-import slot is in this node; moving
  * the composer's two pure helpers into `capture.ts` paid for part of it.
  * Headroom is now under 0.05 KB — the next addition here has to be lazy.
+ *
+ * Re-measured 2026-10-16 for "To revisit": **7.955 KB before, 7.965 KB
+ * after**. A second `import()` slot in this node for the card measured
+ * 8.038 — each slot carries its own preload list — and one chunk holding
+ * the strip and the card measured 7.987, because the card's dependencies
+ * lengthened that list. So the route now loads `HomeExtras` (the strip,
+ * statically) through the one slot "Your week" already had, and the card
+ * is a dynamic import from inside that chunk. The +0.01 is the slot's new
+ * chunk name and the glance tile reading `/v1/me/resurface`.
  */
 const HOME_BUDGET_KB = 8.0;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 1.05 MB gz (2026-09-18). */

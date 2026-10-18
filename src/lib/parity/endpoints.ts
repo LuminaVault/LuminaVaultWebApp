@@ -130,6 +130,15 @@ export const parityEndpoints = {
 		related(id: string, limit?: number) {
 			return withQuery(`/v1/memory/${encodePathSegment(id)}/related`, { limit });
 		},
+		/**
+		 * Marks a memory reviewed now. The optional `{ action }` body decides
+		 * when it resurfaces: `kept` (also an empty body) clears any schedule,
+		 * `soon` is 3 days out, `later` 30, `never` mutes it for good. The
+		 * memory itself is never changed.
+		 */
+		review(id: string) {
+			return `/v1/memory/${encodePathSegment(id)}/review`;
+		},
 		search() {
 			return '/v1/memory/search';
 		}
@@ -141,6 +150,16 @@ export const parityEndpoints = {
 	 */
 	recap(range: '7d' | '30d' = '7d') {
 		return withQuery('/v1/me/recap', { range });
+	},
+	/**
+	 * A few memories worth another look today, in the server's lane order
+	 * (due, then on-this-day, then fading). `limit` is 1–10; the server
+	 * answers 400 for anything else, so it is clamped here rather than sent.
+	 */
+	resurface(limit?: number) {
+		return withQuery('/v1/me/resurface', {
+			limit: limit === undefined ? undefined : Math.min(10, Math.max(1, Math.trunc(limit)))
+		});
 	},
 	today: {
 		snapshot() {

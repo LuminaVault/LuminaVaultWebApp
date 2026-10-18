@@ -36,6 +36,15 @@ describe('parityEndpoints', () => {
 		).toBe('/v1/memory?limit=50&healthFilter=review-overdue');
 	});
 
+	it('builds the resurface and review paths, clamping the limit to 1..10', () => {
+		expect(parityEndpoints.resurface()).toBe('/v1/me/resurface');
+		expect(parityEndpoints.resurface(3)).toBe('/v1/me/resurface?limit=3');
+		expect(parityEndpoints.resurface(10)).toBe('/v1/me/resurface?limit=10');
+		expect(parityEndpoints.resurface(25)).toBe('/v1/me/resurface?limit=10');
+		expect(parityEndpoints.resurface(0)).toBe('/v1/me/resurface?limit=1');
+		expect(parityEndpoints.memories.review('abc 123')).toBe('/v1/memory/abc%20123/review');
+	});
+
 	it('builds the recap and related-memory paths', () => {
 		expect(parityEndpoints.recap()).toBe('/v1/me/recap?range=7d');
 		expect(parityEndpoints.recap('30d')).toBe('/v1/me/recap?range=30d');
