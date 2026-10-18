@@ -70,7 +70,14 @@ export type TelemetryEvent =
 	| 'web_onboarding_funnel_advance'
 	| 'web_onboarding_funnel_back'
 	| 'web_onboarding_funnel_answer'
-	| 'web_onboarding_funnel_completed';
+	| 'web_onboarding_funnel_completed'
+	// Year / month in review (/recap). Properties: `period` (`year` | `month`),
+	// plus `kind` and `index` on card views and `method` (`share` |
+	// `download`) on shares. Never a number, tag or theme from the recap.
+	| 'web_recap_opened'
+	| 'web_recap_card_viewed'
+	| 'web_recap_completed'
+	| 'web_recap_shared';
 
 export type TelemetryProperties = Record<string, string | number | boolean | null | undefined>;
 

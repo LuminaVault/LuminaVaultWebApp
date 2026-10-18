@@ -595,6 +595,40 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/recap/period': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The user's year or month in review, as a deck of cards.
+		 * @description Counts follow `/v1/me/recap`: `captures` are memories the user put
+		 *     in, `learned` memories Lumina distilled, and `messagesSent` the
+		 *     user's chat messages. Days, weekdays and hours are local to
+		 *     `users.timezone`. A running period covers up to today
+		 *     (`isComplete=false`) and is compared with the same stretch one
+		 *     period earlier.
+		 *
+		 *     `order` is the deck to play; clients skip kinds they do not know and
+		 *     kinds whose card is absent. `available=false` comes with an
+		 *     `unavailableReason` and no cards.
+		 *
+		 *     `themes` is the one card written by a model. The first view returns
+		 *     `status=pending` with a counted `fallbackSentence`, and the response
+		 *     is `Cache-Control: no-cache` so a later fetch picks up the written
+		 *     card. `shareText` holds numbers only, never memory content.
+		 */
+		get: operations['mePeriodRecap'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/location': {
 		parameters: {
 			query?: never;
@@ -8445,6 +8479,148 @@ export interface components {
 			shareText: string;
 		};
 		/** @enum {string} */
+		RecapPeriodKind: 'year' | 'month';
+		/**
+		 * @description Clients must read an unknown value as `unknown`.
+		 * @enum {string}
+		 */
+		RecapUnavailableReason: 'periodInFuture' | 'beforeAccount' | 'notEnoughActivity';
+		/**
+		 * @description Clients must skip an unknown value.
+		 * @enum {string}
+		 */
+		RecapCardKind:
+			| 'intro'
+			| 'captures'
+			| 'peak'
+			| 'rhythm'
+			| 'topics'
+			| 'chats'
+			| 'skills'
+			| 'streak'
+			| 'achievements'
+			| 'themes'
+			| 'summary';
+		/**
+		 * @description The band with the most activity per hour: earlyBird 05–09,
+		 *     daytime 10–16, evening 17–21, nightOwl 22–04; balanced under ten
+		 *     events. Clients must read an unknown value as `unknown`.
+		 * @enum {string}
+		 */
+		RecapPersona: 'earlyBird' | 'daytime' | 'evening' | 'nightOwl' | 'balanced';
+		/**
+		 * @description Clients must read an unknown value as `unknown`.
+		 * @enum {string}
+		 */
+		RecapThemesStatus: 'ready' | 'pending' | 'fallback' | 'disabled';
+		RecapCountDTO: {
+			label: string;
+			count: number;
+		};
+		RecapBucketDTO: {
+			/** @description `yyyy-MM` in a year recap, `yyyy-MM-dd` in a month recap. */
+			key: string;
+			count: number;
+		};
+		RecapFirstCaptureDTO: {
+			/** Format: uuid */
+			memoryId: string;
+			/** Format: date */
+			date: string;
+			/** @description First line of the memory. App only, never the share card. */
+			title: string;
+		};
+		RecapCapturesCardDTO: {
+			captures: number;
+			learned: number;
+			previousCaptures: number;
+			previousLearned: number;
+			/** @description Captures + learned per month (year) or day (month), zero buckets included, oldest first. */
+			series: components['schemas']['RecapBucketDTO'][];
+			byKind: components['schemas']['RecapCountDTO'][];
+			firstCapture?: components['schemas']['RecapFirstCaptureDTO'];
+		};
+		RecapPeakCardDTO: {
+			busiest: components['schemas']['RecapBucketDTO'];
+			/** @description Seven counts, Monday first. */
+			weekdayCounts: number[];
+			/** @description 1 = Monday … 7 = Sunday. */
+			busiestWeekday: number;
+		};
+		RecapRhythmCardDTO: {
+			/** @description Twenty-four counts, local hour 0 first. */
+			hourCounts: number[];
+			peakHour: number;
+			persona: components['schemas']['RecapPersona'];
+		};
+		RecapTopicsCardDTO: {
+			topTags: components['schemas']['RecapCountDTO'][];
+			topSpace?: components['schemas']['RecapCountDTO'];
+		};
+		RecapChatsCardDTO: {
+			conversations: number;
+			messagesSent: number;
+			previousMessagesSent: number;
+		};
+		RecapSkillsCardDTO: {
+			runs: number;
+			topSkill?: components['schemas']['RecapCountDTO'];
+		};
+		RecapStreakCardDTO: {
+			longestDays: number;
+			/** Format: date */
+			longestStart?: string;
+			/** Format: date */
+			longestEnd?: string;
+			activeDays: number;
+			totalDays: number;
+		};
+		RecapAchievementDTO: {
+			key: string;
+			title: string;
+			/** Format: date-time */
+			unlockedAt: string;
+		};
+		RecapAchievementsCardDTO: {
+			unlocked: number;
+			items: components['schemas']['RecapAchievementDTO'][];
+		};
+		RecapThemesCardDTO: {
+			status: components['schemas']['RecapThemesStatus'];
+			headline?: string;
+			sentence?: string;
+			themes: string[];
+			/** @description Built from counts and tags; always present. */
+			fallbackSentence: string;
+		};
+		PeriodRecapResponse: {
+			period: components['schemas']['RecapPeriodKind'];
+			year: number;
+			month?: number;
+			/** @description First local day covered, `yyyy-MM-dd`; empty for a future period. */
+			start: string;
+			/** @description Last local day covered (today while running). */
+			end: string;
+			timezone: string;
+			isComplete: boolean;
+			available: boolean;
+			unavailableReason?: components['schemas']['RecapUnavailableReason'];
+			order: components['schemas']['RecapCardKind'][];
+			captures?: components['schemas']['RecapCapturesCardDTO'];
+			peak?: components['schemas']['RecapPeakCardDTO'];
+			rhythm?: components['schemas']['RecapRhythmCardDTO'];
+			topics?: components['schemas']['RecapTopicsCardDTO'];
+			chats?: components['schemas']['RecapChatsCardDTO'];
+			skills?: components['schemas']['RecapSkillsCardDTO'];
+			streak?: components['schemas']['RecapStreakCardDTO'];
+			achievements?: components['schemas']['RecapAchievementsCardDTO'];
+			themes?: components['schemas']['RecapThemesCardDTO'];
+			/** @description Numbers only, never memory content. */
+			shareText: string;
+			/** Format: date-time */
+			generatedAt: string;
+		};
+		/** @enum {string} */
 		TaskState: 'running' | 'queued' | 'completed' | 'failed';
 		/** @description A long-running server-side operation (HER-244 / HER-246). */
 		TaskDTO: {
@@ -12726,6 +12902,40 @@ export interface operations {
 				};
 			};
 			/** @description Limit is not an integer between 1 and 10. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	mePeriodRecap: {
+		parameters: {
+			query?: {
+				period?: 'year' | 'month';
+				/** @description Four-digit year. Defaults to the current local year. */
+				year?: number;
+				/** @description 1–12, only with `period=month`. Defaults to the current local month. */
+				month?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The recap, or `available=false` with a reason. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PeriodRecapResponse'];
+				};
+			};
+			/** @description Unknown period, a bad year or month, or `month` with `period=year`. */
 			400: {
 				headers: {
 					[name: string]: unknown;

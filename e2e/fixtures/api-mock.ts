@@ -137,6 +137,7 @@ const ROUTES: Record<string, Entry> = {
 	// "Your week" on /home reads 7 days; the recap dialog's other tab, 30.
 	'GET /v1/me/recap': ({ url }) =>
 		url.searchParams.get('range') === '30d' ? p.recapMonth : p.recapWeek,
+	'GET /v1/me/recap/period': json(p.periodRecap),
 	// "To revisit": three on the Home card, ten on /today, and the Home
 	// glance tile's count. Sliced to `limit` the way the server caps it.
 	'GET /v1/me/resurface': ({ url }) => ({

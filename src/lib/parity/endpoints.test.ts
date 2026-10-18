@@ -72,4 +72,13 @@ describe('parityEndpoints', () => {
 		expect(parityEndpoints.work.projects({ limit: 10 })).toBe('/v1/projects?limit=10');
 		expect(parityEndpoints.work.reminders({ limit: 10 })).toBe('/v1/reminders?limit=10');
 	});
+
+	it('builds year and month recap paths, sending month only for a month', () => {
+		expect(parityEndpoints.periodRecap({ period: 'year', year: 2026, month: 3 })).toBe(
+			'/v1/me/recap/period?period=year&year=2026'
+		);
+		expect(parityEndpoints.periodRecap({ period: 'month', year: 2026, month: 3 })).toBe(
+			'/v1/me/recap/period?period=month&year=2026&month=3'
+		);
+	});
 });

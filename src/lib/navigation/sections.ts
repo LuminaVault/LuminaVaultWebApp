@@ -29,6 +29,7 @@ import Lightbulb from '@lucide/svelte/icons/lightbulb';
 import ListChecks from '@lucide/svelte/icons/list-checks';
 import MessageSquare from '@lucide/svelte/icons/message-square';
 import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+import PartyPopper from '@lucide/svelte/icons/party-popper';
 import Route from '@lucide/svelte/icons/route';
 import Settings from '@lucide/svelte/icons/settings';
 import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -65,7 +66,8 @@ export const navGroups: NavGroup[] = [
 			{ href: 'dashboard', label: 'Dashboard', icon: Gauge },
 			{ href: 'today', label: 'Today', icon: CalendarDays },
 			{ href: 'insights', label: 'Insights', icon: Lightbulb },
-			{ href: 'reflect', label: 'Reflect', icon: Telescope }
+			{ href: 'reflect', label: 'Reflect', icon: Telescope },
+			{ href: 'recap', label: 'Recap', icon: PartyPopper }
 		]
 	},
 	{

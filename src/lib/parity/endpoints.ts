@@ -197,6 +197,14 @@ export const parityEndpoints = {
 			return `/v1/insights/${encodePathSegment(id)}/dismiss`;
 		}
 	},
+	/** Year or month in review. `month` is sent only for a month. */
+	periodRecap(request: { period: 'year' | 'month'; year: number; month?: number }) {
+		return withQuery('/v1/me/recap/period', {
+			period: request.period,
+			year: request.year,
+			month: request.period === 'month' ? request.month : undefined
+		});
+	},
 	analytics: {
 		overview(range: '7d' | '30d' | '90d' = '30d', scope: 'personal' | 'active' = 'active') {
 			return withQuery('/v1/analytics/overview', { range, scope });
