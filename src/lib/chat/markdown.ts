@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import sanitizeHtml from 'sanitize-html';
+import { appDeepLinkToRoute, isAppDeepLink } from '#lib/navigation/deep-links.js';
 
 export const MAX_FINAL_MARKDOWN_CACHE_ENTRIES = 100;
 
@@ -58,7 +59,10 @@ export function renderChatMarkdown(
 		},
 		allowedSchemes: ['http', 'https', 'mailto', 'tel'],
 		allowProtocolRelative: false,
-		nonTextTags: ['script', 'style', 'textarea', 'option']
+		nonTextTags: ['script', 'style', 'textarea', 'option'],
+		// Runs before the scheme check, so a known app link reaches it already
+		// rewritten to a same-origin path and survives. See `appDeepLink`.
+		transformTags: { a: appDeepLink }
 	});
 
 	rememberFinalMarkdown(source, sanitized);
@@ -71,6 +75,20 @@ export function clearChatMarkdownCache(): void {
 
 export function getChatMarkdownCacheSize(): number {
 	return finalMarkdownCache.size;
+}
+
+/**
+ * `luminavault://brief` and friends are the phone's links; the server puts
+ * them in chat as-is. A known one becomes its web route. Any other app link
+ * becomes plain text — the sanitiser would otherwise keep the `<a>` and drop
+ * only its `href`, which looks like a link and goes nowhere.
+ */
+function appDeepLink(tagName: string, attribs: sanitizeHtml.Attributes): sanitizeHtml.Tag {
+	const href = attribs.href;
+	if (!href || !isAppDeepLink(href)) return { tagName, attribs };
+	const route = appDeepLinkToRoute(href);
+	if (route) return { tagName, attribs: { ...attribs, href: route } };
+	return { tagName: 'span', attribs: {} };
 }
 
 function renderPendingText(source: string): string {

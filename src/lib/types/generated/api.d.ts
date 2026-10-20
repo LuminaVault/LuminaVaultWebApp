@@ -625,6 +625,114 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/commitments': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The user's commitments (open loops kb-compile found in their notes).
+		 * @description First-person promises ("I'll…", "I need to…", "I promised…") that
+		 *     kb-compile extracted from the user's own notes. Deterministic read, no
+		 *     model call. Open ones come due first (soonest), then oldest; done and
+		 *     dropped ones most recently closed first. At most 200.
+		 *
+		 *     Up to three open ones ride in the daily brief's "Open loops" card,
+		 *     each in at most three briefs (`surfacedCount`); after that they live
+		 *     only here.
+		 */
+		get: operations['meCommitmentsList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/commitments/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		/**
+		 * Mark a commitment done, dropped, or open again.
+		 * @description `done` and `dropped` stamp `doneAt`; `open` clears it. Done and
+		 *     dropped commitments never appear in a brief again.
+		 */
+		patch: operations['meCommitmentUpdate'];
+		trace?: never;
+	};
+	'/v1/me/brief': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The day's brief as cards, with a why on each and an end.
+		 * @description Written when the `daily-brief` skill runs (07:00 local by default).
+		 *     Deterministic cards first — `today` (calendar), `openLoops` (≤3
+		 *     open commitments), `toRevisit` (one resurfaced memory), `learned`
+		 *     (while the "What I learned" digest has something waiting) — then the
+		 *     skill's own sections (`weather`, `inbox`, `onYourMind`, `other`).
+		 *     Empty cards are left out. A card kind the user marked down (net
+		 *     up − down − dismiss ≤ −2 over 14 days) moves to the bottom.
+		 *
+		 *     One brief per local day; re-running the skill the same day replaces
+		 *     the cards and keeps the brief's id. The daily-brief chat message and
+		 *     its quiet push open `luminavault://brief`, which reads this endpoint.
+		 */
+		get: operations['meBrief'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/brief/{briefId}/cards/{cardId}/feedback': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				briefId: string;
+				/** @description The card's `id` within that brief (e.g. `weather`, `openLoops`). */
+				cardId: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * React to one card of a brief (up, down or dismiss).
+		 * @description One reaction per card per brief; a second one replaces the first.
+		 *     Feeds the ordering of later briefs (see `GET /v1/me/brief`). A
+		 *     `down` on a `toRevisit` card also means "later" for its memory: the
+		 *     same 30-day snooze as `POST /v1/memory/{id}/review` with
+		 *     `{"action": "later"}`.
+		 */
+		post: operations['meBriefCardFeedback'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/recap/period': {
 		parameters: {
 			query?: never;
@@ -8708,6 +8816,105 @@ export interface components {
 			soulChanges: components['schemas']['LearnedSoulChangeDTO'][];
 			memories: components['schemas']['LearnedMemoryDTO'][];
 		};
+		/**
+		 * @description Clients should treat an unknown value as unknown, not fail.
+		 * @enum {string}
+		 */
+		CommitmentState: 'open' | 'done' | 'dropped';
+		CommitmentDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @description What the user said they would do, e.g. "Send Ana the deck". */
+			text: string;
+			/**
+			 * Format: date-time
+			 * @description A date-only due day is stored at 12:00 UTC that day.
+			 */
+			dueAt?: string;
+			state: components['schemas']['CommitmentState'];
+			/** @description Briefs that have shown it; it stops appearing in briefs at 3. */
+			surfacedCount: number;
+			/**
+			 * Format: uuid
+			 * @description The memory it was extracted with, when one says the same thing.
+			 */
+			memoryId?: string;
+			/**
+			 * Format: uuid
+			 * @description The vault file it came from.
+			 */
+			sourceVaultFileId?: string;
+			/** Format: date-time */
+			createdAt: string;
+			/**
+			 * Format: date-time
+			 * @description When it was marked done or dropped.
+			 */
+			doneAt?: string;
+		};
+		CommitmentsResponse: {
+			items: components['schemas']['CommitmentDTO'][];
+		};
+		CommitmentUpdateRequest: {
+			state: components['schemas']['CommitmentState'];
+		};
+		/**
+		 * @description Clients should treat an unknown value as unknown, not fail.
+		 * @enum {string}
+		 */
+		BriefCardKind:
+			| 'today'
+			| 'openLoops'
+			| 'toRevisit'
+			| 'learned'
+			| 'onYourMind'
+			| 'weather'
+			| 'inbox'
+			| 'other';
+		/**
+		 * @description Clients should treat an unknown value as unknown, not fail.
+		 * @enum {string}
+		 */
+		BriefCardRefKind: 'memory' | 'commitment' | 'event' | 'soulChange';
+		BriefCardRefDTO: {
+			kind: components['schemas']['BriefCardRefKind'];
+			/** @description Memory, commitment or SOUL change UUID; the calendar event row id for events. */
+			id: string;
+		};
+		BriefCardDTO: {
+			/** @description Stable within the brief: the kind, or `<kind>-2` for a second card of the same kind. */
+			id: string;
+			kind: components['schemas']['BriefCardKind'];
+			title: string;
+			/** @description Plain text or light markdown (bullets). */
+			body: string;
+			/** @description One short line on why the card is here today. */
+			why?: string;
+			refs: components['schemas']['BriefCardRefDTO'][];
+		};
+		BriefDTO: {
+			/** Format: uuid */
+			id: string;
+			/**
+			 * Format: date
+			 * @description Local day in the user's timezone.
+			 */
+			date: string;
+			cards: components['schemas']['BriefCardDTO'][];
+			/** @description Always "That's it for today." */
+			endNote: string;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		MeBriefResponse: {
+			/** @description The brief, or null when there is none for that day. */
+			brief?: components['schemas']['BriefDTO'] | null;
+		};
+		/** @enum {string} */
+		BriefCardFeedbackAction: 'up' | 'down' | 'dismiss';
+		BriefCardFeedbackRequest: {
+			action: components['schemas']['BriefCardFeedbackAction'];
+		};
 		RelatedMemoryDTO: {
 			/** Format: uuid */
 			id: string;
@@ -13393,6 +13600,185 @@ export interface operations {
 			};
 			/** @description Missing or invalid token. */
 			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meCommitmentsList: {
+		parameters: {
+			query?: {
+				/** @description Which commitments to list. Default `open`; anything else is a 400. */
+				state?: 'open' | 'done' | 'dropped' | 'all';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The commitments; may be empty. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommitmentsResponse'];
+				};
+			};
+			/** @description `state` is not open, done, dropped or all. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Missing or invalid token. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meCommitmentUpdate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CommitmentUpdateRequest'];
+			};
+		};
+		responses: {
+			/** @description The updated commitment. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommitmentDTO'];
+				};
+			};
+			/** @description Invalid id, or `state` is not open, done or dropped. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Missing or invalid token. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such commitment for this user (another user's id is a 404 too). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Reopening it would duplicate a commitment that is already open with the same text. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meBrief: {
+		parameters: {
+			query?: {
+				/** @description Local day `yyyy-MM-dd`. Default today in the user's timezone. Not a real day is a 400. */
+				date?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The brief, or `{"brief": null}` when there is none for that day (not a 404). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MeBriefResponse'];
+				};
+			};
+			/** @description `date` is not `yyyy-MM-dd`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Missing or invalid token. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meBriefCardFeedback: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				briefId: string;
+				/** @description The card's `id` within that brief (e.g. `weather`, `openLoops`). */
+				cardId: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['BriefCardFeedbackRequest'];
+			};
+		};
+		responses: {
+			/** @description Recorded. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Invalid brief id, card id or action. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Missing or invalid token. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such brief for this user, or no such card in it. */
+			404: {
 				headers: {
 					[name: string]: unknown;
 				};

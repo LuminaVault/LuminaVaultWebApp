@@ -28,6 +28,12 @@ export const pageEndpoints: Record<string, string[]> = {
 		'POST /v1/me/improvement/changes/{id}/approve',
 		'POST /v1/me/improvement/changes/{id}/reject'
 	],
+	'/today/brief': [
+		'GET /v1/me/brief',
+		'POST /v1/me/brief/{briefId}/cards/{cardId}/feedback',
+		'GET /v1/me/commitments',
+		'PATCH /v1/me/commitments/{id}'
+	],
 	'/today/achievements': ['GET /v1/achievements', 'GET /v1/achievements/recent'],
 	'/today/health': ['GET /v1/health', 'GET /v1/health/daily'],
 	'/tasks': [

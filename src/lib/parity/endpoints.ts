@@ -172,6 +172,30 @@ export const parityEndpoints = {
 			since: since instanceof Date ? since.toISOString() : since
 		});
 	},
+	brief: {
+		/**
+		 * The daily brief for a local day (`yyyy-MM-dd`). Left out, the server
+		 * takes today in the user's own timezone. No brief is `{ brief: null }`,
+		 * not a 404.
+		 */
+		get(date?: string) {
+			return withQuery('/v1/me/brief', { date });
+		},
+		/** 👍 / 👎 / dismiss on one card. A second reaction replaces the first. */
+		feedback(briefId: string, cardId: string) {
+			return `/v1/me/brief/${encodePathSegment(briefId)}/cards/${encodePathSegment(cardId)}/feedback`;
+		}
+	},
+	commitments: {
+		/** Open ones due first, then oldest; closed ones most recently closed first. */
+		list(state: 'open' | 'done' | 'dropped' | 'all' = 'open') {
+			return withQuery('/v1/me/commitments', { state });
+		},
+		/** `PATCH { state }`. Reopening into a duplicate open commitment is a 409. */
+		update(id: string) {
+			return `/v1/me/commitments/${encodePathSegment(id)}`;
+		}
+	},
 	improvement: {
 		/** Keep (`approve`) or forget (`reject`) one proposed self-improvement change. */
 		decideChange(id: string, decision: 'approve' | 'reject') {
