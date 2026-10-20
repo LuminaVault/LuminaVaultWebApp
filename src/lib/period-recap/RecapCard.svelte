@@ -37,6 +37,7 @@
 	const hourBars = $derived(normalise(recap.rhythm?.hourCounts ?? []));
 	const persona = $derived(personaFor(recap.rhythm?.persona));
 	const themes = $derived(themesText(recap));
+	const sentenceWords = $derived(themes.sentence.split(' '));
 	const summary = $derived(shareCardModel(recap));
 	const captureDelta = $derived(
 		recap.captures
@@ -88,11 +89,13 @@
 		<div class="weekdays" aria-hidden="true">
 			{#each weekdayBars as height, i (i)}
 				<div class="weekday">
-					<span
-						class="bar grow"
-						class:hot={i + 1 === recap.peak.busiestWeekday}
-						style="--h: {height}; --d: {500 + i * 80}ms"
-					></span>
+					<div class="track">
+						<span
+							class="bar grow"
+							class:hot={i + 1 === recap.peak.busiestWeekday}
+							style="--h: {height}; --d: {500 + i * 80}ms"
+						></span>
+					</div>
 					<span class="letter">{weekdayLetters[i]}</span>
 				</div>
 			{/each}
@@ -195,8 +198,12 @@
 			<h2 class="display small pop" style="--d: 120ms">{themes.headline}</h2>
 		{/if}
 		<p class="sentence">
-			{#each themes.sentence.split(' ') as word, i (i)}
-				<span class="word" style="--d: {400 + i * 90}ms">{word}</span>
+			<!-- The space is an expression: Svelte trims literal whitespace between
+			     each-block items, and inline-block words would run together. -->
+			{#each sentenceWords as word, i (i)}
+				<span class="word" style="--d: {400 + i * 90}ms">{word}</span>{i < sentenceWords.length - 1
+					? ' '
+					: ''}
 			{/each}
 		</p>
 		{#if recap.themes.status === 'ready' && recap.themes.themes.length > 0}
@@ -328,6 +335,13 @@
 		justify-content: flex-end;
 		align-items: stretch;
 		gap: 0.35rem;
+	}
+	/* The bar's `flex: 1` is its width in a row; in this column it would be
+	   its height, so each bar sits in a row track of its own. */
+	.track {
+		flex: 1;
+		display: flex;
+		align-items: flex-end;
 	}
 	.letter {
 		color: var(--lv-text-secondary);
