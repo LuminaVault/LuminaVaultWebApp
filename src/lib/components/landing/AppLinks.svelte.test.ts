@@ -57,6 +57,28 @@ describe('AppLinks', () => {
 		expect(screen.container.textContent).not.toContain(live.pendingLabel);
 	});
 
+	it('captions a TestFlight link as a beta, and only that link', async () => {
+		const screen = render(AppLinks, {
+			links: [
+				live,
+				{ ...pending, platform: 'android', href: 'https://play.google.com/store/apps/details?id=x' }
+			]
+		});
+
+		await expect.element(screen.getByText('Beta · TestFlight')).toBeVisible();
+		expect(screen.container.textContent?.match(/Beta · TestFlight/g)).toHaveLength(1);
+	});
+
+	it('uses the official badge artwork for both stores', async () => {
+		const screen = render(AppLinks, { links: [live, pending] });
+
+		const srcs = [...screen.container.querySelectorAll('img')].map((img) =>
+			img.getAttribute('src')
+		);
+		expect(srcs).toContain('/badges/download-on-the-app-store.svg');
+		expect(srcs).toContain('/badges/google-play-badge.png');
+	});
+
 	it('renders each platform once when the two states are mixed', async () => {
 		const screen = render(AppLinks, { links: [live, pending] });
 

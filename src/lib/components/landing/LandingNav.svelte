@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { BRAND, CTA } from '#lib/brand/copy.js';
+	import { BRAND, CTA, SOCIAL } from '#lib/brand/copy.js';
 
 	// The section anchors only exist on the landing page. Legal pages render
 	// this same nav and pass `false`, which also keeps the prerenderer from
@@ -41,6 +41,14 @@
 			</div>
 		{/if}
 		<div class="flex items-center gap-4">
+			<!-- Absolute URL on another origin, so no resolve(). -->
+			<a
+				href={SOCIAL.x}
+				target="_blank"
+				rel="noopener noreferrer"
+				aria-label="Follow on X"
+				class="text-sm text-muted-foreground transition-colors hover:text-foreground">X</a
+			>
 			<a
 				href={resolve(CTA.signIn.href)}
 				class="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline"
