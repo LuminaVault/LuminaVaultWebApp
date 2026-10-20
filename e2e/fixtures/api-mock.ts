@@ -87,8 +87,11 @@ const ROUTES: Record<string, Entry> = {
 	// Fire-and-forget after registering; 204 in production, `{}` is fine here.
 	'POST /v1/auth/email/send-verify': json({}),
 	// `/login` mounts the app-pairing tab eagerly (`PairingPanel` starts a
-	// pairing on mount) even while the Email tab is showing.
-	'POST /v1/auth/pairing/start': json({
+	// pairing on mount) even while the Email tab is showing. A responder, not a
+	// literal: `expiresAt` must be relative to the request. Computed once at
+	// module load it lapsed in CI, where the build plus the specs before
+	// web-signin run past five minutes, so the panel opened already expired.
+	'POST /v1/auth/pairing/start': () => ({
 		pairingId: '00000000-0000-4000-8000-00000000pa1r',
 		code: '123456',
 		expiresAt: Date.now() + 5 * 60_000
