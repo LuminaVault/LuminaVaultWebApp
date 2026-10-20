@@ -92,24 +92,31 @@ describe('filterCommands', () => {
 });
 
 describe('allCommands', () => {
+	const allOn = () => true;
+
 	// Built from the navigation and settings tables rather than a hand-written
 	// list, so a new route cannot silently go missing from the palette.
 	it('includes both navigation destinations and settings sections', () => {
-		const commands = allCommands();
+		const commands = allCommands(allOn);
 		expect(commands.length).toBeGreaterThan(20);
 		expect(commands.some((c) => c.href === 'chat')).toBe(true);
 		expect(commands.some((c) => c.href.startsWith('settings/'))).toBe(true);
 	});
 
 	it('gives every command a unique id', () => {
-		const ids = allCommands().map((c) => c.id);
+		const ids = allCommands(allOn).map((c) => c.id);
 		expect(new Set(ids).size).toBe(ids.length);
 	});
 
 	it('reaches every settings section by typing "settings"', () => {
-		const settings = filterCommands(allCommands(), 'settings').filter((c) =>
+		const settings = filterCommands(allCommands(allOn), 'settings').filter((c) =>
 			c.href.startsWith('settings/')
 		);
 		expect(settings.length).toBeGreaterThan(5);
+	});
+
+	it('leaves out an entry whose server switch is off', () => {
+		expect(allCommands(allOn).some((c) => c.href === 'community')).toBe(true);
+		expect(allCommands(() => false).some((c) => c.href === 'community')).toBe(false);
 	});
 });

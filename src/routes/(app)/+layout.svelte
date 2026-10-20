@@ -17,7 +17,7 @@
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { ensureSessionBootstrapped } from '#lib/auth/session-init.js';
 	import { navIsActive, routeChrome, visibleNavGroups } from '#lib/navigation/sections.js';
-	import { communityStatus } from '#lib/community/community.svelte.js';
+	import { communityStatus, navFeatureOn } from '#lib/community/community.svelte.js';
 	import CommandPalette from '#lib/components/command/CommandPalette.svelte';
 	import { pageChrome } from '#lib/navigation/page-chrome.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
@@ -91,9 +91,7 @@
 
 	// Entries behind a server switch (the Community board) stay hidden until
 	// `/v1/community/me` says the switch is on.
-	const sidebarGroups = $derived(
-		visibleNavGroups((feature) => feature === 'community' && communityStatus.enabled)
-	);
+	const sidebarGroups = $derived(visibleNavGroups(navFeatureOn));
 
 	const isChatRoute = $derived(navIsActive('chat', page.url.pathname));
 
