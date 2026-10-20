@@ -595,6 +595,36 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/learned': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * What Lumina learned about the user and is waiting for them to confirm.
+		 * @description Deterministic, no model call. `soulChanges` are proposed SOUL.md
+		 *     changes (`kind: soul`, still `pending`), and `memories` are
+		 *     preference and decision memories still `pending` or `auto` — never
+		 *     rejected, never already approved — both created since `since`, newest
+		 *     first, at most 20 each. Keep / edit / forget go through the existing
+		 *     endpoints: `PATCH /v1/memory/{id}`, `DELETE /v1/memory/{id}` and
+		 *     `POST /v1/me/improvement/changes/{id}/approve|reject`.
+		 *
+		 *     The weekly "What I learned this week" push (Sunday 18:00 local, at
+		 *     most once a week, only when this is non-empty) opens
+		 *     `luminavault://learned`, which reads this endpoint.
+		 */
+		get: operations['meLearned'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/recap/period': {
 		parameters: {
 			query?: never;
@@ -8647,6 +8677,37 @@ export interface components {
 		ResurfaceResponse: {
 			items: components['schemas']['ResurfaceItemDTO'][];
 		};
+		LearnedSoulChangeDTO: {
+			/**
+			 * Format: uuid
+			 * @description Self-improvement change id; approve or reject it by this id.
+			 */
+			id: string;
+			title: string;
+			summary: string;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		LearnedMemoryDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @description First ~160 characters, one line. */
+			snippet: string;
+			/** @description Raw memory kind (preference, decision). */
+			kind: string;
+			/** @description Raw review state (pending, auto). */
+			reviewState: string;
+			/** Format: date-time */
+			createdAt: string;
+		};
+		LearnedDigestResponse: {
+			/** Format: date-time */
+			since: string;
+			/** Format: date-time */
+			until: string;
+			soulChanges: components['schemas']['LearnedSoulChangeDTO'][];
+			memories: components['schemas']['LearnedMemoryDTO'][];
+		};
 		RelatedMemoryDTO: {
 			/** Format: uuid */
 			id: string;
@@ -13290,6 +13351,48 @@ export interface operations {
 			};
 			/** @description Limit is not an integer between 1 and 10. */
 			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	meLearned: {
+		parameters: {
+			query?: {
+				/**
+				 * @description ISO 8601 date-time, with or without fractional seconds. Default
+				 *     seven days ago. In the future, more than 90 days ago, or not a
+				 *     date is a 400.
+				 */
+				since?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The digest; both lists may be empty. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['LearnedDigestResponse'];
+				};
+			};
+			/** @description `since` is not a date-time, is in the future, or is more than 90 days ago. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Missing or invalid token. */
+			401: {
 				headers: {
 					[name: string]: unknown;
 				};
