@@ -92,6 +92,11 @@ const LANDING_BUDGET_KB = 5.0;
  * Re-measured 2026-10-20 for "Confirm what I learned": **8.012 KB before,
  * 8.013 KB after**. The row is a dynamic import from inside `HomeExtras`,
  * like the "To revisit" card, so nothing new sits in this node.
+ *
+ * Re-measured 2026-10-20 for the morning "Your brief" row: **8.013 KB
+ * before, 8.012 KB after**. Another dynamic import from inside
+ * `HomeExtras`; the byte it lost is chunk-name churn from the new
+ * `/today/brief` route.
  */
 const HOME_BUDGET_KB = 8.5;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 1.05 MB gz (2026-09-18). */

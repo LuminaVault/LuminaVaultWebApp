@@ -61,6 +61,17 @@ describe('parityEndpoints', () => {
 		);
 	});
 
+	it('builds the brief and commitment paths', () => {
+		expect(parityEndpoints.brief.get()).toBe('/v1/me/brief');
+		expect(parityEndpoints.brief.get('2026-10-20')).toBe('/v1/me/brief?date=2026-10-20');
+		expect(parityEndpoints.brief.feedback('b 1', 'openLoops-2')).toBe(
+			'/v1/me/brief/b%201/cards/openLoops-2/feedback'
+		);
+		expect(parityEndpoints.commitments.list()).toBe('/v1/me/commitments?state=open');
+		expect(parityEndpoints.commitments.list('all')).toBe('/v1/me/commitments?state=all');
+		expect(parityEndpoints.commitments.update('c/1')).toBe('/v1/me/commitments/c%2F1');
+	});
+
 	it('builds the recap and related-memory paths', () => {
 		expect(parityEndpoints.recap()).toBe('/v1/me/recap?range=7d');
 		expect(parityEndpoints.recap('30d')).toBe('/v1/me/recap?range=30d');

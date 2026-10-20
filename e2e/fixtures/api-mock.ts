@@ -156,6 +156,14 @@ const ROUTES: Record<string, Entry> = {
 	// Keep/forget go through `PATCH /v1/memory/:id` (above, under /memories)
 	// and the self-improvement change endpoints (under /settings).
 	'GET /v1/me/learned': json(p.learnedDigest),
+	// The daily brief: the first /today tab and the morning Home row.
+	'GET /v1/me/brief': json({ brief: p.brief }),
+	'POST /v1/me/brief/:briefId/cards/:cardId/feedback': withStatus(204),
+	// Commitments: the open-loops card reads `open`; "See all" any state.
+	'GET /v1/me/commitments': ({ url }) => ({
+		items: p.commitmentsFor(url.searchParams.get('state'))
+	}),
+	'PATCH /v1/me/commitments/:id': ({ params, body }) => p.commitmentPatched(params.id, body.state),
 	'GET /v1/skills/outputs': json(p.skillOutputs),
 	'GET /v1/achievements': json({ achievements: p.achievements }),
 	'GET /v1/achievements/recent': json({ unlocks: [p.achievements[0]] }),

@@ -1806,3 +1806,112 @@ export const communityThreads = {
 	],
 	nextCursor: null
 };
+
+/* ── the daily brief + commitments (`/today/brief`, the Home row) ── */
+
+/** `GET /v1/me/commitments?state=open` — the two the open-loops card names. */
+export const openCommitments = [
+	{
+		id: 'commit-1',
+		text: 'Send Ana the migration deck',
+		state: 'open',
+		surfacedCount: 1,
+		dueAt: '2026-01-16T12:00:00Z',
+		createdAt: '2026-01-12T09:00:00Z'
+	},
+	{
+		id: 'commit-2',
+		text: 'Book the dentist',
+		state: 'open',
+		surfacedCount: 2,
+		createdAt: '2026-01-10T09:00:00Z'
+	}
+];
+
+/** `GET /v1/me/commitments?state=done`. */
+export const doneCommitments = [
+	{
+		id: 'commit-3',
+		text: 'Renew the passport',
+		state: 'done',
+		surfacedCount: 3,
+		createdAt: '2026-01-02T09:00:00Z',
+		doneAt: '2026-01-09T09:00:00Z'
+	}
+];
+
+/** `GET /v1/me/commitments?state=` by state; `all` is every list. */
+export function commitmentsFor(state: string | null) {
+	switch (state ?? 'open') {
+		case 'open':
+			return openCommitments;
+		case 'done':
+			return doneCommitments;
+		case 'dropped':
+			return [];
+		default:
+			return [...openCommitments, ...doneCommitments];
+	}
+}
+
+/** `PATCH /v1/me/commitments/{id}` — the commitment in its new state. */
+export function commitmentPatched(id: string, state: unknown) {
+	const found = [...openCommitments, ...doneCommitments].find((item) => item.id === id);
+	return {
+		...(found ?? openCommitments[0]),
+		id,
+		state,
+		doneAt: state === 'open' ? undefined : NOW
+	};
+}
+
+/**
+ * `GET /v1/me/brief` — four cards in the server's order, the last of a kind
+ * this client has never heard of (it must render as an ordinary card).
+ */
+export const brief = {
+	id: 'brief-2026-01-15',
+	date: '2026-01-15',
+	createdAt: EARLIER,
+	endNote: "That's it for today.",
+	cards: [
+		{
+			id: 'today',
+			kind: 'today',
+			title: 'Today',
+			body: '- **10:00** Standup\n- **14:00** Design review',
+			why: '2 events on your calendar',
+			refs: [
+				{ kind: 'event', id: 'ev-1' },
+				{ kind: 'event', id: 'ev-2' }
+			]
+		},
+		{
+			id: 'openLoops',
+			kind: 'openLoops',
+			title: 'Open loops',
+			body: '- Send Ana the migration deck\n- Book the dentist',
+			why: 'You said you would',
+			refs: [
+				{ kind: 'commitment', id: 'commit-1' },
+				{ kind: 'commitment', id: 'commit-2' }
+			]
+		},
+		{
+			id: 'toRevisit',
+			kind: 'toRevisit',
+			title: 'To revisit',
+			body: 'The migration write-up is the through-line of this quarter.',
+			why: 'You saved this 3 months ago',
+			refs: [{ kind: 'memory', id: 'mem-1' }]
+		},
+		{
+			id: 'other',
+			kind: 'tides',
+			title: 'Low tide at 4pm',
+			body: 'Good for the coastal walk you mentioned.',
+			why: 'From your morning skill',
+			refs: []
+		}
+	]
+};

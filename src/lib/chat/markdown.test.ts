@@ -49,4 +49,35 @@ describe('renderChatMarkdown', () => {
 
 		expect(getChatMarkdownCacheSize()).toBe(MAX_FINAL_MARKDOWN_CACHE_ENTRIES);
 	});
+
+	it('turns the brief-ready message into a link to the brief tab', () => {
+		const html = renderChatMarkdown('[Your brief is ready — 4 cards](luminavault://brief)');
+
+		expect(html).toContain('<a href="/today/brief">Your brief is ready — 4 cards</a>');
+		expect(html).not.toContain('luminavault:');
+	});
+
+	it('rewrites the learned and memory deep links to their web routes', () => {
+		expect(renderChatMarkdown('[see](luminavault://learned)')).toContain(
+			'<a href="/today?learned=1">see</a>'
+		);
+		expect(renderChatMarkdown('[open](luminavault://memory/mem-1)')).toContain(
+			'<a href="/memories?memory=mem-1">open</a>'
+		);
+	});
+
+	it('leaves an unknown app link as plain text, not a dead link', () => {
+		const html = renderChatMarkdown('[Meeting](luminavault://meeting/ev-1) soon');
+
+		expect(html).toContain('<span>Meeting</span> soon');
+		expect(html).not.toContain('<a');
+		expect(html).not.toContain('luminavault:');
+	});
+
+	it('still drops other unsafe schemes and keeps ordinary links', () => {
+		const html = renderChatMarkdown('[ok](https://example.com) [x](data:text/html,hi)');
+
+		expect(html).toContain('<a href="https://example.com">ok</a>');
+		expect(html).not.toContain('data:');
+	});
 });
