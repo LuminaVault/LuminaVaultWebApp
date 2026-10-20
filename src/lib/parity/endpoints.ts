@@ -161,6 +161,23 @@ export const parityEndpoints = {
 			limit: limit === undefined ? undefined : Math.min(10, Math.max(1, Math.trunc(limit)))
 		});
 	},
+	/**
+	 * "What I learned this week": proposed SOUL.md changes and new
+	 * preference/decision memories waiting for a yes or no. `since` is an ISO
+	 * 8601 instant; left out, the server takes the last seven days. It answers
+	 * 400 for a future date or one more than 90 days back.
+	 */
+	learned(since?: Date | string) {
+		return withQuery('/v1/me/learned', {
+			since: since instanceof Date ? since.toISOString() : since
+		});
+	},
+	improvement: {
+		/** Keep (`approve`) or forget (`reject`) one proposed self-improvement change. */
+		decideChange(id: string, decision: 'approve' | 'reject') {
+			return `/v1/me/improvement/changes/${encodePathSegment(id)}/${decision}`;
+		}
+	},
 	today: {
 		snapshot() {
 			return '/v1/me/today';

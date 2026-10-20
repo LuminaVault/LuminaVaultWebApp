@@ -45,6 +45,22 @@ describe('parityEndpoints', () => {
 		expect(parityEndpoints.memories.review('abc 123')).toBe('/v1/memory/abc%20123/review');
 	});
 
+	it('builds the learned digest path, sending since only when given', () => {
+		expect(parityEndpoints.learned()).toBe('/v1/me/learned');
+		expect(parityEndpoints.learned('2026-10-13T00:00:00Z')).toBe(
+			'/v1/me/learned?since=2026-10-13T00%3A00%3A00Z'
+		);
+		expect(parityEndpoints.learned(new Date('2026-10-13T00:00:00Z'))).toBe(
+			'/v1/me/learned?since=2026-10-13T00%3A00%3A00.000Z'
+		);
+		expect(parityEndpoints.improvement.decideChange('chg 1', 'approve')).toBe(
+			'/v1/me/improvement/changes/chg%201/approve'
+		);
+		expect(parityEndpoints.improvement.decideChange('chg-1', 'reject')).toBe(
+			'/v1/me/improvement/changes/chg-1/reject'
+		);
+	});
+
 	it('builds the recap and related-memory paths', () => {
 		expect(parityEndpoints.recap()).toBe('/v1/me/recap?range=7d');
 		expect(parityEndpoints.recap('30d')).toBe('/v1/me/recap?range=30d');

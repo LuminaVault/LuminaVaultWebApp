@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { startRevalidation } from '#lib/api/revalidate.js';
 	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
@@ -9,9 +10,12 @@
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import SectionPanel from '#lib/components/parity/SectionPanel.svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import LearnedThisWeek from '#lib/components/learned/LearnedThisWeek.svelte';
 	import ReviewActions from '#lib/components/resurface/ReviewActions.svelte';
 	import { friendlyLoadError } from '#lib/dashboard/format.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
+	import { LEARNED_PARAM } from '#lib/learned/learned.js';
+	import { createLearnedDigest } from '#lib/learned/learned-digest.svelte.js';
 	import { formatDateOnly, formatDateTime } from '#lib/parity/format.js';
 	import type { MeTodayResponse, SkillOutput, SkillOutputListResponse } from '#lib/parity/types.js';
 	import { createResurfaceQueue } from '#lib/resurface/resurface-queue.svelte.js';
@@ -25,6 +29,15 @@
 	 */
 	const revisit = createResurfaceQueue({ api: session.api, limit: 10 });
 
+	/**
+	 * "What I learned this week", first on the page and, like "To revisit",
+	 * loaded beside the snapshot so either can fail alone. Not reloaded by the
+	 * background revalidation: an answer still in flight would come straight
+	 * back from a refresh that raced it.
+	 */
+	const learned = createLearnedDigest({ api: session.api });
+	let learnedSection = $state<ReturnType<typeof LearnedThisWeek> | null>(null);
+
 	let today = $state<MeTodayResponse | null>(null);
 	let outputs = $state<SkillOutput[]>([]);
 	let streakDays = $state(0);
@@ -37,6 +50,7 @@
 		if (!silent) loading = true;
 		error = null;
 		void revisit.load();
+		if (!silent) void learned.load();
 		try {
 			const [todayResponse, outputResponse] = await Promise.all([
 				session.api.request<MeTodayResponse>(parityEndpoints.today.snapshot()),
@@ -53,9 +67,24 @@
 		}
 	}
 
+	/**
+	 * `/today?learned=1` is the web twin of the iOS push's
+	 * `luminavault://learned`: land on the digest, not the top of the day.
+	 * Both hooks, because neither covers both arrivals: a direct load mounts
+	 * this page after the app shell's session gate, past the initial
+	 * navigation `afterNavigate` would have seen, and a client-side arrival
+	 * (the Home row) has SvelteKit reset focus and scroll after `onMount`.
+	 */
+	function landOnLearned(url: URL | undefined) {
+		if (url?.searchParams.get(LEARNED_PARAM) === '1') learnedSection?.focusHeading();
+	}
+
 	onMount(() => {
 		void load();
+		landOnLearned(new URL(window.location.href));
 	});
+
+	afterNavigate(({ to }) => landOnLearned(to?.url));
 
 	/** Captures and skill outputs land here from the phone; keep the tab current. */
 	$effect(() => startRevalidation(() => load({ silent: true })).stop);
@@ -77,6 +106,8 @@
 			Refresh
 		</Button>
 	</PageHeader>
+
+	<LearnedThisWeek bind:this={learnedSection} digest={learned} />
 
 	<StatePanel {loading} {error} empty={!today && outputs.length === 0} onRetry={() => void load()}>
 		<div class="grid gap-3 sm:grid-cols-4">
