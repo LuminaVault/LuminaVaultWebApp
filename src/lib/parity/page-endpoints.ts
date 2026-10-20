@@ -22,7 +22,11 @@ export const pageEndpoints: Record<string, string[]> = {
 		'GET /v1/me/today',
 		'GET /v1/skills/outputs',
 		'GET /v1/me/resurface',
-		'POST /v1/memory/{id}/review'
+		'POST /v1/memory/{id}/review',
+		'GET /v1/me/learned',
+		'PATCH /v1/memory/{id}',
+		'POST /v1/me/improvement/changes/{id}/approve',
+		'POST /v1/me/improvement/changes/{id}/reject'
 	],
 	'/today/achievements': ['GET /v1/achievements', 'GET /v1/achievements/recent'],
 	'/today/health': ['GET /v1/health', 'GET /v1/health/daily'],

@@ -88,6 +88,10 @@ const LANDING_BUDGET_KB = 5.0;
  * the chunks this node preloads and the new names compress worse. With 0.02
  * KB of headroom, any route added anywhere was going to trip this; 8.5 buys
  * room for that churn. Lazy-load anything new on Home all the same.
+ *
+ * Re-measured 2026-10-20 for "Confirm what I learned": **8.012 KB before,
+ * 8.013 KB after**. The row is a dynamic import from inside `HomeExtras`,
+ * like the "To revisit" card, so nothing new sits in this node.
  */
 const HOME_BUDGET_KB = 8.5;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 1.05 MB gz (2026-09-18). */

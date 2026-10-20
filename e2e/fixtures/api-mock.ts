@@ -28,6 +28,8 @@ export interface RecordedCall {
 	method: string;
 	path: string;
 	search: string;
+	/** The JSON body, camelCased like a responder's `body` (empty for none). */
+	body: Record<string, unknown>;
 }
 
 /**
@@ -150,6 +152,10 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/me/resurface': ({ url }) => ({
 		items: p.resurfaceItems.slice(0, Number(url.searchParams.get('limit') ?? 3))
 	}),
+	// "What I learned this week": the /today section and the Home row's count.
+	// Keep/forget go through `PATCH /v1/memory/:id` (above, under /memories)
+	// and the self-improvement change endpoints (under /settings).
+	'GET /v1/me/learned': json(p.learnedDigest),
 	'GET /v1/skills/outputs': json(p.skillOutputs),
 	'GET /v1/achievements': json({ achievements: p.achievements }),
 	'GET /v1/achievements/recent': json({ unlocks: [p.achievements[0]] }),
@@ -297,6 +303,10 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/me/improvement': json(p.improvementStatus),
 	'GET /v1/me/improvement/runs': json(p.improvementRuns),
 	'GET /v1/me/improvement/changes': json(p.improvementChanges),
+	'POST /v1/me/improvement/changes/:id/approve': ({ params }) =>
+		p.improvementChangeDecided(params.id, 'approved'),
+	'POST /v1/me/improvement/changes/:id/reject': ({ params }) =>
+		p.improvementChangeDecided(params.id, 'rejected'),
 	'GET /v1/me/improvement/resources': json(p.improvementResources)
 };
 
@@ -512,7 +522,12 @@ export class ApiMock {
 			return;
 		}
 
-		const call: RecordedCall = { method, path: url.pathname, search: url.search };
+		const call: RecordedCall = {
+			method,
+			path: url.pathname,
+			search: url.search,
+			body: requestBody(request)
+		};
 		this.calls.push(call);
 
 		// `GET /health` is a plaintext liveness probe, not JSON.

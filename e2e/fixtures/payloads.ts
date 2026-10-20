@@ -801,6 +801,54 @@ export const resurfaceItems = [
 	}
 ];
 
+/**
+ * `GET /v1/me/learned` — "What I learned this week": one proposed SOUL.md
+ * change and two new memories, so both groups render and the Home row reads
+ * "3 new".
+ */
+export const learnedDigest = {
+	since: '2026-01-08T09:30:00Z',
+	until: NOW,
+	soulChanges: [
+		{
+			id: 'soul-chg-1',
+			title: 'You like answers that lead with the decision',
+			summary: 'Add to Voice: open with the call, then the reasoning.',
+			createdAt: '2026-01-13T09:00:00Z'
+		}
+	],
+	memories: [
+		{
+			id: 'mem-l1',
+			snippet: 'Ship the importer behind a feature flag first.',
+			kind: 'decision',
+			reviewState: 'pending',
+			createdAt: '2026-01-12T09:00:00Z'
+		},
+		{
+			id: 'mem-l2',
+			snippet: 'Prefers async standups over a daily call.',
+			kind: 'preference',
+			reviewState: 'auto',
+			createdAt: '2026-01-10T09:00:00Z'
+		}
+	]
+};
+
+/** `POST /v1/me/improvement/changes/{id}/approve|reject` — the change, decided. */
+export function improvementChangeDecided(id: string, state: 'approved' | 'rejected') {
+	return {
+		change: {
+			id,
+			kind: 'soul',
+			state,
+			title: 'Decided change',
+			summary: '',
+			createdAt: EARLIER
+		}
+	};
+}
+
 /** `POST /v1/memory/{id}/review` — what the server says each answer scheduled. */
 export function memoryReviewed(memoryId: string, action: unknown) {
 	const days = action === 'soon' ? 3 : action === 'later' ? 30 : null;
