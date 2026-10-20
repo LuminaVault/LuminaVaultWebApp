@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { allCommands, filterCommands, type Command } from '#lib/command/commands.js';
+	import { navFeatureOn } from '#lib/community/community.svelte.js';
 	import { Search } from '@lucide/svelte';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -10,9 +11,10 @@
 	let highlighted = $state(0);
 	let input = $state<HTMLInputElement | null>(null);
 
-	// Built once. The tables it reads are module constants, so rebuilding per
-	// keystroke would be pure waste on the hot path.
-	const commands = allCommands();
+	// The tables it reads are module constants; only a server switch (the
+	// Community board) can change it, so it rebuilds when that does and not per
+	// keystroke.
+	const commands = $derived(allCommands(navFeatureOn));
 	const results = $derived(filterCommands(commands, query));
 
 	// Any change to the list can leave the cursor past the end, which would

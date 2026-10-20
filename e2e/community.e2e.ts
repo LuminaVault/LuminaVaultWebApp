@@ -41,5 +41,21 @@ test.describe('community', () => {
 
 		await expect(page.getByText('Community is not available')).toBeVisible();
 		await expect(page.locator('nav[aria-label="Sections"] a[href="/community"]')).toHaveCount(0);
+
+		// The palette reads the same switch: no dead "Community" row either.
+		await page.keyboard.press('ControlOrMeta+k');
+		const search = page.getByRole('textbox', { name: 'Search commands' });
+		await expect(search).toBeFocused();
+		await search.fill('community');
+		await expect(page.getByRole('dialog').getByRole('button', { name: /Community/ })).toHaveCount(
+			0
+		);
+	});
+
+	test('a switched-on board is in the command palette', async ({ page }) => {
+		await gotoApp(page, '/home');
+		await page.keyboard.press('ControlOrMeta+k');
+		await page.getByRole('textbox', { name: 'Search commands' }).fill('community');
+		await expect(page.getByRole('dialog').getByRole('button', { name: /Community/ })).toBeVisible();
 	});
 });

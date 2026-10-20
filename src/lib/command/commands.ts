@@ -12,7 +12,7 @@
  */
 import type { Component } from 'svelte';
 import type { Path } from '$app/types';
-import { navGroups } from '#lib/navigation/sections.js';
+import { visibleNavGroups, type NavFeature } from '#lib/navigation/sections.js';
 import { settingsGroups } from '#lib/settings/sections.js';
 
 export interface Command {
@@ -31,9 +31,13 @@ export interface Command {
 	keywords?: string[];
 }
 
-/** Every destination this app has, from the two tables that already list them. */
-export function allCommands(): Command[] {
-	const fromNav: Command[] = navGroups.flatMap((group) =>
+/**
+ * Every destination this app has, from the two tables that already list them.
+ * `isOn` is the same server switch the sidebar reads, so an entry the server
+ * has turned off (the Community board) is not offered as a dead link here either.
+ */
+export function allCommands(isOn: (feature: NavFeature) => boolean): Command[] {
+	const fromNav: Command[] = visibleNavGroups(isOn).flatMap((group) =>
 		group.items.map((item) => ({
 			id: `nav:${item.href}`,
 			label: item.label,

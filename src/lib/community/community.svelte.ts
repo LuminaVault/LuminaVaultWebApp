@@ -11,6 +11,7 @@
 // `profile_id` would fail to decode.
 
 import type { ApiClient } from '#lib/api/client.js';
+import type { NavFeature } from '#lib/navigation/sections.js';
 import { session } from '#lib/stores/session.svelte.js';
 import { communityErrorMessage } from './errors.js';
 import type {
@@ -127,6 +128,14 @@ export class CommunityStatus {
 }
 
 export const communityStatus = new CommunityStatus();
+
+/**
+ * The switch every surface hands to `visibleNavGroups` / `allCommands`, so the
+ * sidebar and the command palette cannot disagree about whether the board is on.
+ */
+export function navFeatureOn(feature: NavFeature): boolean {
+	return feature === 'community' && communityStatus.enabled;
+}
 
 // ─────────────────────────────── Paging ───────────────────────────────
 
