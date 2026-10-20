@@ -1705,3 +1705,56 @@ export const periodRecap = {
 	shareText: 'My March 2026 on LuminaVault: 52 memories.',
 	generatedAt: '2026-04-01T09:00:00Z'
 };
+
+/* Community board. Enabled, with no profile yet: posting opens profile setup. */
+export const communityMe = {
+	enabled: true,
+	postingEnabled: true,
+	profile: null,
+	termsVersionRequired: 1,
+	isModerator: false
+};
+
+export const communityDaily = {
+	id: '66666666-6666-4666-8666-66666666da11',
+	parentId: null,
+	title: 'What does your weekly review look like?',
+	body: 'Share the one question you ask yourself every Friday.',
+	author: { kind: 'ai', profileId: null, handle: null, displayName: null },
+	isDailyPost: true,
+	aiLabel: 'AI-generated · Daily Post',
+	status: 'visible',
+	replyCount: 0,
+	reactionCount: 0,
+	viewerReacted: false,
+	isOwn: false,
+	createdAt: '2026-10-20T06:00:00Z',
+	lastActivityAt: '2026-10-20T06:00:00Z'
+};
+
+export const communityThreads = {
+	items: [
+		{
+			id: '66666666-6666-4666-8666-666666667001',
+			parentId: null,
+			title: 'Tagging voice notes by project',
+			body: 'I prefix every memo with the project name and let Spaces do the rest.',
+			author: {
+				kind: 'user',
+				profileId: '77777777-7777-4777-8777-777777777001',
+				handle: 'grace',
+				displayName: 'Grace'
+			},
+			isDailyPost: false,
+			aiLabel: null,
+			status: 'visible',
+			replyCount: 3,
+			reactionCount: 0,
+			viewerReacted: false,
+			isOwn: false,
+			createdAt: '2026-10-19T18:00:00Z',
+			lastActivityAt: '2026-10-19T20:00:00Z'
+		}
+	],
+	nextCursor: null
+};

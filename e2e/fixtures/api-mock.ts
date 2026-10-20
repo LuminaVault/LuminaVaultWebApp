@@ -114,6 +114,10 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vaults/:vaultID/members': json(p.vaultMembers),
 	'GET /v1/vaults/:vaultID/activity': json(p.vaultActivity),
 	'GET /v1/teams/:teamID/invitations': json([]),
+	// The shell reads this on boot to decide whether Community is in the nav.
+	'GET /v1/community/me': json(p.communityMe),
+	'GET /v1/community/posts': json(p.communityThreads),
+	'GET /v1/community/daily/today': json(p.communityDaily),
 
 	/* /home */
 	'GET /v1/dashboard/stats': json(p.dashboardStats),

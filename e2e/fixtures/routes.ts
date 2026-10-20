@@ -33,6 +33,9 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	{ href: '/insights', label: 'Insights', group: 'Daily', title: 'Insights' },
 	{ href: '/reflect', label: 'Reflect', group: 'Daily', title: 'Reflect' },
 	{ href: '/recap', label: 'Recap', group: 'Daily', title: 'Recap' },
+	// Listed because the mocked `/v1/community/me` says the board is enabled;
+	// with `enabled: false` the shell leaves it out.
+	{ href: '/community', label: 'Community', group: 'Daily', title: 'Community' },
 
 	// Knowledge
 	{ href: '/brain', label: 'Brain', group: 'Knowledge', title: 'Brain' },
