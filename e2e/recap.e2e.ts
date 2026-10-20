@@ -36,6 +36,27 @@ test.describe('recap', () => {
 		await expect(story).toBeHidden();
 	});
 
+	test('weekday bars follow their counts and the sentence keeps its spaces', async ({ page }) => {
+		await gotoApp(page, '/recap?period=month&year=2026&month=3');
+		await page.getByRole('button', { name: 'Play your recap' }).click();
+		const story = page.getByTestId('recap-story');
+		await page.keyboard.press(' ');
+
+		for (let i = 0; i < 2; i += 1) await page.keyboard.press('ArrowRight');
+		await expect(story.getByText('3 / 11')).toBeVisible();
+		// offsetHeight ignores the grow-in transform, so this is the bar's
+		// settled height: Saturday (9) against Sunday (1).
+		const heights = await story
+			.locator('.weekdays .bar')
+			.evaluateAll((bars) => bars.map((bar) => (bar as HTMLElement).offsetHeight));
+		expect(heights).toHaveLength(7);
+		expect(heights[5]).toBeGreaterThan(heights[6] * 3);
+
+		for (let i = 0; i < 7; i += 1) await page.keyboard.press('ArrowRight');
+		await expect(story.getByText('10 / 11')).toBeVisible();
+		await expect(story.locator('.sentence')).toHaveText('You spent March building after dark.');
+	});
+
 	test('the summary shares numbers only, as a download when files cannot be shared', async ({
 		page
 	}) => {
