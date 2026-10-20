@@ -23,7 +23,11 @@ export default defineConfig({
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
-			adapter: adapter(),
+			// Each vitest project below boots its own platform proxy. Persisted,
+			// they all open the same .wrangler/state SQLite at once and workerd
+			// dies with "database is locked: SQLITE_BUSY". Nothing in
+			// wrangler.jsonc needs local state, so tests run in memory.
+			adapter: adapter({ platformProxy: { persist: !process.env.VITEST } }),
 			preprocess: [mdsvex({ extensions: ['.svx', '.md'] })],
 			extensions: ['.svelte', '.svx', '.md']
 		}),
