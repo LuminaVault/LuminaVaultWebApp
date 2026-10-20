@@ -16,6 +16,8 @@
  */
 
 export interface LegalSection {
+	/** Stable anchor for sections other pages link to. Defaults to `section-N`. */
+	id?: string;
 	heading: string;
 	paragraphs?: string[];
 	bullets?: string[];
@@ -30,6 +32,9 @@ export interface LegalDocument {
 	summary: string;
 	sections: LegalSection[];
 }
+
+/** Where the Community Guidelines live: the `community` section of the Terms. */
+export const COMMUNITY_GUIDELINES_ANCHOR = 'community';
 
 export const LEGAL = {
 	/** ISO date; rendered as prose on the page. */
@@ -205,6 +210,24 @@ export const TERMS: LegalDocument = {
 			],
 			after: [
 				'We may suspend or close an account that does any of these, with notice unless the harm is immediate.'
+			]
+		},
+		{
+			id: 'community',
+			heading: 'Community content',
+			paragraphs: [
+				'The Community board is a shared space: what you post there is public to every LuminaVault member, unlike your vault. These Community Guidelines apply to every thread, reply and profile on it. You must accept them before you post.'
+			],
+			bullets: [
+				'Zero tolerance: no objectionable content — harassment, hate, sexual content, violence or threats, content that encourages self-harm, spam, scams or deliberate misinformation — and no abusive users. We remove such content and suspend or ban the accounts behind it.',
+				'Every post is checked automatically before others see it, and anything that fails the check is not published.',
+				'You can report any post and block any member from the board. A blocked member’s posts disappear for you immediately.',
+				'Moderators review reports and act on them within 24 hours — removing the content and, where warranted, the member who posted it.',
+				'Posts marked as AI-generated, including the Daily Post, are written by LuminaVault’s AI. They can be wrong; treat them as conversation starters, not advice.',
+				'Your handle and display name are the only parts of your account other members see. Do not share personal details about yourself or anyone else.'
+			],
+			after: [
+				`To raise a concern about content or a member, report it from the post or write to ${LEGAL.supportEmail}.`
 			]
 		},
 		{

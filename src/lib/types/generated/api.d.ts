@@ -6324,6 +6324,258 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/community/me': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Whether the board is on, and the caller's community profile.
+		 * @description Always 200. `enabled: false` means the server has the board switched off — hide every community entry point. `postingEnabled: false` means read-only. A member without a profile (or with an older `termsVersion` than `termsVersionRequired`) must complete profile setup before posting.
+		 */
+		get: operations['communityMe'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/profile': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Create or update the caller's public community profile.
+		 * @description The handle (`^[a-z0-9_]{3,20}$`, not reserved, not the account username) and display name are the only things other members ever see. Accepting the current Community Guidelines is required.
+		 */
+		put: operations['communityUpsertProfile'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/posts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Threads on the board, most recently active first.
+		 * @description Keyset-paged. Visible threads plus the caller's own `pending` ones; never anything by a member the caller blocked.
+		 */
+		get: operations['communityListThreads'];
+		put?: never;
+		/**
+		 * Start a thread.
+		 * @description Moderated before anyone else sees it. 201 with `status: visible`, or `status: pending` when the automatic check could not run (only the author sees it until it does). 422 `moderation_rejected:<category>` when rejected. Capped at 10 threads a day per member.
+		 */
+		post: operations['communityCreateThread'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/posts/{postID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		/** One thread or reply. */
+		get: operations['communityGetPost'];
+		put?: never;
+		post?: never;
+		/** Delete your own post. */
+		delete: operations['communityDeletePost'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/posts/{postID}/replies': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		/** Replies to a thread, oldest first. */
+		get: operations['communityListReplies'];
+		put?: never;
+		/**
+		 * Reply to a thread (one level deep).
+		 * @description Same moderation, statuses and errors as creating a thread; 60 replies a day per member.
+		 */
+		post: operations['communityCreateReply'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/posts/{postID}/report': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Report a post.
+		 * @description One report per member per post; a repeat is a no-op. The third distinct open report hides the post until a moderator decides.
+		 */
+		post: operations['communityReportPost'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/daily/today': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Today's (UTC) AI Daily Post. */
+		get: operations['communityTodayDaily'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/blocks': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Members the caller has blocked. */
+		get: operations['communityListBlocks'];
+		put?: never;
+		/** Block a member; their posts disappear for the caller. */
+		post: operations['communityBlock'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/blocks/{profileID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Unblock a member. */
+		delete: operations['communityUnblock'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/admin/queue': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Moderator queue (`isAdmin` only). */
+		get: operations['communityAdminQueue'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/admin/posts/{postID}/decision': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Hide, restore or remove a post (`isAdmin` only). */
+		post: operations['communityAdminDecision'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/community/admin/profiles/{profileID}/suspend': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Suspend (or with `until` null, reinstate) a member's posting (`isAdmin` only). */
+		post: operations['communityAdminSuspend'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/community/daily/run': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Publish today's AI Daily Post now (same path as the worker).
+		 * @description A second call the same UTC day reports the day's row without publishing again.
+		 */
+		post: operations['adminCommunityDailyRun'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/boards': {
 		parameters: {
 			query?: never;
@@ -11422,6 +11674,141 @@ export interface components {
 			sourceUrl?: string | null;
 			/** Format: date-time */
 			publishedAt: string;
+		};
+		CommunityAuthorDTO: {
+			/** @enum {string} */
+			kind: 'user' | 'ai';
+			/** Format: uuid */
+			profileId?: string | null;
+			handle?: string | null;
+			displayName?: string | null;
+		};
+		CommunityPostDTO: {
+			/** Format: uuid */
+			id: string;
+			/** Format: uuid */
+			parentId?: string | null;
+			/** @description Threads only. */
+			title?: string | null;
+			body: string;
+			author: components['schemas']['CommunityAuthorDTO'];
+			isDailyPost: boolean;
+			/** @description Set on AI posts; show verbatim ("AI-generated · Daily Post"). */
+			aiLabel?: string | null;
+			/** @enum {string} */
+			status: 'pending' | 'visible' | 'rejected' | 'hidden' | 'deleted';
+			replyCount: number;
+			reactionCount: number;
+			viewerReacted: boolean;
+			isOwn: boolean;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			lastActivityAt: string;
+		};
+		CommunityPostPageDTO: {
+			items: components['schemas']['CommunityPostDTO'][];
+			nextCursor?: string | null;
+		};
+		CommunityProfileDTO: {
+			/** Format: uuid */
+			id: string;
+			handle: string;
+			displayName: string;
+			termsVersion: number;
+			/** Format: date-time */
+			termsAcceptedAt: string;
+			/** Format: date-time */
+			postingSuspendedUntil?: string | null;
+		};
+		CommunityMeDTO: {
+			enabled: boolean;
+			postingEnabled: boolean;
+			profile?: components['schemas']['CommunityProfileDTO'] | null;
+			termsVersionRequired: number;
+			isModerator: boolean;
+		};
+		CommunityProfileUpsertRequest: {
+			handle: string;
+			displayName: string;
+			acceptTerms: boolean;
+			termsVersion: number;
+		};
+		CommunityPostCreateRequest: {
+			title: string;
+			body: string;
+		};
+		CommunityReplyCreateRequest: {
+			body: string;
+		};
+		CommunityReportRequest: {
+			/** @enum {string} */
+			reason:
+				| 'spam'
+				| 'harassment'
+				| 'hate'
+				| 'sexual'
+				| 'violence'
+				| 'self_harm'
+				| 'misinformation'
+				| 'other';
+			note?: string | null;
+		};
+		CommunityBlockRequest: {
+			/** Format: uuid */
+			profileId: string;
+		};
+		CommunityBlockedProfileDTO: {
+			/** Format: uuid */
+			profileId: string;
+			handle: string;
+			displayName: string;
+			/** Format: date-time */
+			blockedAt: string;
+		};
+		CommunityBlockListDTO: {
+			items: components['schemas']['CommunityBlockedProfileDTO'][];
+		};
+		CommunityAdminQueueItemDTO: {
+			post: components['schemas']['CommunityPostDTO'];
+			moderationCategory?: string | null;
+			hiddenReason?: string | null;
+			openReports: number;
+			reportReasons: (
+				| 'spam'
+				| 'harassment'
+				| 'hate'
+				| 'sexual'
+				| 'violence'
+				| 'self_harm'
+				| 'misinformation'
+				| 'other'
+			)[];
+			/** Format: date-time */
+			latestReportAt?: string | null;
+		};
+		CommunityAdminQueueDTO: {
+			items: components['schemas']['CommunityAdminQueueItemDTO'][];
+		};
+		CommunityAdminDecisionRequest: {
+			/** @enum {string} */
+			action: 'hide' | 'restore' | 'remove';
+			reason?: string | null;
+		};
+		CommunityProfileSuspendRequest: {
+			/** Format: date-time */
+			until: string | null;
+		};
+		AdminCommunityDailyRunResult: {
+			/** Format: date */
+			day: string;
+			/** @enum {string} */
+			status: 'claimed' | 'published' | 'failed' | 'skipped' | 'none';
+			/** Format: uuid */
+			postId?: string | null;
+			/** @enum {string|null} */
+			sourceKind?: 'curated' | 'trend' | 'community' | null;
+			topicKey?: string | null;
 		};
 		NewsTickerResponse: {
 			items: components['schemas']['NewsTickerItemDTO'][];
@@ -22366,6 +22753,547 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	communityMe: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Community status for the caller. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityMeDTO'];
+				};
+			};
+		};
+	};
+	communityUpsertProfile: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CommunityProfileUpsertRequest'];
+			};
+		};
+		responses: {
+			/** @description Saved profile. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityProfileDTO'];
+				};
+			};
+			/** @description `handle_taken`. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `invalid_handle`, `invalid_display_name` or `terms_required`. */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `community_disabled`. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityListThreads: {
+		parameters: {
+			query?: {
+				cursor?: string;
+				limit?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description One page. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityPostPageDTO'];
+				};
+			};
+			/** @description `invalid_cursor`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `community_disabled`. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityCreateThread: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CommunityPostCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description The new thread. */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityPostDTO'];
+				};
+			};
+			/** @description `community_profile_required`, `terms_required` or `posting_suspended`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `invalid_title`, `invalid_body` or `moderation_rejected:<category>`. */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `daily_limit_reached`. */
+			429: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `community_disabled` or `community_posting_disabled`. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityGetPost: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The post. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityPostDTO'];
+				};
+			};
+			/** @description `post_not_found` (also for hidden posts and blocked authors). */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityDeletePost: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `post_not_found`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityListReplies: {
+		parameters: {
+			query?: {
+				cursor?: string;
+				limit?: number;
+			};
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description One page. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityPostPageDTO'];
+				};
+			};
+			/** @description `post_not_found`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityCreateReply: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CommunityReplyCreateRequest'];
+			};
+		};
+		responses: {
+			/** @description The new reply. */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityPostDTO'];
+				};
+			};
+			/** @description `post_not_found`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `invalid_body` or `moderation_rejected:<category>`. */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityReportPost: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CommunityReportRequest'];
+			};
+		};
+		responses: {
+			/** @description Report filed. */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `cannot_report_own_post`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `post_not_found`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityTodayDaily: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The Daily Post (`author.kind` `ai`, `isDailyPost` true, `aiLabel` set). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityPostDTO'];
+				};
+			};
+			/** @description Not published yet today. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityListBlocks: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Blocked members. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityBlockListDTO'];
+				};
+			};
+		};
+	};
+	communityBlock: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CommunityBlockRequest'];
+			};
+		};
+		responses: {
+			/** @description Blocked. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `cannot_block_self`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `profile_not_found`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityUnblock: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				profileID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Unblocked. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityAdminQueue: {
+		parameters: {
+			query?: {
+				status?: 'all' | 'open' | 'pending' | 'hidden';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Posts needing a decision. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CommunityAdminQueueDTO'];
+				};
+			};
+			/** @description `admin_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityAdminDecision: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				postID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CommunityAdminDecisionRequest'];
+			};
+		};
+		responses: {
+			/** @description Applied; open reports resolved. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `admin_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `post_not_found`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	communityAdminSuspend: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				profileID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CommunityProfileSuspendRequest'];
+			};
+		};
+		responses: {
+			/** @description Saved. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `admin_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	adminCommunityDailyRun: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The day's outcome. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AdminCommunityDailyRunResult'];
 				};
 			};
 		};
