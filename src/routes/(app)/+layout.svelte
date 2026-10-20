@@ -16,7 +16,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { ensureSessionBootstrapped } from '#lib/auth/session-init.js';
-	import { navGroups, navIsActive, routeChrome } from '#lib/navigation/sections.js';
+	import { navIsActive, routeChrome, visibleNavGroups } from '#lib/navigation/sections.js';
+	import { communityStatus } from '#lib/community/community.svelte.js';
 	import CommandPalette from '#lib/components/command/CommandPalette.svelte';
 	import { pageChrome } from '#lib/navigation/page-chrome.svelte.js';
 	import { session } from '#lib/stores/session.svelte.js';
@@ -88,6 +89,12 @@
 		return { eyebrow: derived.eyebrow, title: pageChrome.title ?? derived.title };
 	});
 
+	// Entries behind a server switch (the Community board) stay hidden until
+	// `/v1/community/me` says the switch is on.
+	const sidebarGroups = $derived(
+		visibleNavGroups((feature) => feature === 'community' && communityStatus.enabled)
+	);
+
 	const isChatRoute = $derived(navIsActive('chat', page.url.pathname));
 
 	/**
@@ -150,6 +157,7 @@
 			}
 
 			void session.refreshCurrentUserIfNeeded();
+			void communityStatus.load();
 			window.addEventListener('focus', onFocus);
 			ready = true;
 		})();
@@ -228,7 +236,7 @@
 					</select>
 				{/if}
 				<nav class="flex flex-col gap-5" aria-label="Sections">
-					{#each navGroups as section (section.group)}
+					{#each sidebarGroups as section (section.group)}
 						<div class="flex flex-col gap-0.5">
 							<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
 							{#each section.items as item (item.href)}

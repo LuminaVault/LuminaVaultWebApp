@@ -45,11 +45,11 @@ export const PAGE_SIZE = 20;
  */
 export type ComposerState = 'hidden' | 'setup' | 'suspended' | 'ready';
 
-export function composerState(me: CommunityMe | null, now: Date = new Date()): ComposerState {
+export function composerState(me: CommunityMe | null, nowMs: number = Date.now()): ComposerState {
 	if (!me?.enabled || !me.postingEnabled) return 'hidden';
 	if (!hasCurrentProfile(me)) return 'setup';
 	const until = me.profile?.postingSuspendedUntil;
-	if (until && new Date(until).getTime() > now.getTime()) return 'suspended';
+	if (until && Date.parse(until) > nowMs) return 'suspended';
 	return 'ready';
 }
 
@@ -62,8 +62,13 @@ export class CommunityStatus {
 	loading = $state(false);
 	error = $state<string | null>(null);
 	#inflight: Promise<void> | null = null;
+	/** Whose status `me` is. A module singleton outlives a sign-out, so a new user re-reads. */
+	#loadedFor: string | null = null;
 
-	constructor(private readonly api: ApiSource = defaultApi) {}
+	constructor(
+		private readonly api: ApiSource = defaultApi,
+		private readonly owner: () => string | null = () => session.userId
+	) {}
 
 	get enabled(): boolean {
 		return this.me?.enabled === true;
@@ -80,7 +85,8 @@ export class CommunityStatus {
 	/** Loads once; `force` re-reads (after a 403 that says the profile is stale). */
 	load(force = false): Promise<void> {
 		if (this.#inflight) return this.#inflight;
-		if (this.me && !force) return Promise.resolve();
+		if (this.me && !force && this.#loadedFor === this.owner()) return Promise.resolve();
+		this.#loadedFor = this.owner();
 		this.#inflight = this.#fetch().finally(() => (this.#inflight = null));
 		return this.#inflight;
 	}
@@ -168,6 +174,7 @@ export class CommunityPager {
 		this.error = null;
 		try {
 			const page = await this.#page(this.nextCursor);
+			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local lookup, dropped after the filter.
 			const seen = new Set(this.items.map((post) => post.id));
 			this.items = [...this.items, ...page.items.filter((post) => !seen.has(post.id))];
 			this.nextCursor = page.nextCursor ?? null;
@@ -179,6 +186,7 @@ export class CommunityPager {
 	}
 
 	#page(cursor: string | null): Promise<CommunityPostPage> {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local query builder, stringified below and then dropped.
 		const params = new URLSearchParams({ limit: String(this.limit) });
 		if (cursor) params.set('cursor', cursor);
 		return this.api().request<CommunityPostPage>(`${this.path}?${params.toString()}`);

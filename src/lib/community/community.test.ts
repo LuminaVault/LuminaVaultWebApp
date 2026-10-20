@@ -159,8 +159,8 @@ describe('composerState', () => {
 	it('reports a suspension that is still running', () => {
 		const suspended = me();
 		suspended.profile!.postingSuspendedUntil = '2026-10-21T00:00:00Z';
-		expect(composerState(suspended, new Date('2026-10-20T00:00:00Z'))).toBe('suspended');
-		expect(composerState(suspended, new Date('2026-10-22T00:00:00Z'))).toBe('ready');
+		expect(composerState(suspended, Date.parse('2026-10-20T00:00:00Z'))).toBe('suspended');
+		expect(composerState(suspended, Date.parse('2026-10-22T00:00:00Z'))).toBe('ready');
 	});
 });
 

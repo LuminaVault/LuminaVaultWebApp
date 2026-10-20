@@ -45,8 +45,9 @@
 			<ol class="flex flex-col gap-1.5 text-sm text-muted-foreground">
 				{#each document.sections as section, index (section.heading)}
 					<li>
-						<a href="#section-{index + 1}" class="hover:text-foreground hover:underline"
-							>{section.heading}</a
+						<a
+							href="#{section.id ?? `section-${index + 1}`}"
+							class="hover:text-foreground hover:underline">{section.heading}</a
 						>
 					</li>
 				{/each}
@@ -57,7 +58,7 @@
 
 		<div class="flex flex-col gap-10">
 			{#each document.sections as section, index (section.heading)}
-				<section id="section-{index + 1}" class="scroll-mt-20">
+				<section id={section.id ?? `section-${index + 1}`} class="scroll-mt-20">
 					<h2 class="lv-display text-xl font-semibold">{section.heading}</h2>
 					{#each section.paragraphs ?? [] as paragraph (paragraph)}
 						<p class="mt-3 leading-relaxed text-muted-foreground">{paragraph}</p>

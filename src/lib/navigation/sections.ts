@@ -26,6 +26,7 @@ import Images from '@lucide/svelte/icons/images';
 import Import from '@lucide/svelte/icons/import';
 import LayoutGrid from '@lucide/svelte/icons/layout-grid';
 import Lightbulb from '@lucide/svelte/icons/lightbulb';
+import MessagesSquare from '@lucide/svelte/icons/messages-square';
 import ListChecks from '@lucide/svelte/icons/list-checks';
 import MessageSquare from '@lucide/svelte/icons/message-square';
 import NotebookPen from '@lucide/svelte/icons/notebook-pen';
@@ -51,7 +52,15 @@ export interface NavItem {
 	href: Path;
 	label: string;
 	icon: Component;
+	/**
+	 * A server-side switch the entry depends on. The surfaces render
+	 * `visibleNavGroups()`, which drops the entry until the switch reads on —
+	 * so a board the server has turned off never shows a dead link.
+	 */
+	requires?: NavFeature;
 }
+
+export type NavFeature = 'community';
 
 export interface NavGroup {
 	group: string;
@@ -67,7 +76,8 @@ export const navGroups: NavGroup[] = [
 			{ href: 'today', label: 'Today', icon: CalendarDays },
 			{ href: 'insights', label: 'Insights', icon: Lightbulb },
 			{ href: 'reflect', label: 'Reflect', icon: Telescope },
-			{ href: 'recap', label: 'Recap', icon: PartyPopper }
+			{ href: 'recap', label: 'Recap', icon: PartyPopper },
+			{ href: 'community', label: 'Community', icon: MessagesSquare, requires: 'community' }
 		]
 	},
 	{
@@ -111,6 +121,16 @@ export const navGroups: NavGroup[] = [
 		]
 	}
 ];
+
+/** `navGroups` without the entries whose feature is off. Empty groups are dropped. */
+export function visibleNavGroups(isOn: (feature: NavFeature) => boolean): NavGroup[] {
+	return navGroups
+		.map((group) => ({
+			...group,
+			items: group.items.filter((item) => !item.requires || isOn(item.requires))
+		}))
+		.filter((group) => group.items.length > 0);
+}
 
 /**
  * True when `href` is the destination the given pathname belongs to.
