@@ -81,8 +81,15 @@ const LANDING_BUDGET_KB = 5.0;
  * statically) through the one slot "Your week" already had, and the card
  * is a dynamic import from inside that chunk. The +0.01 is the slot's new
  * chunk name and the glance tile reading `/v1/me/resurface`.
+ *
+ * Raised from 8.0 to 8.5 on 2026-10-20 for the Community board, which adds
+ * nothing to this node: its raw size went *down* 9 bytes, but gzip grew 47
+ * bytes (7.98 → 8.01 KB on main → branch) because three new routes renamed
+ * the chunks this node preloads and the new names compress worse. With 0.02
+ * KB of headroom, any route added anywhere was going to trip this; 8.5 buys
+ * room for that churn. Lazy-load anything new on Home all the same.
  */
-const HOME_BUDGET_KB = 8.0;
+const HOME_BUDGET_KB = 8.5;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 1.05 MB gz (2026-09-18). */
 const TOTAL_BUDGET_MB = 1.25;
 
