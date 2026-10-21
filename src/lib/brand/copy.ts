@@ -77,6 +77,11 @@ export const APP_LINKS: AppLink[] = [
 	}
 ];
 
+/** The founder's X account, linked from the landing nav. */
+export const SOCIAL = {
+	x: 'https://x.com/fatc88'
+} as const;
+
 export const LEGAL_LINKS = [
 	{ label: 'Privacy', href: '/privacy' },
 	{ label: 'Terms', href: '/terms' }
