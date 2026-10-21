@@ -875,7 +875,7 @@ export interface paths {
 		put?: never;
 		/**
 		 * Batch-upsert Apple Calendar (EventKit) event deltas into the server cache.
-		 * @description Promotes Calendar from on-demand device-RPC to a persisted server cache (`calendar_events`, source `apple_eventkit`) that the `calendar_query` Hermes tool reads in the background. Consent-gated on the `calendar` domain. Upsert key is `(tenant_id, source, external_id)`; last-writer-wins on `remoteUpdatedAt`. Cancelled events are tombstoned, not deleted.
+		 * @description Promotes Calendar from on-demand device-RPC to a persisted server cache (`calendar_events`, source `apple_eventkit`) that the `calendar_query` Hermes tool reads in the background. Consent-gated on the `calendar` domain. Upsert key is `(tenant_id, source, external_id)`; last-writer-wins on `remoteUpdatedAt`. Cancelled events are tombstoned, not deleted. `attendees` replaces the stored attendees when present (an empty array clears them) and leaves them alone when absent, so an older client does not wipe them.
 		 */
 		post: operations['appleCalendarSync'];
 		delete?: never;
@@ -6148,6 +6148,43 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/calendar/events/{id}/brief': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description The calendar event id (`CalendarEventDTO.id`, the id in `luminavault://meeting/<eventId>`). */
+				id: string;
+			};
+			cookie?: never;
+		};
+		/**
+		 * The notes that bear on one upcoming meeting (pre-meeting brief).
+		 * @description The event, the caller's notes that match it, and one line on why.
+		 *     Matching embeds the event's title, attendee names and notes once and
+		 *     keeps only notes within the cosine-distance floor
+		 *     (`meeting.brief.maxDistance`, default 0.40 — stricter than "connects
+		 *     to"), nearest first, at most five, never rejected ones. When the
+		 *     opt-in pre-meeting push went out for this event, these are the notes
+		 *     it counted (minus any rejected or deleted since); otherwise they are
+		 *     matched now. `memories` is empty when nothing passes the floor.
+		 *
+		 *     The push (opt-in via `meetingBriefEnabled` on
+		 *     `PUT /v1/me/apns-categories`, off by default) goes out 25–35 minutes
+		 *     before a timed, non-cancelled event, only when at least one note
+		 *     passes the floor: `passive`, `aps.category` `meeting`, thread
+		 *     `meeting`, deep link `luminavault://meeting/<eventId>`. It is exempt
+		 *     from the one-a-day proactive push budget.
+		 */
+		get: operations['calendarEventBrief'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/calendar/oauth/callback': {
 		parameters: {
 			query?: never;
@@ -7781,6 +7818,12 @@ export interface components {
 			 * @description EventKit lastModifiedDate — drives last-writer-wins.
 			 */
 			remoteUpdatedAt?: string;
+			/** @description EventKit attendees (EKParticipant name and email). Absent leaves the stored attendees unchanged; an empty array clears them. At most 100 are kept; an attendee with neither name nor email is skipped. */
+			attendees?: components['schemas']['CalendarAttendeeDTO'][];
+		};
+		CalendarAttendeeDTO: {
+			name?: string;
+			email?: string;
 		};
 		AppleCalendarSyncRequest: {
 			events: components['schemas']['AppleCalendarEventInput'][];
@@ -8175,6 +8218,8 @@ export interface components {
 			approvalEnabled: boolean;
 			/** @description Phase 1 `runCompleted` pushes — the terminal banner for a run. */
 			runCompletedEnabled: boolean;
+			/** @description The pre-meeting brief push. Opt-in: false unless the user turned it on. Always sent by this server; a client should read an absent value as false. */
+			meetingBriefEnabled?: boolean;
 		};
 		/** @description Sparse: an omitted field is left unchanged. Sending an empty object is a no-op that returns the current settings. */
 		APNSCategoryPrefsPutRequest: {
@@ -8183,6 +8228,8 @@ export interface components {
 			digestEnabled?: boolean;
 			approvalEnabled?: boolean;
 			runCompletedEnabled?: boolean;
+			/** @description Turns the opt-in pre-meeting brief push on or off. */
+			meetingBriefEnabled?: boolean;
 		};
 		SessionDTO: {
 			/** Format: uuid */
@@ -8935,6 +8982,39 @@ export interface components {
 			/** Format: uuid */
 			memoryId: string;
 			items: components['schemas']['RelatedMemoryDTO'][];
+		};
+		MeetingBriefEventDTO: {
+			/** Format: uuid */
+			id: string;
+			title: string;
+			/** Format: date-time */
+			startsAt: string;
+			/** Format: date-time */
+			endsAt: string;
+			location?: string;
+			attendees: components['schemas']['CalendarAttendeeDTO'][];
+		};
+		MeetingBriefMemoryDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @description First ~160 characters, one line. */
+			snippet: string;
+			/** @description Raw memory kind (preference, decision, fact, note, …). */
+			kind?: string;
+			/** Format: date-time */
+			createdAt: string;
+			/**
+			 * Format: double
+			 * @description Cosine similarity.
+			 */
+			similarity: number;
+		};
+		MeetingBriefResponse: {
+			event: components['schemas']['MeetingBriefEventDTO'];
+			/** @description Nearest first, at most five. Empty when nothing passes the floor. */
+			memories: components['schemas']['MeetingBriefMemoryDTO'][];
+			/** @description Deterministic: "You mentioned Ana in 3 notes" when an attendee is named in the notes, else "3 notes match this meeting", or "Nothing in your notes matches this meeting yet". */
+			why: string;
 		};
 		RecapTotalsDTO: {
 			captures: number;
@@ -22570,6 +22650,43 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
+			};
+		};
+	};
+	calendarEventBrief: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description The calendar event id (`CalendarEventDTO.id`, the id in `luminavault://meeting/<eventId>`). */
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The brief. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MeetingBriefResponse'];
+				};
+			};
+			/** @description The id is not a UUID. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No such event in the caller's calendar. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
