@@ -84,7 +84,7 @@
 					</label>
 					<label class="flex items-center justify-between gap-4">
 						<span class="flex flex-col gap-1">
-							<span>Meeting briefs</span>
+							<span id="meeting-briefs-label">Meeting briefs</span>
 							<span id="meeting-briefs-hint" class="text-muted-foreground text-xs">
 								A quiet note on your phone 30 minutes before a meeting, only when you've saved
 								something relevant. Needs the iOS app's calendar sync.
@@ -92,6 +92,7 @@
 						</span>
 						<input
 							type="checkbox"
+							aria-labelledby="meeting-briefs-label"
 							aria-describedby="meeting-briefs-hint"
 							bind:checked={prefs.meetingBriefEnabled}
 						/>

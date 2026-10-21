@@ -35,6 +35,11 @@ export type APNSCategoryPrefs = components['schemas']['APNSCategoryPrefsResponse
 /** What the requests need: one method of `ApiClient`, so tests can stub it. */
 export type MeetingApi = Pick<ApiClient, 'request'>;
 
+/** The real clock; state takes a `now` so tests can pin it. */
+export function systemNow(): Date {
+	return new Date();
+}
+
 /** How far ahead the "Next meeting" card looks. */
 export const NEXT_MEETING_WINDOW_MS = 12 * 60 * 60 * 1000;
 

@@ -163,6 +163,14 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/me/commitments': ({ url }) => ({
 		items: p.commitmentsFor(url.searchParams.get('state'))
 	}),
+	// "Next meeting" on /today and the `?meeting=<id>` dialog. The honest
+	// default is an account with no synced calendar: no events, so no card and
+	// no brief request. `meeting-brief.e2e.ts` overrides the list; the brief
+	// answers for the fixture meeting and 404s for anything else, as the
+	// server does for an unknown or another tenant's event.
+	'GET /v1/calendar/events': json({ events: [] }),
+	'GET /v1/calendar/events/:id/brief': ({ params }) =>
+		params.id === p.MEETING_ID ? p.meetingBrief() : withStatus(404, { error: 'event not found' }),
 	'PATCH /v1/me/commitments/:id': ({ params, body }) => p.commitmentPatched(params.id, body.state),
 	'GET /v1/skills/outputs': json(p.skillOutputs),
 	'GET /v1/achievements': json({ achievements: p.achievements }),
@@ -283,6 +291,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/me/preferences/hybrid-execution': json(p.hybridExecution),
 	'GET /v1/soul': json(p.soul),
 	'GET /v1/me/apns-categories': json(p.apnsCategories),
+	// Echoes the saved prefs back, the way the server answers a PUT.
+	'PUT /v1/me/apns-categories': ({ body }) => ({ ...p.apnsCategories, ...body }),
 	'GET /v1/apple/consent': json(p.appleConsent),
 	'GET /v1/me/connections': json(p.connectionsSummary),
 	'GET /v1/me/connections/events': json(p.connectionEvents),

@@ -19,6 +19,7 @@ import {
 	hasMemories,
 	MeetingBriefCache,
 	nextMeeting,
+	systemNow,
 	type MeetingApi,
 	type MeetingBrief
 } from './meeting-brief';
@@ -113,7 +114,7 @@ export interface MeetingBriefs {
 
 export function createMeetingBriefs(options: MeetingBriefsOptions): MeetingBriefs {
 	const cache = new MeetingBriefCache(options.api);
-	const now = options.now ?? (() => new Date());
+	const now = options.now ?? systemNow;
 	return {
 		cache,
 		next: new NextMeetingState(options.api, cache, now),
