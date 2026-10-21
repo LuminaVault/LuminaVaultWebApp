@@ -26,7 +26,9 @@ export const pageEndpoints: Record<string, string[]> = {
 		'GET /v1/me/learned',
 		'PATCH /v1/memory/{id}',
 		'POST /v1/me/improvement/changes/{id}/approve',
-		'POST /v1/me/improvement/changes/{id}/reject'
+		'POST /v1/me/improvement/changes/{id}/reject',
+		'GET /v1/calendar/events',
+		'GET /v1/calendar/events/{id}/brief'
 	],
 	'/today/brief': [
 		'GET /v1/me/brief',

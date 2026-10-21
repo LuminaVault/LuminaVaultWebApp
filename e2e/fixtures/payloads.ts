@@ -1915,3 +1915,91 @@ export const brief = {
 		}
 	]
 };
+
+/* ── Pre-meeting brief: "Next meeting" on /today, `/today?meeting=<id>` ── */
+
+/** The one meeting the brief route answers for; anything else is a 404. */
+export const MEETING_ID = '7f1c2a9e-0b6d-4c1e-9a3b-2d8e5f6a7b8c';
+
+/**
+ * Times are relative to the request, not `NOW`: the card picks an event that
+ * starts in the next 12 hours of the browser's real clock.
+ */
+function minutesFromNow(minutes: number): string {
+	return new Date(Date.now() + minutes * 60_000).toISOString();
+}
+
+export function calendarEvent(
+	id: string,
+	startsInMinutes: number,
+	overrides: Record<string, unknown> = {}
+) {
+	return {
+		id,
+		source: 'apple_eventkit',
+		externalID: `ek-${id}`,
+		title: 'Design review with Ana',
+		location: 'Room 4',
+		startsAt: minutesFromNow(startsInMinutes),
+		endsAt: minutesFromNow(startsInMinutes + 30),
+		allDay: false,
+		status: 'confirmed',
+		...overrides
+	};
+}
+
+/**
+ * An all-day event and a cancelled one come first, as the server's
+ * soonest-first list can have them; the card must look past both.
+ */
+export function upcomingCalendarEvents() {
+	return {
+		events: [
+			calendarEvent('00000000-0000-4000-8000-0000000a11d4', -60, {
+				title: 'Offsite',
+				allDay: true
+			}),
+			calendarEvent('00000000-0000-4000-8000-00000000cc01', 10, {
+				title: 'Cancelled sync',
+				status: 'cancelled'
+			}),
+			calendarEvent(MEETING_ID, 40),
+			calendarEvent('00000000-0000-4000-8000-0000000000b2', 180, { title: '1:1 with Ben' })
+		]
+	};
+}
+
+export function meetingBrief(memories = meetingBriefMemories) {
+	return {
+		event: {
+			id: MEETING_ID,
+			title: 'Design review with Ana',
+			startsAt: minutesFromNow(40),
+			endsAt: minutesFromNow(70),
+			location: 'Room 4',
+			attendees: [{ name: 'Ana Ruiz', email: 'ana@example.com' }, { email: 'ben@example.com' }]
+		},
+		memories,
+		why:
+			memories.length > 0
+				? 'You mentioned Ana in 2 notes'
+				: 'Nothing in your notes matches this meeting yet'
+	};
+}
+
+export const meetingBriefMemories = [
+	{
+		id: 'mem-meet-1',
+		snippet: 'Ana wants the onboarding flow to drop the second permission screen.',
+		kind: 'preference',
+		createdAt: NOW,
+		similarity: 0.82
+	},
+	{
+		id: 'mem-meet-2',
+		snippet: 'Decided to ship the review queue before the share card.',
+		kind: 'decision',
+		createdAt: NOW,
+		similarity: 0.74
+	}
+];

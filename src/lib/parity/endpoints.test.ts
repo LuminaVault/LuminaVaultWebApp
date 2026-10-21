@@ -72,6 +72,14 @@ describe('parityEndpoints', () => {
 		expect(parityEndpoints.commitments.update('c/1')).toBe('/v1/me/commitments/c%2F1');
 	});
 
+	it('builds the calendar events and meeting brief paths', () => {
+		expect(parityEndpoints.calendar.events()).toBe('/v1/calendar/events');
+		expect(parityEndpoints.calendar.events({ limit: 50 })).toBe('/v1/calendar/events?limit=50');
+		expect(parityEndpoints.calendar.events({ limit: 500 })).toBe('/v1/calendar/events?limit=50');
+		expect(parityEndpoints.calendar.events({ limit: 0 })).toBe('/v1/calendar/events?limit=1');
+		expect(parityEndpoints.calendar.brief('ev 1/2')).toBe('/v1/calendar/events/ev%201%2F2/brief');
+	});
+
 	it('builds the recap and related-memory paths', () => {
 		expect(parityEndpoints.recap()).toBe('/v1/me/recap?range=7d');
 		expect(parityEndpoints.recap('30d')).toBe('/v1/me/recap?range=30d');

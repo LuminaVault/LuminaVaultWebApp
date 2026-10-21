@@ -15,6 +15,14 @@
 /** The daily brief: the first tab on `/today`. */
 export const BRIEF_PATH = '/today/brief';
 
+/** `/today?meeting=<eventId>` opens that meeting's pre-meeting brief. */
+export const MEETING_PARAM = 'meeting';
+
+/** The web twin of `luminavault://meeting/<eventId>`, the pre-meeting push. */
+export function meetingBriefPath(eventId: string): string {
+	return `/today?${MEETING_PARAM}=${encodeURIComponent(eventId)}`;
+}
+
 const APP_SCHEME = /^luminavault:/i;
 
 /** True for any `luminavault:` href, known or not. */
@@ -37,6 +45,7 @@ function decodeSegment(segment: string): string | null {
  * - `luminavault://brief` → `/today/brief`
  * - `luminavault://learned` → `/today?learned=1` (the `LEARNED_PARAM` deep link)
  * - `luminavault://memory/<id>` → `/memories?memory=<id>`
+ * - `luminavault://meeting/<eventId>` → `/today?meeting=<eventId>`
  */
 export function appDeepLinkToRoute(href: string): string | null {
 	const trimmed = href.trim();
@@ -59,6 +68,11 @@ export function appDeepLinkToRoute(href: string): string | null {
 			if (tail.length !== 1) return null;
 			const id = decodeSegment(tail[0]);
 			return id ? `/memories?memory=${encodeURIComponent(id)}` : null;
+		}
+		case 'meeting': {
+			if (tail.length !== 1) return null;
+			const id = decodeSegment(tail[0]);
+			return id ? meetingBriefPath(id) : null;
 		}
 		default:
 			return null;

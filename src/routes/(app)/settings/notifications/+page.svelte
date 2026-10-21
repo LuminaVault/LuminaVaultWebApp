@@ -3,6 +3,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
+	import { meetingBriefEnabled } from '#lib/meeting/meeting-brief.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import type { APNSCategoryPrefsResponse } from '#lib/parity/types.js';
 	import { session } from '#lib/stores/session.svelte.js';
@@ -14,12 +15,19 @@
 	let saving = $state(false);
 	let error = $state<string | null>(null);
 
+	/** The meeting-brief push is opt-in: an absent value is off, and is sent as off. */
+	function withDefaults(response: APNSCategoryPrefsResponse): APNSCategoryPrefsResponse {
+		return { ...response, meetingBriefEnabled: meetingBriefEnabled(response) };
+	}
+
 	async function load() {
 		loading = true;
 		error = null;
 		try {
-			prefs = await session.api.request<APNSCategoryPrefsResponse>(
-				parityEndpoints.settings.notifications()
+			prefs = withDefaults(
+				await session.api.request<APNSCategoryPrefsResponse>(
+					parityEndpoints.settings.notifications()
+				)
 			);
 		} catch (err) {
 			error = err instanceof Error ? err.message : 'Could not load notification preferences.';
@@ -32,12 +40,14 @@
 		if (!prefs) return;
 		saving = true;
 		try {
-			prefs = await session.api.request<APNSCategoryPrefsResponse>(
-				parityEndpoints.settings.notifications(),
-				{
-					method: 'PUT',
-					body: prefs
-				}
+			prefs = withDefaults(
+				await session.api.request<APNSCategoryPrefsResponse>(
+					parityEndpoints.settings.notifications(),
+					{
+						method: 'PUT',
+						body: prefs
+					}
+				)
 			);
 			toast.success('Notification preferences saved.');
 		} finally {
@@ -71,6 +81,21 @@
 					<label class="flex items-center justify-between gap-4">
 						<span>Digest</span>
 						<input type="checkbox" bind:checked={prefs.digestEnabled} />
+					</label>
+					<label class="flex items-center justify-between gap-4">
+						<span class="flex flex-col gap-1">
+							<span id="meeting-briefs-label">Meeting briefs</span>
+							<span id="meeting-briefs-hint" class="text-muted-foreground text-xs">
+								A quiet note on your phone 30 minutes before a meeting, only when you've saved
+								something relevant. Needs the iOS app's calendar sync.
+							</span>
+						</span>
+						<input
+							type="checkbox"
+							aria-labelledby="meeting-briefs-label"
+							aria-describedby="meeting-briefs-hint"
+							bind:checked={prefs.meetingBriefEnabled}
+						/>
 					</label>
 				</div>
 				<Button class="mt-5 gap-1" disabled={saving} onclick={() => void save()}>

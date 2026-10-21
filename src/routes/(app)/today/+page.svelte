@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { startRevalidation } from '#lib/api/revalidate.js';
 	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
@@ -11,11 +11,15 @@
 	import SectionPanel from '#lib/components/parity/SectionPanel.svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import LearnedThisWeek from '#lib/components/learned/LearnedThisWeek.svelte';
+	import MeetingBriefDialog from '#lib/components/meeting/MeetingBriefDialog.svelte';
+	import NextMeetingCard from '#lib/components/meeting/NextMeetingCard.svelte';
 	import ReviewActions from '#lib/components/resurface/ReviewActions.svelte';
 	import { friendlyLoadError } from '#lib/dashboard/format.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { LEARNED_PARAM } from '#lib/learned/learned.js';
 	import { createLearnedDigest } from '#lib/learned/learned-digest.svelte.js';
+	import { createMeetingBriefs } from '#lib/meeting/meeting-brief-state.svelte.js';
+	import { MEETING_PARAM } from '#lib/meeting/meeting-brief.js';
 	import { formatDateOnly, formatDateTime } from '#lib/parity/format.js';
 	import type { MeTodayResponse, SkillOutput, SkillOutputListResponse } from '#lib/parity/types.js';
 	import { createResurfaceQueue } from '#lib/resurface/resurface-queue.svelte.js';
@@ -38,6 +42,14 @@
 	const learned = createLearnedDigest({ api: session.api });
 	let learnedSection = $state<ReturnType<typeof LearnedThisWeek> | null>(null);
 
+	/**
+	 * "Next meeting" and the `?meeting=<id>` dialog share one brief cache: a
+	 * brief costs the server an embedding, so each event's is asked for once
+	 * per page. Loaded beside the snapshot, like the two above. Shown whether
+	 * or not the user opted in to the push — the opt-in is only about the phone.
+	 */
+	const meetings = createMeetingBriefs({ api: session.api });
+
 	let today = $state<MeTodayResponse | null>(null);
 	let outputs = $state<SkillOutput[]>([]);
 	let streakDays = $state(0);
@@ -51,6 +63,9 @@
 		error = null;
 		void revisit.load();
 		if (!silent) void learned.load();
+		// Every load, background ones too: the next meeting moves with the
+		// clock, and a brief already fetched comes from the cache.
+		void meetings.next.load();
 		try {
 			const [todayResponse, outputResponse] = await Promise.all([
 				session.api.request<MeTodayResponse>(parityEndpoints.today.snapshot()),
@@ -79,12 +94,35 @@
 		if (url?.searchParams.get(LEARNED_PARAM) === '1') learnedSection?.focusHeading();
 	}
 
+	/**
+	 * `/today?meeting=<id>` is the web twin of the pre-meeting push's
+	 * `luminavault://meeting/<id>`: open that meeting's brief in a dialog.
+	 * Same two hooks as the learned deep link, for the same reason.
+	 */
+	function openLinkedMeeting(url: URL | undefined) {
+		const id = url?.searchParams.get(MEETING_PARAM);
+		if (id) void meetings.linked.open(id);
+		else if (url) meetings.linked.close();
+	}
+
+	function closeLinkedMeeting() {
+		meetings.linked.close();
+		const url = new URL(window.location.href);
+		if (!url.searchParams.has(MEETING_PARAM)) return;
+		void goto(resolve('today'), { replace: true, shallow: true });
+	}
+
 	onMount(() => {
 		void load();
-		landOnLearned(new URL(window.location.href));
+		const url = new URL(window.location.href);
+		landOnLearned(url);
+		openLinkedMeeting(url);
 	});
 
-	afterNavigate(({ to }) => landOnLearned(to?.url));
+	afterNavigate(({ to }) => {
+		landOnLearned(to?.url);
+		openLinkedMeeting(to?.url);
+	});
 
 	/** Captures and skill outputs land here from the phone; keep the tab current. */
 	$effect(() => startRevalidation(() => load({ silent: true })).stop);
@@ -106,6 +144,8 @@
 			Refresh
 		</Button>
 	</PageHeader>
+
+	<NextMeetingCard meeting={meetings.next} />
 
 	<LearnedThisWeek bind:this={learnedSection} digest={learned} />
 
@@ -233,3 +273,5 @@
 		</div>
 	</StatePanel>
 </div>
+
+<MeetingBriefDialog linked={meetings.linked} onclose={closeLinkedMeeting} />

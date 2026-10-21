@@ -97,6 +97,10 @@ const LANDING_BUDGET_KB = 5.0;
  * before, 8.012 KB after**. Another dynamic import from inside
  * `HomeExtras`; the byte it lost is chunk-name churn from the new
  * `/today/brief` route.
+ *
+ * Re-measured 2026-10-21 for the pre-meeting brief: **7.991 KB before,
+ * 7.989 KB after**. The "Next meeting" card and the `?meeting=` dialog live
+ * on `/today` only; nothing was added to `/home`.
  */
 const HOME_BUDGET_KB = 8.5;
 /** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 1.05 MB gz (2026-09-18). */
