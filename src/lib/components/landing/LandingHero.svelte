@@ -2,7 +2,6 @@
 	import { resolve } from '$app/paths';
 	import { BRAND, CTA, KICKERS } from '#lib/brand/copy.js';
 	import AppLinks from './AppLinks.svelte';
-	import HeroCardWall from './HeroCardWall.svelte';
 
 	// The tagline is two sentences; each gets its own line, the second muted.
 	const [taglineLead, ...taglineRest] = BRAND.tagline.split('. ');
@@ -47,7 +46,12 @@
 		</div>
 	</div>
 
-	<HeroCardWall />
+	<!-- Decorative, so it loads after first paint: a dynamic import keeps the
+	     wall and its card data out of the landing node (see bundle-budget.e2e.ts).
+	     The hero's bottom padding already reserves its space. -->
+	{#await import('./HeroCardWall.svelte') then { default: HeroCardWall }}
+		<HeroCardWall />
+	{/await}
 </section>
 
 <style>

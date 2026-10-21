@@ -34,8 +34,14 @@ test.describe('landing app links', () => {
 		const apps = page.getByRole('list', { name: 'Mobile apps' });
 		await expect(apps).toBeVisible();
 		await expect(apps.getByRole('listitem')).toHaveCount(2);
-		await expect(apps.getByText(/iOS/i).first()).toBeVisible();
-		await expect(apps.getByText(/Android|Google Play/i).first()).toBeVisible();
+		// A live store link is an official badge, so its name is the image's alt
+		// text; a pending one is a muted badge with its label as visible text.
+		const ios = apps.getByText(/iOS/i).or(apps.getByAltText(/iOS|App Store/i));
+		const android = apps
+			.getByText(/Android|Google Play/i)
+			.or(apps.getByAltText(/Android|Google Play/i));
+		await expect(ios.filter({ visible: true }).first()).toBeVisible();
+		await expect(android.filter({ visible: true }).first()).toBeVisible();
 	});
 
 	test('no app button links anywhere dead', async ({ page }) => {
