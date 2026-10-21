@@ -196,6 +196,27 @@ export const parityEndpoints = {
 			return `/v1/me/commitments/${encodePathSegment(id)}`;
 		}
 	},
+	calendar: {
+		/**
+		 * Non-cancelled events ending at or after now, soonest first, from the
+		 * server's sync cache. `limit` is 1–50 (the server's default is 50).
+		 */
+		events(options: { limit?: number } = {}) {
+			return withQuery('/v1/calendar/events', {
+				limit:
+					options.limit === undefined
+						? undefined
+						: Math.min(50, Math.max(1, Math.trunc(options.limit)))
+			});
+		},
+		/**
+		 * One meeting's pre-meeting brief. Costs an embedding when no push went
+		 * out for the event, and is rate limited — fetch once per event.
+		 */
+		brief(eventId: string) {
+			return `/v1/calendar/events/${encodePathSegment(eventId)}/brief`;
+		}
+	},
 	improvement: {
 		/** Keep (`approve`) or forget (`reject`) one proposed self-improvement change. */
 		decideChange(id: string, decision: 'approve' | 'reject') {

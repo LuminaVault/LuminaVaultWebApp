@@ -64,10 +64,13 @@ describe('renderChatMarkdown', () => {
 		expect(renderChatMarkdown('[open](luminavault://memory/mem-1)')).toContain(
 			'<a href="/memories?memory=mem-1">open</a>'
 		);
+		expect(renderChatMarkdown('[Brief](luminavault://meeting/ev-1)')).toContain(
+			'<a href="/today?meeting=ev-1">Brief</a>'
+		);
 	});
 
 	it('leaves an unknown app link as plain text, not a dead link', () => {
-		const html = renderChatMarkdown('[Meeting](luminavault://meeting/ev-1) soon');
+		const html = renderChatMarkdown('[Meeting](luminavault://meetings/ev-1) soon');
 
 		expect(html).toContain('<span>Meeting</span> soon');
 		expect(html).not.toContain('<a');
