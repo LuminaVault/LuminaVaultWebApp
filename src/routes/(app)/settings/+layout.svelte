@@ -10,6 +10,8 @@
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
 	import {
 		currentSettingsSection,
+		isOffsite,
+		offsiteTarget,
 		settingsGroups,
 		settingsIsActive
 	} from '#lib/settings/sections.js';
@@ -66,8 +68,10 @@
 				{#each section.items as item (item.href)}
 					{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
 					<a
-						href={resolveRoute(item.href)}
+						href={isOffsite(item.href) ? item.href : resolveRoute(item.href)}
+						{...isOffsite(item.href) ? offsiteTarget(item.href) : {}}
 						aria-current={active ? 'page' : undefined}
+						onclick={item.onclick}
 						class="{linkClass} py-2 {active
 							? 'bg-muted text-primary'
 							: 'text-muted-foreground hover:bg-muted/60'}"
@@ -108,9 +112,13 @@
 					{#each section.items as item (item.href)}
 						{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
 						<a
-							href={resolveRoute(item.href)}
+							href={isOffsite(item.href) ? item.href : resolveRoute(item.href)}
+							{...isOffsite(item.href) ? offsiteTarget(item.href) : {}}
 							aria-current={active ? 'page' : undefined}
-							onclick={() => (pickerOpen = false)}
+							onclick={() => {
+								pickerOpen = false;
+								item.onclick?.();
+							}}
 							class="{linkClass} min-h-11 {active
 								? 'bg-muted text-primary'
 								: 'text-muted-foreground'}"

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import { BRAND, CTA, KICKERS, LEGAL_LINKS } from '#lib/brand/copy.js';
+	import { BRAND, CTA, KICKERS, LEGAL_LINKS, SOCIAL } from '#lib/brand/copy.js';
+	import { telemetry } from '#lib/telemetry/posthog.js';
 
 	const year = new Date().getFullYear();
 </script>
@@ -55,6 +56,16 @@
 				class="text-sm text-muted-foreground transition-colors hover:text-foreground"
 			>
 				{CTA.signIn.label}
+			</a>
+			<!-- Absolute URL on another origin, so no resolve(). -->
+			<a
+				href={SOCIAL.discord}
+				target="_blank"
+				rel="noopener noreferrer"
+				onclick={() => telemetry.capture('discord_link_clicked', { surface: 'footer' })}
+				class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+			>
+				Join us on Discord
 			</a>
 			<span class="text-sm text-muted-foreground">© {year}</span>
 		</nav>

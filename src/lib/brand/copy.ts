@@ -77,9 +77,13 @@ export const APP_LINKS: AppLink[] = [
 	}
 ];
 
-/** The founder's X account, linked from the landing nav. */
+/**
+ * The founder's X account, linked from the landing nav, and the invite to the
+ * LuminaVault channel of the Discord server, linked from the footer and settings.
+ */
 export const SOCIAL = {
-	x: 'https://x.com/fatc88'
+	x: 'https://x.com/fatc88',
+	discord: 'https://discord.gg/q54PnEE97'
 } as const;
 
 export const LEGAL_LINKS = [
