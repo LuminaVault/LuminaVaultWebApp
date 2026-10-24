@@ -87,6 +87,8 @@ export interface SettingsDestination {
 	group: string;
 	/** True when the destination lives outside /settings. */
 	external?: boolean;
+	/** True when the link leaves the app entirely (another site, or mailto). */
+	offsite?: boolean;
 }
 
 export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
@@ -166,6 +168,21 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 		title: 'Diagnostics',
 		heading: 'Diagnostics',
 		group: 'Tools'
+	},
+	// Off-site rows never land in the shell, so `heading` is unused for them.
+	{
+		href: 'https://discord.gg/q54PnEE97',
+		title: 'Join us on Discord',
+		heading: '',
+		group: 'Help',
+		offsite: true
+	},
+	{
+		href: 'mailto:support@luminavault.fyi',
+		title: 'Email support',
+		heading: '',
+		group: 'Help',
+		offsite: true
 	}
 ];
 

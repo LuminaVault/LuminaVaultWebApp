@@ -13,7 +13,7 @@
 import type { Component } from 'svelte';
 import type { Path } from '$app/types';
 import { visibleNavGroups, type NavFeature } from '#lib/navigation/sections.js';
-import { settingsGroups } from '#lib/settings/sections.js';
+import { isOffsite, settingsGroups } from '#lib/settings/sections.js';
 
 export interface Command {
 	/** Stable across renders, so keyed lists do not thrash while filtering. */
@@ -48,18 +48,26 @@ export function allCommands(isOn: (feature: NavFeature) => boolean): Command[] {
 	);
 
 	const fromSettings: Command[] = settingsGroups.flatMap((group) =>
-		group.items.map((item) => ({
-			id: `settings:${item.href}`,
-			// Settings sections carry `title`, not `label` — the two tables
-			// name this field differently, and the palette reads both.
-			label: item.title,
-			group: `Settings · ${group.group}`,
-			href: item.href,
-			// The description is worth matching but not worth showing: it is a
-			// sentence, and a palette row is a name. "settings" is here so
-			// typing the word reaches all of them, since no title contains it.
-			keywords: ['settings', item.description]
-		}))
+		// Off-site items (the Help group's Discord and mailto) are not routes of
+		// this app, and the palette navigates with `goto()`, so they stay out.
+		group.items.flatMap((item) =>
+			isOffsite(item.href)
+				? []
+				: [
+						{
+							id: `settings:${item.href}`,
+							// Settings sections carry `title`, not `label` — the two tables
+							// name this field differently, and the palette reads both.
+							label: item.title,
+							group: `Settings · ${group.group}`,
+							href: item.href,
+							// The description is worth matching but not worth showing: it is a
+							// sentence, and a palette row is a name. "settings" is here so
+							// typing the word reaches all of them, since no title contains it.
+							keywords: ['settings', item.description]
+						}
+					]
+		)
 	);
 
 	return [...fromNav, ...fromSettings];

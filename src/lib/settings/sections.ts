@@ -7,10 +7,19 @@
 // product. Both surfaces render from this file now.
 
 import type { Path } from '$app/types';
+import { SOCIAL } from '#lib/brand/copy.js';
+import { LEGAL } from '#lib/brand/legal.js';
+import { telemetry } from '#lib/telemetry/posthog.js';
+
+/** An address on another origin. Opened as-is, never through `resolve()`. */
+export type OffsiteHref = `https://${string}` | `mailto:${string}`;
 
 export interface SettingsSection {
-	/** A route of this app — see the note on `NavItem.href`. */
-	href: Path;
+	/**
+	 * A route of this app — see the note on `NavItem.href` — or, for the Help
+	 * group only, an off-site address (see `isOffsite`).
+	 */
+	href: Path | OffsiteHref;
 	title: string;
 	description: string;
 	/**
@@ -19,6 +28,8 @@ export interface SettingsSection {
 	 * jump out of settings is not a surprise.
 	 */
 	external?: boolean;
+	/** Runs on click, before the browser follows the link. */
+	onclick?: () => void;
 }
 
 export interface SettingsGroup {
@@ -147,8 +158,39 @@ export const settingsGroups: SettingsGroup[] = [
 				description: 'Test every connection and review what recently went wrong.'
 			}
 		]
+	},
+	{
+		group: 'Help',
+		items: [
+			{
+				href: SOCIAL.discord,
+				title: 'Join us on Discord',
+				description: 'Ask questions, share ideas, and meet other LuminaVault users.',
+				external: true,
+				onclick: () => telemetry.capture('discord_link_clicked', { surface: 'settings' })
+			},
+			{
+				href: `mailto:${LEGAL.supportEmail}`,
+				title: 'Email support',
+				description: 'For anything about your account, privately.',
+				external: true
+			}
+		]
 	}
 ];
+
+/** True for an address on another origin, which renderers must not `resolve()`. */
+export function isOffsite(href: SettingsSection['href']): href is OffsiteHref {
+	return href.startsWith('https://') || href.startsWith('mailto:');
+}
+
+/**
+ * Link attributes for an off-site address: a new tab for a web page, nothing
+ * for a mailto, which hands off to the mail app without leaving a blank tab.
+ */
+export function offsiteTarget(href: OffsiteHref): { target?: '_blank'; rel?: string } {
+	return href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+}
 
 /** Flat list, in group order. */
 export const settingsSections: SettingsSection[] = settingsGroups.flatMap((g) => g.items);
