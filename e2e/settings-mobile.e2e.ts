@@ -16,7 +16,7 @@ import type { Page } from '@playwright/test';
 import { expect, gotoApp, shellTitle, test } from './fixtures/app';
 import { PREVIOUSLY_ORPHANED, SETTINGS_DESTINATIONS } from './fixtures/routes';
 
-const INTERNAL = SETTINGS_DESTINATIONS.filter((s) => !s.external);
+const INTERNAL = SETTINGS_DESTINATIONS.filter((s) => !s.external && !s.offsite);
 const EXTERNAL = SETTINGS_DESTINATIONS.filter((s) => s.external);
 
 /**
@@ -62,7 +62,9 @@ test.describe('settings on a 375px viewport', () => {
 
 		const entries = await nav.locator('a').evaluateAll((links) =>
 			links.map((link) => ({
-				href: new URL((link as HTMLAnchorElement).href).pathname,
+				// The attribute, not the resolved URL: off-site rows (https, mailto)
+				// have no meaningful pathname.
+				href: link.getAttribute('href') ?? '',
 				title: (link.textContent ?? '').trim()
 			}))
 		);
