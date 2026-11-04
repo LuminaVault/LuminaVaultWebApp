@@ -97,7 +97,7 @@ test.describe('theme variants', () => {
 			return tokens;
 		};
 
-		const base = await borderFor('Cyan Gold');
+		const base = await borderFor('Memory Keeper');
 		const other = await borderFor('Verdant');
 
 		expect(other['--lv-surface-stroke']).not.toBe(base['--lv-surface-stroke']);

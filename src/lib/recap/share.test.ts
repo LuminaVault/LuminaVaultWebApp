@@ -32,7 +32,7 @@ describe('buildShareSvg', () => {
 		// Oct 15 has all four series, Oct 11 and Oct 16 two each: eight segments.
 		const segments = svg.match(/<rect [^>]*fill="#(67e8f9|34d399|fbbf24|c4b5fd)"\/>/g) ?? [];
 		expect(segments).toHaveLength(8);
-		const baselines = svg.match(/<rect [^>]*height="2" fill="#ffffff"/g) ?? [];
+		const baselines = svg.match(/<rect [^>]*height="2" fill="#f5f1e9"/g) ?? [];
 		expect(baselines).toHaveLength(4);
 	});
 

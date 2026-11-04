@@ -1,26 +1,31 @@
-/* LuminaVault cyanGold dark — ported from LVPalette.swift */
-/* Distinctive luminous vault aesthetic: deep base + sharp cyan/amber accents.
+/* LuminaVault cyanGold ("Memory Keeper") dark — ported from LVPalette.swift */
+/* Sampled from the key art: obsidian and navy structure, cyan for anything
+   interactive, gold for brand moments, ivory and silver for reading.
    Motion-friendly tokens + refined typography (bookish vault over generic sans).
 */
 :root {
-	--lv-primary: #00d4ff;
-	--lv-secondary: #0096ff;
-	--lv-accent: #f59e0b;
+	--lv-primary: #65dce5;
+	--lv-secondary: #a3f0ee;
+	--lv-accent: #d8ae7e;
 	/* Channel triplets for the motif utilities, which need `rgb(... / a)`.
 	   Must track the three hexes above; the theme spec measures that they do. */
-	--lv-primary-rgb: 0 212 255;
-	--lv-accent-rgb: 245 158 11;
-	--lv-background-rgb: 7 13 30;
-	--lv-glow-primary: #00d4ff;
-	--lv-glow-secondary: #f59e0b;
-	--lv-surface: rgb(255 255 255 / 0.04);
-	--lv-surface-stroke: rgb(0 212 255 / 0.22);
-	--lv-background-base: #070d1e;
-	--lv-aurora-top: rgb(245 158 11 / 0.18);
-	--lv-aurora-bottom: rgb(0 212 255 / 0.14);
-	--lv-aurora-center: rgb(0 150 255 / 0.08);
-	--lv-text-primary: #ffffff;
-	--lv-text-secondary: rgb(255 255 255 / 0.72);
+	--lv-primary-rgb: 101 220 229;
+	--lv-accent-rgb: 216 174 126;
+	--lv-background-rgb: 10 15 24;
+	--lv-glow-primary: #65dce5;
+	--lv-glow-secondary: #f4d1a2;
+	--lv-surface: #121d2d;
+	--lv-surface-stroke: #34465b;
+	/* One step above surface: sheets on cards, selected rows, the user bubble. */
+	--lv-surface-elevated: #1c2d43;
+	/* The "important" gold, for discoveries and milestones. Not a second accent. */
+	--lv-highlight: #f4d1a2;
+	--lv-background-base: #0a0f18;
+	--lv-aurora-top: transparent;
+	--lv-aurora-bottom: transparent;
+	--lv-aurora-center: transparent;
+	--lv-text-primary: #f5f1e9;
+	--lv-text-secondary: #a8b5c3;
 	--lv-grid-line: rgb(255 255 255 / 0.015);
 	/* Recessed plate behind fenced code in rendered markdown. */
 	--lv-code-plate: rgb(0 0 0 / 0.35);
@@ -36,9 +41,9 @@
 	--lv-ease-lumen: cubic-bezier(0.2, 0, 0, 1);
 
 	/* Motif-kit tokens (constellation dots, starfield, seams) */
-	--lv-node-dot: rgb(0 212 255 / 0.14);
-	--lv-star: rgb(255 255 255 / 0.5);
-	--lv-seam-hot: rgb(245 158 11 / 0.35);
+	--lv-node-dot: transparent;
+	--lv-star: transparent;
+	--lv-seam-hot: rgb(216 174 126 / 0.35);
 
 	/* Brain graph semantics. Read by `graph-3d.ts` through getComputedStyle —
 	   three.js cannot resolve CSS variables itself, so these are the only way
@@ -61,18 +66,15 @@
 	/* Muse chat — the cross-app chat surface (see the Muse chat contract).
 	   Semantic names, so the four apps can share one spec and map it to their
 	   own themes. Dark first; the light block below restates every one.
-
-	   The user bubble is not the contract's #0096ff: white text on it measures
-	   ~3.1:1 and fails AA for body copy, so it is darkened to the nearest blue
-	   that clears 4.5:1 (`themes.test.ts` measures it). */
-	--muse-canvas: #070d1e;
-	--muse-agent-bubble: rgb(255 255 255 / 0.07);
-	--muse-agent-bubble-stroke: transparent;
-	--muse-user-bubble: #0070c9;
-	--muse-user-text: #ffffff;
-	--muse-pill: rgb(255 255 255 / 0.1);
-	--muse-text: #ffffff;
-	--muse-text-secondary: rgb(255 255 255 / 0.72);
+	   `themes.test.ts` measures the user bubble against AA. */
+	--muse-canvas: var(--lv-background-base);
+	--muse-agent-bubble: #121d2d;
+	--muse-agent-bubble-stroke: #34465b;
+	--muse-user-bubble: #1c2d43;
+	--muse-user-text: #f5f1e9;
+	--muse-pill: rgb(245 241 233 / 0.1);
+	--muse-text: #f5f1e9;
+	--muse-text-secondary: #a8b5c3;
 
 	/* Distinctive typography — vault / luminous knowledge character.
 	   Headings lean refined serif (bookish, archival) rather than generic Inter/sans.
@@ -91,16 +93,16 @@
 	--foreground: var(--lv-text-primary);
 	--card: var(--lv-surface);
 	--card-foreground: var(--lv-text-primary);
-	--popover: #0c1428;
+	--popover: #1c2d43;
 	--popover-foreground: var(--lv-text-primary);
 	--primary: var(--lv-primary);
-	--primary-foreground: #001018;
+	--primary-foreground: #0a0f18;
 	--secondary: var(--lv-secondary);
-	--secondary-foreground: var(--lv-text-primary);
-	--muted: rgb(255 255 255 / 0.06);
+	--secondary-foreground: #0a0f18;
+	--muted: rgb(245 241 233 / 0.06);
 	--muted-foreground: var(--lv-text-secondary);
 	--accent: var(--lv-accent);
-	--accent-foreground: #1a1200;
+	--accent-foreground: #0a0f18;
 	--destructive: #ef4444;
 	--warning: #f5a524;
 	--warning-foreground: #1a1200;
@@ -116,30 +118,32 @@
    the default (mode-watcher defaultMode="dark"); this makes the Light/System
    toggle actually produce a light UI. Accent hues (cyan/amber) carry over. */
 :root:not(.dark) {
-	/* Darker brand roles preserve the cyan/amber identity while meeting text
-	   contrast on the near-white application surface. */
-	--lv-primary: #006f86;
-	--lv-secondary: #075fa8;
-	--lv-accent: #8a5200;
-	--lv-primary-rgb: 0 111 134;
-	--lv-accent-rgb: 138 82 0;
-	--lv-background-rgb: 245 247 251;
-	--lv-glow-primary: #0087a3;
-	--lv-glow-secondary: #a86600;
-	--lv-surface: rgb(10 16 32 / 0.04);
-	--lv-surface-stroke: rgb(0 130 180 / 0.28);
-	--lv-background-base: #f5f7fb;
-	--lv-aurora-top: rgb(245 158 11 / 0.1);
-	--lv-aurora-bottom: rgb(0 212 255 / 0.09);
-	--lv-aurora-center: rgb(0 150 255 / 0.05);
-	--lv-text-primary: #0a1020;
-	--lv-text-secondary: #4e586b;
+	/* Darker brand roles keep the cyan/gold identity while clearing AA as text
+	   on both Ivory and the white card. */
+	--lv-primary: #0b6e78;
+	--lv-secondary: #0e8790;
+	--lv-accent: #8a6424;
+	--lv-primary-rgb: 11 110 120;
+	--lv-accent-rgb: 138 100 36;
+	--lv-background-rgb: 245 241 233;
+	--lv-glow-primary: #0e8790;
+	--lv-glow-secondary: #a97c35;
+	--lv-surface: #ffffff;
+	--lv-surface-stroke: #c7d0da;
+	--lv-surface-elevated: #fbf9f5;
+	--lv-highlight: #a97c35;
+	--lv-background-base: #f5f1e9;
+	--lv-aurora-top: transparent;
+	--lv-aurora-bottom: transparent;
+	--lv-aurora-center: transparent;
+	--lv-text-primary: #0b111d;
+	--lv-text-secondary: #4a5768;
 	--lv-grid-line: rgb(10 16 32 / 0.025);
 	--lv-code-plate: rgb(10 16 32 / 0.05);
 	--lv-code-plate-stroke: rgb(10 16 32 / 0.1);
-	--lv-node-dot: rgb(0 111 134 / 0.16);
+	--lv-node-dot: transparent;
 	--lv-star: transparent; /* starfield is a dark-mode-only motif */
-	--lv-seam-hot: rgb(138 82 0 / 0.3);
+	--lv-seam-hot: rgb(138 100 36 / 0.3);
 
 	/* Graph hues darken so nodes and edges stay legible against the near-white
 	   canvas the brain viz paints in light mode. The 3D starfield dims rather
@@ -156,16 +160,16 @@
 	--lv-recap-asked: #b45309;
 	--lv-recap-reviewed: #6d28d9;
 
-	/* Muse chat, light. gray-100 on this near-white canvas is barely a shape,
-	   so the agent bubble gets a hairline; the pill cannot be white-on-white. */
+	/* Muse chat, light. White on Ivory is barely a shape, so the agent bubble
+	   gets a hairline; the pill cannot be white-on-white. */
 	--muse-canvas: var(--lv-background-base);
-	--muse-agent-bubble: #f3f4f6;
-	--muse-agent-bubble-stroke: rgb(10 16 32 / 0.08);
-	--muse-user-bubble: #075fa8;
+	--muse-agent-bubble: #ffffff;
+	--muse-agent-bubble-stroke: #c7d0da;
+	--muse-user-bubble: #0b6e78;
 	--muse-user-text: #ffffff;
-	--muse-pill: rgb(10 16 32 / 0.06);
-	--muse-text: #0a1020;
-	--muse-text-secondary: #4e586b;
+	--muse-pill: rgb(11 17 29 / 0.06);
+	--muse-text: #0b111d;
+	--muse-text-secondary: #4a5768;
 
 	--background: var(--lv-background-base);
 	--foreground: var(--lv-text-primary);
@@ -176,10 +180,10 @@
 	--primary-foreground: #ffffff;
 	--secondary-foreground: #ffffff;
 	--accent-foreground: #ffffff;
-	--muted: rgb(10 16 32 / 0.05);
+	--muted: rgb(11 17 29 / 0.05);
 	--muted-foreground: var(--lv-text-secondary);
 	--border: var(--lv-surface-stroke);
-	--input: #6a8790;
+	--input: #6b7a8c;
 	/* Status hues darken on the near-white surface so they stay legible as text,
 	   not just as border/background tints. */
 	--destructive: #b4232a;
@@ -392,6 +396,8 @@
 	--color-lv-accent: var(--lv-accent);
 	--color-lv-background: var(--lv-background-base);
 	--color-lv-surface: var(--lv-surface);
+	--color-lv-surface-elevated: var(--lv-surface-elevated);
+	--color-lv-highlight: var(--lv-highlight);
 
 	--color-muse-canvas: var(--muse-canvas);
 	--color-muse-agent-bubble: var(--muse-agent-bubble);
@@ -436,8 +442,7 @@
 	background-image:
 		radial-gradient(ellipse 80% 50% at 50% -10%, var(--lv-aurora-top), transparent),
 		radial-gradient(ellipse 60% 40% at 80% 100%, var(--lv-aurora-bottom), transparent),
-		radial-gradient(ellipse 50% 30% at 20% 60%, var(--lv-aurora-center), transparent),
-		radial-gradient(ellipse 35% 25% at 30% 20%, rgb(var(--lv-primary-rgb) / 0.035), transparent);
+		radial-gradient(ellipse 50% 30% at 20% 60%, var(--lv-aurora-center), transparent);
 }
 
 /* Very gentle aurora drift for atmosphere on key surfaces (CSS only; respect reduced motion in JS usage) */
@@ -509,23 +514,12 @@
 	background-size: 34px 34px;
 }
 
-/* Glass card — web counterpart of iOS lvGlassCard. */
+/* Card — web counterpart of iOS lvGlassCard: a solid surface and one hairline.
+   The name is kept for its call sites; the glass and the glow are retired. */
 .lv-glass-card {
-	background: linear-gradient(
-		180deg,
-		rgb(255 255 255 / 0.07) 0%,
-		var(--lv-surface) 38%,
-		rgb(255 255 255 / 0.02) 100%
-	);
-	backdrop-filter: blur(16px);
-	-webkit-backdrop-filter: blur(16px);
+	background: var(--lv-surface);
 	border: 1px solid var(--lv-surface-stroke);
 	border-radius: calc(var(--radius) + 6px);
-	box-shadow:
-		inset 0 1px 0 rgb(255 255 255 / 0.08),
-		0 0 0 1px rgb(var(--lv-primary-rgb) / 0.04),
-		0 10px 36px -14px rgb(0 0 0 / 0.55),
-		0 0 28px -18px rgb(var(--lv-primary-rgb) / 0.35);
 }
 
 /* System input strip — chat composer OS chrome. */

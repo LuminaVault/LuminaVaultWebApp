@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Copy iOS brand assets into static/ for the web app.
+ * Copy iOS tab icons into static/ for the web app. The logo and mascot are
+ * committed under static/brand/ and are not copied: see docs/ASSETS.md.
  * Run via: npm run copy-assets
  */
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
@@ -15,11 +16,9 @@ const clientAssets = path.resolve(
 );
 
 const tabSource = path.join(clientAssets, 'Tab');
-const mascotSource = path.join(clientAssets, 'Mascot');
 const tabDest = path.join(webRoot, 'static/icons/tab');
-const brandDest = path.join(webRoot, 'static/brand');
 
-// This is a developer convenience that refreshes brand assets from a sibling
+// This is a developer convenience that refreshes tab icons from a sibling
 // LuminaVaultClient checkout. The copied results are committed under static/,
 // so anywhere that checkout is absent — CI, Cloudflare builds, a fresh clone —
 // there is nothing to refresh and the build must proceed with what is
@@ -54,7 +53,6 @@ function copyBestScale(imagesetDir, destFile) {
 }
 
 mkdirSync(tabDest, { recursive: true });
-mkdirSync(brandDest, { recursive: true });
 
 for (const entry of readdirSync(tabSource, { withFileTypes: true })) {
 	if (!entry.isDirectory() || !entry.name.endsWith('.imageset')) continue;
@@ -62,11 +60,4 @@ for (const entry of readdirSync(tabSource, { withFileTypes: true })) {
 	copyBestScale(path.join(tabSource, entry.name), path.join(tabDest, `${name}.png`));
 }
 
-for (const entry of readdirSync(mascotSource, { withFileTypes: true })) {
-	if (!entry.isDirectory() || !entry.name.endsWith('.imageset')) continue;
-	const name = entry.name.replace(/\.imageset$/, '');
-	copyBestScale(path.join(mascotSource, entry.name), path.join(brandDest, `${name}.png`));
-}
-
 console.log('Copied tab icons → static/icons/tab/');
-console.log('Copied mascots → static/brand/');

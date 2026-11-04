@@ -125,7 +125,7 @@
 	</button>
 
 	<div class="flex items-center gap-3 pr-8">
-		<HermieMascot state={hermie} class="size-12" />
+		<HermieMascot state={hermie} crop="head" class="size-12" />
 		<div class="min-w-0">
 			<h2 id="guided-start-headline" class="text-base font-semibold tracking-tight">
 				{GUIDED_START_HEADLINE}

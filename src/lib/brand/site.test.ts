@@ -31,9 +31,7 @@ describe('normalizeOrigin', () => {
 
 describe('absoluteUrl', () => {
 	it('joins a root-relative path onto the origin', () => {
-		expect(absoluteUrl('/brand/hermie-hero.png')).toMatch(
-			/^https?:\/\/[^/]+\/brand\/hermie-hero\.png$/
-		);
+		expect(absoluteUrl('/brand/og.png')).toMatch(/^https?:\/\/[^/]+\/brand\/og\.png$/);
 	});
 
 	it('does not double the slash', () => {

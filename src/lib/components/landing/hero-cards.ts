@@ -32,7 +32,7 @@ export const frontRow: HeroCard[] = [
 		['Roadmap Q4', 'Stripe notes'],
 		['#decision']
 	),
-	{ kind: 'image', src: '/brand/hermie-hero.webp' },
+	{ kind: 'image', src: '/brand/mascot.webp' },
 	{ kind: 'capture', source: 'Voice memo', title: 'Idea on the walk home', seconds: '0:42' },
 	{ kind: 'gateway', via: 'Telegram', from: 'You', text: 'Save this thread and remind me Friday' },
 	{
@@ -50,7 +50,7 @@ export const frontRow: HeroCard[] = [
 		['Hofstadter', 'Memory design'],
 		['#books']
 	),
-	{ kind: 'image', src: '/brand/neural-network.webp' },
+	{ kind: 'image', src: '/brand/get-started-hero.webp' },
 	{
 		kind: 'agent',
 		agent: 'Hermes',
@@ -91,7 +91,7 @@ export const frontRow: HeroCard[] = [
 ];
 
 export const backRow: HeroCard[] = [
-	{ kind: 'image', src: '/brand/mascot-premium.webp' },
+	{ kind: 'image', src: '/brand/mascot.webp' },
 	note('Sleep experiment', 'No screens after 22:00 — week 2.', ['Health log'], ['#health']),
 	{ kind: 'graph', label: 'Research cluster', count: '86 lumens' },
 	{ kind: 'capture', source: 'Photo', title: 'Whiteboard — sync architecture', seconds: 'OCR' },
@@ -115,6 +115,6 @@ export const backRow: HeroCard[] = [
 	},
 	note('Ideas inbox', 'A vault per project? Or tags and views?', ['Vault design'], ['#idea']),
 	{ kind: 'brief', day: 'Friday brief', items: ['Weekly review ready', '1 commitment slipped'] },
-	{ kind: 'image', src: '/brand/hermie-hero.webp' },
+	{ kind: 'image', src: '/brand/mascot.webp' },
 	note('Talk outline', 'Memory is the moat. Show the graph live.', ['Conference'], ['#talks'])
 ];

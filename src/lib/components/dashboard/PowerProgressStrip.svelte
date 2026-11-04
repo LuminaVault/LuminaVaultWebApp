@@ -41,7 +41,7 @@
 	</div>
 	<div class="bg-muted/40 h-2.5 overflow-hidden rounded-full">
 		<div
-			class="h-full rounded-full bg-gradient-to-r from-[var(--lv-primary)] to-[var(--lv-accent,rgb(139_92_246))] shadow-[0_0_12px_rgb(0_212_255/0.45)] transition-[width]"
+			class="h-full rounded-full bg-[var(--lv-primary)] transition-[width]"
 			style={`width: ${Math.max(4, progressTween.current * 100)}%`}
 		></div>
 	</div>

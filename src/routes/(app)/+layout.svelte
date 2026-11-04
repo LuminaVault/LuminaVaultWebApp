@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LogoMark from '#lib/components/brand/LogoMark.svelte';
 	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { goto, refreshAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -197,15 +198,7 @@
 			class="hidden w-64 shrink-0 flex-col border-r border-border bg-black/20 backdrop-blur-md md:flex"
 		>
 			<div class="flex items-center gap-3 border-b border-border px-4 py-5">
-				<img
-					src="/brand/winged-scroll-vault.webp"
-					alt=""
-					class="size-10 object-contain"
-					width="687"
-					height="1024"
-					loading="lazy"
-					decoding="async"
-				/>
+				<LogoMark class="size-10" />
 				<div>
 					<p class="lv-display text-sm font-semibold tracking-wide text-primary">LuminaVault</p>
 					<p class="truncate text-xs text-muted-foreground">{session.email ?? 'Signed in'}</p>

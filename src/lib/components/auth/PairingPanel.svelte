@@ -73,7 +73,7 @@
 			qrDataUrl = await QRCode.toDataURL(payload, {
 				margin: 2,
 				width: QR_SIZE,
-				color: { dark: '#00D4FF', light: '#070D1E' }
+				color: { dark: '#65DCE5', light: '#0A0F18' }
 			});
 			status = 'waiting';
 

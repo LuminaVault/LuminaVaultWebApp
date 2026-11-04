@@ -1,5 +1,5 @@
 // HER-235 3D viz — brand-aligned color ramp for the brain cluster. Activity
-// (0 = cold/low, 1 = hot/recent) maps cyan → violet → amber over the app's
+// (0 = cold/low, 1 = hot/recent) maps cyan → pale cyan → gold over the app's
 // own palette so the viz reads native, not like the magenta reference clone.
 
 type RGB = { r: number; g: number; b: number };
@@ -19,10 +19,10 @@ function cssVar(name: string, fallback: string): string {
 /** Reads the theme tokens once so the ramp matches the live app palette. */
 export function brainPalette() {
 	return {
-		void: cssVar('--lv-background-base', '#070d1e'),
-		cold: hexToRgb(cssVar('--lv-primary', '#00d4ff')), // cyan — low activity
-		mid: hexToRgb(cssVar('--lv-secondary', '#7c5cff')), // violet — mid
-		hot: hexToRgb(cssVar('--lv-accent', '#f59e0b')) // amber — high activity
+		void: cssVar('--lv-background-base', '#0a0f18'),
+		cold: hexToRgb(cssVar('--lv-primary', '#65dce5')), // cyan — low activity
+		mid: hexToRgb(cssVar('--lv-secondary', '#a3f0ee')), // pale cyan — mid
+		hot: hexToRgb(cssVar('--lv-accent', '#d8ae7e')) // gold — high activity
 	};
 }
 

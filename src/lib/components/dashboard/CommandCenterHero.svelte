@@ -42,13 +42,6 @@
 
 <DashboardCardShell title="Your agent">
 	<div class="relative overflow-hidden">
-		<div
-			class="pointer-events-none absolute inset-0 opacity-70"
-			style="background:
-				radial-gradient(ellipse 70% 60% at 50% 40%, rgb(0 212 255 / 0.12), transparent),
-				radial-gradient(ellipse 50% 40% at 80% 80%, rgb(139 92 246 / 0.1), transparent);"
-		></div>
-
 		<div class="relative flex flex-col items-center gap-3 text-center">
 			<a href={resolveRoute(brainHref)} class="block" aria-label="Open knowledge graph">
 				{#if previewNodes.length > 0}

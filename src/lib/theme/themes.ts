@@ -39,9 +39,9 @@ export interface ThemeDefinition {
 export const themeVariants: readonly ThemeDefinition[] = [
 	{
 		id: 'cyan-gold',
-		label: 'Cyan Gold',
-		description: 'The vault default. Deep blue, cyan light, amber signal.',
-		swatch: ['#00d4ff', '#f59e0b']
+		label: 'Memory Keeper',
+		description: 'The vault default. Obsidian and navy, cyan light, archive gold.',
+		swatch: ['#65dce5', '#d8ae7e']
 	},
 	{
 		id: 'ember',
