@@ -7,11 +7,11 @@
 	<div class="grid items-center gap-12 lg:grid-cols-2">
 		<div class="lv-glass-card overflow-hidden p-2">
 			<img
-				src="/brand/neural-network.webp"
-				alt="The constellation view — captured memories rendered as a connected 3D graph"
+				src="/brand/get-started-hero.webp"
+				alt="Lumina, the keeper of memories, reading a glowing scroll in the vault library"
 				class="h-auto w-full rounded-lg"
-				width="687"
-				height="1024"
+				width="1280"
+				height="720"
 				loading="lazy"
 				decoding="async"
 			/>

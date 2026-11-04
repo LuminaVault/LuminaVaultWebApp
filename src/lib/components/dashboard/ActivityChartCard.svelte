@@ -2,6 +2,7 @@
 	import DashboardChart from '#lib/components/dashboard/DashboardChart.svelte';
 	import DashboardCardShell from './DashboardCardShell.svelte';
 	import type { HomeSummaryResponse } from '#lib/dashboard/home-view-model.svelte.js';
+	import { cssVar } from '#lib/theme/css-var.js';
 
 	let { home }: { home: HomeSummaryResponse | null } = $props();
 
@@ -16,6 +17,9 @@
 		)
 	);
 	const values = $derived(series.map((point) => point.value));
+	const primary = cssVar('--lv-primary-rgb', '101 220 229');
+	const tick = cssVar('--lv-text-secondary', '#a8b5c3');
+	const gridLine = cssVar('--lv-surface-stroke', '#34465b');
 </script>
 
 <DashboardCardShell title="Activity">
@@ -31,8 +35,8 @@
 					{
 						label: 'Activity',
 						data: values,
-						backgroundColor: 'rgba(56, 189, 248, 0.35)',
-						borderColor: 'rgb(56, 189, 248)',
+						backgroundColor: `rgb(${primary} / 0.35)`,
+						borderColor: `rgb(${primary})`,
 						borderWidth: 1,
 						borderRadius: 6
 					}
@@ -42,12 +46,12 @@
 				plugins: { legend: { display: false } },
 				scales: {
 					x: {
-						ticks: { color: '#94a3b8', maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
+						ticks: { color: tick, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
 						grid: { display: false }
 					},
 					y: {
-						ticks: { color: '#94a3b8', precision: 0 },
-						grid: { color: 'rgba(148,163,184,0.12)' },
+						ticks: { color: tick, precision: 0 },
+						grid: { color: gridLine },
 						beginAtZero: true
 					}
 				}

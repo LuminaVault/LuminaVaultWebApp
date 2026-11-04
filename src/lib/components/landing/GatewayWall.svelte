@@ -27,11 +27,11 @@
 			</ul>
 			<div class="justify-self-center">
 				<img
-					src="/brand/hermie-hero.webp"
+					src="/brand/mascot.webp"
 					alt="Hermie, the LuminaVault messenger"
-					class="h-36 w-36 object-contain drop-shadow-[0_0_24px_rgb(0_212_255/0.25)]"
-					width="687"
-					height="1024"
+					class="h-36 w-36 object-contain"
+					width="659"
+					height="863"
 					loading="lazy"
 					decoding="async"
 				/>

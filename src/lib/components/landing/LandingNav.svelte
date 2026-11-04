@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LogoMark from '#lib/components/brand/LogoMark.svelte';
 	import { resolve } from '$app/paths';
 	import { BRAND, CTA, SOCIAL } from '#lib/brand/copy.js';
 
@@ -21,14 +22,7 @@
 <header class="sticky top-0 z-40 border-b border-border/60 bg-background/70 backdrop-blur-md">
 	<nav class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
 		<a href={resolve('/')} class="flex items-center gap-2.5">
-			<img
-				src="/brand/winged-scroll-vault.webp"
-				alt=""
-				class="h-7 w-7 object-contain"
-				width="687"
-				height="1024"
-				decoding="async"
-			/>
+			<LogoMark class="size-7" eager />
 			<span class="lv-display text-lg font-semibold tracking-tight">{BRAND.name}</span>
 		</a>
 		{#if showSections}

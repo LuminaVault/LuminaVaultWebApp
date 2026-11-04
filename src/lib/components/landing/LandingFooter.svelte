@@ -1,4 +1,5 @@
 <script lang="ts">
+	import LogoMark from '#lib/components/brand/LogoMark.svelte';
 	import { resolve } from '$app/paths';
 	import { BRAND, CTA, KICKERS, LEGAL_LINKS, SOCIAL } from '#lib/brand/copy.js';
 	import { telemetry } from '#lib/telemetry/posthog.js';
@@ -31,15 +32,7 @@
 		class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 pt-8 sm:flex-row sm:px-6"
 	>
 		<div class="flex items-center gap-2.5">
-			<img
-				src="/brand/winged-scroll-vault.webp"
-				alt=""
-				class="h-5 w-5 object-contain"
-				width="687"
-				height="1024"
-				loading="lazy"
-				decoding="async"
-			/>
+			<LogoMark class="size-5" />
 			<span class="text-sm text-muted-foreground">{BRAND.name} — {BRAND.motto}</span>
 		</div>
 		<nav class="flex items-center gap-6" aria-label="Legal and account">

@@ -120,7 +120,7 @@
 		onAction={advance}
 	>
 		<img
-			src="/brand/onboarding-mascot.webp"
+			src="/brand/mascot.webp"
 			alt=""
 			class="mx-auto h-auto w-48"
 			width="192"

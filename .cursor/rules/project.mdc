@@ -26,7 +26,7 @@ Do not invent parallel API shapes — extend the server OpenAPI spec if the web 
 - Auth: client-side session store; access token in memory, refresh in `sessionStorage`.
 - Hermes config PUT body uses **camelCase** (server contract).
 - Reuse iOS brand assets from `LuminaVaultClient/.../Assets.xcassets/Lumina/` → `static/`.
-- Design: desktop-first, dark cyan/gold (`LVPalette.swift` → `lib/theme/palette.css`).
+- Design: desktop-first, Memory Keeper obsidian/cyan/gold (`LVPalette.swift` → `lib/theme/palette.css`).
 
 ## Stack
 

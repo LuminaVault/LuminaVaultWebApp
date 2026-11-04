@@ -63,9 +63,9 @@ function readPalette(): Palette {
 	const style = getComputedStyle(document.documentElement);
 	const read = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback;
 	return {
-		background: read('--lv-background-base', '#070d1e'),
-		primary: read('--lv-primary', '#00d4ff'),
-		accent: read('--lv-accent', '#f59e0b'),
+		background: read('--lv-background-base', '#0a0f18'),
+		primary: read('--lv-primary', '#65dce5'),
+		accent: read('--lv-accent', '#d8ae7e'),
 		secondary: read('--lv-secondary', '#7c3aed'),
 		text: read('--lv-text-primary', '#f8fafc'),
 		muted: read('--lv-text-secondary', '#94a3b8'),

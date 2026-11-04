@@ -37,9 +37,12 @@
 
 	let {
 		state = 'idle',
+		crop = 'full',
 		class: className = ''
 	}: {
 		state?: HermieState;
+		/** `head` for anything under about 96px, where the full figure's face is too small to read. */
+		crop?: 'full' | 'head';
 		/** Sizing classes for the image itself, e.g. `size-12`. */
 		class?: string;
 	} = $props();
@@ -65,7 +68,13 @@
 	data-hermie={state}
 	aria-hidden="true"
 >
-	<img src="/brand/mascot.webp" alt="" width="48" height="48" class="hermie__body {className}" />
+	<img
+		src={crop === 'head' ? '/brand/mascot-head.webp' : '/brand/mascot.webp'}
+		alt=""
+		width="48"
+		height="48"
+		class="hermie__body {className}"
+	/>
 </span>
 
 <style>

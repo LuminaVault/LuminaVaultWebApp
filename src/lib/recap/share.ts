@@ -54,7 +54,7 @@ export function buildShareSvg(recap: MeRecap, locale?: string): string {
 	const tileWidth = (size - pad * 2 - 12 * 3) / 4;
 	const tiles = SERIES.map((series, index) => {
 		const x = pad + index * (tileWidth + 12);
-		return `<g transform="translate(${x.toFixed(1)} 150)"><rect width="${tileWidth.toFixed(1)}" height="92" rx="14" fill="#ffffff" fill-opacity="0.06"/><circle cx="16" cy="20" r="5" fill="${CARD_COLORS[series.key]}"/><text x="28" y="25" ${font} font-size="13" fill="#ffffff" fill-opacity="0.72">${series.label}</text><text x="14" y="72" ${font} font-size="34" font-weight="700" fill="#ffffff">${recap.totals[series.key]}</text></g>`;
+		return `<g transform="translate(${x.toFixed(1)} 150)"><rect width="${tileWidth.toFixed(1)}" height="92" rx="14" fill="#f5f1e9" fill-opacity="0.06"/><circle cx="16" cy="20" r="5" fill="${CARD_COLORS[series.key]}"/><text x="28" y="25" ${font} font-size="13" fill="#f5f1e9" fill-opacity="0.72">${series.label}</text><text x="14" y="72" ${font} font-size="34" font-weight="700" fill="#f5f1e9">${recap.totals[series.key]}</text></g>`;
 	}).join('');
 
 	const chartTop = 280;
@@ -76,7 +76,7 @@ export function buildShareSvg(recap: MeRecap, locale?: string): string {
 			// An empty day keeps a faint baseline tick so the gap reads as a day.
 			const baseline =
 				bar.total === 0
-					? `<rect x="${bar.x.toFixed(2)}" y="${(chartHeight - 2).toFixed(2)}" width="${bar.width.toFixed(2)}" height="2" fill="#ffffff" fill-opacity="0.18"/>`
+					? `<rect x="${bar.x.toFixed(2)}" y="${(chartHeight - 2).toFixed(2)}" width="${bar.width.toFixed(2)}" height="2" fill="#f5f1e9" fill-opacity="0.18"/>`
 					: '';
 			return baseline + segments;
 		})
@@ -88,14 +88,13 @@ export function buildShareSvg(recap: MeRecap, locale?: string): string {
 
 	return [
 		`<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">`,
-		`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1a3a"/><stop offset="1" stop-color="#070d1e"/></linearGradient></defs>`,
-		`<rect width="${size}" height="${size}" rx="28" fill="url(#bg)"/>`,
-		`<text x="${pad}" y="72" ${font} font-size="15" font-weight="600" letter-spacing="2" fill="#67e8f9">${title.toUpperCase()}</text>`,
-		`<text x="${pad}" y="112" ${font} font-size="28" font-weight="700" fill="#ffffff">${range}</text>`,
+		`<rect width="${size}" height="${size}" rx="28" fill="#0a0f18"/>`,
+		`<text x="${pad}" y="72" ${font} font-size="15" font-weight="600" letter-spacing="2" fill="#65dce5">${title.toUpperCase()}</text>`,
+		`<text x="${pad}" y="112" ${font} font-size="28" font-weight="700" fill="#f5f1e9">${range}</text>`,
 		tiles,
 		`<g transform="translate(${pad} ${chartTop})">${bars}</g>`,
-		`<text x="${pad}" y="${chartTop + chartHeight + 40}" ${font} font-size="15" fill="#ffffff" fill-opacity="0.72">${footer}</text>`,
-		`<text x="${size - pad}" y="${size - 32}" text-anchor="end" ${font} font-size="17" font-weight="700" fill="#ffffff">LuminaVault</text>`,
+		`<text x="${pad}" y="${chartTop + chartHeight + 40}" ${font} font-size="15" fill="#f5f1e9" fill-opacity="0.72">${footer}</text>`,
+		`<text x="${size - pad}" y="${size - 32}" text-anchor="end" ${font} font-size="17" font-weight="700" fill="#f5f1e9">LuminaVault</text>`,
 		`</svg>`
 	].join('');
 }

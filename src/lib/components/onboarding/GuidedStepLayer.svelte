@@ -219,7 +219,7 @@
 			? 'bottom: 24px;'
 			: `top:${bubblePosition.top}px;`}"
 	>
-		<HermieMascot state={hermie} class="size-10" />
+		<HermieMascot state={hermie} crop="head" class="size-10" />
 		<div class="flex min-w-0 flex-1 flex-col gap-2">
 			{#if stepLabel}
 				<p class="text-muted-foreground text-[11px] font-medium">{stepLabel}</p>

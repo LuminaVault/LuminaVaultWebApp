@@ -91,7 +91,7 @@
 
 <div class="flex flex-col gap-6 text-center">
 	<img
-		src="/brand/hermie-hero.webp"
+		src="/brand/mascot.webp"
 		alt=""
 		class="mx-auto size-24 object-contain"
 		width="687"

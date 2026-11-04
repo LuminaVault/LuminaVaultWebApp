@@ -212,7 +212,7 @@ export async function createBrainGraph(
 	const highlightMesh = new THREE.Color(colors.highlight);
 	const coldLink = palette.cold
 		? `rgb(${palette.cold.r} ${palette.cold.g} ${palette.cold.b} / 0.28)`
-		: 'rgba(0,212,255,0.28)';
+		: 'rgba(101,220,229,0.28)';
 
 	const g = new ForceGraph3D(host, { controlType: 'orbit' })
 		.backgroundColor(palette.void)

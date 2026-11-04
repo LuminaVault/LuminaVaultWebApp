@@ -149,9 +149,9 @@ describe('palette.css', () => {
 	// A literal here is a colour that cannot follow the theme.
 	it('leaves no hardcoded brand channels in the motif utilities', () => {
 		const utilities = palette.slice(palette.indexOf('.lv-display {'));
-		expect(utilities).not.toContain('0 212 255');
-		expect(utilities).not.toContain('245 158 11');
-		expect(utilities).not.toContain('7 13 30');
+		expect(utilities).not.toContain('101 220 229');
+		expect(utilities).not.toContain('216 174 126');
+		expect(utilities).not.toContain('10 15 24');
 	});
 
 	// The Muse contract asks for #0096ff behind white text, which measures about

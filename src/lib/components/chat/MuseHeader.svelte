@@ -94,7 +94,11 @@
 			{#if state === 'working'}
 				<span class="muse-header__ring" data-testid="muse-ring" aria-hidden="true"></span>
 			{/if}
-			<HermieMascot state={museMascotState(state)} class="size-[110px] object-contain" />
+			<HermieMascot
+				state={museMascotState(state)}
+				crop="head"
+				class="size-[110px] object-contain"
+			/>
 		</div>
 		<!-- The status line is the live region, read whole: "Hermie is
 		     thinking" rather than a bare "is thinking". It changes per phase,
