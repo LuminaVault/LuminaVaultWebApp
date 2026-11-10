@@ -22,7 +22,7 @@
 
 <section id="pipeline" class="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
 	<p class="lv-kicker">{KICKERS.pipeline}</p>
-	<h2 class="lv-display mt-4 max-w-2xl text-3xl font-semibold text-balance sm:text-4xl">
+	<h2 class="lv-display mt-4 max-w-2xl text-3xl! font-semibold text-balance sm:text-4xl!">
 		Every fragment you capture becomes something your agents can use.
 	</h2>
 	<div class="mt-12 grid gap-6 md:grid-cols-3">
@@ -30,7 +30,7 @@
 			<article class="lv-glass-card p-6">
 				<div class="flex items-center gap-3">
 					<span use:pulseOnView class="lv-status-lumen text-primary" aria-hidden="true"></span>
-					<h3 class="lv-display text-xl font-semibold">{step.title}</h3>
+					<h3 class="lv-display text-xl! font-semibold">{step.title}</h3>
 				</div>
 				<hr class="lv-vault-seam my-4" />
 				<p class="text-sm leading-relaxed text-muted-foreground">{step.body}</p>

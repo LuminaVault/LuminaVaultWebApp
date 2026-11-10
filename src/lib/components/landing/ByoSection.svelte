@@ -20,17 +20,17 @@
 	];
 </script>
 
-<section id="byo" class="border-t border-border/60">
-	<div class="mx-auto max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
+<section id="byo" class="scroll-mt-20 border-t border-border/60">
+	<div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
 		<p class="lv-kicker">{KICKERS.byo}</p>
-		<h2 class="lv-display mt-4 max-w-2xl text-3xl font-semibold text-balance sm:text-4xl">
+		<h2 class="lv-display mt-4 max-w-2xl text-3xl! font-semibold text-balance sm:text-4xl!">
 			Infrastructure you own, intelligence you choose.
 		</h2>
 		<div class="mt-12 grid gap-6 md:grid-cols-3">
 			{#each cards as card (card.title)}
 				<article class="lv-sigil-frame bg-card/40 p-6">
 					<p class="lv-kicker">{card.label}</p>
-					<h3 class="lv-display mt-3 text-xl font-semibold">{card.title}</h3>
+					<h3 class="lv-display mt-3 text-xl! font-semibold">{card.title}</h3>
 					<p class="mt-3 text-sm leading-relaxed text-muted-foreground">{card.body}</p>
 				</article>
 			{/each}

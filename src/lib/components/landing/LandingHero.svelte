@@ -27,7 +27,9 @@
 				<span class="block text-balance text-muted-foreground">{lines[1]}</span>
 			{/if}
 		</h1>
-		<p class="mt-6 max-w-xl text-base text-muted-foreground sm:text-lg">{BRAND.subline}</p>
+		<p class="mt-6 max-w-xl text-base text-balance text-muted-foreground sm:text-lg">
+			{BRAND.subline}
+		</p>
 
 		<div class="mt-9 flex flex-wrap items-center justify-center gap-4">
 			<a

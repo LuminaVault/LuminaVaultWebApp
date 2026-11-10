@@ -5,7 +5,7 @@
 <section id="gateways" class="lv-constellation scroll-mt-20 border-y border-border/60">
 	<div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
 		<p class="lv-kicker">{KICKERS.gateways}</p>
-		<h2 class="lv-display mt-4 max-w-2xl text-3xl font-semibold text-balance sm:text-4xl">
+		<h2 class="lv-display mt-4 max-w-2xl text-3xl! font-semibold text-balance sm:text-4xl!">
 			Your brain follows you into every conversation.
 		</h2>
 		<p class="mt-4 max-w-xl text-muted-foreground">
@@ -44,6 +44,8 @@
 				{/each}
 			</ul>
 		</div>
-		<p class="lv-kicker mt-10 text-center">Gateways on the left / Your keys on the right</p>
+		<p class="lv-kicker mt-10 hidden text-center lg:block">
+			Gateways on the left / Your keys on the right
+		</p>
 	</div>
 </section>
