@@ -18,7 +18,7 @@
 		</div>
 		<div>
 			<p class="lv-kicker">{KICKERS.constellation}</p>
-			<h2 class="lv-display mt-4 text-3xl font-semibold text-balance sm:text-4xl">
+			<h2 class="lv-display mt-4 text-3xl! font-semibold text-balance sm:text-4xl!">
 				Every lumen becomes a node you can fly through.
 			</h2>
 			<p class="mt-5 max-w-xl leading-relaxed text-muted-foreground">

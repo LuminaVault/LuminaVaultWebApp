@@ -223,7 +223,7 @@
 						<article class="border-border/70 bg-card/40 rounded-lg border p-4">
 							<div class="flex flex-wrap items-start justify-between gap-2">
 								<div>
-									<h2 class="font-medium">{output.headline}</h2>
+									<h3 class="font-medium">{output.headline}</h3>
 									<p class="text-muted-foreground text-xs">
 										{output.skillName} · {formatDateTime(output.createdAt)}
 									</p>

@@ -11,7 +11,7 @@
 	<div class="lv-starfield pointer-events-none absolute inset-0" aria-hidden="true"></div>
 	<div class="relative mx-auto max-w-3xl px-4 py-24 sm:px-6">
 		<p class="lv-kicker">{KICKERS.cta}</p>
-		<h2 class="lv-display mt-5 text-3xl font-semibold text-balance sm:text-5xl">
+		<h2 class="lv-display mt-5 text-3xl! font-semibold text-balance sm:text-5xl!">
 			Start sealing lumens tonight.
 		</h2>
 		<p class="mt-5 text-muted-foreground">

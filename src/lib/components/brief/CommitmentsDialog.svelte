@@ -52,7 +52,7 @@
 				<button
 					type="button"
 					aria-pressed={list.filter === filter.id}
-					class="rounded-full border px-3 py-1 text-xs font-semibold transition-colors {list.filter ===
+					class="focus-visible:ring-ring/50 h-7 rounded-full border px-3 text-xs font-semibold transition-colors outline-none focus-visible:ring-3 {list.filter ===
 					filter.id
 						? 'border-primary bg-primary/15 text-primary'
 						: 'border-border text-muted-foreground hover:border-primary/40'}"
