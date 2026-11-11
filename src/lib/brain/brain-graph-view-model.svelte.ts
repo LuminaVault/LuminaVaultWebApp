@@ -28,6 +28,12 @@ export class BrainGraphViewModel {
 	refreshing = $state(false);
 	/** Set on a 429, cleared on the next success. */
 	rateLimited = $state(false);
+	/**
+	 * A refetch over a shown graph failed with something other than a 429 or a
+	 * focus 404. The graph stays; this holds the friendly message until the
+	 * next success.
+	 */
+	refreshError = $state<string | null>(null);
 	/** The last request asked for. */
 	request = $state<GraphRequest>({ vaults: null, focus: null, depth: 1, similar: false });
 
@@ -49,6 +55,7 @@ export class BrainGraphViewModel {
 			if (mine !== this.seq) return;
 			this.state = { status: 'loaded', graph };
 			this.rateLimited = false;
+			this.refreshError = null;
 			this.refreshing = false;
 		} catch (error) {
 			if (mine !== this.seq) return;
@@ -59,6 +66,9 @@ export class BrainGraphViewModel {
 				if (this.state.status === 'loaded') return;
 			} else if (isNotFound(error) && req.focus) {
 				this.state = { status: 'missing-focus' };
+				return;
+			} else if (this.state.status === 'loaded') {
+				this.refreshError = friendlyLoadError(error);
 				return;
 			}
 			this.state = { status: 'failed', message: friendlyLoadError(error) };

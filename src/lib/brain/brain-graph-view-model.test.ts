@@ -80,6 +80,42 @@ describe('BrainGraphViewModel', () => {
 		expect(request).toHaveBeenCalledTimes(1);
 	});
 
+	it('keeps the graph and sets refreshError when a refetch fails', async () => {
+		request.mockResolvedValueOnce(graph);
+		const vm = new BrainGraphViewModel();
+		await vm.load(all);
+		expect(vm.refreshError).toBeNull();
+		const before = vm.state;
+		request.mockRejectedValueOnce(httpError(500));
+		await vm.load({ ...all, similar: true });
+		expect(vm.state).toBe(before);
+		expect(vm.refreshError).toBeTruthy();
+		expect(vm.refreshing).toBe(false);
+		expect(vm.rateLimited).toBe(false);
+		request.mockResolvedValueOnce(other);
+		await vm.load(all);
+		expect(vm.refreshError).toBeNull();
+		expect(vm.state).toEqual({ status: 'loaded', graph: other });
+	});
+
+	it('still fails a first load that errors, without a refreshError', async () => {
+		request.mockRejectedValueOnce(httpError(500));
+		const vm = new BrainGraphViewModel();
+		await vm.load(all);
+		expect(vm.state.status).toBe('failed');
+		expect(vm.refreshError).toBeNull();
+	});
+
+	it('reports missing-focus on a 404 with a focus set even over a shown graph', async () => {
+		request.mockResolvedValueOnce(graph);
+		const vm = new BrainGraphViewModel();
+		await vm.load(all);
+		request.mockRejectedValueOnce(httpError(404));
+		await vm.load(focused);
+		expect(vm.state).toEqual({ status: 'missing-focus' });
+		expect(vm.refreshError).toBeNull();
+	});
+
 	it('reports missing-focus on a 404 with a focus set', async () => {
 		request.mockRejectedValueOnce(httpError(404));
 		const vm = new BrainGraphViewModel();

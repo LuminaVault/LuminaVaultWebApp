@@ -184,6 +184,11 @@ const ROUTES: Record<string, Entry> = {
 	'POST /v1/insights/:id/dismiss': json({}),
 
 	/* /brain */
+	// Honours `links` and `vaults` the way the server does, so a spec can see
+	// what each refetch asked for in what comes back.
+	'GET /v1/brain/graph': ({ url }) => p.brainGraphFor(url),
+	// The old /brain view models (removed in a later task) and the parity
+	// endpoints still read these.
 	'GET /v1/memory/graph': json(p.memoryGraph),
 	'GET /v1/memory/facets': json(p.memoryFacets),
 	'GET /v1/knowledge/graph': json(p.knowledgeGraph),

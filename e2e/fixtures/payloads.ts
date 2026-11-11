@@ -568,6 +568,171 @@ export const knowledgeGraph = {
 	generatedAt: NOW
 };
 
+/*
+ * `GET /v1/brain/graph` — one graph across both vaults (BrainGraphResponse in
+ * `src/lib/types/generated/api-go.d.ts`). 22 notes and memories, every hub
+ * kind with at least two members (so all of them stay visible), one orphan,
+ * and three similar edges served only when `links` asks for `similar`.
+ * `brainGraphFor` answers a request the way the server does: edges of the
+ * kinds asked for, nodes of the vaults asked for, weights recounted.
+ */
+const BRAIN_TEAM_VAULT = '22222222-2222-4222-8222-222222222223';
+const BRAIN_SPACE_P = 'AAAAAAAA-5555-4555-8555-000000000001';
+const BRAIN_SPACE_T = 'AAAAAAAA-5555-4555-8555-000000000002';
+const brainItem = (n: number) => `AAAAAAAA-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+const BRAIN_LABELS: [string, 'note' | 'memory'][] = [
+	['Migration write-up', 'note'],
+	['Migration rollback plan', 'note'],
+	['Database cutover checklist', 'note'],
+	['Migration retro', 'memory'],
+	['Hermes introspection', 'memory'],
+	['Hermes prompt notes', 'note'],
+	['Cloudflare worker limits', 'note'],
+	['Weekly planning', 'memory'],
+	['Schema review', 'note'],
+	['Coffee with Sam', 'memory'],
+	['Reading list', 'note'],
+	['Model comparison', 'memory'],
+	['Index tuning', 'note'],
+	['Quarter goals', 'memory'],
+	['Hermes roadmap', 'note'],
+	['Design system tokens', 'note'],
+	['Design critique', 'memory'],
+	['Pairing with Claude', 'memory'],
+	['Hermes evaluation', 'note'],
+	['Edge caching', 'note'],
+	['Team offsite', 'note'],
+	['Loose thought', 'note']
+];
+
+/** Items 1 to 14 live in Personal, 15 to 22 in Acme. Item 22 is the orphan. */
+const brainItems = BRAIN_LABELS.map(([label, kind], i) => {
+	const n = i + 1;
+	const personal = n <= 14;
+	const space = [1, 2, 8].includes(n) ? BRAIN_SPACE_P : [16, 21].includes(n) ? BRAIN_SPACE_T : null;
+	return {
+		id: brainItem(n),
+		kind,
+		label,
+		vaultID: personal ? PERSONAL_VAULT_ID : BRAIN_TEAM_VAULT,
+		...(space ? { spaceID: space } : {}),
+		weight: 0,
+		createdAt: EARLIER
+	};
+});
+
+const BRAIN_AUTHOR_USER = `author:user:${USER_ID.toUpperCase()}`;
+const BRAIN_AUTHOR_MODEL = 'author:model:anthropic/claude-opus-5';
+const brainHubs = [
+	{ id: 'tag:migration', kind: 'tag', label: 'migration', weight: 0 },
+	{ id: 'tag:hermes', kind: 'tag', label: 'hermes', weight: 0 },
+	{ id: 'tag:design', kind: 'tag', label: 'design', weight: 0 },
+	{ id: BRAIN_AUTHOR_USER, kind: 'author', label: 'ada', weight: 0 },
+	{ id: BRAIN_AUTHOR_MODEL, kind: 'author', label: 'claude-opus-5', weight: 0 },
+	{ id: 'entity:hermes', kind: 'entity', label: 'Hermes', weight: 0 },
+	{ id: 'entity:cloudflare', kind: 'entity', label: 'Cloudflare', weight: 0 },
+	{
+		id: `space:${BRAIN_SPACE_P}`,
+		kind: 'space',
+		label: 'Work',
+		vaultID: PERSONAL_VAULT_ID,
+		weight: 0
+	},
+	{
+		id: `space:${BRAIN_SPACE_T}`,
+		kind: 'space',
+		label: 'Offsite',
+		vaultID: BRAIN_TEAM_VAULT,
+		weight: 0
+	}
+];
+
+type BrainEdgeFixture = { from: string; to: string; kind: string; weight?: number };
+const hubEdges = (hub: string, kind: string, members: number[]): BrainEdgeFixture[] =>
+	members.map((n) => ({ from: brainItem(n), to: hub, kind }));
+const itemEdges = (kind: string, pairs: [number, number][]): BrainEdgeFixture[] =>
+	pairs.map(([a, b]) => ({ from: brainItem(a), to: brainItem(b), kind }));
+
+const brainEdges: BrainEdgeFixture[] = [
+	...hubEdges('tag:migration', 'tag', [1, 2, 3, 4]),
+	...hubEdges('tag:hermes', 'tag', [5, 6, 15]),
+	...hubEdges('tag:design', 'tag', [16, 17]),
+	...hubEdges(BRAIN_AUTHOR_USER, 'author', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+	...hubEdges(BRAIN_AUTHOR_MODEL, 'author', [11, 12, 18]),
+	...hubEdges('entity:hermes', 'entity', [5, 15, 19]),
+	...hubEdges('entity:cloudflare', 'entity', [7, 20]),
+	...hubEdges(`space:${BRAIN_SPACE_P}`, 'space', [1, 2, 8]),
+	...hubEdges(`space:${BRAIN_SPACE_T}`, 'space', [16, 21]),
+	...itemEdges('link', [
+		[1, 2],
+		[2, 3],
+		[3, 9],
+		[15, 16],
+		[4, 13]
+	]),
+	...itemEdges('source', [
+		[10, 1],
+		[14, 9]
+	])
+];
+
+const brainSimilar: BrainEdgeFixture[] = [
+	{ from: brainItem(6), to: brainItem(7), kind: 'similar', weight: 0.82 },
+	{ from: brainItem(11), to: brainItem(12), kind: 'similar', weight: 0.77 },
+	{ from: brainItem(19), to: brainItem(20), kind: 'similar', weight: 0.7 }
+];
+
+export const brainVaults = [
+	{ id: PERSONAL_VAULT_ID, name: 'Personal', personal: true },
+	{ id: BRAIN_TEAM_VAULT, name: 'Acme', personal: false }
+];
+
+/** What the page shows for the default request: every note and memory, every edge. */
+export const brainCounts = {
+	notes: brainItems.length,
+	links: brainEdges.length,
+	tagLinks: brainEdges.filter((e) => e.kind === 'tag').length,
+	similarLinks: brainSimilar.length
+};
+
+export const brainItemID = brainItem;
+
+/** The graph the server would send for `url`'s `links` and `vaults`. */
+export function brainGraphFor(url: URL) {
+	const links = new Set((url.searchParams.get('links') ?? '').split(',').filter(Boolean));
+	const vaultParam = url.searchParams.get('vaults');
+	const vaults = vaultParam ? new Set(vaultParam.split(',')) : null;
+	const inVault = (n: { vaultID?: string }) => !vaults || !n.vaultID || vaults.has(n.vaultID);
+	const nodes = [...brainItems, ...brainHubs].filter(inVault).map((n) => ({ ...n }));
+	const ids = new Set(nodes.map((n) => n.id));
+	const edges = [...brainEdges, ...brainSimilar].filter(
+		(e) => links.has(e.kind) && ids.has(e.from) && ids.has(e.to)
+	);
+	const weight = new Map<string, number>();
+	for (const e of edges) {
+		weight.set(e.from, (weight.get(e.from) ?? 0) + 1);
+		weight.set(e.to, (weight.get(e.to) ?? 0) + 1);
+	}
+	for (const n of nodes) n.weight = weight.get(n.id) ?? 0;
+	return {
+		generatedAt: NOW,
+		truncated: false,
+		vaults: brainVaults.filter((v) => !vaults || vaults.has(v.id)),
+		nodes,
+		edges
+	};
+}
+
+/** A new account: nothing captured yet. */
+export const brainGraphEmpty = {
+	generatedAt: NOW,
+	truncated: false,
+	vaults: [brainVaults[0]],
+	nodes: [],
+	edges: []
+};
+
 /* ---------------------------------------------------------- knowledge --- */
 
 export const memoryList = { memories, limit: 50, offset: 0 };
