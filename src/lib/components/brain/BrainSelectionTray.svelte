@@ -250,7 +250,9 @@
 		place-items: center;
 		border-radius: 999px;
 		color: var(--muted-foreground);
-		outline: none;
+		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		transition:
 			background-color 120ms ease,
 			color 120ms ease;

@@ -20,11 +20,20 @@
 		/** Beside the canvas, non-modal. Otherwise a sheet on `side`. */
 		docked: boolean;
 		side: 'right' | 'bottom';
+		/** The active vault's name; answers come from it alone. */
+		vaultName: string | null;
 		/** Closed from inside with focus on nothing it can go back to. */
 		onFocusLost: () => void;
 	};
 
-	let { reasoning, open = $bindable(false), docked, side, onFocusLost }: Props = $props();
+	let {
+		reasoning,
+		open = $bindable(false),
+		docked,
+		side,
+		vaultName,
+		onFocusLost
+	}: Props = $props();
 
 	let question = $state<HTMLTextAreaElement | null>(null);
 	/**
@@ -236,11 +245,13 @@
 		{/if}
 	{/if}
 
-	{#if !reasoning.loading && !reasoning.result && !reasoning.explanation && !reasoning.error}
-		<p class="muted">
-			Ask how your notes and memories connect. Answers draw on the knowledge in your active vault.
-		</p>
-	{/if}
+	<!-- The vault line stays with an answer on show: the graph spans every vault, the answers do not. -->
+	<div class="about">
+		{#if !reasoning.loading && !reasoning.result && !reasoning.explanation && !reasoning.error}
+			<p class="muted">Ask how your notes and memories connect.</p>
+		{/if}
+		<p class="meta">Answers draw on the knowledge in {vaultName ?? 'your current vault'}.</p>
+	</div>
 {/snippet}
 
 <!-- Always in the page, so the docked panel's "Thinking…" is a change it announces. -->
@@ -360,7 +371,9 @@
 		font-size: 0.875rem;
 		line-height: 1.4;
 		resize: vertical;
-		outline: none;
+		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		transition:
 			border-color 150ms ease,
 			box-shadow 150ms ease;
@@ -373,6 +386,11 @@
 		box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 	}
 
+	.about {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
 	.block {
 		display: flex;
 		flex-direction: column;
@@ -434,7 +452,8 @@
 		background: var(--background);
 		color: inherit;
 		text-align: left;
-		outline: none;
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		transition:
 			border-color 120ms ease,
 			background-color 120ms ease;
@@ -483,7 +502,8 @@
 		font-weight: 500;
 		text-align: left;
 		color: var(--primary);
-		outline: none;
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 	}
 	.review {
 		display: flex;

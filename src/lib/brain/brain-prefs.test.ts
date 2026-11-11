@@ -21,31 +21,31 @@ describe('brain prefs', () => {
 	});
 
 	it('falls back to the defaults when nothing is stored', () => {
-		expect(loadPrefs(memoryStorage())).toEqual({ filters: defaultFilters(), panelOpen: false });
+		expect(loadPrefs(memoryStorage())).toEqual({ filters: defaultFilters(), view: null });
 	});
 
-	it('round-trips filters and the panel state', () => {
+	it('round-trips filters and the view', () => {
 		const storage = memoryStorage();
 		const filters = defaultFilters();
 		filters.links.tag = false;
 		filters.links.similar = true;
 		filters.showOrphans = false;
 		filters.colourBy = 'author';
-		savePrefs({ filters, panelOpen: true }, storage);
-		expect(loadPrefs(storage)).toEqual({ filters, panelOpen: true });
+		savePrefs({ filters, view: '3d' }, storage);
+		expect(loadPrefs(storage)).toEqual({ filters, view: '3d' });
 	});
 
 	it('never stores the vault set, which lives in the URL', () => {
 		const storage = memoryStorage();
 		const filters = { ...defaultFilters(), vaults: new Set(['V1']) };
-		savePrefs({ filters, panelOpen: false }, storage);
+		savePrefs({ filters, view: null }, storage);
 		expect(storage.data[PREFS_KEY]).not.toContain('V1');
 		expect(loadPrefs(storage).filters.vaults).toBeNull();
 	});
 
 	it('falls back to the defaults on corrupted JSON', () => {
 		const storage = memoryStorage({ [PREFS_KEY]: '{"filters": {"links": ' });
-		expect(loadPrefs(storage)).toEqual({ filters: defaultFilters(), panelOpen: false });
+		expect(loadPrefs(storage)).toEqual({ filters: defaultFilters(), view: null });
 	});
 
 	it('falls back to the defaults when getItem throws', () => {
@@ -55,7 +55,7 @@ describe('brain prefs', () => {
 			},
 			setItem: () => {}
 		};
-		expect(loadPrefs(storage)).toEqual({ filters: defaultFilters(), panelOpen: false });
+		expect(loadPrefs(storage)).toEqual({ filters: defaultFilters(), view: null });
 	});
 
 	it('swallows a setItem that throws', () => {
@@ -65,26 +65,35 @@ describe('brain prefs', () => {
 				throw new Error('QuotaExceededError');
 			}
 		};
-		expect(() => savePrefs({ filters: defaultFilters(), panelOpen: true }, storage)).not.toThrow();
+		expect(() => savePrefs({ filters: defaultFilters(), view: '2d' }, storage)).not.toThrow();
 	});
 
 	it('ignores unknown link kinds and keeps defaults for missing ones', () => {
 		const storage = memoryStorage({
 			[PREFS_KEY]: JSON.stringify({
 				filters: { links: { tag: false, wormhole: true, similar: 'yes' }, colourBy: 'mood' },
-				panelOpen: 'sure'
+				view: '4d'
 			})
 		});
-		const { filters, panelOpen } = loadPrefs(storage);
+		const { filters, view } = loadPrefs(storage);
 		const expected = defaultFilters();
 		expected.links.tag = false;
 		expect(filters).toEqual(expected);
 		expect(Object.keys(filters.links)).not.toContain('wormhole');
-		expect(panelOpen).toBe(false);
+		expect(view).toBeNull();
 	});
 
 	it('works without any storage at all', () => {
-		expect(loadPrefs(null)).toEqual({ filters: defaultFilters(), panelOpen: false });
-		expect(() => savePrefs({ filters: defaultFilters(), panelOpen: false }, null)).not.toThrow();
+		expect(loadPrefs(null)).toEqual({ filters: defaultFilters(), view: null });
+		expect(() => savePrefs({ filters: defaultFilters(), view: null }, null)).not.toThrow();
+	});
+
+	it('neither stores nor restores whether the filter sheet was open', () => {
+		const storage = memoryStorage({
+			[PREFS_KEY]: JSON.stringify({ filters: {}, panelOpen: true })
+		});
+		expect(loadPrefs(storage)).toEqual({ filters: defaultFilters(), view: null });
+		savePrefs({ filters: defaultFilters(), view: '2d' }, storage);
+		expect(storage.data[PREFS_KEY]).not.toContain('panelOpen');
 	});
 });

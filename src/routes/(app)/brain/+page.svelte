@@ -8,8 +8,8 @@
 	import {
 		LINK_KINDS,
 		graphQuery,
+		isAuthorFocus,
 		type BrainNode,
-		type BrainVault,
 		type GraphRequest,
 		type LinkKind
 	} from '#lib/brain/brain-api.js';
@@ -19,8 +19,10 @@
 	import { keepFitted } from '#lib/brain/fit-height.js';
 	import {
 		colourKey,
+		colourLegend,
 		defaultFilters,
 		isHub,
+		noSimilarFound,
 		visibleGraph,
 		type ColourBy,
 		type GraphFilters,
@@ -41,12 +43,12 @@
 		type TrayActionID
 	} from '#lib/brain/tray-actions.js';
 	import BrainFilterPanel from '#lib/components/brain/BrainFilterPanel.svelte';
+	import BrainGraphState from '#lib/components/brain/BrainGraphState.svelte';
 	import BrainListView from '#lib/components/brain/BrainListView.svelte';
 	import BrainNodeSheet from '#lib/components/brain/BrainNodeSheet.svelte';
 	import BrainReasoningPanel from '#lib/components/brain/BrainReasoningPanel.svelte';
 	import BrainSelectionTray from '#lib/components/brain/BrainSelectionTray.svelte';
 	import BrainToolbar from '#lib/components/brain/BrainToolbar.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { THEME_ATTRIBUTE } from '#lib/theme/themes.js';
 
@@ -55,26 +57,24 @@
 	const reasoning = new ReasoningViewModel();
 	const detail = new NodeDetail();
 	const wide = new MediaQuery('min-width: 52rem');
-	/** Wide enough to dock the reasoning panel beside the canvas without crushing it. */
-	const roomy = new MediaQuery('min-width: 72rem');
 
 	const prefs = loadPrefs();
 	let filters = $state<GraphFilters>(prefs.filters);
-	let panelOpen = $state(prefs.panelOpen && wide.current);
+	/** The last 2D/3D pick; a URL without `?view=` shows it. */
+	let storedView = $state(prefs.view ?? '2d');
+	let panelOpen = $state(false);
 	let listOpen = $state(false);
 	/** Sticky: once similar edges are asked for, later refetches keep them so the toggle stays in place. */
 	let needSimilar = $state(prefs.filters.links.similar);
-	/** The vaults of the first unfiltered response: every vault the user can see. */
-	let fullVaults = $state<BrainVault[] | null>(null);
-	/** Until an unfiltered response arrives (a `?vaults=` deep link), every vault seen so far. */
-	let seenVaults = $state<BrainVault[]>([]);
 	let theme = $state.raw<GraphTheme>(readGraphTheme());
-	/** Said once after a switch, until the selection changes. */
+	/** Said once (after a switch, or when the graph goes stale) until the selection changes. */
 	let viewNote = $state.raw<{ text: string; selected: string[] } | null>(null);
+	/** The page's width in rem: the reasoning panel docks by it, not by the window. */
+	let pageRem = $state(0);
 	const renderers = new RendererSwitch({
 		create2D: create2DRenderer,
 		onUnavailable: () => {
-			navigate({ view: '2d' });
+			pickView('2d');
 			toast.error('The 3D view is not available on this device.', { id: 'brain-3d' });
 		},
 		onSwap: (shown) => (viewNote = { text: SWITCH_NOTES[shown], selected: selection.selected })
@@ -91,7 +91,7 @@
 	let reasoningPanel = $state<ReturnType<typeof BrainReasoningPanel> | null>(null);
 
 	// ── URL state and the request it implies ─────────────────────────
-	const url = $derived(readBrainURL(page.url.searchParams));
+	const url = $derived(readBrainURL(page.url.searchParams, storedView));
 	const request = $derived<GraphRequest>({
 		vaults: url.vaults,
 		focus: url.focus,
@@ -99,6 +99,8 @@
 		similar: needSimilar
 	});
 	const requestKey = $derived(graphQuery(request));
+	/** Focused on anything but an author: no author links, and a depth to choose. */
+	const plainFocus = $derived(url.focus !== null && !isAuthorFocus(url.focus));
 	/** On its own: `url` is new on every URL change, and the renderer follows only this. */
 	const view = $derived(url.view);
 
@@ -114,53 +116,26 @@
 		void goto(search ? resolve(`brain?${search}`) : resolve('brain'), { reset: false, replace });
 	}
 
-	let started = false;
+	/** The view model decides whether a request needs the server; this only tells it. */
 	$effect(() => {
-		const key = requestKey;
-		// Untracked: `load` reads `vm.state` before its first await, and this
-		// effect must re-run for a new request only, never for the response.
-		untrack(() => {
-			if (!started) {
-				started = true;
-				void vm.load(request);
-				return;
-			}
-			// Back to what is already on screen (a chip off and on inside the
-			// debounce, or Similar given up after a failure): nothing to fetch.
-			if (!vm.refreshing && vm.loaded && graphQuery(vm.loaded) === key) {
-				vm.cancel();
-				return;
-			}
-			vm.schedule(request);
-		});
+		void requestKey;
+		// Untracked: `sync` reads its own state, and this effect must re-run for
+		// a new request only, never for the response.
+		untrack(() => vm.sync(request));
 	});
 
 	// ── Graph and derivations ────────────────────────────────────────
 	const graph = $derived(vm.state.status === 'loaded' ? vm.state.graph : null);
-
-	$effect(() => {
-		if (!graph) return;
-		const unfiltered = vm.loaded !== null && vm.loaded.vaults === null;
-		untrack(() => {
-			if (fullVaults) return;
-			if (unfiltered) {
-				fullVaults = graph.vaults;
-				return;
-			}
-			const fresh = graph.vaults.filter((v) => !seenVaults.some((k) => k.id === v.id));
-			if (fresh.length > 0) seenVaults = [...seenVaults, ...fresh];
-		});
-	});
-
-	/** Sorted by name, so chips and vault colours do not depend on what loaded first. */
-	const knownVaults = $derived(
-		[...(fullVaults ?? seenVaults)].sort((a, b) => a.name.localeCompare(b.name))
-	);
+	const knownVaults = $derived(vm.knownVaults);
 	const vaultOrder = $derived(knownVaults.map((v) => v.id));
-	const vaultNames = $derived(new Map(knownVaults.map((v) => [v.id, v.name])));
+	/** Upper-cased keys: the server writes vault ids that way; a session or a URL may not. */
+	const vaultNames = $derived(new Map(knownVaults.map((v) => [v.id.toUpperCase(), v.name])));
 	/** A string, so a `?view=` change (a new `url` object) does not rebuild the graph. */
 	const vaultKey = $derived(url.vaults?.join(',') ?? '');
-	const activeVaults = $derived(new Set(vaultKey ? vaultKey.split(',') : vaultOrder));
+	/** Upper-cased, like the URL's: chips compare vault ids in either case. */
+	const activeVaults = $derived(
+		new Set((vaultKey ? vaultKey.split(',') : vaultOrder).map((v) => v.toUpperCase()))
+	);
 
 	const visible = $derived.by<VisibleGraph | null>(() => {
 		if (!graph) return null;
@@ -203,6 +178,35 @@
 	const actions = $derived(trayActions(selectedNodes, visible?.index ?? null));
 	const isEmpty = $derived(graph !== null && !graph.nodes.some((n) => !isHub(n)));
 	const allHidden = $derived(!isEmpty && visible !== null && visible.nodes.length === 0);
+	/** The server cut the item window: how many notes and memories it sent. */
+	const truncatedTo = $derived(
+		graph?.truncated ? graph.nodes.filter((n) => !isHub(n)).length : null
+	);
+	const legend = $derived.by(() => {
+		if (!visible || filters.colourBy === 'vault') return null;
+		const { keys, more } = colourLegend(visible, filters.colourBy, nodeLabel);
+		const entries = keys.map((k) => ({ ...k, colour: categoryColour(theme, k.key, colourOrder) }));
+		return { keys: entries, more };
+	});
+	/** Docked beside the canvas when the page has room; a sheet otherwise. */
+	const docked = $derived(pageRem >= 56);
+	/** Docked with the list open, the canvas between them would be under 24rem. */
+	const crampedWithList = $derived(pageRem - 22 - 22.5 < 24);
+
+	/** What stands in for the graph, if anything. */
+	const stateKind = $derived.by(() => {
+		const status = vm.state.status;
+		if (status === 'loading' || status === 'failed' || status === 'missing-focus') return status;
+		return isEmpty ? 'empty' : allHidden ? 'all-hidden' : null;
+	});
+	/** A vault set the account cannot read is a 403 (or a 400 for a malformed id). */
+	const failure = $derived.by(() => {
+		if (vm.state.status !== 'failed') return '';
+		const { code, message } = vm.state;
+		return url.vaults && (code === 403 || code === 400)
+			? 'Some of these vaults are not available to you.'
+			: message;
+	});
 
 	/** Said through one live region that never leaves the page, so changes are announced. */
 	const statusText = $derived.by(() => {
@@ -279,8 +283,15 @@
 		});
 
 		const unfit = keepFitted(pageEl);
+		const el = pageEl;
+		const measure = new ResizeObserver(() => {
+			const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+			pageRem = el.clientWidth / rem;
+		});
+		measure.observe(el);
 
 		return () => {
+			measure.disconnect();
 			unfit();
 			observer.disconnect();
 			vm.dispose();
@@ -309,8 +320,40 @@
 		if (vm.state.status === 'missing-focus') fullGraphButton?.focus();
 	});
 
+	/** A focused graph marks its focus, unless something is already selected. Never a request. */
+	let marked: typeof graph = null;
+	$effect(() => {
+		const g = graph;
+		const focus = vm.loaded?.focus?.toUpperCase();
+		if (!g || !focus || g === marked) return;
+		marked = g;
+		const hit = g.nodes.find((n) => n.id.toUpperCase() === focus);
+		untrack(() => {
+			if (hit && selection.selected.length === 0) selection.selectGroup([hit.id], false);
+		});
+	});
+
+	/** Docking with the list open would crush the canvas between them: the list gives way. */
+	$effect(() => {
+		if (!docked || !reasoningOpen || !crampedWithList) return;
+		untrack(() => {
+			if (listOpen) closeList();
+		});
+	});
+
 	// ── Prefs and notices ────────────────────────────────────────────
-	$effect(() => savePrefs({ filters, panelOpen }));
+	$effect(() => savePrefs({ filters, view: storedView }));
+
+	/** A refresh starting is news of its own; an earlier note is not said again after it. */
+	$effect(() => {
+		if (vm.refreshing) untrack(() => (viewNote = null));
+	});
+
+	/** Said once when the graph on screen stops matching the controls. */
+	$effect(() => {
+		if (!vm.stale) return;
+		untrack(() => (viewNote = { text: 'Showing an earlier graph', selected: selection.selected }));
+	});
 
 	/**
 	 * One notice per failed refetch over a shown graph. When the request that
@@ -345,16 +388,22 @@
 	});
 
 	// ── Controls ─────────────────────────────────────────────────────
+	/** A pick is kept for the next visit; until another, a URL without `?view=` shows it. */
+	function pickView(next: '2d' | '3d'): void {
+		storedView = next;
+		navigate({ view: next });
+	}
+
 	function setLink(kind: LinkKind, on: boolean): void {
 		filters.links[kind] = on;
 		if (kind === 'similar' && on && !needSimilar) needSimilar = true;
 	}
 
 	function toggleVault(id: string): void {
-		const all = knownVaults.map((v) => v.id);
-		const wasOn = activeVaults.has(id);
+		const all = vaultOrder;
+		const wasOn = activeVaults.has(id.toUpperCase());
 		if (wasOn && activeVaults.size === 1) return;
-		const next = all.filter((v) => (v === id ? !wasOn : activeVaults.has(v)));
+		const next = all.filter((v) => (v === id ? !wasOn : activeVaults.has(v.toUpperCase())));
 		navigate({ vaults: next.length === all.length ? null : next });
 	}
 
@@ -389,7 +438,7 @@
 				void reasoning.explainNodes(from, to, `${a.label} and ${b.label}`);
 			},
 			ask: (query, send) => {
-				reasoning.query = query;
+				reasoning.prefill(query);
 				showReasoning();
 				if (send) void reasoning.reason();
 			}
@@ -415,14 +464,12 @@
 		else listButton?.focus();
 	}
 
-	function spaceName(node: BrainNode | null): string | null {
-		if (!node?.spaceID) return null;
-		const id = `space:${node.spaceID}`;
+	function nodeLabel(id: string): string | null {
 		return graph?.nodes.find((n) => n.id === id)?.label ?? null;
 	}
 
-	function vaultName(id: string | undefined): string | null {
-		return id ? (vaultNames.get(id) ?? null) : null;
+	function vaultName(id: string | null | undefined): string | null {
+		return id ? (vaultNames.get(id.toUpperCase()) ?? null) : null;
 	}
 
 	function vaultColour(id: string): string {
@@ -496,8 +543,11 @@
 		}
 	}
 
-	function skipToList(event: MouseEvent): void {
+	/** The closed list is inert, so the skip link opens it before moving focus in. */
+	async function skipToList(event: MouseEvent): Promise<void> {
 		event.preventDefault();
+		listOpen = true;
+		await tick();
 		listView?.focusFirst();
 	}
 </script>
@@ -524,13 +574,16 @@
 					nodes={visible?.nodes ?? []}
 					notes={items.length}
 					links={linkCount}
+					{truncatedTo}
+					stale={vm.stale}
+					onRetry={() => void vm.retry()}
 					{view}
 					{filterCount}
 					{panelOpen}
 					{listOpen}
 					focused={url.focus !== null}
 					{vaultName}
-					onView={(view) => navigate({ view })}
+					onView={pickView}
 					onFilters={showFilters}
 					onList={toggleList}
 					onFullGraph={() => navigate({ focus: null })}
@@ -540,17 +593,7 @@
 				/>
 			</div>
 
-			<BrainListView
-				bind:this={listView}
-				{items}
-				selected={selection.selected}
-				open={listOpen}
-				{vaultName}
-				linkCount={edgeCount}
-				onActivate={(id, additive) => selection.click(id, additive)}
-				onClose={closeList}
-			/>
-
+			<!-- Before the list, so Tab reaches the tray without walking every row. -->
 			{#if selectedNodes.length > 0}
 				<BrainSelectionTray
 					nodes={selectedNodes}
@@ -563,49 +606,29 @@
 				/>
 			{/if}
 
-			{#if allHidden}
-				<div class="state">
-					<div class="state-card" data-testid="brain-state">
-						<p class="state-title">No notes match these filters</p>
-						<p class="state-body">Every note on the graph is hidden by a filter.</p>
-						<Button variant="outline" size="sm" onclick={resetFilters}>Reset filters</Button>
-					</div>
-				</div>
-			{/if}
+			<BrainListView
+				bind:this={listView}
+				{items}
+				selected={selection.selected}
+				open={listOpen}
+				{truncatedTo}
+				{vaultName}
+				linkCount={edgeCount}
+				onActivate={(id, additive) => selection.click(id, additive)}
+				onClose={closeList}
+			/>
 		{/if}
 
-		{#if vm.state.status === 'loading'}
-			<div class="state">
-				<p class="state-body" aria-hidden="true" data-testid="brain-state">Mapping your notes…</p>
-			</div>
-		{:else if vm.state.status === 'failed'}
-			<div class="state">
-				<div class="state-card" role="alert" data-testid="brain-state">
-					<p class="state-title">The graph did not load</p>
-					<p class="state-body">{vm.state.message}</p>
-					<Button size="sm" onclick={() => void vm.load(request)}>Retry</Button>
-				</div>
-			</div>
-		{:else if vm.state.status === 'missing-focus'}
-			<div class="state">
-				<div class="state-card" data-testid="brain-state">
-					<p class="state-title">That is no longer in your graph</p>
-					<p class="state-body">It may have been deleted.</p>
-					<Button bind:ref={fullGraphButton} size="sm" onclick={() => navigate({ focus: null })}
-						>Show full graph</Button
-					>
-				</div>
-			</div>
-		{:else if isEmpty}
-			<div class="state">
-				<div class="state-card" data-testid="brain-state">
-					<p class="state-title">Nothing to map yet</p>
-					<p class="state-body">
-						Capture a note or a memory and it shows up here, joined to everything it mentions.
-					</p>
-					<Button href={resolve('home')}>Capture something</Button>
-				</div>
-			</div>
+		{#if stateKind}
+			<BrainGraphState
+				kind={stateKind}
+				message={failure}
+				onRetry={() => void vm.retry()}
+				onAllVaults={url.vaults ? () => navigate({ vaults: null }) : null}
+				onFullGraph={() => navigate({ focus: null })}
+				onResetFilters={resetFilters}
+				bind:fullGraphButton
+			/>
 		{/if}
 	</div>
 
@@ -613,8 +636,9 @@
 		bind:this={reasoningPanel}
 		bind:open={reasoningOpen}
 		{reasoning}
-		docked={roomy.current}
+		{docked}
 		side={wide.current ? 'right' : 'bottom'}
+		vaultName={vaultName(session.activeVaultId)}
 		onFocusLost={() => void afterTray()}
 	/>
 </div>
@@ -623,7 +647,8 @@
 	{detail}
 	side={wide.current ? 'right' : 'bottom'}
 	vaultName={vaultName(detail.node?.vaultID)}
-	spaceName={spaceName(detail.node)}
+	spaceName={detail.node?.spaceID ? nodeLabel(`space:${detail.node.spaceID}`) : null}
+	activeVaultId={session.activeVaultId}
 />
 
 <BrainFilterPanel
@@ -633,7 +658,10 @@
 	vaults={knownVaults}
 	{activeVaults}
 	vaultColour={filters.colourBy === 'vault' ? vaultColour : null}
-	focused={url.focus !== null}
+	{legend}
+	noAuthors={plainFocus}
+	noSimilar={noSimilarFound(graph, vm.loaded, filters.links.similar)}
+	focused={plainFocus}
 	depth={url.depth}
 	onLink={setLink}
 	onVault={toggleVault}
@@ -731,39 +759,5 @@
 			animation: none;
 			opacity: 0.6;
 		}
-	}
-
-	.state {
-		position: absolute;
-		inset: 0;
-		z-index: 10;
-		display: grid;
-		place-items: center;
-		padding: 1.5rem;
-		pointer-events: none;
-	}
-	.state-card {
-		display: flex;
-		max-width: 24rem;
-		flex-direction: column;
-		align-items: center;
-		gap: 0.75rem;
-		padding: 2rem 1.75rem;
-		border: 1px dashed color-mix(in oklab, var(--border) 100%, transparent);
-		border-radius: 1rem;
-		background: color-mix(in oklab, var(--lv-background-base) 88%, transparent);
-		text-align: center;
-		pointer-events: auto;
-	}
-	.state-title {
-		margin: 0;
-		font-size: 1rem;
-		font-weight: 600;
-		color: var(--foreground);
-	}
-	.state-body {
-		margin: 0;
-		font-size: 0.875rem;
-		color: var(--muted-foreground);
 	}
 </style>

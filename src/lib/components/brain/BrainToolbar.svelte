@@ -3,6 +3,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
+	import { MediaQuery } from 'svelte/reactivity';
 	import type { BrainNode } from '#lib/brain/brain-api.js';
 	import { searchNodes } from '#lib/brain/graph-model.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -13,6 +14,11 @@
 		/** Notes and memories on screen. */
 		notes: number;
 		links: number;
+		/** How many notes and memories the server sent when it cut the window; else null. */
+		truncatedTo: number | null;
+		/** The graph on screen is not the one the controls describe (a refused refetch). */
+		stale: boolean;
+		onRetry: () => void;
 		view: '2d' | '3d';
 		filterCount: number;
 		panelOpen: boolean;
@@ -35,6 +41,9 @@
 		nodes,
 		notes,
 		links,
+		truncatedTo,
+		stale,
+		onRetry,
 		view,
 		filterCount,
 		panelOpen,
@@ -68,9 +77,15 @@
 	const open = $derived(!dismissed && query.trim() !== '' && results.length > 0);
 	const noMatch = $derived(!dismissed && query.trim() !== '' && results.length === 0);
 
-	function plural(n: number, word: string): string {
-		return `${n} ${word}${n === 1 ? '' : 's'}`;
-	}
+	/** Phones: the totals shrink to numbers, said in full to a screen reader. */
+	const compact = new MediaQuery('max-width: 29.99rem');
+	const itemsText = $derived(notes === 1 ? '1 note or memory' : `${notes} notes and memories`);
+	const linksText = $derived(`${links} connection${links === 1 ? '' : 's'}`);
+	const noMatchText = $derived(
+		truncatedTo === null
+			? `No match for “${query.trim()}” in your notes and memories.`
+			: `No match in the ${truncatedTo} most recent notes and memories.`
+	);
 
 	function pick(node: BrainNode, additive = false): void {
 		onPick(node.id, additive);
@@ -116,7 +131,7 @@
 </script>
 
 <div class="brain-toolbar lv-glass-card" data-testid="brain-toolbar">
-	<div class="search">
+	<div class="search" role="search">
 		<Search class="search-icon size-4" aria-hidden="true" />
 		<input
 			bind:this={searchInput}
@@ -127,20 +142,27 @@
 			onfocus={() => (dismissed = false)}
 			type="search"
 			role="combobox"
-			aria-label="Search notes and tags"
+			aria-label="Search notes and memories"
 			aria-autocomplete="list"
 			aria-expanded={open}
 			aria-controls="brain-search-results"
 			aria-activedescendant={open ? optionID(active) : undefined}
-			placeholder="Search notes and tags"
+			placeholder="Search notes and memories"
 			autocomplete="off"
 			spellcheck="false"
 			class="search-input"
 		/>
 		<kbd class="search-key" aria-hidden="true">/</kbd>
 
-		{#if open}
-			<ul id="brain-search-results" role="listbox" aria-label="Matching notes" class="results">
+		<!-- Always mounted, so the combobox's aria-controls always resolves. -->
+		<ul
+			id="brain-search-results"
+			role="listbox"
+			aria-label="Matching notes and memories"
+			class="results"
+			hidden={!open}
+		>
+			{#if open}
 				{#each results as node, i (node.id)}
 					{@const vault = vaultName(node.vaultID)}
 					<!-- Keyboard selection lives on the combobox (aria-activedescendant); a
@@ -161,12 +183,13 @@
 						</span>
 					</li>
 				{/each}
-			</ul>
-		{:else if noMatch}
-			<p class="results no-match" aria-hidden="true">No notes match “{query.trim()}”.</p>
+			{/if}
+		</ul>
+		{#if noMatch}
+			<p class="results no-match" aria-hidden="true">{noMatchText}</p>
 		{/if}
 		<!-- Always in the DOM, so a screen reader hears the text change. -->
-		<p class="sr-only" role="status">{noMatch ? `No notes match ${query.trim()}` : ''}</p>
+		<p class="sr-only" role="status">{noMatch ? noMatchText : ''}</p>
 	</div>
 
 	<div class="controls">
@@ -218,9 +241,25 @@
 			</Button>
 		{/if}
 
-		<p class="counts" data-testid="brain-counts" aria-live="polite">
-			{plural(notes, 'note')} · {plural(links, 'link')}
-		</p>
+		<div class="status">
+			{#if stale}
+				<p class="note stale" data-testid="brain-stale">
+					Showing an earlier graph
+					<button type="button" class="retry" onclick={onRetry}>Retry</button>
+				</p>
+			{/if}
+			{#if truncatedTo !== null}
+				<p class="note" data-testid="brain-truncated">Most recent {truncatedTo} shown</p>
+			{/if}
+			<p class="counts" data-testid="brain-counts" aria-live="polite">
+				{#if compact.current}
+					<span class="sr-only">{itemsText} · {linksText}</span>
+					<span aria-hidden="true">{notes} · {links}</span>
+				{:else}
+					{itemsText} · {linksText}
+				{/if}
+			</p>
+		</div>
 	</div>
 </div>
 
@@ -262,7 +301,9 @@
 		background: var(--background);
 		color: var(--foreground);
 		font-size: 0.875rem;
-		outline: none;
+		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		transition:
 			border-color 150ms ease,
 			box-shadow 150ms ease;
@@ -362,7 +403,8 @@
 		font-size: 0.75rem;
 		font-weight: 500;
 		color: var(--muted-foreground);
-		outline: none;
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		transition:
 			background-color 150ms ease,
 			color 150ms ease;
@@ -392,12 +434,47 @@
 		line-height: 1;
 	}
 
-	.counts {
+	.status {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: flex-end;
+		gap: 0.25rem 0.75rem;
 		margin: 0 0.25rem 0 auto;
+	}
+	.counts,
+	.note {
+		margin: 0;
 		font-size: 0.75rem;
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
 		color: var(--muted-foreground);
+	}
+	.stale {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		color: var(--foreground);
+	}
+	.stale::before {
+		content: '';
+		width: 0.375rem;
+		height: 0.375rem;
+		border-radius: 999px;
+		background: var(--warning);
+	}
+	.retry {
+		padding: 0 0.25rem;
+		border-radius: 0.25rem;
+		font-weight: 500;
+		color: var(--primary);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		outline: 2px solid transparent;
+		outline-offset: 2px;
+	}
+	.retry:focus-visible {
+		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
 	}
 
 	/* Phone: drop the button icons so the counts share the controls' row. */

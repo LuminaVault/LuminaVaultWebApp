@@ -12,11 +12,18 @@
 		side: 'right' | 'bottom';
 		vaultName: string | null;
 		spaceName: string | null;
+		/** The Memories screen edits the active vault only. */
+		activeVaultId: string | null;
 	};
 
-	let { detail, side, vaultName, spaceName }: Props = $props();
+	let { detail, side, vaultName, spaceName, activeVaultId }: Props = $props();
 
 	const memory = $derived(detail.memory ? cardValue(detail.memory) : undefined);
+	/** Ids compared in either case: the graph's are uppercase, the session's may not be. */
+	const elsewhere = $derived.by(() => {
+		const id = detail.node?.vaultID;
+		return !!id && !!activeVaultId && id.toLowerCase() !== activeVaultId.toLowerCase();
+	});
 
 	function fmtDate(iso?: string): string {
 		return iso ? new Date(iso).toLocaleDateString() : '';
@@ -34,8 +41,11 @@
 			<SheetHeader class="border-b border-border px-5 pt-5 pb-4">
 				<span class="kind">{detail.node.kind === 'memory' ? 'Memory' : 'Note'}</span>
 				<SheetTitle>{detail.node.label}</SheetTitle>
+				{#if elsewhere}
+					<p class="elsewhere">In {vaultName ?? 'another vault'}</p>
+				{/if}
 				<dl class="facts">
-					{#if vaultName}
+					{#if vaultName && !elsewhere}
 						<div>
 							<dt>Vault</dt>
 							<dd>{vaultName}</dd>
@@ -66,11 +76,15 @@
 							</ul>
 						{/if}
 						<p class="muted">Saved {fmtDate(memory.createdAt)}</p>
-						<a
-							class="open-link"
-							href={resolve(`memories?memory=${encodeURIComponent(detail.node.id)}`)}
-							>Open in Memories</a
-						>
+						{#if elsewhere}
+							<p class="muted">Switch to {vaultName ?? 'its vault'} to edit this memory.</p>
+						{:else}
+							<a
+								class="open-link"
+								href={resolve(`memories?memory=${encodeURIComponent(detail.node.id)}`)}
+								>Open in Memories</a
+							>
+						{/if}
 					{/if}
 				</div>
 			{/if}
@@ -85,6 +99,11 @@
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--lv-primary);
+	}
+	.elsewhere {
+		margin: 0;
+		font-size: 0.8125rem;
+		color: var(--muted-foreground);
 	}
 	.facts {
 		display: flex;

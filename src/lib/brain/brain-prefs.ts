@@ -1,14 +1,17 @@
 import { LINK_KINDS } from './brain-api';
+import type { BrainView } from './brain-url';
 import { defaultFilters, type ColourBy, type GraphFilters } from './graph-model';
 
 /**
- * The /brain filters a person keeps between visits. The vault set is not one
- * of them: it lives in the URL (`?vaults=`), so it is never stored here and
- * always loads as `null`.
+ * The /brain filters and the 2D/3D pick a person keeps between visits. The
+ * vault set is not one of them: it lives in the URL (`?vaults=`), so it is
+ * never stored here and always loads as `null`. Neither is whether the filter
+ * sheet was open: it is modal, and a visit should not start behind it.
  */
 export const PREFS_KEY = 'lv_brain_prefs_v1';
 
-export type BrainPrefs = { filters: GraphFilters; panelOpen: boolean };
+/** `view: null` until a view has been picked. */
+export type BrainPrefs = { filters: GraphFilters; view: BrainView | null };
 export type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
 const COLOUR_BY: ColourBy[] = ['vault', 'space', 'author', 'kind'];
@@ -23,7 +26,7 @@ function browserStorage(): PrefsStorage | null {
 }
 
 function defaults(): BrainPrefs {
-	return { filters: defaultFilters(), panelOpen: false };
+	return { filters: defaultFilters(), view: null };
 }
 
 /** Stored prefs over the defaults; anything missing, unknown or the wrong type is ignored. */
@@ -49,7 +52,7 @@ export function loadPrefs(storage: PrefsStorage | null = browserStorage()): Brai
 	if (COLOUR_BY.includes(stored.colourBy as ColourBy)) {
 		prefs.filters.colourBy = stored.colourBy as ColourBy;
 	}
-	if (typeof raw.panelOpen === 'boolean') prefs.panelOpen = raw.panelOpen;
+	if (raw.view === '2d' || raw.view === '3d') prefs.view = raw.view;
 	return prefs;
 }
 
@@ -61,7 +64,7 @@ export function savePrefs(
 	try {
 		storage?.setItem(
 			PREFS_KEY,
-			JSON.stringify({ filters: { links, showOrphans, colourBy }, panelOpen: prefs.panelOpen })
+			JSON.stringify({ filters: { links, showOrphans, colourBy }, view: prefs.view })
 		);
 	} catch {
 		// Full or blocked storage: the prefs last for this visit only.

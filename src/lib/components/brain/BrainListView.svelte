@@ -7,15 +7,18 @@
 		/** Notes and memories on screen, in the order to list them. */
 		items: BrainNode[];
 		selected: string[];
-		/** Shown on screen; otherwise visible only while focus is inside. */
+		/** Shown on screen; otherwise hidden and inert, out of the Tab order. */
 		open: boolean;
+		/** How many notes and memories the server sent when it cut the window; else null. */
+		truncatedTo: number | null;
 		vaultName: (id: string | undefined) => string | null;
 		linkCount: (id: string) => number;
 		onActivate: (id: string, additive: boolean) => void;
 		onClose: () => void;
 	};
 
-	let { items, selected, open, vaultName, linkCount, onActivate, onClose }: Props = $props();
+	let { items, selected, open, truncatedTo, vaultName, linkCount, onActivate, onClose }: Props =
+		$props();
 
 	const selectedSet = $derived(new Set(selected));
 
@@ -28,7 +31,7 @@
 	}
 
 	function links(n: number): string {
-		return `${n} link${n === 1 ? '' : 's'}`;
+		return `${n} connection${n === 1 ? '' : 's'}`;
 	}
 
 	/** Moves focus to the first row; the page's "Skip to list" link calls this. */
@@ -44,6 +47,7 @@
 	bind:this={list}
 	class="brain-list lv-glass-card"
 	class:open
+	inert={!open}
 	aria-label="Notes and memories"
 >
 	<header class="list-head">
@@ -57,6 +61,9 @@
 				aria-label="Close list"
 				onclick={onClose}><X aria-hidden="true" /></Button
 			>
+		{/if}
+		{#if truncatedTo !== null}
+			<p class="list-note">Most recent {truncatedTo} shown</p>
 		{/if}
 	</header>
 
@@ -113,8 +120,8 @@
 		}
 	}
 
-	/* Hidden until opened or until focus lands inside (the "Skip to list" path). */
-	.brain-list:not(.open):not(:focus-within) {
+	/* Hidden until opened; "Skip to list" opens it. */
+	.brain-list:not(.open) {
 		clip-path: inset(50%);
 		width: 1px;
 		height: 1px;
@@ -126,6 +133,7 @@
 
 	.list-head {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		gap: 0.5rem;
 		min-height: 2.75rem;
@@ -134,6 +142,11 @@
 	}
 	.list-head p {
 		margin: 0;
+	}
+	.list-note {
+		flex: 1 0 100%;
+		font-size: 0.75rem;
+		color: var(--muted-foreground);
 	}
 	.list-count {
 		font-size: 0.75rem;
@@ -165,7 +178,9 @@
 		border: 1px solid transparent;
 		border-radius: calc(var(--radius) - 2px);
 		text-align: left;
-		outline: none;
+		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		transition: background-color 120ms ease;
 	}
 	.row:hover {

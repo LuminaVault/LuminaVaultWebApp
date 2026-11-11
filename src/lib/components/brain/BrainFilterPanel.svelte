@@ -14,10 +14,17 @@
 		side: 'right' | 'bottom';
 		filters: GraphFilters;
 		vaults: BrainVault[];
-		/** The vaults switched on; every vault when none is narrowed. */
+		/** The vaults switched on (ids upper-cased); every vault when none is narrowed. */
 		activeVaults: Set<string>;
 		/** The canvas colour of a vault, when points are coloured by vault. */
 		vaultColour: ((id: string) => string) | null;
+		/** What each colour means, when points are coloured by Space, author or type. */
+		legend: { keys: { key: string; label: string; colour: string }[]; more: number } | null;
+		/** A focused graph comes without author links (unless it is focused on an author). */
+		noAuthors: boolean;
+		/** Similar is on and the server found none. */
+		noSimilar: boolean;
+		/** Show the depth stepper: a focused graph other than an author's. */
 		focused: boolean;
 		depth: number;
 		onLink: (kind: LinkKind, on: boolean) => void;
@@ -35,6 +42,9 @@
 		vaults,
 		activeVaults,
 		vaultColour,
+		legend,
+		noAuthors,
+		noSimilar,
 		focused,
 		depth,
 		onLink,
@@ -70,7 +80,8 @@
 				<h3 id="brain-filter-links" class="lv-kicker">Connections</h3>
 				<ul class="rows">
 					{#each LINK_KINDS as kind (kind)}
-						<li class="row">
+						{@const off = kind === 'author' && noAuthors}
+						<li class="row" class:off>
 							<label for="brain-link-{kind}" class="row-label">
 								<span class="dot" style:background="var(--lv-graph-link-{kind})" aria-hidden="true"
 								></span>
@@ -78,10 +89,17 @@
 							</label>
 							<Switch
 								id="brain-link-{kind}"
-								checked={filters.links[kind]}
+								checked={filters.links[kind] && !off}
+								disabled={off}
+								aria-describedby={off ? 'brain-no-authors' : undefined}
 								onCheckedChange={(on) => onLink(kind, on)}
 							/>
 						</li>
+						{#if off}
+							<li id="brain-no-authors" class="row-note">Not shown in a focused graph</li>
+						{:else if kind === 'similar' && noSimilar}
+							<li class="row-note" role="status">No similar notes found.</li>
+						{/if}
 					{/each}
 				</ul>
 			</section>
@@ -91,7 +109,7 @@
 					<h3 id="brain-filter-vaults" class="lv-kicker">Vaults</h3>
 					<div class="chips">
 						{#each vaults as vault (vault.id)}
-							{@const on = activeVaults.has(vault.id)}
+							{@const on = activeVaults.has(vault.id.toUpperCase())}
 							{@const last = on && activeVaults.size === 1}
 							<button
 								type="button"
@@ -116,18 +134,34 @@
 				<legend class="lv-kicker">Colour by</legend>
 				<div class="chips">
 					{#each COLOUR_BY as option (option.value)}
-						<label class="radio">
+						{@const off = option.value === 'author' && noAuthors}
+						<label class="radio" title={off ? 'Not shown in a focused graph' : undefined}>
 							<input
 								type="radio"
 								name="brain-colour-by"
 								value={option.value}
 								checked={filters.colourBy === option.value}
+								disabled={off}
+								aria-describedby={off ? 'brain-no-authors' : undefined}
 								onchange={() => onColourBy(option.value)}
 							/>
 							<span class="chip">{option.label}</span>
 						</label>
 					{/each}
 				</div>
+				{#if legend && legend.keys.length > 0}
+					<ul class="legend" aria-label="Colour key">
+						{#each legend.keys as entry (entry.key)}
+							<li>
+								<span class="dot" style:background={entry.colour} aria-hidden="true"></span>
+								{entry.label}
+							</li>
+						{/each}
+						{#if legend.more > 0}
+							<li class="legend-more">and {legend.more} more</li>
+						{/if}
+					</ul>
+				{/if}
 			</fieldset>
 
 			<section aria-labelledby="brain-filter-display">
@@ -254,7 +288,9 @@
 		font-size: 0.75rem;
 		color: var(--muted-foreground);
 		cursor: pointer;
-		outline: none;
+		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		transition:
 			border-color 150ms ease,
 			background-color 150ms ease,
@@ -269,8 +305,42 @@
 		background: color-mix(in oklab, var(--primary) 10%, transparent);
 		color: var(--primary);
 	}
-	button.chip:disabled {
+	button.chip:disabled,
+	.radio input:disabled + .chip {
 		cursor: not-allowed;
+	}
+	.radio input:disabled + .chip,
+	.row.off .row-label {
+		opacity: 0.5;
+	}
+	.row-note {
+		margin-top: -0.375rem;
+		padding-bottom: 0.25rem;
+		font-size: 0.75rem;
+		color: var(--muted-foreground);
+	}
+
+	.legend {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.375rem 0.75rem;
+		margin: 0.25rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 0.75rem;
+		color: var(--muted-foreground);
+	}
+	.legend li {
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: 0.5rem;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+	.legend-more {
+		grid-column: 1 / -1;
 	}
 	button.chip:focus-visible,
 	.radio input:focus-visible + .chip {
