@@ -184,9 +184,16 @@ const ROUTES: Record<string, Entry> = {
 	'POST /v1/insights/:id/dismiss': json({}),
 
 	/* /brain */
-	'GET /v1/memory/graph': json(p.memoryGraph),
-	'GET /v1/memory/facets': json(p.memoryFacets),
-	'GET /v1/knowledge/graph': json(p.knowledgeGraph),
+	// Honours `links`, `vaults`, `focus` and `depth` the way the server does, so
+	// a spec can see what each refetch asked for in what comes back. A focus
+	// the graph does not know is a 404.
+	'GET /v1/brain/graph': ({ url }) =>
+		p.brainGraphFor(url) ?? withStatus(404, { error: 'not found' }),
+	// The reasoning panel. The answer stream is SSE, so specs that ask a
+	// question route `/v1/knowledge/reason/stream` themselves.
+	'POST /v1/knowledge/connections/explain': json(p.brainExplanation),
+	'POST /v1/knowledge/edges/:id/confirm': ({ params }) => ({ id: params.id, state: 'confirmed' }),
+	'POST /v1/knowledge/edges/:id/dismiss': ({ params }) => ({ id: params.id, state: 'dismissed' }),
 
 	/* /memories */
 	'GET /v1/memory': json(p.memoryList),
@@ -378,7 +385,7 @@ function resolveRoute(
 			}
 		}
 		if (!ok) continue;
-		// Prefer the most literal match: `/v1/memory/graph` must beat `/v1/memory/:id`.
+		// Prefer the most literal match: a literal segment beats a `:param` in the same place.
 		if (!best || route.wildcards < best.wildcards) {
 			best = { entry: route.entry, params, wildcards: route.wildcards };
 		}

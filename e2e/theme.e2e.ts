@@ -9,9 +9,9 @@
  *
  *  - `MarkdownContent` hardcoded `prose-invert`, so every markdown surface —
  *    chat, brain, today, vault — painted near-white text onto a light card.
- *  - `/brain` was dark-only, and `src/lib/brain/graph-3d.ts` samples the
- *    `--lv-graph-*` tokens through `getComputedStyle`, so the canvas followed
- *    whatever the tokens said.
+ *  - `/brain` was dark-only, and `src/lib/brain/graph-theme.ts` samples the
+ *    `--lv-graph-*` tokens through `getComputedStyle`, so the canvas follows
+ *    whatever the tokens say.
  *
  * Every assertion below is a measurement: computed colours, and the WCAG
  * contrast between text and the surface it sits on.
@@ -150,40 +150,38 @@ test.describe('theme', () => {
 	});
 
 	test('/brain follows the theme instead of being dark-only', async ({ page }) => {
-		// This is the only test that loads /brain, and it loads it twice. The
-		// route builds a WebGL scene, which a CI runner has to rasterise in
-		// software; with the suite's two workers both doing heavy work the page
-		// is an order of magnitude slower there than on a developer machine
-		// (~4s locally against ~34s on CI). The default 30s budget sat just
-		// under that line, so the run failed on the clock rather than on any
-		// assertion. Nothing here is waiting on a condition that could hang —
-		// every step is web-first — so a wider budget costs nothing on a fast
-		// machine and stops a slow one from reporting a false failure.
+		// Loads /brain twice and lays the graph out each time; on a CI runner
+		// with two busy workers that is slower than on a developer machine.
+		// Nothing here waits on a condition that could hang — every step is
+		// web-first — so a wider budget costs nothing on a fast machine.
 		test.setTimeout(120_000);
 
 		const tokens: Record<ThemeMode, Record<string, string>> = {} as never;
 		const surfaces: Record<ThemeMode, [number, number, number]> = {} as never;
 
+		// What `src/lib/brain/graph-theme.ts` reads for the canvas: a link
+		// colour (the filter panel's legend uses the same token), a category
+		// swatch, the label colour and the selection ring.
 		const GRAPH_TOKENS = [
 			'--lv-graph-highlight',
-			'--lv-graph-contradicts',
-			'--lv-graph-supports',
-			'--lv-graph-neutral',
-			'--lv-graph-star'
+			'--lv-graph-link-link',
+			'--lv-graph-link-tag',
+			'--lv-graph-cat-1',
+			'--lv-graph-label'
 		];
 
 		for (const mode of ['dark', 'light'] as ThemeMode[]) {
 			await setThemeViaUi(page, mode);
 			await gotoApp(page, '/brain');
 
-			// The HUD label sits on the page's own token-driven background.
-			const title = page.locator('main .brain-title');
-			await expect(title).toBeVisible();
+			// The toolbar's counts sit on the page's own token-driven surface.
+			const counts = page.locator('main [data-testid="brain-counts"]');
+			await expect(counts).toBeVisible();
 
-			const { color, background } = await readColors(title);
+			const { color, background } = await readColors(counts);
 			expect(
 				contrastRatio(color, background),
-				`the brain HUD is unreadable in ${mode} mode`
+				`the brain toolbar is unreadable in ${mode} mode`
 			).toBeGreaterThan(MIN_TEXT_CONTRAST);
 
 			surfaces[mode] = background;
@@ -196,14 +194,14 @@ test.describe('theme', () => {
 			'/brain paints the same background in both themes'
 		).toBeGreaterThan(MIN_THEME_DELTA);
 
-		// `graph-3d.ts` samples these through `getComputedStyle`, so if they do
-		// not move the canvas cannot follow the theme either.
+		// `graph-theme.ts` samples these through `getComputedStyle`, so if they
+		// do not move the canvas cannot follow the theme either.
 		for (const token of GRAPH_TOKENS) {
 			expect(tokens.dark[token], `${token} is missing from the dark palette`).not.toBe('');
 			expect(tokens.light[token], `${token} is missing from the light palette`).not.toBe('');
 			expect(
 				tokens.light[token],
-				`${token} does not change between themes — the 3D graph cannot follow light mode`
+				`${token} does not change between themes — the graph cannot follow light mode`
 			).not.toBe(tokens.dark[token]);
 		}
 	});

@@ -41,3 +41,8 @@ storybook-static
 # A stray npm install leaves one of these behind; committing it would give
 # CI and local two disagreeing dependency graphs.
 package-lock.json
+
+# Design-hook scratch files; .impeccable/config.json is the shared, tracked config.
+.impeccable/hook.cache.json
+.impeccable/hook.pending.json
+.impeccable/config.local.json

@@ -1,89 +1,173 @@
 <script lang="ts">
-	// Detail drawer for a clicked graph node. Memory nodes fetch and render
-	// their full body; every other kind lives in the vault, so we say so.
+	// The tray's "Open": a memory shows its body (loaded by `NodeDetail`); a
+	// note shows its title, vault and Space, which is all the graph knows.
+	import { resolve } from '$app/paths';
+	import type { NodeDetail } from '#lib/brain/node-detail.svelte.js';
 	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
 	import { cardErrorMessage, cardValue, isCardLoading } from '#lib/dashboard/card-state.js';
-	import type { BrainGraphViewModel } from '#lib/brain/brain-view-model.svelte.js';
 
-	let { vm }: { vm: BrainGraphViewModel } = $props();
+	type Props = {
+		detail: NodeDetail;
+		side: 'right' | 'bottom';
+		vaultName: string | null;
+		spaceName: string | null;
+		/** The Memories screen edits the active vault only. */
+		activeVaultId: string | null;
+	};
+
+	let { detail, side, vaultName, spaceName, activeVaultId }: Props = $props();
+
+	const memory = $derived(detail.memory ? cardValue(detail.memory) : undefined);
+	/** Ids compared in either case: the graph's are uppercase, the session's may not be. */
+	const elsewhere = $derived.by(() => {
+		const id = detail.node?.vaultID;
+		return !!id && !!activeVaultId && id.toLowerCase() !== activeVaultId.toLowerCase();
+	});
 
 	function fmtDate(iso?: string): string {
 		return iso ? new Date(iso).toLocaleDateString() : '';
 	}
 </script>
 
-<Sheet bind:open={vm.detailOpen}>
-	<SheetContent side="right" class="brain-sheet">
-		{#if vm.detailNode}
-			<SheetHeader>
-				<span class="brain-kind"
-					>{vm.detailNode.kind === 'wikiPage' ? 'Source' : vm.detailNode.kind}</span
-				>
-				<SheetTitle>{vm.detailNode.title}</SheetTitle>
-				<p class="brain-date">{fmtDate(vm.detailNode.createdAt)}</p>
+<Sheet bind:open={detail.open}>
+	<SheetContent
+		{side}
+		class={side === 'bottom'
+			? 'max-h-[85dvh] gap-0 rounded-t-2xl pb-[env(safe-area-inset-bottom)]'
+			: 'w-[26rem] gap-0 sm:max-w-[26rem]'}
+	>
+		{#if detail.node}
+			<SheetHeader class="border-b border-border px-5 pt-5 pb-4">
+				<span class="kind">{detail.node.kind === 'memory' ? 'Memory' : 'Note'}</span>
+				<SheetTitle>{detail.node.label}</SheetTitle>
+				{#if elsewhere}
+					<p class="elsewhere">In {vaultName ?? 'another vault'}</p>
+				{/if}
+				<dl class="facts">
+					{#if vaultName && !elsewhere}
+						<div>
+							<dt>Vault</dt>
+							<dd>{vaultName}</dd>
+						</div>
+					{/if}
+					{#if spaceName}
+						<div>
+							<dt>Space</dt>
+							<dd>{spaceName}</dd>
+						</div>
+					{/if}
+				</dl>
 			</SheetHeader>
 
-			{#if vm.detailNode.tags?.length}
-				<div class="brain-tags">
-					{#each vm.detailNode.tags as tag (tag)}<span class="brain-tag">{tag}</span>{/each}
+			{#if detail.node.kind === 'memory' && detail.memory}
+				<div class="body">
+					{#if isCardLoading(detail.memory)}
+						<p class="muted">Loading memory…</p>
+					{:else if cardErrorMessage(detail.memory)}
+						<p class="error" role="alert">{cardErrorMessage(detail.memory)}</p>
+					{:else if memory}
+						<div class="content">
+							<MarkdownContent source={memory.content} />
+						</div>
+						{#if memory.tags?.length}
+							<ul class="tags" aria-label="Tags">
+								{#each memory.tags as tag (tag)}<li class="tag">{tag}</li>{/each}
+							</ul>
+						{/if}
+						<p class="muted">Saved {fmtDate(memory.createdAt)}</p>
+						{#if elsewhere}
+							<p class="muted">Switch to {vaultName ?? 'its vault'} to edit this memory.</p>
+						{:else}
+							<a
+								class="open-link"
+								href={resolve(`memories?memory=${encodeURIComponent(detail.node.id)}`)}
+								>Open in Memories</a
+							>
+						{/if}
+					{/if}
 				</div>
-			{/if}
-
-			{#if vm.detailNode.kind === 'memory'}
-				{#if vm.detail && isCardLoading(vm.detail)}
-					<p class="brain-muted">Loading memory…</p>
-				{:else if vm.detail && cardErrorMessage(vm.detail)}
-					<p class="brain-err" role="alert">{cardErrorMessage(vm.detail)}</p>
-				{:else if vm.detail && cardValue(vm.detail)}
-					<div class="brain-content">
-						<MarkdownContent source={cardValue(vm.detail)?.content ?? ''} />
-					</div>
-				{/if}
-			{:else}
-				<p class="brain-muted">Source pages open in the vault.</p>
 			{/if}
 		{/if}
 	</SheetContent>
 </Sheet>
 
 <style>
-	.brain-kind {
-		font-size: 0.7rem;
+	.kind {
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
 		text-transform: uppercase;
-		letter-spacing: 0.06em;
 		color: var(--lv-primary);
 	}
-	.brain-date {
-		font-size: 0.8rem;
-		color: var(--lv-text-secondary);
+	.elsewhere {
+		margin: 0;
+		font-size: 0.8125rem;
+		color: var(--muted-foreground);
 	}
-	.brain-tags {
-		margin: 0.75rem 0;
+	.facts {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: 0.25rem 1rem;
+		margin: 0.25rem 0 0;
+		font-size: 0.8125rem;
 	}
-	.brain-tag {
-		font-size: 0.72rem;
-		padding: 0.1rem 0.5rem;
+	.facts div {
+		display: flex;
+		gap: 0.375rem;
+	}
+	.facts dt {
+		color: var(--muted-foreground);
+	}
+	.facts dd {
+		margin: 0;
+		color: var(--foreground);
+	}
+	.body {
+		display: flex;
+		min-height: 0;
+		flex: 1 1 auto;
+		flex-direction: column;
+		gap: 0.875rem;
+		overflow-y: auto;
+		padding: 1rem 1.25rem 1.25rem;
+	}
+	.content {
+		font-size: 0.875rem;
+		line-height: 1.55;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.375rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.tag {
+		padding: 0.125rem 0.5rem;
 		border-radius: 999px;
 		background: var(--muted);
-		color: var(--lv-text-secondary);
+		font-size: 0.75rem;
+		color: var(--muted-foreground);
 	}
-	.brain-content {
-		margin-top: 0.5rem;
-		max-height: calc(100dvh - 12rem);
-		overflow-y: auto;
+	.muted {
+		margin: 0;
+		font-size: 0.8125rem;
+		color: var(--muted-foreground);
 	}
-	.brain-muted {
-		margin-top: 1rem;
-		font-size: 0.85rem;
-		color: var(--lv-text-secondary);
-	}
-	.brain-err {
-		margin-top: 1rem;
-		font-size: 0.85rem;
+	.error {
+		margin: 0;
+		font-size: 0.8125rem;
 		color: var(--destructive);
+	}
+	.open-link {
+		align-self: flex-start;
+		font-size: 0.875rem;
+		color: var(--primary);
+		text-underline-offset: 4px;
+	}
+	.open-link:hover {
+		text-decoration: underline;
 	}
 </style>

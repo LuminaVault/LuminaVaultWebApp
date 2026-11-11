@@ -1,0 +1,15 @@
+{
+	"detector": {
+		"ignoreRules": [],
+		"ignoreFiles": [],
+		"ignoreValues": [
+			{
+				"rule": "marquee",
+				"value": "*",
+				"files": ["src/routes/(app)/brain/+page.svelte"],
+				"createdAt": "2026-11-11T12:56:30.313Z",
+				"reason": "controller decided: the flagged animation is an indeterminate progress bar shown only while a graph refetch is in flight (role=progressbar, disabled under prefers-reduced-motion); it scrolls no content"
+			}
+		]
+	}
+}
