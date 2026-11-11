@@ -22,7 +22,10 @@ export interface GraphRenderer {
 	setTheme(theme: GraphTheme): void;
 	/** Explicit user action only (search result, tray "Show"). */
 	centreOn(id: string): void;
-	/** The point's current layout position in world coordinates, or null if it is not in the graph. */
+	/**
+	 * The point's current layout position (2D) or view-plane position (3D); x
+	 * right, y down. Null if it is not in the graph.
+	 */
 	positionOf(id: string): { x: number; y: number } | null;
 	resize(): void;
 	destroy(): void;
