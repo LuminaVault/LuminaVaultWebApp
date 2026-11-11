@@ -168,6 +168,32 @@ describe('ReasoningViewModel', () => {
 		expect(vm.result?.answer).toBe('');
 	});
 
+	it('keeps the answer and its suggestions when a suggestion is explained', async () => {
+		request.mockResolvedValue(explanation);
+		const vm = new ReasoningViewModel();
+		vm.result = structuredClone(result);
+		vm.explanation = { ...explanation, explanation: 'Stale.' };
+		const pending = vm.explainNodes(suggestion.from, suggestion.to);
+		// The stale explanation goes at once; the answer stays.
+		expect(vm.explanation).toBeNull();
+		await pending;
+		expect(vm.result?.suggestions).toEqual([suggestion]);
+		expect(vm.result?.evidence).toEqual(result.evidence);
+		expect(vm.explanation).toEqual(explanation);
+	});
+
+	it('remembers what an explanation is about until the next question', async () => {
+		request.mockResolvedValue(explanation);
+		requestStream.mockResolvedValue(undefined);
+		const vm = new ReasoningViewModel();
+		await vm.explainNodes('a', 'b', 'Hermes and Cloudflare');
+		expect(vm.explanationSubject).toBe('Hermes and Cloudflare');
+		vm.query = 'Why?';
+		await vm.reason();
+		expect(vm.explanationSubject).toBeNull();
+		expect(vm.explanation).toBeNull();
+	});
+
 	it('drops an older explanation when a newer request starts', async () => {
 		let first!: (v: ConnectionExplanation) => void;
 		request.mockImplementationOnce(() => new Promise((resolve) => (first = resolve)));

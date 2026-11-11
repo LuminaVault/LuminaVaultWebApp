@@ -19,6 +19,8 @@ export class ReasoningViewModel {
 	query = $state('');
 	result = $state<ReasoningResult | null>(null);
 	explanation = $state<ConnectionExplanation | null>(null);
+	/** What the explanation is about, for its heading ("Hermes and Cloudflare"); null when unknown. */
+	explanationSubject = $state<string | null>(null);
 	selectedPathID = $state<string | null>(null);
 	loading = $state(false);
 	error = $state<string | null>(null);
@@ -35,6 +37,7 @@ export class ReasoningViewModel {
 		if (!query) return;
 		const { mine, signal } = this.begin();
 		this.explanation = null;
+		this.explanationSubject = null;
 		this.result = null;
 		try {
 			await session.api.requestStream('/v1/knowledge/reason/stream', {
@@ -55,9 +58,19 @@ export class ReasoningViewModel {
 		}
 	}
 
-	async explainNodes(fromNodeID: string, toNodeID: string): Promise<void> {
+	/**
+	 * Leaves `result` alone: explaining one of its suggested connections must
+	 * keep the answer and the suggestions still waiting for review. A caller
+	 * starting a fresh explanation clears `result` itself.
+	 */
+	async explainNodes(
+		fromNodeID: string,
+		toNodeID: string,
+		subject: string | null = null
+	): Promise<void> {
 		const { mine, signal } = this.begin();
-		this.result = null;
+		this.explanation = null;
+		this.explanationSubject = subject;
 		try {
 			const explanation = await session.api.request<ConnectionExplanation>(
 				'/v1/knowledge/connections/explain',

@@ -75,6 +75,7 @@
 	let toolbarSlot = $state<HTMLDivElement | null>(null);
 	let listView = $state<ReturnType<typeof BrainListView> | null>(null);
 	let reasoningOpen = $state(false);
+	let fullGraphButton = $state<HTMLElement | null>(null);
 	let reasoningPanel = $state<ReturnType<typeof BrainReasoningPanel> | null>(null);
 
 	// ── URL state and the request it implies ─────────────────────────
@@ -185,14 +186,14 @@
 		const byID = visible?.index.byID;
 		return byID ? selection.selected.flatMap((id) => byID.get(id) ?? []) : [];
 	});
-	const actions = $derived(trayActions(selectedNodes));
+	const actions = $derived(trayActions(selectedNodes, visible?.index ?? null));
 	const isEmpty = $derived(graph !== null && !graph.nodes.some((n) => !isHub(n)));
 	const allHidden = $derived(!isEmpty && visible !== null && visible.nodes.length === 0);
 
 	/** Said through one live region that never leaves the page, so changes are announced. */
 	const statusText = $derived.by(() => {
 		if (vm.state.status === 'loading') return 'Mapping your notes…';
-		if (vm.state.status === 'missing-focus') return 'That note is no longer in your graph';
+		if (vm.state.status === 'missing-focus') return 'That is no longer in your graph';
 		if (vm.state.status === 'failed') return '';
 		if (isEmpty) return 'Nothing to map yet';
 		if (allHidden) return 'No notes match these filters';
@@ -313,6 +314,11 @@
 		return () => watch.disconnect();
 	});
 
+	/** The focus is gone: put keyboard focus on the way back, not on <body>. */
+	$effect(() => {
+		if (vm.state.status === 'missing-focus') fullGraphButton?.focus();
+	});
+
 	// ── Prefs and notices ────────────────────────────────────────────
 	$effect(() => savePrefs({ filters, panelOpen }));
 
@@ -386,8 +392,11 @@
 			focus: (focus) => navigate({ focus, depth: 1 }),
 			open: (node) => void detail.show(node),
 			explain: (from, to) => {
+				// A fresh question: the answer to an earlier one no longer applies.
+				reasoning.result = null;
 				showReasoning();
-				void reasoning.explainNodes(from, to);
+				const [a, b] = selectedNodes;
+				void reasoning.explainNodes(from, to, `${a.label} and ${b.label}`);
 			},
 			ask: (query, send) => {
 				reasoning.query = query;
@@ -590,9 +599,11 @@
 		{:else if vm.state.status === 'missing-focus'}
 			<div class="state">
 				<div class="state-card" data-testid="brain-state">
-					<p class="state-title">That note is no longer in your graph</p>
-					<p class="state-body">It may have been deleted or moved to a vault you cannot see.</p>
-					<Button size="sm" onclick={() => navigate({ focus: null })}>Show full graph</Button>
+					<p class="state-title">That is no longer in your graph</p>
+					<p class="state-body">It may have been deleted.</p>
+					<Button bind:ref={fullGraphButton} size="sm" onclick={() => navigate({ focus: null })}
+						>Show full graph</Button
+					>
 				</div>
 			</div>
 		{:else if isEmpty}

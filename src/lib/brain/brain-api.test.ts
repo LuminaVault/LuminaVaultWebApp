@@ -29,6 +29,20 @@ describe('graphQuery', () => {
 		expect(p.get('links')?.split(',')).not.toContain('author');
 	});
 
+	it('keeps the author link when focused on an author hub', () => {
+		const p = params(graphQuery({ ...base, focus: 'author:user:ABC' }));
+		expect(p.get('focus')).toBe('author:user:ABC');
+		expect(p.get('links')).toBe('link,source,tag,author,entity,space');
+		// Any other hub, or a note, still leaves authors out.
+		for (const focus of ['tag:author', 'entity:hermes', 'AAAAAAAA-0000-4000-8000-000000000001']) {
+			expect(
+				params(graphQuery({ ...base, focus }))
+					.get('links')
+					?.split(',')
+			).not.toContain('author');
+		}
+	});
+
 	it('keeps similar last on a focused request', () => {
 		const p = params(graphQuery({ ...base, focus: 'ABC', similar: true }));
 		expect(p.get('links')).toBe('link,source,tag,entity,space,similar');

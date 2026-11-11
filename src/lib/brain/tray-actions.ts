@@ -23,7 +23,8 @@ function available(id: TrayActionID, label: string, why: string | null): TrayAct
 	return { id, label, enabled: why === null, reason: why };
 }
 
-export function trayActions(nodes: BrainNode[]): TrayAction[] {
+/** `index` is the graph on screen; Select group needs members there to select. */
+export function trayActions(nodes: BrainNode[], index: GraphIndex | null): TrayAction[] {
 	const one = nodes.length === 1 ? nodes[0] : null;
 	return [
 		available(
@@ -39,7 +40,11 @@ export function trayActions(nodes: BrainNode[]): TrayAction[] {
 		available(
 			'group',
 			'Select group',
-			one && isHub(one) ? null : 'Select one tag, author, mention or Space to select its group'
+			!one || !isHub(one)
+				? 'Select one tag, author, mention or Space to select its group'
+				: !index || groupMembers(index, one.id).length === 0
+					? 'No notes in this group are showing'
+					: null
 		),
 		available(
 			'explain',
@@ -65,7 +70,7 @@ export type TrayContext = {
 
 /** Runs `id` for `nodes`. Returns false, doing nothing, when it does not apply. */
 export function runTrayAction(id: TrayActionID, nodes: BrainNode[], ctx: TrayContext): boolean {
-	const action = trayActions(nodes).find((a) => a.id === id);
+	const action = trayActions(nodes, ctx.index).find((a) => a.id === id);
 	if (!action?.enabled) return false;
 	switch (id) {
 		case 'open':

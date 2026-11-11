@@ -44,6 +44,30 @@
 	};
 
 	let chipList = $state<HTMLUListElement | null>(null);
+	/** Which edges of the chip row hide more chips; each gets a fade. */
+	let more = $state<'none' | 'start' | 'end' | 'both'>('none');
+
+	function measure(): void {
+		const el = chipList;
+		if (!el) return;
+		const before = el.scrollLeft > 1;
+		const after = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+		more = before && after ? 'both' : before ? 'start' : after ? 'end' : 'none';
+	}
+
+	$effect(() => {
+		const el = chipList;
+		if (!el) return;
+		void nodes.length;
+		const watch = new ResizeObserver(measure);
+		watch.observe(el);
+		el.addEventListener('scroll', measure, { passive: true });
+		measure();
+		return () => {
+			watch.disconnect();
+			el.removeEventListener('scroll', measure);
+		};
+	});
 
 	/** Focus moves to the neighbouring chip's remove button, never to <body>. */
 	async function remove(index: number, id: string): Promise<void> {
@@ -65,19 +89,20 @@
 </script>
 
 <div class="tray-slot" class:list-open={listOpen}>
-	<div class="tray lv-glass-card" role="region" aria-label="Selection" data-brain-tray>
+	<div class="tray lv-glass-card shadow-lg" role="region" aria-label="Selection" data-brain-tray>
 		<div class="chip-row">
 			<span class="count" aria-hidden="true">{nodes.length} selected</span>
-			<ul class="chips" aria-label="Selected" bind:this={chipList}>
+			<ul class="chips" aria-label="Selected" data-more={more} bind:this={chipList}>
 				{#each nodes as node, i (node.id)}
 					{@const Icon = ICONS[node.kind]}
 					<li class="chip" title={`${KIND[node.kind]}: ${node.label}`}>
 						<Icon class="chip-icon" aria-hidden="true" />
 						<span class="chip-label">{chipLabel(node.label)}</span>
+						<span class="sr-only">({KIND[node.kind]})</span>
 						<button
 							type="button"
 							class="chip-remove"
-							aria-label="Remove {node.label}"
+							aria-label="Remove {node.label} ({KIND[node.kind]})"
 							onclick={() => void remove(i, node.id)}
 						>
 							<X aria-hidden="true" />
@@ -91,7 +116,7 @@
 			{#each actions as action (action.id)}
 				<!-- Disabled actions stay put and focusable, and say why. -->
 				<Button
-					variant="outline"
+					variant={action.enabled ? 'secondary' : 'outline'}
 					size="sm"
 					class="tray-action"
 					aria-disabled={action.enabled ? undefined : 'true'}
@@ -152,7 +177,6 @@
 		gap: 0.375rem;
 		padding: 0.375rem;
 		backdrop-filter: blur(16px);
-		box-shadow: 0 8px 24px -16px rgb(0 0 0 / 0.45);
 		pointer-events: auto;
 	}
 
@@ -182,6 +206,22 @@
 		list-style: none;
 		scrollbar-width: thin;
 		overscroll-behavior-x: contain;
+	}
+	/* Fades only on an edge that hides more chips. */
+	.chips[data-more='end'] {
+		mask-image: linear-gradient(to right, black calc(100% - 2rem), transparent);
+	}
+	.chips[data-more='start'] {
+		mask-image: linear-gradient(to left, black calc(100% - 2rem), transparent);
+	}
+	.chips[data-more='both'] {
+		mask-image: linear-gradient(
+			to right,
+			transparent,
+			black 2rem,
+			black calc(100% - 2rem),
+			transparent
+		);
 	}
 	.chip {
 		display: inline-flex;

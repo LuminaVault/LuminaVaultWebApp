@@ -27,6 +27,16 @@
 	let { reasoning, open = $bindable(false), docked, side, onFocusLost }: Props = $props();
 
 	let question = $state<HTMLTextAreaElement | null>(null);
+	/**
+	 * The sheet's live region is mounted with the sheet, so it stays empty
+	 * until the sheet has opened; a region born with "Thinking…" in it is not
+	 * announced.
+	 */
+	let sheetLive = $state(false);
+
+	$effect(() => {
+		if (!open) sheetLive = false;
+	});
 	/** Where focus goes back to when the docked panel closes. */
 	let returnTo: HTMLElement | null = null;
 
@@ -129,8 +139,6 @@
 		</Button>
 	</form>
 
-	<p class="sr-only" role="status">{status}</p>
-
 	{#if reasoning.error}
 		<p class="error" role="alert">{reasoning.error}</p>
 	{/if}
@@ -142,6 +150,9 @@
 	{#if reasoning.explanation}
 		<section class="block" aria-labelledby="brain-why">
 			<h3 id="brain-why" class="lv-kicker">Why this connects</h3>
+			{#if reasoning.explanationSubject}
+				<p class="subject">{reasoning.explanationSubject}</p>
+			{/if}
 			<p class="answer">{reasoning.explanation.explanation}</p>
 			<p class="meta">{pct(reasoning.explanation.confidence)} confidence</p>
 			{#each reasoning.explanation.caveats as caveat (caveat)}
@@ -232,6 +243,9 @@
 	{/if}
 {/snippet}
 
+<!-- Always in the page, so the docked panel's "Thinking…" is a change it announces. -->
+<p class="sr-only" role="status">{docked && open ? status : ''}</p>
+
 {#if docked}
 	{#if open}
 		<!-- Escape from anywhere inside closes it; the keys come from the controls within. -->
@@ -264,11 +278,13 @@
 			onOpenAutoFocus={(event) => {
 				event.preventDefault();
 				question?.focus();
+				sheetLive = true;
 			}}
 		>
 			<Sheet.Header class="border-b border-border px-5 pt-5 pb-4">
 				<Sheet.Title>Ask your graph</Sheet.Title>
 			</Sheet.Header>
+			<p class="sr-only" role="status">{sheetLive ? status : ''}</p>
 			<div class="scroll">
 				{@render body()}
 			</div>
@@ -302,10 +318,19 @@
 		padding: 0.5rem 0.5rem 0.5rem 1.25rem;
 		border-bottom: 1px solid var(--border);
 	}
+	/* The same face as the sheet's title (and the filter sheet's), not the display serif h2s get. */
 	.title {
 		margin: 0;
+		font-family: var(--lv-font-body);
 		font-size: 1rem;
-		font-weight: 600;
+		font-weight: 500;
+		letter-spacing: normal;
+		color: var(--foreground);
+	}
+	.subject {
+		margin: 0;
+		font-size: 0.8125rem;
+		font-weight: 500;
 		color: var(--foreground);
 	}
 	.scroll {

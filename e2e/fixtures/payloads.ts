@@ -767,7 +767,7 @@ export const brainExplanation = {
 					evidence: [
 						{
 							id: '55555555-5555-4555-8555-000000000001',
-							// Lowercase, as the reasoning endpoints send it; the graph's ids are uppercase.
+							// Lowercase on purpose (the server sends uppercase): the page must still match it to the graph's ids.
 							memoryID: brainItem(5).toLowerCase(),
 							quote: 'Hermes gateways sit behind a Cloudflare worker.'
 						}

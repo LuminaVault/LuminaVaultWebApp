@@ -41,14 +41,17 @@ const UNFOCUSED_LIMIT = 800;
 /**
  * Builds the `/v1/brain/graph` URL. `similar` is requested only when asked for.
  * A focused request omits `author`: a single author hub would pull in the whole
- * graph. An unfocused request is capped by `limit`; a focused one is bounded by
- * `depth` instead.
+ * graph. Focused on an author hub itself it keeps `author`, or the graph asked
+ * for could not contain the focus and the server would answer 404. An
+ * unfocused request is capped by `limit`; a focused one is bounded by `depth`
+ * instead.
  */
 export function graphQuery(req: GraphRequest): string {
 	const focused = req.focus !== null && req.focus !== '';
+	const dropAuthor = focused && !(req.focus as string).startsWith('author:');
 	const links = LINK_KINDS.filter((kind) => {
 		if (kind === 'similar') return req.similar;
-		return !(focused && kind === 'author');
+		return !(dropAuthor && kind === 'author');
 	});
 	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local query builder, stringified into the URL below and then dropped.
 	const params = new URLSearchParams({ links: links.join(',') });

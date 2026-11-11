@@ -43,7 +43,7 @@ const graph: BrainGraph = {
 const visible = visibleGraph(graph, defaultFilters());
 
 function action(nodes: BrainNode[], id: TrayActionID) {
-	const found = trayActions(nodes).find((a) => a.id === id);
+	const found = trayActions(nodes, visible.index).find((a) => a.id === id);
 	if (!found) throw new Error(`no ${id}`);
 	return found;
 }
@@ -51,7 +51,7 @@ function action(nodes: BrainNode[], id: TrayActionID) {
 describe('trayActions', () => {
 	it('always lists the same five actions, in the same order', () => {
 		for (const nodes of [[note(1)], [note(1), note(2)], [tag], [note(1), note(2), note(3)]]) {
-			expect(trayActions(nodes).map((a) => a.label)).toEqual([
+			expect(trayActions(nodes, visible.index).map((a) => a.label)).toEqual([
 				'Open',
 				'Focus',
 				'Select group',
@@ -80,6 +80,14 @@ describe('trayActions', () => {
 		expect(action([tag, note(1)], 'group').enabled).toBe(false);
 	});
 
+	it('disables Select group when none of the hub’s members are showing', () => {
+		const bare = { byID: new Map([[tag.id, tag]]), neighbours: new Map(), edgesOf: new Map() };
+		const group = trayActions([tag], bare).find((a) => a.id === 'group');
+		expect(group?.enabled).toBe(false);
+		expect(group?.reason).toBe('No notes in this group are showing');
+		expect(trayActions([tag], null).find((a) => a.id === 'group')?.enabled).toBe(false);
+	});
+
 	it('enables Explain connection for exactly two', () => {
 		expect(action([note(1)], 'explain').enabled).toBe(false);
 		expect(action([note(1), tag], 'explain').enabled).toBe(true);
@@ -93,7 +101,7 @@ describe('trayActions', () => {
 
 	it('gives every disabled action a reason and no enabled one', () => {
 		for (const nodes of [[note(1)], [tag], [note(1), note(2)], [note(1), note(2), note(3)]]) {
-			for (const a of trayActions(nodes)) {
+			for (const a of trayActions(nodes, visible.index)) {
 				if (a.enabled) expect(a.reason).toBeNull();
 				else expect(a.reason).toMatch(/\w/);
 			}
