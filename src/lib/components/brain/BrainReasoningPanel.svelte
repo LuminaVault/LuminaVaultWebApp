@@ -371,9 +371,7 @@
 		font-size: 0.875rem;
 		line-height: 1.4;
 		resize: vertical;
-		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 		transition:
 			border-color 150ms ease,
 			box-shadow 150ms ease;
@@ -382,6 +380,9 @@
 		color: var(--muted-foreground);
 	}
 	.question:focus-visible {
+		/* Transparent: forced-colors mode drops the shadow and paints this ring instead. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		border-color: var(--ring);
 		box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 	}
@@ -452,8 +453,7 @@
 		background: var(--background);
 		color: inherit;
 		text-align: left;
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 		transition:
 			border-color 120ms ease,
 			background-color 120ms ease;
@@ -465,6 +465,9 @@
 	.path:focus-visible,
 	.evidence-link:focus-visible,
 	.suggestion-title:focus-visible {
+		/* Transparent: forced-colors mode drops the shadow and paints this ring instead. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
 	}
 	.path[aria-pressed='true'] {
@@ -502,8 +505,7 @@
 		font-weight: 500;
 		text-align: left;
 		color: var(--primary);
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 	}
 	.review {
 		display: flex;

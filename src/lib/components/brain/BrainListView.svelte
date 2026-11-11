@@ -178,15 +178,16 @@
 		border: 1px solid transparent;
 		border-radius: calc(var(--radius) - 2px);
 		text-align: left;
-		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 		transition: background-color 120ms ease;
 	}
 	.row:hover {
 		background: var(--muted);
 	}
 	.row:focus-visible {
+		/* Transparent: forced-colors mode drops the shadow and paints this ring instead. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		border-color: var(--ring);
 		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 45%, transparent);
 	}

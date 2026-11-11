@@ -250,9 +250,7 @@
 		place-items: center;
 		border-radius: 999px;
 		color: var(--muted-foreground);
-		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 		transition:
 			background-color 120ms ease,
 			color 120ms ease;
@@ -266,6 +264,9 @@
 		color: var(--foreground);
 	}
 	.chip-remove:focus-visible {
+		/* Transparent: forced-colors mode drops the shadow and paints this ring instead. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 70%, transparent);
 		color: var(--foreground);
 	}

@@ -288,9 +288,7 @@
 		font-size: 0.75rem;
 		color: var(--muted-foreground);
 		cursor: pointer;
-		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 		transition:
 			border-color 150ms ease,
 			background-color 150ms ease,
@@ -344,6 +342,9 @@
 	}
 	button.chip:focus-visible,
 	.radio input:focus-visible + .chip {
+		/* Transparent: forced-colors mode drops the shadow and paints this ring instead. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
 	}
 	.radio input {

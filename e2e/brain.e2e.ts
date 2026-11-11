@@ -11,7 +11,7 @@
  * ask the server again.
  */
 
-import type { Page, Route } from '@playwright/test';
+import type { Locator, Page, Route } from '@playwright/test';
 import { ApiMock, withStatus } from './fixtures/api-mock';
 import { expect, expectRootIsDark, gotoApp, test } from './fixtures/app';
 import {
@@ -1289,20 +1289,61 @@ test.describe('/brain', () => {
 		await expect(status).toHaveText('');
 	});
 
-	test('focus rings stay drawn in forced-colours mode', async ({ page }) => {
+	test('in forced-colours mode a ring is drawn on the focused control only', async ({ page }) => {
+		await page.emulateMedia({ forcedColors: 'active' });
+		type Ring = { style: string; width: string; color: string };
+		const ring = (locator: Locator): Promise<Ring> =>
+			locator.evaluate((el) => {
+				const s = getComputedStyle(el);
+				return { style: s.outlineStyle, width: s.outlineWidth, color: s.outlineColor };
+			});
+		const none = (r: Ring) => r.style === 'none' || parseFloat(r.width) === 0;
+		const drawn = (r: Ring) =>
+			r.style === 'solid' &&
+			r.width === '2px' &&
+			r.color !== 'transparent' &&
+			r.color !== 'rgba(0, 0, 0, 0)';
+		/** Tabs until `target` has focus, so `:focus-visible` comes from the keyboard. */
+		async function tabTo(target: Locator, max: number): Promise<void> {
+			for (let i = 0; i < max; i++) {
+				await page.keyboard.press('Tab');
+				if (await target.evaluate((el) => el === document.activeElement)) return;
+			}
+			throw new Error(`not reached in ${max} Tabs`);
+		}
+		const listButton = page.getByRole('button', { name: 'List', exact: true });
+
 		await openBrain(page);
-		await page.keyboard.press('/');
-		const outline = (selector: string) =>
-			page
-				.locator(selector)
-				.first()
-				.evaluate((el) => {
-					const style = getComputedStyle(el);
-					return `${style.outlineStyle} ${style.outlineWidth}`;
-				});
-		await expect.poll(() => outline('.search-input')).toBe('solid 2px');
-		await page.getByRole('group', { name: 'View' }).getByRole('button', { name: '2D' }).focus();
-		expect(await outline('.segment')).toBe('solid 2px');
+		await pickFromSearch(page, 'Migration write', 'Note');
+		await expect(chips(page)).toHaveCount(1);
+
+		// A tray button.
+		const remove = tray(page).getByRole('button', { name: /^Remove Migration write-up/ });
+		expect(none(await ring(remove)), 'unfocused tray button').toBe(true);
+		await listButton.focus();
+		await tabTo(remove, 3);
+		expect(drawn(await ring(remove)), 'focused tray button').toBe(true);
+
+		// List rows: one focused through the keyboard, one not.
+		await listButton.click();
+		const first = row(page, 'Migration rollback plan');
+		const second = row(page, 'Migration write-up');
+		expect(none(await ring(first)), 'unfocused row').toBe(true);
+		await listButton.focus();
+		// Past the tray's chip, five actions and Clear, then the list's Close.
+		await tabTo(first, 12);
+		expect(drawn(await ring(first)), 'focused row').toBe(true);
+		expect(none(await ring(second)), 'the row next to it').toBe(true);
+		await page.keyboard.press('Escape');
+
+		// Filter chips.
+		await openFilters(page);
+		const acme = page.getByRole('button', { name: 'Acme', exact: true });
+		const personal = page.getByRole('button', { name: 'Personal', exact: true });
+		expect(none(await ring(acme)), 'unfocused chip').toBe(true);
+		await tabTo(acme, 20);
+		expect(drawn(await ring(acme)), 'focused chip').toBe(true);
+		expect(none(await ring(personal)), 'the chip next to it').toBe(true);
 	});
 });
 

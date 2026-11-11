@@ -307,9 +307,7 @@
 		background: var(--background);
 		color: var(--foreground);
 		font-size: 0.875rem;
-		/* Transparent, so forced-colors mode (which drops the shadow) still draws a ring. */
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 		transition:
 			border-color 150ms ease,
 			box-shadow 150ms ease;
@@ -321,6 +319,9 @@
 		display: none;
 	}
 	.search-input:focus-visible {
+		/* Transparent: forced-colors mode drops the shadow and paints this ring instead. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		border-color: var(--ring);
 		box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
 	}
@@ -409,8 +410,7 @@
 		font-size: 0.75rem;
 		font-weight: 500;
 		color: var(--muted-foreground);
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 		transition:
 			background-color 150ms ease,
 			color 150ms ease;
@@ -423,6 +423,9 @@
 		color: var(--foreground);
 	}
 	.segment:focus-visible {
+		/* Transparent: forced-colors mode drops the shadow and paints this ring instead. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
 	}
 
@@ -476,10 +479,12 @@
 		color: var(--primary);
 		text-decoration: underline;
 		text-underline-offset: 3px;
-		outline: 2px solid transparent;
-		outline-offset: 2px;
+		outline: none;
 	}
 	.retry:focus-visible {
+		/* Transparent: forced-colors mode drops the shadow and paints this ring instead. */
+		outline: 2px solid transparent;
+		outline-offset: 2px;
 		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
 	}
 
