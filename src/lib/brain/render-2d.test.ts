@@ -10,8 +10,11 @@ import {
 	labelCandidates,
 	labelVisible,
 	LabelBoxes,
+	labelOffscreen,
 	labelSpots,
+	labelSpotsInto,
 	labelsAvoidEveryPoint,
+	offerLabel,
 	nodeRadius,
 	placeLabel,
 	SMALL_GRAPH,
@@ -210,6 +213,82 @@ describe('labelsAvoidEveryPoint', () => {
 	it('keeps labels off every point only in a small graph', () => {
 		expect(labelsAvoidEveryPoint(80)).toBe(true);
 		expect(labelsAvoidEveryPoint(81)).toBe(false);
+	});
+});
+
+describe('labelOffscreen', () => {
+	// 800x600 canvas, point radius 5, label 40 px wide, 11 px type.
+	const off = (cx: number, cy: number) => labelOffscreen(cx, cy, 5, 40, 11, 800, 600);
+
+	it('keeps a point on the canvas', () => {
+		expect(off(400, 300)).toBe(false);
+	});
+
+	it('keeps a point just off an edge whose label could still show', () => {
+		// Left of the canvas, but the label to its right reaches in.
+		expect(off(-20, 300)).toBe(false);
+		// Below the bottom edge, but the label above reaches in.
+		expect(off(400, 610)).toBe(false);
+	});
+
+	it('rejects a point when every spot its label could take is off the canvas', () => {
+		expect(off(-100, 300)).toBe(true);
+		expect(off(830, 300)).toBe(true);
+		expect(off(400, -30)).toBe(true);
+		expect(off(400, 640)).toBe(true);
+	});
+
+	it('agrees with the spots themselves', () => {
+		for (const [cx, cy] of [
+			[-60, 300],
+			[-59, 300],
+			[400, -22],
+			[400, 627]
+		]) {
+			const anyIn = labelSpots(cx, cy, 5, 40, 11).some(
+				(s) => s.x1 > 0 && s.x0 < 800 && s.y1 > 0 && s.y0 < 600
+			);
+			expect(off(cx, cy), `${cx},${cy}`).toBe(!anyIn);
+		}
+	});
+});
+
+describe('labelSpotsInto', () => {
+	it('writes the same spots as labelSpots into storage it reuses', () => {
+		const out = labelSpotsInto([], 100, 100, 5, 40, 11);
+		const first = out[0];
+		expect(out).toEqual(labelSpots(100, 100, 5, 40, 11));
+		labelSpotsInto(out, 300, 200, 8, 20, 11);
+		expect(out[0]).toBe(first);
+		expect(out).toEqual(labelSpots(300, 200, 8, 20, 11));
+	});
+});
+
+describe('offerLabel', () => {
+	it('offers only lit points while something is lit', () => {
+		const lit = new Set(['a']);
+		expect(offerLabel('a', 0, lit, 0.2, 40, false)).toBe(true);
+		expect(offerLabel('b', 99, lit, 3, 40, false)).toBe(false);
+	});
+
+	it('follows labelVisible otherwise', () => {
+		expect(offerLabel('a', 1, null, 1.6, 40, false)).toBe(true);
+		expect(offerLabel('a', 40, null, 0.9, 40, false)).toBe(true);
+		expect(offerLabel('a', 1, null, 1, 40, false)).toBe(false);
+		expect(offerLabel('a', 1, null, 0.5, 40, true)).toBe(true);
+	});
+});
+
+describe('LabelBoxes.clear', () => {
+	it('forgets every claimed box and can be filled again', () => {
+		const boxes = new LabelBoxes();
+		boxes.occupy(0, 0, 100, 20);
+		expect(boxes.free(10, 5, 50, 15)).toBe(false);
+		boxes.clear();
+		expect(boxes.free(10, 5, 50, 15)).toBe(true);
+		boxes.occupy(200, 0, 300, 20);
+		expect(boxes.free(250, 5, 260, 15)).toBe(false);
+		expect(boxes.free(10, 5, 50, 15)).toBe(true);
 	});
 });
 

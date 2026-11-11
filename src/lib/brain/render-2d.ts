@@ -19,12 +19,13 @@ import {
 	fitZoomCap,
 	hitTest,
 	isFreshGraph,
-	labelCandidates,
 	LabelBoxes,
+	labelOffscreen,
 	labelsAvoidEveryPoint,
-	labelSpots,
+	labelSpotsInto,
 	MAX_RADIUS,
 	nodeRadius,
+	offerLabel,
 	placeLabel,
 	SMALL_GRAPH,
 	topTenthWeight,
@@ -42,9 +43,12 @@ export {
 	labelCandidates,
 	labelVisible,
 	LabelBoxes,
+	labelOffscreen,
 	labelsAvoidEveryPoint,
 	labelSpots,
+	labelSpotsInto,
 	nodeRadius,
+	offerLabel,
 	placeLabel,
 	SMALL_GRAPH,
 	topTenthWeight,
@@ -104,6 +108,11 @@ type Press = {
 	dragging: boolean;
 };
 
+function circle(path: Path2D, p: { x: number; y: number }, r: number): void {
+	path.moveTo(p.x + r, p.y);
+	path.arc(p.x, p.y, r, 0, Math.PI * 2);
+}
+
 function roundedRect(path: Path2D, x: number, y: number, w: number, h: number, r: number): void {
 	path.moveTo(x + r, y);
 	path.arcTo(x + w, y, x + w, y + h, r);
@@ -118,6 +127,7 @@ const reducedMotion = () =>
 
 export const create2DRenderer: RendererFactory = (host, initialTheme, events) => {
 	let theme = initialTheme;
+	let labelFont = `${LABEL_PX}px ${theme.font}`;
 	let highlight: Highlight = { selected: new Set(), hover: null, lit: null };
 
 	// ── Graph state ──────────────────────────────────────────────────
@@ -436,10 +446,6 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	function drawPoints(k: number, lit: Set<string> | null, onScreen: (p: Point) => boolean): void {
 		// Below about a pixel and a half a point stops reading as a point.
 		const floor = 1.5 / k;
-		const circle = (path: Path2D, p: Point, r: number) => {
-			path.moveTo(p.x + r, p.y);
-			path.arc(p.x, p.y, r, 0, Math.PI * 2);
-		};
 		// Build every path first, then paint the dimmed ones underneath.
 		const dim = new Path2D();
 		const dimRings = new Path2D();
@@ -486,61 +492,106 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		ctx.stroke(selected);
 	}
 
+	// Label scratch, reused every frame so drawing labels allocates nothing per
+	// point: the occupancy grid, the three candidate spots, the spots in view,
+	// and the placed labels (point and text anchor).
+	const boxes = new LabelBoxes();
+	const spots: LabelSpot[] = [];
+	const inView: LabelSpot[] = [];
+	const placedPoint: Point[] = [];
+	const placedX: number[] = [];
+	const placedY: number[] = [];
+	// This frame's view and output, so `tryLabel` and `screenR` can live at
+	// renderer scope instead of being new closures every frame.
+	let lk = 1;
+	let ltx = 0;
+	let lty = 0;
+	let lplates: Path2D = new Path2D();
+	let lcount = 0;
+
+	function screenR(p: Point): number {
+		return Math.max(p.r * lk, 1.5) + (highlight.selected.has(p.id) ? SELECTED_RING_PX : 0);
+	}
+
+	function tryLabel(p: Point, force: boolean): void {
+		const cx = ltx + p.x * lk;
+		const cy = lty + p.y * lk;
+		const r = screenR(p);
+		if (p.textWidth < 0) p.textWidth = ctx.measureText(p.text).width;
+		// Most candidates are off screen while panning a large graph: drop them
+		// with arithmetic before touching any storage.
+		if (labelOffscreen(cx, cy, r, p.textWidth, LABEL_PX, width, height)) return;
+		labelSpotsInto(spots, cx, cy, r, p.textWidth, LABEL_PX);
+		// A count rather than `length = 0`: emptying an array releases its
+		// storage, and refilling it would allocate again for every label.
+		let visible = 0;
+		for (let i = 0; i < 3; i++) {
+			const s = spots[i];
+			if (s.x1 > 0 && s.x0 < width && s.y1 > 0 && s.y0 < height) inView[visible++] = s;
+		}
+		if (visible === 0) return;
+		const at = placeLabel(boxes, inView, force, visible);
+		if (!at) return;
+		roundedRect(lplates, at.x0, at.y0, at.x1 - at.x0, at.y1 - at.y0, 3);
+		placedPoint[lcount] = p;
+		placedX[lcount] = at.tx;
+		placedY[lcount] = at.ty;
+		lcount++;
+	}
+
 	function drawLabels(k: number, lit: Set<string> | null, tx: number, ty: number): void {
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-		ctx.font = `${LABEL_PX}px ${theme.font}`;
+		ctx.font = labelFont;
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'top';
+		lk = k;
+		ltx = tx;
+		lty = ty;
+		const selected = highlight.selected;
 
 		// Place first, then paint: one path of plates, then the text on top.
 		// Circles claim their space first so a label never half-covers them (a
 		// hub ring half under a plate read as a stray "("). A small graph keeps
 		// labels off every point; a large one only off hub rings and selected
 		// points, or it would lose most of its labels.
-		const boxes = new LabelBoxes();
-		const screenR = (p: Point) =>
-			Math.max(p.r * k, 1.5) + (highlight.selected.has(p.id) ? SELECTED_RING_PX : 0);
+		boxes.clear();
 		const avoidAll = labelsAvoidEveryPoint(points.length);
-		for (const p of points) {
+		for (let i = 0; i < points.length; i++) {
+			const p = points[i];
 			if (lit && !lit.has(p.id)) continue;
-			if (!avoidAll && !p.hub && !highlight.selected.has(p.id)) continue;
+			if (!avoidAll && !p.hub && !selected.has(p.id)) continue;
 			const cx = tx + p.x * k;
 			const cy = ty + p.y * k;
 			const r = screenR(p) + 1;
 			if (cx + r < 0 || cx - r > width || cy + r < 0 || cy - r > height) continue;
 			boxes.occupy(cx - r, cy - r, cx + r, cy + r);
 		}
-		const placed: { p: Point; at: LabelSpot }[] = [];
-		const plates = new Path2D();
-		const candidates = labelCandidates(
-			byWeight,
-			(p) => p.node.weight,
-			highlight.selected,
-			lit,
-			k,
-			topTenth,
-			points.length <= SMALL_GRAPH
-		);
-		const inView = (s: LabelSpot) => s.x1 > 0 && s.x0 < width && s.y1 > 0 && s.y0 < height;
-		for (const [p, force] of candidates) {
-			if (placed.length >= MAX_LABELS) break;
-			if (p.textWidth < 0) p.textWidth = ctx.measureText(p.text).width;
-			const spots = labelSpots(tx + p.x * k, ty + p.y * k, screenR(p), p.textWidth, LABEL_PX);
-			const visible = spots.filter(inView);
-			if (visible.length === 0) continue;
-			const at = placeLabel(boxes, visible, force);
-			if (!at) continue;
-			roundedRect(plates, at.x0, at.y0, at.x1 - at.x0, at.y1 - at.y0, 3);
-			placed.push({ p, at });
+
+		lplates = new Path2D();
+		lcount = 0;
+
+		// Selected first (forced), then the rest heaviest first; the same order
+		// as `labelCandidates`, without a generator or a tuple per point.
+		const small = points.length <= SMALL_GRAPH;
+		if (selected.size > 0) {
+			for (let i = 0; i < byWeight.length && lcount < MAX_LABELS; i++) {
+				if (selected.has(byWeight[i].id)) tryLabel(byWeight[i], true);
+			}
 		}
+		for (let i = 0; i < byWeight.length && lcount < MAX_LABELS; i++) {
+			const p = byWeight[i];
+			if (selected.has(p.id)) continue;
+			if (offerLabel(p.id, p.node.weight, lit, k, topTenth, small)) tryLabel(p, false);
+		}
+
 		// A plate rather than a stroked halo: edges no longer show through the
 		// gaps between letters and words.
 		ctx.globalAlpha = LABEL_PLATE_ALPHA;
 		ctx.fillStyle = theme.background;
-		ctx.fill(plates);
+		ctx.fill(lplates);
 		ctx.globalAlpha = 1;
 		ctx.fillStyle = theme.label;
-		for (const { p, at } of placed) ctx.fillText(p.text, at.tx, at.ty);
+		for (let i = 0; i < lcount; i++) ctx.fillText(placedPoint[i].text, placedX[i], placedY[i]);
 	}
 
 	// ── Input ────────────────────────────────────────────────────────
@@ -790,6 +841,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 				for (const p of parked.values()) p.textWidth = -1;
 			}
 			theme = next;
+			labelFont = `${LABEL_PX}px ${theme.font}`;
 			invalidate();
 		},
 		centreOn,
