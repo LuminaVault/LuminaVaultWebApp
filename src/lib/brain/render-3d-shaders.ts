@@ -37,10 +37,11 @@ void main() {
 `;
 
 /**
- * Items: a bright core pulled toward white (dark) or deepened (light), inside
- * a gentle halo that falls to nothing at the sprite's edge. The sprite is cut
- * where the halo has faded, so no fragment is spent on an invisible fringe. A small sprite
- * gets a wider core so a distant star is still a point, not a smudge. Hubs: a
+ * Items, dark: a bright core pulled toward white inside a gentle halo that
+ * falls to nothing at the sprite's edge, cut where the halo has faded so no
+ * fragment is spent on an invisible fringe; a small sprite gets a wider core
+ * so a distant star is still a point. Output is premultiplied for screen
+ * blending. Items, light: a crisp, slightly deepened ink dot. Hubs: a
  * thin, quiet ring with a faint centre, in the hub colour, never larger than
  * `uHubMaxPx` so tags and authors stay small marks beside the notes.
  */
@@ -65,18 +66,28 @@ void main() {
 		a = max(ring * 0.5, centre) * vIntensity;
 		colour = uHub;
 	} else {
-		// On a pale page there is no glow to read: a crisper dot, a faint rim.
-		float sharp = mix(3.2, 16.6, smoothstep(4.0, 22.0, vPx)) * (uLight < 0.5 ? 1.0 : 1.8);
-		float core = exp(-d2 * sharp);
-		float halo = uLight < 0.5 ? exp(-d2 * 3.2) * 0.22 : exp(-d2 * 9.0) * 0.06;
 		float edge = 1.0 - smoothstep(0.75, 1.0, d);
-		a = min(1.0, core + halo) * edge * vIntensity;
-		colour = uLight < 0.5
-			? mix(vColour, vec3(1.0), core * 0.55)
-			: vColour * (1.0 - core * 0.3);
+		if (uLight < 0.5) {
+			// Night: a gaussian core inside a soft halo, written premultiplied
+			// for screen blending, so a dense cluster brightens without burning.
+			float sharp = mix(3.2, 16.6, smoothstep(4.0, 22.0, vPx));
+			float core = exp(-d2 * sharp);
+			float halo = exp(-d2 * 3.2) * 0.22;
+			a = min(1.0, core * 0.88 + halo) * edge * vIntensity;
+			colour = mix(vColour, vec3(1.0), core * 0.5);
+		} else {
+			// A pale page has no glow to read: an ink dot with an antialiased
+			// rim and the faintest wash around it.
+			float aa = 2.4 / vPx;
+			float r0 = max(0.15, 1.8 / vPx);
+			float ink = 1.0 - smoothstep(r0 - aa * 0.5, r0 + aa * 0.5, d);
+			float wash = exp(-d2 * 12.0) * 0.05;
+			a = min(1.0, ink * 0.9 + wash) * edge * vIntensity;
+			colour = vColour * (1.0 - ink * 0.25);
+		}
 	}
 	if (a < 0.004) discard;
-	gl_FragColor = vec4(colour, a);
+	gl_FragColor = uLight < 0.5 ? vec4(colour * a, a) : vec4(colour, a);
 }
 `;
 

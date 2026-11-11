@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	autoRotateAllowed,
 	constellationEdges,
+	depthOrder,
 	easeInOutCubic,
 	frameCloud,
 	growCapacity,
@@ -109,9 +110,8 @@ describe('pickStar', () => {
 	const screen = new Float32Array([10, 10, 5, 100, 100, 5, 104, 100, 2, Number.NaN, 0, 0]);
 	const radii = new Float32Array([2, 30, 2, 2]);
 
-	it('picks the nearest star within max(radius, floor)', () => {
+	it('picks a star within max(radius, floor)', () => {
 		expect(pickStar(screen, radii, 4, 12, 12)).toBe(0);
-		expect(pickStar(screen, radii, 4, 103, 100)).toBe(2);
 		// The big star reaches 30 px.
 		expect(pickStar(screen, radii, 4, 125, 100)).toBe(1);
 	});
@@ -121,44 +121,84 @@ describe('pickStar', () => {
 		expect(pickStar(screen, radii, 4, Number.NaN, 0)).toBe(-1);
 		expect(pickStar(screen, radii, 1, 100, 100)).toBe(-1);
 	});
+
+	it('prefers a large near star to a tiny far one a pixel closer', () => {
+		// x, y, depth: a big near star and a tiny far one; the pointer at x = 196
+		// is 4 px from the big star and 3 px from the tiny one.
+		const s = new Float32Array([200, 200, 20, 193, 200, 400]);
+		const r = new Float32Array([30, 1]);
+		expect(pickStar(s, r, 2, 196, 200, 12)).toBe(0);
+		// Right on top of the tiny star, it wins.
+		expect(pickStar(s, r, 2, 193, 200, 12)).toBe(1);
+	});
+
+	it('breaks a tie on depth: the nearer star wins', () => {
+		const s = new Float32Array([50, 50, 300, 50, 50, 40]);
+		const r = new Float32Array([5, 5]);
+		expect(pickStar(s, r, 2, 52, 50)).toBe(1);
+	});
+
+	it('still prefers the closer of two stars the same size', () => {
+		expect(pickStar(screen, radii, 4, 103, 100)).toBe(2);
+	});
+});
+
+describe('depthOrder', () => {
+	it('sorts far to near, with points behind the camera first', () => {
+		const s = new Float32Array([0, 0, 10, 0, 0, 50, 0, 0, Number.NaN, 0, 0, 30]);
+		const order = new Uint32Array(6).fill(99);
+		depthOrder(order, s, 4);
+		expect([...order.subarray(0, 4)]).toEqual([2, 1, 3, 0]);
+		expect(order[4]).toBe(99);
+	});
 });
 
 describe('rankLabels', () => {
-	it('orders selected, then lit, then nearest; skips hidden and off-screen points', () => {
-		// x, y, depth per point
-		const screen = new Float32Array([
-			10,
-			10,
-			9,
-			20,
-			20,
-			1,
-			30,
-			30,
-			5,
-			40,
-			40,
-			2,
-			-50,
-			40,
-			1,
-			60,
-			60,
-			3,
-			Number.NaN,
-			0,
-			0
-		]);
-		const tiers = new Uint8Array([
-			TIER_OTHER,
-			TIER_OTHER,
-			TIER_SELECTED,
-			TIER_LIT,
-			TIER_SELECTED,
-			TIER_HIDDEN,
-			TIER_LIT
-		]);
-		expect(rankLabels(screen, tiers, 7, 100, 100)).toEqual([2, 3, 1, 0]);
+	// x, y, depth per point
+	const screen = new Float32Array([
+		10,
+		10,
+		9,
+		20,
+		20,
+		1,
+		30,
+		30,
+		5,
+		40,
+		40,
+		2,
+		-50,
+		40,
+		1,
+		60,
+		60,
+		3,
+		Number.NaN,
+		0,
+		0
+	]);
+	const tiers = new Uint8Array([
+		TIER_OTHER,
+		TIER_OTHER,
+		TIER_SELECTED,
+		TIER_LIT,
+		TIER_SELECTED,
+		TIER_HIDDEN,
+		TIER_LIT
+	]);
+
+	it('orders selected, then lit, then the rest; skips hidden and off-screen points', () => {
+		const flat = new Float32Array(7);
+		expect(rankLabels(screen, tiers, flat, 7, 100, 100)).toEqual([2, 3, 1, 0]);
+	});
+
+	it('ranks the resting tier by weight, nearness breaking ties', () => {
+		const s = new Float32Array([10, 10, 1, 20, 20, 9, 30, 30, 5, 40, 40, 2]);
+		const t = new Uint8Array([TIER_OTHER, TIER_OTHER, TIER_OTHER, TIER_LIT]);
+		const w = new Float32Array([1, 8, 8, 0]);
+		// Lit first whatever its weight; then 2 and 1 (weight 8, 2 nearer), then 0.
+		expect(rankLabels(s, t, w, 4, 100, 100)).toEqual([3, 2, 1, 0]);
 	});
 });
 

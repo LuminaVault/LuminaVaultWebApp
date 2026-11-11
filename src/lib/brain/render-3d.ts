@@ -9,36 +9,31 @@ import {
 	BufferAttribute,
 	BufferGeometry,
 	Color,
+	CustomBlending,
 	DynamicDrawUsage,
 	LineSegments,
 	Matrix4,
 	NormalBlending,
+	OneFactor,
+	OneMinusSrcColorFactor,
 	PerspectiveCamera,
 	Points,
 	Scene,
 	ShaderMaterial,
 	SRGBColorSpace,
 	Vector3,
-	WebGLRenderer,
-	type Blending
+	WebGLRenderer
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LINK_KINDS, type BrainNode, type LinkKind } from './brain-api';
-import { constellationPositions, mix32 } from './constellation-layout';
+import { ConstellationMemory, mix32 } from './constellation-layout';
 import { isHub, type VisibleGraph } from './graph-model';
-import {
-	isFreshGraph,
-	LabelBoxes,
-	labelSpotsInto,
-	nodeRadius,
-	placeLabel,
-	truncateLabel,
-	type LabelSpot
-} from './render-2d-helpers';
+import { nodeRadius, truncateLabel } from './render-2d-helpers';
 import {
 	autoRotateAllowed,
 	AUTO_ROTATE_IDLE_MS,
 	constellationEdges,
+	depthOrder,
 	easeInOutCubic,
 	frameCloud,
 	growCapacity,
@@ -47,7 +42,6 @@ import {
 	parseColour,
 	pickStar,
 	projectPoints,
-	rankLabels,
 	restingEdges,
 	starBrightness,
 	starPixelSize,
@@ -58,6 +52,7 @@ import {
 	viewPlanePosition,
 	type RGB
 } from './render-3d-helpers';
+import { StarLabels } from './render-3d-labels';
 import {
 	BACKDROP_FRAGMENT,
 	BACKDROP_VERTEX,
@@ -84,9 +79,15 @@ const PICK_SHARE = 0.31;
 /** Share of the pick radius a label keeps clear: the visible core, not the reach. */
 const LABEL_CLEAR = 0.6;
 const DIM_INTENSITY = 0.15;
+/**
+ * Resting labels go to the heaviest points, but a hub's weight is its member
+ * count and would claim most of them; discounted, notes and memories keep
+ * the names while the busiest tags still get theirs.
+ */
+const HUB_LABEL_WEIGHT = 0.25;
 const REST_LINE_ALPHA = 0.18;
 const LIT_LINE_ALPHA = 0.7;
-const LIGHT_REST_LINE_ALPHA = 0.24;
+const LIGHT_REST_LINE_ALPHA = 0.14;
 const LIGHT_LIT_LINE_ALPHA = 0.85;
 const RING_PX = 24;
 const BACKDROP_COUNT = 600;
@@ -99,10 +100,10 @@ const COMFORT_DISTANCE = 70;
 const CENTRE_MS = 400;
 /** Idle turn: one revolution per three minutes, in radians per second. */
 const AUTO_ROTATE_RAD_PER_S = (Math.PI * 2) / 180;
-const MAX_LABELS = 24;
-const LABEL_PX = 11;
-const LABEL_PAD_X = 5;
-const LABEL_PLATE = 78;
+/** While the idle turn runs, labels are re-chosen this often. */
+const ROTATE_RERANK_MS = 2000;
+/** A run of wheel or trackpad zoom events counts as one gesture until this quiet. */
+const WHEEL_SETTLE_MS = 150;
 const CLICK_SLOP_PX = 4;
 const CLICK_MS = 500;
 const DOUBLE_CLICK_MS = 400;
@@ -143,12 +144,26 @@ function attribute(array: Float32Array, size: number): BufferAttribute {
 }
 
 export const create3DRenderer: RendererFactory = (host, initialTheme, events) => {
+	// The WebGL context comes first, on a canvas not yet in the page: if it
+	// cannot be had, the host is left exactly as it was and the error goes to
+	// the page, which can stay on 2D.
+	const canvas = document.createElement('canvas');
+	canvas.setAttribute('aria-hidden', 'true');
+	canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
+	const renderer = new WebGLRenderer({
+		canvas,
+		antialias: false,
+		alpha: false,
+		powerPreference: 'high-performance'
+	});
+
 	let theme = initialTheme;
 	const resolve = colourResolver();
 	let light = false;
 	let highlight: Highlight = { selected: new Set(), hover: null, lit: null };
 	const motion = reducedMotionQuery();
 	const reducedMotion = () => motion?.matches ?? false;
+	const chart = new ConstellationMemory();
 
 	// ── Point buffers ────────────────────────────────────────────────
 	let ids: string[] = [];
@@ -161,13 +176,16 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let bright = new Float32Array(0);
 	let dims = new Float32Array(0);
 	let hubs = new Float32Array(0);
+	/** Draw order: identity under additive blending, far to near under normal. */
+	let order = new Uint32Array(0);
+	let orderScratch = new Uint32Array(0);
 	let screen = new Float32Array(0);
 	let radii = new Float32Array(0);
+	let weights = new Float32Array(0);
 	let tiers = new Uint8Array(0);
 	let litFlags = new Uint8Array(0);
 	let seedFlags = new Uint8Array(0);
 	const texts: string[] = [];
-	let textWidths = new Float32Array(0);
 	let projectionStale = true;
 
 	// ── Edge buffers ─────────────────────────────────────────────────
@@ -186,33 +204,11 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let ringPositions = new Float32Array(0);
 
 	// ── Scene ────────────────────────────────────────────────────────
-	const canvas = document.createElement('canvas');
-	canvas.setAttribute('aria-hidden', 'true');
-	canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;';
 	const restorePosition = host.style.position;
 	if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
 	host.appendChild(canvas);
+	const labels = new StarLabels(host, theme, LABEL_CLEAR, RING_PX);
 
-	const overlay = document.createElement('div');
-	overlay.setAttribute('aria-hidden', 'true');
-	overlay.style.cssText =
-		'position:absolute;inset:0;overflow:hidden;pointer-events:none;contain:strict;';
-	host.appendChild(overlay);
-	const labelEls: HTMLSpanElement[] = [];
-	for (let i = 0; i < MAX_LABELS; i++) {
-		const el = document.createElement('span');
-		el.style.cssText = `position:absolute;left:0;top:0;display:none;white-space:nowrap;font-size:${LABEL_PX}px;line-height:${LABEL_PX + 3}px;padding:0 ${LABEL_PAD_X}px;border-radius:3px;will-change:transform;`;
-		overlay.appendChild(el);
-		labelEls.push(el);
-	}
-	const measure = document.createElement('canvas').getContext('2d');
-
-	const renderer = new WebGLRenderer({
-		canvas,
-		antialias: false,
-		alpha: false,
-		powerPreference: 'high-performance'
-	});
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(FOV, 1, 0.5, BACKDROP_RADIUS * 3);
 	camera.position.set(0, 0, 300);
@@ -333,7 +329,18 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let labelsStale = false;
 	/** The camera moved since labels were last ranked. */
 	let settling = false;
-	let labelsShown = false;
+	/** When labels were last chosen, for re-choosing them during the idle turn. */
+	let lastRank = 0;
+	/** Inside a run of wheel events: labels wait until it goes quiet. */
+	let wheeling = false;
+	let wheelTimer: ReturnType<typeof setTimeout> | null = null;
+	/** The draw order needs re-sorting for normal blending once the camera stops. */
+	let orderStale = false;
+	/**
+	 * The camera is where the automatic fit put it: the user has not orbited or
+	 * zoomed and nothing called `centreOn`. While true, a resize refits.
+	 */
+	let autoView = true;
 	let centring: Centring | null = null;
 	let pendingHover: { x: number; y: number } | null = null;
 	let hoverID: string | null = null;
@@ -360,13 +367,19 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		if (centring) stepCentring(now);
 		if (rotating) turn(dt);
 		const moved = controls.update();
-		if (moved) projectionStale = true;
+		if (moved) {
+			projectionStale = true;
+			settling = true;
+			orderStale = true;
+		}
 		if (pendingHover) resolveHover(pendingHover);
+		if (!moved && orderStale) sortForBlending();
 		if (dirty || moved) draw();
-		if (moved) settling = true;
-		if (!dragging && !centring) {
-			// Re-rank once the camera stops; until then move the labels with it.
-			if (labelsStale || (settling && !moved)) layoutLabels();
+		if (!dragging && !centring && !wheeling) {
+			// Re-choose labels once the camera stops, and every couple of seconds
+			// of the idle turn; in between, move the chosen ones with the camera.
+			if (labelsStale || (settling && !moved) || (rotating && now - lastRank > ROTATE_RERANK_MS))
+				layoutLabels();
 			else if (moved) followLabels();
 			if (!moved) settling = false;
 		}
@@ -377,6 +390,8 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 
 	function draw(): void {
 		dirty = false;
+		// A collapsed host has nothing to show; its first real size draws.
+		if (width === 0 || height === 0) return;
 		renderer.render(scene, camera);
 		draws++;
 		host.dataset.draws = String(draws);
@@ -394,29 +409,39 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	}
 
 	// ── Auto-rotate ──────────────────────────────────────────────────
+	// One timeout at a time. Pointer activity only records the time; when the
+	// timeout fires early it re-arms itself for what is left of the 5 s.
 	function clearIdle(): void {
 		if (idleTimer !== null) clearTimeout(idleTimer);
 		idleTimer = null;
 	}
 
 	function armIdle(): void {
-		clearIdle();
-		if (destroyed) return;
+		if (idleTimer !== null || destroyed) return;
 		const wait = Math.max(0, AUTO_ROTATE_IDLE_MS - (performance.now() - lastActivity));
 		idleTimer = setTimeout(onIdle, wait + 16);
 	}
 
 	function onIdle(): void {
 		idleTimer = null;
+		if (destroyed) return;
+		const idleMs = performance.now() - lastActivity;
+		if (idleMs < AUTO_ROTATE_IDLE_MS) {
+			armIdle();
+			return;
+		}
 		const ok = autoRotateAllowed({
 			selected: highlight.selected.size,
-			idleMs: performance.now() - lastActivity,
+			idleMs,
 			hidden: document.hidden,
 			reducedMotion: reducedMotion(),
 			pressing: dragging || press !== null
 		});
+		// Not now: the next pointer activity, cleared selection or return to
+		// the tab arms it again.
 		if (!ok || count === 0 || rotating) return;
 		rotating = true;
+		lastRank = performance.now();
 		schedule();
 	}
 
@@ -447,28 +472,59 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		armIdle();
 	}
 
+	/** Re-sorts the star draw order far to near; only normal blending needs it. */
+	function sortForBlending(): void {
+		orderStale = false;
+		if (!light || count < 2) return;
+		project();
+		const before = orderScratch.subarray(0, count);
+		before.set(order.subarray(0, count));
+		depthOrder(order, screen, count);
+		for (let i = 0; i < count; i++) {
+			if (order[i] === before[i]) continue;
+			const index = starGeometry.getIndex();
+			if (index) index.needsUpdate = true;
+			dirty = true;
+			return;
+		}
+	}
+
 	// ── Colours and theme ────────────────────────────────────────────
 	let linkRGB: RGB[] = [];
 
 	function applyTheme(): void {
 		const bg = resolve(theme.background);
+		const wasLight = light;
 		light = isLightBackground(bg);
 		renderer.setClearColor(new Color().setRGB(bg[0], bg[1], bg[2], SRGBColorSpace), 1);
 		linkRGB = LINK_KINDS.map((k) => resolve(theme.link[k]));
-		const blending: Blending = light ? NormalBlending : AdditiveBlending;
-		starMaterial.blending = blending;
-		lineMaterial.blending = blending;
+		if (light) {
+			// A pale page: plain alpha, painted back to front.
+			starMaterial.blending = NormalBlending;
+			lineMaterial.blending = NormalBlending;
+			orderStale = true;
+		} else {
+			// The night sky: screen blending (the shader writes premultiplied
+			// colour), so overlapping stars brighten toward white but never
+			// burn out as plain additive blending does in a dense core.
+			starMaterial.blending = CustomBlending;
+			starMaterial.blendSrc = OneFactor;
+			starMaterial.blendDst = OneMinusSrcColorFactor;
+			lineMaterial.blending = AdditiveBlending;
+			if (wasLight) resetOrder();
+		}
 		starMaterial.uniforms.uLight.value = light ? 1 : 0;
 		(starMaterial.uniforms.uHub.value as Color).setRGB(...resolve(theme.hub));
 		(ringMaterial.uniforms.uColour.value as Color).setRGB(...resolve(theme.highlight));
 		(backdropMaterial.uniforms.uColour.value as Color).setRGB(...resolve(theme.label));
 		backdrop.visible = !light;
-		overlay.style.fontFamily = theme.font;
-		const plate = `color-mix(in srgb, ${theme.background} ${LABEL_PLATE}%, transparent)`;
-		for (const el of labelEls) {
-			el.style.color = theme.label;
-			el.style.background = plate;
-		}
+		labels.setTheme(theme);
+	}
+
+	function resetOrder(): void {
+		for (let i = 0; i < count; i++) order[i] = i;
+		const index = starGeometry.getIndex();
+		if (index) index.needsUpdate = true;
 	}
 
 	// ── Data ─────────────────────────────────────────────────────────
@@ -482,12 +538,14 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		bright = new Float32Array(next);
 		dims = new Float32Array(next).fill(1);
 		hubs = new Float32Array(next);
+		order = new Uint32Array(next);
+		orderScratch = new Uint32Array(next);
 		screen = new Float32Array(next * 3);
 		radii = new Float32Array(next);
+		weights = new Float32Array(next);
 		tiers = new Uint8Array(next);
 		litFlags = new Uint8Array(next);
 		seedFlags = new Uint8Array(next);
-		textWidths = new Float32Array(next).fill(-1);
 		capacity = next;
 		// New arrays need new GPU buffers: swap the geometry, free the old one.
 		const g = new BufferGeometry();
@@ -497,6 +555,9 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		g.setAttribute('aBright', attribute(bright, 1));
 		g.setAttribute('aDim', attribute(dims, 1));
 		g.setAttribute('aHub', attribute(hubs, 1));
+		const index = new BufferAttribute(order, 1);
+		index.setUsage(DynamicDrawUsage);
+		g.setIndex(index);
 		starGeometry.dispose();
 		starGeometry = g;
 		stars.geometry = g;
@@ -543,18 +604,11 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 
 	function setData(graph: VisibleGraph, colourOf: (n: BrainNode) => string): void {
 		const n = graph.nodes.length;
-		const sameSet = n === count && graph.nodes.every((node) => indexOf.has(node.id));
-		const fresh = isFreshGraph(
-			graph.nodes.map((node) => node.id),
-			(id) => indexOf.has(id)
-		);
-		// Positions are recomputed when the set of points changes, and reused
-		// (re-ordered if need be) when only colours or labels did.
-		let layout: Map<string, [number, number, number]> | null = null;
-		let previous: Float32Array | null = null;
-		const previousIndex = indexOf;
-		if (sameSet) previous = positions.slice(0, count * 3);
-		else layout = constellationPositions(graph);
+		// Known ids keep their place, including ids a filter hid and has now
+		// brought back; only newcomers are placed, around them. A fresh graph
+		// (no id seen before) is laid out from scratch and framed.
+		const layout = chart.layout(graph);
+		const fresh = chart.fresh;
 
 		ensureCapacity(n);
 		const nextIndex = new Map<string, number>();
@@ -564,17 +618,10 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			const node = graph.nodes[i];
 			ids[i] = node.id;
 			nextIndex.set(node.id, i);
-			if (previous) {
-				const j = previousIndex.get(node.id) as number;
-				positions[i * 3] = previous[j * 3];
-				positions[i * 3 + 1] = previous[j * 3 + 1];
-				positions[i * 3 + 2] = previous[j * 3 + 2];
-			} else {
-				const p = (layout as Map<string, [number, number, number]>).get(node.id) ?? [0, 0, 0];
-				positions[i * 3] = p[0];
-				positions[i * 3 + 1] = p[1];
-				positions[i * 3 + 2] = p[2];
-			}
+			const p = layout.get(node.id) ?? [0, 0, 0];
+			positions[i * 3] = p[0];
+			positions[i * 3 + 1] = p[1];
+			positions[i * 3 + 2] = p[2];
 			const rgb = resolve(colourOf(node));
 			colours[i * 3] = rgb[0];
 			colours[i * 3 + 1] = rgb[1];
@@ -583,11 +630,9 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			hubs[i] = hub ? 1 : 0;
 			sizes[i] = nodeRadius(node) * (hub ? HUB_SCALE : STAR_SCALE);
 			bright[i] = hub ? 0.7 : starBrightness(node.id, node.weight);
-			const text = truncateLabel(node.label);
-			if (texts[i] !== text) {
-				texts[i] = text;
-				textWidths[i] = -1;
-			}
+			weights[i] = hub ? node.weight * HUB_LABEL_WEIGHT : node.weight;
+			texts[i] = truncateLabel(node.label);
+			order[i] = i;
 		}
 		indexOf = nextIndex;
 		count = n;
@@ -609,9 +654,15 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 
 		for (const name of ['position', 'aColour', 'aSize', 'aBright', 'aHub'])
 			(starGeometry.getAttribute(name) as BufferAttribute).needsUpdate = true;
+		const index = starGeometry.getIndex();
+		if (index) index.needsUpdate = true;
 		starGeometry.setDrawRange(0, count);
 		projectionStale = true;
-		if (fresh) fitCamera();
+		orderStale = light;
+		if (fresh) {
+			autoView = true;
+			fitCamera();
+		}
 		if (count === 0) stopRotating();
 		applyHighlight();
 	}
@@ -756,79 +807,27 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		events.onHover(id);
 	}
 
-	const boxes = new LabelBoxes();
-	const spots: LabelSpot[] = [];
-	const ranked: number[] = [];
-	/** Per shown label: the point and the label's offset from it, for following a slow turn. */
-	const labelPoint = new Int32Array(MAX_LABELS);
-	const labelDX = new Float32Array(MAX_LABELS);
-	const labelDY = new Float32Array(MAX_LABELS);
-	let labelCount = 0;
-
-	function textWidth(i: number): number {
-		if (textWidths[i] < 0) {
-			if (measure) measure.font = `${LABEL_PX}px ${theme.font}`;
-			textWidths[i] = measure ? measure.measureText(texts[i]).width : texts[i].length * 6;
-		}
-		return textWidths[i];
-	}
-
 	function hideLabels(): void {
-		if (!labelsShown) return;
-		labelsShown = false;
-		for (let i = 0; i < labelCount; i++) labelEls[i].style.display = 'none';
-		labelCount = 0;
+		labels.hide();
 	}
 
-	/** Chooses and places up to 24 labels: selected first, then lit, then nearest. */
+	/** Chooses and places up to 24 labels: selected first, then lit, then the heaviest. */
 	function layoutLabels(): void {
 		labelsStale = false;
-		hideLabels();
-		if (count === 0 || width === 0) return;
-		project();
-		rankLabels(screen, tiers, count, width, height, ranked);
-		boxes.clear();
-		let placed = 0;
-		for (let r = 0; r < ranked.length && placed < MAX_LABELS; r++) {
-			const i = ranked[r];
-			const cx = screen[i * 3];
-			const cy = screen[i * 3 + 1];
-			const seed = tiers[i] === TIER_SELECTED;
-			const reach = Math.max(radii[i] * LABEL_CLEAR, seed ? RING_PX / 2 : 0) + 2;
-			// The label box is the plate: text plus padding either side.
-			labelSpotsInto(spots, cx, cy, reach, textWidth(i) + LABEL_PAD_X * 2 - 4, LABEL_PX);
-			const at = placeLabel(boxes, spots, seed, 3);
-			if (!at) continue;
-			const el = labelEls[placed];
-			el.textContent = texts[i];
-			el.style.fontWeight = seed ? '600' : '';
-			el.style.transform = `translate(${Math.round(at.x0)}px,${Math.round(at.y0)}px)`;
-			el.style.display = '';
-			labelPoint[placed] = i;
-			labelDX[placed] = at.x0 - cx;
-			labelDY[placed] = at.y0 - cy;
-			placed++;
+		lastRank = performance.now();
+		if (count === 0 || width === 0 || height === 0) {
+			labels.hide();
+			return;
 		}
-		labelCount = placed;
-		labelsShown = placed > 0;
+		project();
+		labels.layout({ screen, radii, tiers, weights, texts, count, width, height });
 	}
 
-	/** During the idle turn: the same labels, moved with their points. */
+	/** The glide after a drag and the idle turn: the same labels, moved with their stars. */
 	function followLabels(): void {
-		if (!labelsShown) return;
+		if (labels.visible === 0) return;
 		project();
-		for (let l = 0; l < labelCount; l++) {
-			const i = labelPoint[l];
-			const x = screen[i * 3];
-			const y = screen[i * 3 + 1];
-			const el = labelEls[l];
-			if (!Number.isFinite(x)) {
-				el.style.display = 'none';
-				continue;
-			}
-			el.style.display = '';
-			el.style.transform = `translate(${Math.round(x + labelDX[l])}px,${Math.round(y + labelDY[l])}px)`;
-		}
+		labels.follow(screen);
 	}
 
 	// ── Input ────────────────────────────────────────────────────────
@@ -840,6 +839,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	function onControlsStart(): void {
 		dragging = true;
 		centring = null;
+		autoView = false;
 		noteActivity();
 	}
 
@@ -928,8 +928,22 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		}
 	}
 
+	/**
+	 * Each wheel or trackpad event is its own start/change/end, so a zoom
+	 * would re-choose labels every frame. Hold them hidden until the run of
+	 * events has been quiet for `WHEEL_SETTLE_MS`.
+	 */
 	function onWheel(): void {
 		noteActivity();
+		wheeling = true;
+		hideLabels();
+		labelsStale = true;
+		if (wheelTimer !== null) clearTimeout(wheelTimer);
+		wheelTimer = setTimeout(() => {
+			wheelTimer = null;
+			wheeling = false;
+			schedule();
+		}, WHEEL_SETTLE_MS);
 	}
 
 	function onContextLost(e: Event): void {
@@ -992,6 +1006,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		dir.normalize();
 		const toC = toT.clone().addScaledVector(dir, COMFORT_DISTANCE);
 		stopRotating();
+		autoView = false;
 		if (reducedMotion()) {
 			centring = null;
 			controls.target.copy(toT);
@@ -1019,6 +1034,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		const h = host.clientHeight;
 		const ratio = Math.min(MAX_DPR, window.devicePixelRatio || 1);
 		if (w === 0 || h === 0 || (w === width && h === height && ratio === dpr)) return;
+		const aspectChanged = width === 0 || Math.abs(w / h - width / height) > 1e-3;
 		width = w;
 		height = h;
 		dpr = ratio;
@@ -1032,8 +1048,12 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		starMaterial.uniforms.uHubMaxPx.value = MAX_HUB_PX * ratio;
 		ringMaterial.uniforms.uPx.value = RING_PX * ratio;
 		backdropMaterial.uniforms.uPixelRatio.value = ratio;
+		// Until the user takes the view, it follows the host: the first real
+		// size (a host that started collapsed) and every change of shape refit.
+		if (autoView && aspectChanged) fitCamera();
 		projectionStale = true;
 		labelsStale = true;
+		orderStale = light;
 		// Resizing cleared the drawing buffer: draw now so a blank frame never
 		// reaches the screen, as the 2D renderer does.
 		if (!document.hidden && !inFrame && !contextLost) {
@@ -1075,7 +1095,6 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			applyHighlight();
 		},
 		setTheme(next) {
-			if (next.font !== theme.font) textWidths.fill(-1);
 			theme = next;
 			applyTheme();
 			writeLines();
@@ -1101,6 +1120,8 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			cancelAnimationFrame(frame);
 			frame = 0;
 			clearIdle();
+			if (wheelTimer !== null) clearTimeout(wheelTimer);
+			wheelTimer = null;
 			observer.disconnect();
 			dprQuery?.removeEventListener('change', onPixelRatio);
 			dprQuery = null;
@@ -1122,7 +1143,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			scene.clear();
 			renderer.dispose();
 			renderer.forceContextLoss();
-			overlay.remove();
+			labels.destroy();
 			canvas.remove();
 			host.style.position = restorePosition;
 			delete host.dataset.draws;

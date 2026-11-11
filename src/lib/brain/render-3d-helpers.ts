@@ -121,8 +121,11 @@ export function projectPoints(
 }
 
 /**
- * The index of the projected star nearest (x, y) whose reach,
- * `max(radius, floor)` in px, covers it; -1 when none does.
+ * The projected star the pointer at (x, y) means, or -1. A star is a
+ * candidate when the pointer is within its reach, `max(radius, floor)` px.
+ * Candidates are scored by distance relative to reach, so a large near star
+ * wins over a tiny far one a pixel closer; equal scores go to the nearer
+ * star (smaller depth, the third value per point in `screen`).
  */
 export function pickStar(
 	screen: Float32Array,
@@ -133,16 +136,20 @@ export function pickStar(
 	floor = PICK_FLOOR_PX
 ): number {
 	let best = -1;
-	let bestD2 = Infinity;
+	let bestScore = Infinity;
+	let bestDepth = Infinity;
 	for (let i = 0; i < count; i++) {
 		const dx = screen[i * 3] - x;
 		const dy = screen[i * 3 + 1] - y;
 		const d2 = dx * dx + dy * dy;
-		if (!(d2 < bestD2)) continue;
 		const reach = Math.max(radii[i], floor);
-		if (d2 <= reach * reach) {
+		if (!(d2 <= reach * reach)) continue;
+		const score = Math.sqrt(d2) / reach;
+		const depth = screen[i * 3 + 2];
+		if (score < bestScore - 1e-9 || (Math.abs(score - bestScore) <= 1e-9 && depth < bestDepth)) {
 			best = i;
-			bestD2 = d2;
+			bestScore = score;
+			bestDepth = depth;
 		}
 	}
 	return best;
@@ -150,12 +157,16 @@ export function pickStar(
 
 /**
  * Indices of projected points to offer a label, best first: by tier
- * (selected, lit, other), then nearest the camera. Points in `TIER_HIDDEN`,
- * behind the camera or off a width × height view are left out.
+ * (selected, lit, other). Inside the selected and lit tiers the nearest to
+ * the camera comes first; inside the resting "other" tier the heaviest does,
+ * nearness breaking ties, so labels name the brightest stars across the sky
+ * instead of crowding the cluster that faces the camera. Points in
+ * `TIER_HIDDEN`, behind the camera or off a width × height view are left out.
  */
 export function rankLabels(
 	screen: Float32Array,
 	tiers: Uint8Array,
+	weights: Float32Array,
 	count: number,
 	width: number,
 	height: number,
@@ -169,8 +180,29 @@ export function rankLabels(
 		if (!(x >= 0 && x <= width && y >= 0 && y <= height)) continue;
 		out.push(i);
 	}
-	out.sort((a, b) => tiers[a] - tiers[b] || screen[a * 3 + 2] - screen[b * 3 + 2] || a - b);
+	out.sort(
+		(a, b) =>
+			tiers[a] - tiers[b] ||
+			(tiers[a] === TIER_OTHER ? weights[b] - weights[a] : 0) ||
+			screen[a * 3 + 2] - screen[b * 3 + 2] ||
+			a - b
+	);
 	return out;
+}
+
+/**
+ * Writes into `order` the indices 0..count-1 sorted far to near by view depth
+ * (the third value per point in `screen`), for normal blending, which has to
+ * paint back to front. Points behind the camera go first. Sorts in place, so
+ * it allocates nothing; meant for when the camera stops, not every frame.
+ */
+export function depthOrder(order: Uint32Array, screen: Float32Array, count: number): void {
+	for (let i = 0; i < count; i++) order[i] = i;
+	const depth = (i: number) => {
+		const d = screen[i * 3 + 2];
+		return Number.isNaN(d) ? Infinity : d;
+	};
+	order.subarray(0, count).sort((a, b) => depth(b) - depth(a) || a - b);
 }
 
 /**
