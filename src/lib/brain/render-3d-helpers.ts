@@ -1,7 +1,7 @@
 // Pure pieces of the 3D constellation, kept apart so they run in Node without
 // WebGL: colour parsing, the light/dark decision, buffer growth, projection for
 // picking and labels, label ranking and which constellation lines to draw.
-import { hashID, mix32 } from './constellation-layout';
+import { hashID, mix32 } from './id-hash';
 import type { LabelBoxes, LabelSpot } from './render-2d-helpers';
 
 export const MAX_DPR = 2;

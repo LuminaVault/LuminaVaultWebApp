@@ -27,7 +27,8 @@ import {
 } from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { LINK_KINDS, type BrainNode, type LinkKind } from './brain-api';
-import { ConstellationMemory, mix32 } from './constellation-layout';
+import { ConstellationMemory } from './constellation-layout';
+import { mix32 } from './id-hash';
 import { isHub, type VisibleGraph } from './graph-model';
 import { nodeRadius, truncateLabel } from './render-2d-helpers';
 import {

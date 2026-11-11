@@ -1,7 +1,7 @@
 // Pure pieces of the 2D renderer, kept apart so they run in Node without a canvas.
 import { quadtree, type Quadtree, type QuadtreeLeaf } from 'd3-quadtree';
 import { HUB_KINDS, type BrainNode } from './brain-api';
-import { hashID, mix32 } from './constellation-layout';
+import { hashID, mix32 } from './id-hash';
 
 /** Largest radius `nodeRadius` can return; bounds the hit-test search. */
 export const MAX_RADIUS = 12;

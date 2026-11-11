@@ -2,6 +2,9 @@
 // it runs in Node and the renderer only copies numbers into its buffers.
 import { HUB_KINDS, type BrainNode, type LinkKind } from './brain-api';
 import type { VisibleGraph } from './graph-model';
+import { hashID, mix32 } from './id-hash';
+
+export { hashID, mix32 } from './id-hash';
 
 /**
  * Memories with a server position are scaled so the bulk of them (the 95th
@@ -61,29 +64,6 @@ export type Vec = [number, number, number];
 
 /** Share of positioned memories whose extent sets the scale (nearest rank). */
 export const SCALE_PERCENTILE = 0.95;
-
-/** FNV-1a over the id's UTF-16 code units: a stable unsigned 32-bit hash. */
-export function hashID(id: string, seed = 0x811c9dc5): number {
-	let h = seed >>> 0;
-	for (let i = 0; i < id.length; i++) {
-		h ^= id.charCodeAt(i);
-		h = Math.imul(h, 0x01000193) >>> 0;
-	}
-	return h;
-}
-
-/**
- * Murmur3's finaliser: spreads every input bit over the output, so ids or
- * indices that differ in one character give unrelated values.
- */
-export function mix32(h: number): number {
-	h ^= h >>> 16;
-	h = Math.imul(h, 0x85ebca6b);
-	h ^= h >>> 13;
-	h = Math.imul(h, 0xc2b2ae35);
-	h ^= h >>> 16;
-	return h >>> 0;
-}
 
 /** A stable value in [-1, 1) per id and axis. */
 function unit(id: string, axis: number): number {
