@@ -6,6 +6,9 @@ const BASE_URL = `http://localhost:${PORT}`;
 export default defineConfig({
 	testDir: 'e2e',
 	testMatch: '**/*.e2e.{ts,js}',
+	// Measurements (e2e/brain-perf.e2e.ts) are slow and machine-dependent: they
+	// run only when asked for with PERF=1, never by default or in CI.
+	grepInvert: process.env.PERF ? undefined : /@perf/,
 
 	// A cold `vite build` for this app takes ~280s on a developer laptop, and
 	// `wrangler dev` still has to boot the worker afterwards. The 60s default
