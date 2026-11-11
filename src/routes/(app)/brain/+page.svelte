@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { onMount, tick, untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { toast } from 'svelte-sonner';
 	import { goto } from '$app/navigation';
@@ -27,18 +27,34 @@
 	} from '#lib/brain/graph-model.js';
 	import { categoryColour, readGraphTheme, type GraphTheme } from '#lib/brain/graph-theme.js';
 	import { isArrowKey, neighbourTowards, positionSource } from '#lib/brain/neighbour-step.js';
+	import { NodeDetail } from '#lib/brain/node-detail.svelte.js';
+	import { ReasoningViewModel } from '#lib/brain/reasoning-view-model.svelte.js';
 	import { create2DRenderer } from '#lib/brain/render-2d.js';
 	import type { GraphRenderer } from '#lib/brain/renderer.js';
 	import { GraphSelection } from '#lib/brain/selection.svelte.js';
+	import {
+		runTrayAction,
+		trayActions,
+		withReasoning,
+		type TrayActionID
+	} from '#lib/brain/tray-actions.js';
 	import BrainFilterPanel from '#lib/components/brain/BrainFilterPanel.svelte';
 	import BrainListView from '#lib/components/brain/BrainListView.svelte';
+	import BrainNodeSheet from '#lib/components/brain/BrainNodeSheet.svelte';
+	import BrainReasoningPanel from '#lib/components/brain/BrainReasoningPanel.svelte';
+	import BrainSelectionTray from '#lib/components/brain/BrainSelectionTray.svelte';
 	import BrainToolbar from '#lib/components/brain/BrainToolbar.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { session } from '#lib/stores/session.svelte.js';
 	import { THEME_ATTRIBUTE } from '#lib/theme/themes.js';
 
 	const vm = new BrainGraphViewModel();
 	const selection = new GraphSelection();
+	const reasoning = new ReasoningViewModel();
+	const detail = new NodeDetail();
 	const wide = new MediaQuery('min-width: 52rem');
+	/** Wide enough to dock the reasoning panel beside the canvas without crushing it. */
+	const roomy = new MediaQuery('min-width: 72rem');
 
 	const prefs = loadPrefs();
 	let filters = $state<GraphFilters>(prefs.filters);
@@ -58,6 +74,8 @@
 	let listButton = $state<HTMLElement | null>(null);
 	let toolbarSlot = $state<HTMLDivElement | null>(null);
 	let listView = $state<ReturnType<typeof BrainListView> | null>(null);
+	let reasoningOpen = $state(false);
+	let reasoningPanel = $state<ReturnType<typeof BrainReasoningPanel> | null>(null);
 
 	// ── URL state and the request it implies ─────────────────────────
 	const url = $derived(readBrainURL(page.url.searchParams));
@@ -162,6 +180,12 @@
 			.sort((a, b) => b.weight - a.weight || a.label.localeCompare(b.label))
 	);
 	const linkCount = $derived(visible?.edges.length ?? 0);
+	/** In the order picked; a point a filter hides drops out at once. */
+	const selectedNodes = $derived.by(() => {
+		const byID = visible?.index.byID;
+		return byID ? selection.selected.flatMap((id) => byID.get(id) ?? []) : [];
+	});
+	const actions = $derived(trayActions(selectedNodes));
 	const isEmpty = $derived(graph !== null && !graph.nodes.some((n) => !isHub(n)));
 	const allHidden = $derived(!isEmpty && visible !== null && visible.nodes.length === 0);
 
@@ -173,6 +197,7 @@
 		if (isEmpty) return 'Nothing to map yet';
 		if (allHidden) return 'No notes match these filters';
 		if (vm.refreshing) return 'Refreshing the graph';
+		if (selectedNodes.length > 0) return `${selectedNodes.length} selected`;
 		return '';
 	});
 
@@ -205,7 +230,9 @@
 			shownGraph = v;
 			shownColour = c;
 		}
-		r.setHighlight(selection.highlight(v.index));
+		// Memories a reasoning answer names light up too, while the panel is open.
+		const named = reasoningOpen ? reasoning.highlightedMemoryIDs : [];
+		r.setHighlight(withReasoning(selection.highlight(v.index), named, v.index));
 	});
 
 	onMount(() => {
@@ -245,6 +272,8 @@
 			sizer.disconnect();
 			observer.disconnect();
 			vm.dispose();
+			reasoning.dispose();
+			detail.dispose();
 			renderer = null;
 			created.destroy();
 		};
@@ -341,9 +370,56 @@
 		if (url.vaults) navigate({ vaults: null });
 	}
 
-	function pick(id: string): void {
-		selection.selectGroup([id], false);
+	function pick(id: string, additive: boolean): void {
+		selection.selectGroup([id], additive);
 		renderer?.centreOn(id);
+	}
+
+	// ── Tray, reasoning panel and detail sheet ───────────────────────
+	/** Nothing in a tray action asks for the graph except Focus, through the URL. */
+	function onTrayAction(id: TrayActionID): void {
+		if (!visible) return;
+		runTrayAction(id, selectedNodes, {
+			index: visible.index,
+			activeVaultID: session.activeVaultId,
+			select: (ids) => selection.selectGroup(ids, false),
+			focus: (focus) => navigate({ focus, depth: 1 }),
+			open: (node) => void detail.show(node),
+			explain: (from, to) => {
+				showReasoning();
+				void reasoning.explainNodes(from, to);
+			},
+			ask: (query, send) => {
+				reasoning.query = query;
+				showReasoning();
+				if (send) void reasoning.reason();
+			}
+		});
+	}
+
+	/** The reasoning panel and the filter panel never share the screen. */
+	function showReasoning(): void {
+		panelOpen = false;
+		if (reasoningOpen) void tick().then(() => reasoningPanel?.focusQuestion());
+		reasoningOpen = true;
+	}
+
+	function showFilters(): void {
+		reasoningOpen = false;
+		panelOpen = true;
+	}
+
+	/** The tray left with focus inside it: the list's first row if it is open, else List. */
+	async function afterTray(): Promise<void> {
+		await tick();
+		if (listOpen) listView?.focusFirst();
+		else listButton?.focus();
+	}
+
+	function spaceName(node: BrainNode | null): string | null {
+		if (!node?.spaceID) return null;
+		const id = `space:${node.spaceID}`;
+		return graph?.nodes.find((n) => n.id === id)?.label ?? null;
 	}
 
 	function vaultName(id: string | undefined): string | null {
@@ -392,11 +468,16 @@
 
 	/** Capture phase, so an open sheet is still open when Escape is looked at. */
 	function onKeydown(event: KeyboardEvent): void {
-		if (panelOpen || event.metaKey || event.ctrlKey || event.altKey) return;
+		if (panelOpen || detail.open || event.metaKey || event.ctrlKey || event.altKey) return;
 		if (!onPage(event.target) || isTyping(event.target)) return;
+		// The docked reasoning panel handles its own keys.
+		if (event.target instanceof Element && event.target.closest('[data-brain-reasoning]')) return;
 		if (event.key === 'Escape') {
-			if (selection.selected.length > 0) selection.clear();
-			else if (listOpen || focusInList()) closeList();
+			if (selection.selected.length > 0) {
+				const inTray = event.target instanceof Element && event.target.closest('[data-brain-tray]');
+				selection.clear();
+				if (inTray) void afterTray();
+			} else if (listOpen || focusInList()) closeList();
 			else return;
 			event.preventDefault();
 		} else if (event.key === '/') {
@@ -425,94 +506,124 @@
 <svelte:window onkeydowncapture={onKeydown} />
 
 <div class="brain-page" bind:this={pageEl}>
-	{#if graph && !isEmpty}
-		<a href="#brain-list" class="skip-link" onclick={skipToList}>Skip to list</a>
-	{/if}
+	<div class="brain-stage">
+		{#if graph && !isEmpty}
+			<a href="#brain-list" class="skip-link" onclick={skipToList}>Skip to list</a>
+		{/if}
 
-	<div class="brain-canvas" bind:this={host} data-testid="brain-canvas"></div>
+		<div class="brain-canvas" bind:this={host} data-testid="brain-canvas"></div>
 
-	<p class="sr-only" role="status" data-testid="brain-status">{statusText}</p>
+		<p class="sr-only" role="status" data-testid="brain-status">{statusText}</p>
 
-	{#if vm.refreshing}
-		<div class="progress" role="progressbar" aria-label="Refreshing the graph"></div>
-	{/if}
+		{#if vm.refreshing}
+			<div class="progress" role="progressbar" aria-label="Refreshing the graph"></div>
+		{/if}
 
-	{#if graph && !isEmpty}
-		<div class="toolbar-slot" bind:this={toolbarSlot}>
-			<BrainToolbar
-				nodes={visible?.nodes ?? []}
-				notes={items.length}
-				links={linkCount}
-				view={url.view}
-				{filterCount}
-				{panelOpen}
-				{listOpen}
-				focused={url.focus !== null}
+		{#if graph && !isEmpty}
+			<div class="toolbar-slot" bind:this={toolbarSlot}>
+				<BrainToolbar
+					nodes={visible?.nodes ?? []}
+					notes={items.length}
+					links={linkCount}
+					view={url.view}
+					{filterCount}
+					{panelOpen}
+					{listOpen}
+					focused={url.focus !== null}
+					{vaultName}
+					onView={(view) => navigate({ view })}
+					onFilters={showFilters}
+					onList={toggleList}
+					onFullGraph={() => navigate({ focus: null })}
+					onPick={pick}
+					bind:searchInput
+					bind:listButton
+				/>
+			</div>
+
+			<BrainListView
+				bind:this={listView}
+				{items}
+				selected={selection.selected}
+				open={listOpen}
 				{vaultName}
-				onView={(view) => navigate({ view })}
-				onFilters={() => (panelOpen = true)}
-				onList={toggleList}
-				onFullGraph={() => navigate({ focus: null })}
-				onPick={pick}
-				bind:searchInput
-				bind:listButton
+				linkCount={edgeCount}
+				onActivate={(id, additive) => selection.click(id, additive)}
+				onClose={closeList}
 			/>
-		</div>
 
-		<BrainListView
-			bind:this={listView}
-			{items}
-			selected={selection.selected}
-			open={listOpen}
-			{vaultName}
-			linkCount={edgeCount}
-			onActivate={(id, additive) => selection.click(id, additive)}
-			onClose={closeList}
-		/>
+			{#if selectedNodes.length > 0}
+				<BrainSelectionTray
+					nodes={selectedNodes}
+					{actions}
+					{listOpen}
+					onRemove={(id) => selection.remove(id)}
+					onClear={() => selection.clear()}
+					onAction={onTrayAction}
+					onEmptied={() => void afterTray()}
+				/>
+			{/if}
 
-		{#if allHidden}
+			{#if allHidden}
+				<div class="state">
+					<div class="state-card" data-testid="brain-state">
+						<p class="state-title">No notes match these filters</p>
+						<p class="state-body">Every note on the graph is hidden by a filter.</p>
+						<Button variant="outline" size="sm" onclick={resetFilters}>Reset filters</Button>
+					</div>
+				</div>
+			{/if}
+		{/if}
+
+		{#if vm.state.status === 'loading'}
+			<div class="state">
+				<p class="state-body" aria-hidden="true" data-testid="brain-state">Mapping your notes…</p>
+			</div>
+		{:else if vm.state.status === 'failed'}
+			<div class="state">
+				<div class="state-card" role="alert" data-testid="brain-state">
+					<p class="state-title">The graph did not load</p>
+					<p class="state-body">{vm.state.message}</p>
+					<Button size="sm" onclick={() => void vm.load(request)}>Retry</Button>
+				</div>
+			</div>
+		{:else if vm.state.status === 'missing-focus'}
 			<div class="state">
 				<div class="state-card" data-testid="brain-state">
-					<p class="state-title">No notes match these filters</p>
-					<p class="state-body">Every note on the graph is hidden by a filter.</p>
-					<Button variant="outline" size="sm" onclick={resetFilters}>Reset filters</Button>
+					<p class="state-title">That note is no longer in your graph</p>
+					<p class="state-body">It may have been deleted or moved to a vault you cannot see.</p>
+					<Button size="sm" onclick={() => navigate({ focus: null })}>Show full graph</Button>
+				</div>
+			</div>
+		{:else if isEmpty}
+			<div class="state">
+				<div class="state-card" data-testid="brain-state">
+					<p class="state-title">Nothing to map yet</p>
+					<p class="state-body">
+						Capture a note or a memory and it shows up here, joined to everything it mentions.
+					</p>
+					<Button href={resolve('home')}>Capture something</Button>
 				</div>
 			</div>
 		{/if}
-	{/if}
+	</div>
 
-	{#if vm.state.status === 'loading'}
-		<div class="state">
-			<p class="state-body" aria-hidden="true" data-testid="brain-state">Mapping your notes…</p>
-		</div>
-	{:else if vm.state.status === 'failed'}
-		<div class="state">
-			<div class="state-card" role="alert" data-testid="brain-state">
-				<p class="state-title">The graph did not load</p>
-				<p class="state-body">{vm.state.message}</p>
-				<Button size="sm" onclick={() => void vm.load(request)}>Retry</Button>
-			</div>
-		</div>
-	{:else if vm.state.status === 'missing-focus'}
-		<div class="state">
-			<div class="state-card" data-testid="brain-state">
-				<p class="state-title">That note is no longer in your graph</p>
-				<p class="state-body">It may have been deleted or moved to a vault you cannot see.</p>
-				<Button size="sm" onclick={() => navigate({ focus: null })}>Show full graph</Button>
-			</div>
-		</div>
-	{:else if isEmpty}
-		<div class="state">
-			<div class="state-card" data-testid="brain-state">
-				<p class="state-title">Nothing to map yet</p>
-				<p class="state-body">
-					Capture a note or a memory and it shows up here, joined to everything it mentions.
-				</p>
-				<Button href={resolve('home')}>Capture something</Button>
-			</div>
-		</div>
-	{/if}
+	<BrainReasoningPanel
+		bind:this={reasoningPanel}
+		bind:open={reasoningOpen}
+		{reasoning}
+		docked={roomy.current}
+		side={wide.current ? 'right' : 'bottom'}
+		onFocusLost={() => void afterTray()}
+	/>
 </div>
+
+<BrainNodeSheet
+	{detail}
+	side={wide.current ? 'right' : 'bottom'}
+	vaultName={vaultName(detail.node?.vaultID)}
+	spaceName={spaceName(detail.node)}
+/>
 
 <BrainFilterPanel
 	bind:open={panelOpen}
@@ -535,12 +646,19 @@
 	/* Height set by fitHeight(); the fallback is close enough for the first frame. */
 	.brain-page {
 		position: relative;
+		display: flex;
 		height: var(--brain-height, calc(100dvh - 8rem));
 		min-height: 24rem;
 		overflow: hidden;
 		border: 1px solid var(--border);
 		border-radius: calc(var(--radius) + 6px);
 		background: var(--lv-background-base);
+	}
+	/* Everything over the canvas. A docked reasoning panel takes width from it. */
+	.brain-stage {
+		position: relative;
+		flex: 1 1 auto;
+		min-width: 0;
 	}
 	.brain-canvas {
 		position: absolute;

@@ -11,10 +11,19 @@
  * ask the server again.
  */
 
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 import { ApiMock, withStatus } from './fixtures/api-mock';
 import { expect, expectRootIsDark, gotoApp, test } from './fixtures/app';
-import { brainCounts, brainGraphEmpty, brainGraphFor } from './fixtures/payloads';
+import {
+	BRAIN_KNOWLEDGE_CLOUDFLARE,
+	BRAIN_KNOWLEDGE_HERMES,
+	brainCounts,
+	brainExplanation,
+	brainGraphEmpty,
+	brainGraphFor,
+	brainItemID,
+	memories
+} from './fixtures/payloads';
 
 const GRAPH_PATH = '/v1/brain/graph';
 /** The view model's debounce is 400 ms; this leaves room for it to fire. */
@@ -57,6 +66,63 @@ function listRegion(page: Page) {
 
 function row(page: Page, label: string) {
 	return listRegion(page).getByRole('button').filter({ hasText: label });
+}
+
+function tray(page: Page) {
+	return page.getByRole('region', { name: 'Selection' });
+}
+
+function chips(page: Page) {
+	return tray(page).getByRole('list', { name: 'Selected' }).getByRole('listitem');
+}
+
+function trayAction(page: Page, name: string) {
+	return tray(page).getByRole('button', { name, exact: true });
+}
+
+async function openList(page: Page): Promise<void> {
+	await page.getByRole('button', { name: 'List', exact: true }).click();
+}
+
+/** Picks a point through search; Shift adds it to the selection. */
+async function pickFromSearch(page: Page, query: string, kind: string, add = false) {
+	const search = page.getByRole('combobox', { name: 'Search notes and tags' });
+	await search.fill(query);
+	const option = page.getByRole('listbox').getByRole('option').filter({ hasText: kind });
+	await option.first().click({ modifiers: add ? ['Shift'] : [] });
+}
+
+function reasoningPanel(page: Page) {
+	return page.getByRole('complementary', { name: 'Ask your graph' });
+}
+
+function fulfillReasoning(route: Route, answer: string): Promise<void> {
+	const response = {
+		answer: '',
+		paths: [],
+		evidence: [
+			{
+				id: '66666666-6666-4666-8666-000000000001',
+				memoryID: brainItemID(4).toLowerCase(),
+				quote: 'The retro named the cutover as the risk.'
+			}
+		],
+		confidence: 0.7,
+		caveats: [],
+		suggestions: []
+	};
+	const frames = [
+		{ type: 'context', response },
+		...answer
+			.split(' ')
+			.map((word, i) => ({ type: 'token', message: i === 0 ? word : ` ${word}` })),
+		{ type: 'done' }
+	];
+	return route.fulfill({
+		status: 200,
+		headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' },
+		body: frames.map((frame) => `data: ${JSON.stringify(frame)}\n\n`).join('')
+	});
 }
 
 test.describe('/brain', () => {
@@ -452,5 +518,207 @@ test.describe('/brain', () => {
 		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 		await page.keyboard.press('/');
 		await expect(search).toBeFocused();
+	});
+
+	test('selecting two rows shows two chips and enables Explain connection', async ({ page }) => {
+		await openBrain(page);
+		await openList(page);
+		await row(page, 'Migration write-up').click();
+		await expect(tray(page)).toBeVisible();
+		await expect(chips(page)).toHaveCount(1);
+		await expect(trayAction(page, 'Explain connection')).toHaveAttribute('aria-disabled', 'true');
+		await expect(trayAction(page, 'Explain connection')).toHaveAccessibleDescription(
+			'Select exactly two to explain a connection'
+		);
+
+		await row(page, 'Hermes introspection').focus();
+		await page.keyboard.press('Shift+Enter');
+		await expect(chips(page)).toHaveCount(2);
+		await expect(chips(page).nth(0)).toContainText('Migration write-up');
+		await expect(chips(page).nth(1)).toContainText('Hermes introspection');
+		await expect(trayAction(page, 'Explain connection')).not.toHaveAttribute(
+			'aria-disabled',
+			'true'
+		);
+		// Every action stays on screen; the ones that do not apply say why.
+		await expect(trayAction(page, 'Open')).toHaveAttribute('aria-disabled', 'true');
+		await expect(trayAction(page, 'Ask')).not.toHaveAttribute('aria-disabled', 'true');
+		await expect(page.getByTestId('brain-status')).toHaveText('2 selected');
+	});
+
+	test('a chip’s remove button drops only that one, and Clear empties the tray', async ({
+		page
+	}) => {
+		const seen = countGraphRequests(page);
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		const before = seen.urls.length;
+		await openList(page);
+		await row(page, 'Migration write-up').click();
+		for (const label of ['Hermes introspection', 'Schema review']) {
+			await row(page, label).focus();
+			await page.keyboard.press('Shift+Enter');
+		}
+		await expect(chips(page)).toHaveCount(3);
+
+		await tray(page).getByRole('button', { name: 'Remove Hermes introspection' }).click();
+		await expect(chips(page)).toHaveCount(2);
+		await expect(tray(page)).not.toContainText('Hermes introspection');
+		await expect(row(page, 'Hermes introspection')).toHaveAttribute('aria-pressed', 'false');
+		await expect(row(page, 'Migration write-up')).toHaveAttribute('aria-pressed', 'true');
+		await expect(row(page, 'Schema review')).toHaveAttribute('aria-pressed', 'true');
+		// Focus moves to the chip that took its place instead of falling to <body>.
+		await expect(tray(page).getByRole('button', { name: 'Remove Schema review' })).toBeFocused();
+
+		await tray(page).getByRole('button', { name: 'Clear', exact: true }).click();
+		await expect(tray(page)).toHaveCount(0);
+		// The tray took focus with it, so focus goes back to the open list.
+		await expect(row(page, 'Migration rollback plan')).toBeFocused();
+		await expect(listRegion(page).locator('[aria-pressed="true"]')).toHaveCount(0);
+		await expect(page.getByTestId('brain-status')).toHaveText('');
+		// Selecting, removing and clearing never ask the server for the graph.
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		expect(seen.urls.length).toBe(before);
+	});
+
+	test('Focus puts the point in the URL and asks once, without authors', async ({ page }) => {
+		const seen = countGraphRequests(page);
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		const before = seen.urls.length;
+		await openList(page);
+		await row(page, 'Migration write-up').click();
+		await trayAction(page, 'Focus').click();
+
+		await expect(page).toHaveURL(new RegExp(`focus=${brainItemID(1)}`));
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		expect(seen.urls.length).toBe(before + 1);
+		const last = seen.urls[seen.urls.length - 1];
+		expect(last.searchParams.get('focus')).toBe(brainItemID(1));
+		expect((last.searchParams.get('links') ?? '').split(',')).not.toContain('author');
+
+		// A history push: Back is the full graph again.
+		await page.goBack();
+		await expect(page).not.toHaveURL(/focus=/);
+	});
+
+	test('a selected point that a filter hides leaves the tray', async ({ page }) => {
+		await openBrain(page);
+		await openList(page);
+		await row(page, 'Loose thought').click();
+		await expect(chips(page)).toHaveCount(1);
+		await expect(chips(page)).toContainText('Loose thought');
+
+		await openFilters(page);
+		await page.getByRole('switch', { name: 'Show unlinked notes' }).click();
+		await page.keyboard.press('Escape');
+
+		await expect(tray(page)).toHaveCount(0);
+	});
+
+	test('Select group on a hub selects its members', async ({ page }) => {
+		await openBrain(page);
+		await pickFromSearch(page, 'migration', 'Tag');
+		await expect(chips(page)).toHaveCount(1);
+		await expect(chips(page)).toContainText('migration');
+		await expect(trayAction(page, 'Open')).toHaveAttribute('aria-disabled', 'true');
+
+		await trayAction(page, 'Select group').click();
+		await expect(chips(page)).toHaveCount(4);
+		await expect(chips(page).filter({ hasText: /^\s*migration\s*$/ })).toHaveCount(0);
+		for (const label of ['Migration write-up', 'Migration rollback plan', 'Migration retro']) {
+			await expect(tray(page)).toContainText(label);
+		}
+	});
+
+	test('Explain connection on two entity hubs explains them in the active vault', async ({
+		page,
+		api
+	}) => {
+		await openBrain(page);
+		await pickFromSearch(page, 'Hermes', 'Mention');
+		await pickFromSearch(page, 'Cloudflare', 'Mention', true);
+		await expect(chips(page)).toHaveCount(2);
+
+		await trayAction(page, 'Explain connection').click();
+		const panel = reasoningPanel(page);
+		await expect(panel).toBeVisible();
+		await expect(panel).toContainText(brainExplanation.explanation);
+		const explain = api.calls.filter(
+			(c) => c.method === 'POST' && c.path === '/v1/knowledge/connections/explain'
+		);
+		expect(explain).toHaveLength(1);
+		expect(explain[0].body).toMatchObject({
+			fromNodeID: BRAIN_KNOWLEDGE_HERMES,
+			toNodeID: BRAIN_KNOWLEDGE_CLOUDFLARE,
+			maxDepth: 4
+		});
+
+		// The filter panel and the reasoning panel never share the screen.
+		await openFilters(page);
+		await expect(panel).toHaveCount(0);
+	});
+
+	test('Ask prefills the question and sends it only on the button', async ({ page }) => {
+		let streams = 0;
+		await page.route('**/v1/knowledge/reason/stream', (route) => {
+			streams++;
+			return fulfillReasoning(route, 'The cutover links both notes.');
+		});
+		await openBrain(page);
+		await openList(page);
+		await row(page, 'Migration write-up').click();
+		await row(page, 'Database cutover checklist').focus();
+		await page.keyboard.press('Shift+Enter');
+
+		await trayAction(page, 'Ask').click();
+		const panel = reasoningPanel(page);
+		const question = panel.getByRole('textbox', { name: 'Question' });
+		await expect(question).toHaveValue(
+			'What connects Migration write-up, Database cutover checklist?'
+		);
+		await expect(question).toBeFocused();
+		await page.waitForTimeout(500);
+		expect(streams).toBe(0);
+
+		await panel.getByRole('button', { name: 'Ask', exact: true }).click();
+		await expect(panel).toContainText('The cutover links both notes.');
+		expect(streams).toBe(1);
+		const evidence = panel.getByRole('link', { name: /cutover as the risk/ });
+		await expect(evidence).toHaveAttribute(
+			'href',
+			`/memories?memory=${brainItemID(4).toLowerCase()}`
+		);
+
+		await panel.getByRole('button', { name: 'Close' }).click();
+		await expect(panel).toHaveCount(0);
+		await expect(trayAction(page, 'Ask')).toBeFocused();
+	});
+
+	test('Open on a memory shows its body and gives focus back on close', async ({ page, api }) => {
+		await openBrain(page);
+		await openList(page);
+		await row(page, 'Migration retro').click();
+		await trayAction(page, 'Open').click();
+
+		const sheet = page.getByRole('dialog', { name: 'Migration retro' });
+		await expect(sheet).toBeVisible();
+		await expect(sheet).toContainText(memories[0].content);
+		expect(
+			api.calls.some((c) => c.method === 'GET' && c.path === `/v1/memory/${brainItemID(4)}`)
+		).toBe(true);
+
+		await page.keyboard.press('Escape');
+		await expect(sheet).toHaveCount(0);
+		await expect(trayAction(page, 'Open')).toBeFocused();
+		// Closing the sheet leaves the selection alone.
+		await expect(chips(page)).toHaveCount(1);
+	});
+
+	test('a memory’s detail links to it in the graph', async ({ page }) => {
+		await gotoApp(page, '/memories?memory=mem-1');
+		const link = page.getByRole('link', { name: 'Show in graph' });
+		await expect(link).toBeVisible();
+		await expect(link).toHaveAttribute('href', /brain\?focus=MEM-1$/);
 	});
 });

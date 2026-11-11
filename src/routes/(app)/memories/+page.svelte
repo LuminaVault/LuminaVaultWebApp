@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, tick } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import MetricTile from '#lib/components/parity/MetricTile.svelte';
@@ -542,6 +543,12 @@
 							</div>
 							{#if !editing}
 								<div class="flex shrink-0 gap-1">
+									<Button
+										variant="ghost"
+										size="sm"
+										href={resolve(`brain?focus=${encodeURIComponent(selected.id.toUpperCase())}`)}
+										>Show in graph</Button
+									>
 									<Button variant="outline" size="sm" onclick={startEditing}>Edit</Button>
 									<Button
 										variant="ghost"

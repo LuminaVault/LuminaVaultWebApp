@@ -13,7 +13,11 @@ import {
 	radiusForScore
 } from '#lib/brain/brain-palette.js';
 import type { MemoryGraphNode, MemoryGraphResponse } from '#lib/brain/brain-view-model.svelte.js';
-import type { KnowledgeEdge, KnowledgeNode } from '#lib/brain/knowledge-view-model.svelte.js';
+import type { components } from '#lib/types/generated/api.js';
+
+// Moved here from the deleted knowledge view model; this whole file goes in the next task.
+type KnowledgeNode = components['schemas']['KnowledgeNodeDTO'];
+type KnowledgeEdge = components['schemas']['KnowledgeEdgeDTO'];
 
 export type BrainGraphMode = 'memory' | 'knowledge';
 

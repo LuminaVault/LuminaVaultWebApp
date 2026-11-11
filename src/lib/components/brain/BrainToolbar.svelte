@@ -24,7 +24,8 @@
 		onFilters: () => void;
 		onList: () => void;
 		onFullGraph: () => void;
-		onPick: (id: string) => void;
+		/** A search result; `additive` (Shift) adds it to the selection. */
+		onPick: (id: string, additive: boolean) => void;
 		searchInput?: HTMLInputElement | null;
 		/** Where focus goes back to when the list closes. */
 		listButton?: HTMLElement | null;
@@ -71,8 +72,8 @@
 		return `${n} ${word}${n === 1 ? '' : 's'}`;
 	}
 
-	function pick(node: BrainNode): void {
-		onPick(node.id);
+	function pick(node: BrainNode, additive = false): void {
+		onPick(node.id, additive);
 		query = '';
 		active = 0;
 		dismissed = true;
@@ -96,7 +97,7 @@
 			const node = open ? results[active] : undefined;
 			if (!node) return;
 			event.preventDefault();
-			pick(node);
+			pick(node, event.shiftKey);
 		} else if (event.key === 'Escape') {
 			event.preventDefault();
 			if (open || noMatch) {
@@ -152,7 +153,7 @@
 						class="result"
 						onpointerdown={(event) => event.preventDefault()}
 						onpointermove={() => (active = i)}
-						onclick={() => pick(node)}
+						onclick={(event) => pick(node, event.shiftKey)}
 					>
 						<span class="result-label">{node.label}</span>
 						<span class="result-meta">

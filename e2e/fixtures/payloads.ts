@@ -622,6 +622,10 @@ const brainItems = BRAIN_LABELS.map(([label, kind], i) => {
 	};
 });
 
+export const BRAIN_KNOWLEDGE_HERMES = '33333333-3333-4333-8333-000000000001';
+export const BRAIN_KNOWLEDGE_CLOUDFLARE = '33333333-3333-4333-8333-000000000002';
+const BRAIN_KNOWLEDGE_HERMES_TEAM = '33333333-3333-4333-8333-000000000003';
+
 const BRAIN_AUTHOR_USER = `author:user:${USER_ID.toUpperCase()}`;
 const BRAIN_AUTHOR_MODEL = 'author:model:anthropic/claude-opus-5';
 const brainHubs = [
@@ -630,8 +634,25 @@ const brainHubs = [
 	{ id: 'tag:design', kind: 'tag', label: 'design', weight: 0 },
 	{ id: BRAIN_AUTHOR_USER, kind: 'author', label: 'ada', weight: 0 },
 	{ id: BRAIN_AUTHOR_MODEL, kind: 'author', label: 'claude-opus-5', weight: 0 },
-	{ id: 'entity:hermes', kind: 'entity', label: 'Hermes', weight: 0 },
-	{ id: 'entity:cloudflare', kind: 'entity', label: 'Cloudflare', weight: 0 },
+	// Entity hubs carry the knowledge-node id per vault: "Explain connection"
+	// sends the ones in the active vault (Personal).
+	{
+		id: 'entity:hermes',
+		kind: 'entity',
+		label: 'Hermes',
+		weight: 0,
+		refs: [
+			{ vaultID: BRAIN_TEAM_VAULT, id: BRAIN_KNOWLEDGE_HERMES_TEAM },
+			{ vaultID: PERSONAL_VAULT_ID.toUpperCase(), id: BRAIN_KNOWLEDGE_HERMES }
+		]
+	},
+	{
+		id: 'entity:cloudflare',
+		kind: 'entity',
+		label: 'Cloudflare',
+		weight: 0,
+		refs: [{ vaultID: PERSONAL_VAULT_ID.toUpperCase(), id: BRAIN_KNOWLEDGE_CLOUDFLARE }]
+	},
 	{
 		id: `space:${BRAIN_SPACE_P}`,
 		kind: 'space',
@@ -723,6 +744,43 @@ export function brainGraphFor(url: URL) {
 		edges
 	};
 }
+
+/** `POST /v1/knowledge/connections/explain` for the two entity hubs above. */
+export const brainExplanation = {
+	explanation: 'Hermes runs its gateways behind Cloudflare workers.',
+	paths: [
+		{
+			id: '44444444-4444-4444-8444-000000000001',
+			nodes: [
+				{
+					id: BRAIN_KNOWLEDGE_HERMES,
+					kind: 'entity',
+					label: 'Hermes',
+					confidence: 0.9,
+					evidence: []
+				},
+				{
+					id: BRAIN_KNOWLEDGE_CLOUDFLARE,
+					kind: 'entity',
+					label: 'Cloudflare',
+					confidence: 0.86,
+					evidence: [
+						{
+							id: '55555555-5555-4555-8555-000000000001',
+							// Lowercase, as the reasoning endpoints send it; the graph's ids are uppercase.
+							memoryID: brainItem(5).toLowerCase(),
+							quote: 'Hermes gateways sit behind a Cloudflare worker.'
+						}
+					]
+				}
+			],
+			edges: [],
+			confidence: 0.78
+		}
+	],
+	confidence: 0.78,
+	caveats: ['Only two memories mention both.']
+};
 
 /** A new account: nothing captured yet. */
 export const brainGraphEmpty = {

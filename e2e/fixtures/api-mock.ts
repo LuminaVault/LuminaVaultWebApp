@@ -192,6 +192,11 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/memory/graph': json(p.memoryGraph),
 	'GET /v1/memory/facets': json(p.memoryFacets),
 	'GET /v1/knowledge/graph': json(p.knowledgeGraph),
+	// The reasoning panel. The answer stream is SSE, so specs that ask a
+	// question route `/v1/knowledge/reason/stream` themselves.
+	'POST /v1/knowledge/connections/explain': json(p.brainExplanation),
+	'POST /v1/knowledge/edges/:id/confirm': ({ params }) => ({ id: params.id, state: 'confirmed' }),
+	'POST /v1/knowledge/edges/:id/dismiss': ({ params }) => ({ id: params.id, state: 'dismissed' }),
 
 	/* /memories */
 	'GET /v1/memory': json(p.memoryList),
