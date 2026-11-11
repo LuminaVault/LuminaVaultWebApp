@@ -1,14 +1,13 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BrainNode } from './brain-api';
 import { categoryColour, type GraphTheme } from './graph-theme';
 import {
 	buildHitTree,
+	create2DRenderer,
 	fitView,
 	fitZoomCap,
 	hitTest,
 	isFreshGraph,
-	labelCandidates,
-	labelVisible,
 	LabelBoxes,
 	labelOffscreen,
 	labelSpots,
@@ -24,6 +23,7 @@ import {
 	topTenthWeight,
 	truncateLabel
 } from './render-2d';
+import { settleSliceAction, startPosition, type SettleSlice } from './render-2d-helpers';
 
 const point = (kind: BrainNode['kind'], weight: number) => ({ kind, weight });
 
@@ -53,35 +53,34 @@ describe('topTenthWeight', () => {
 	});
 });
 
-describe('labelVisible', () => {
-	const light = { weight: 1 };
-	const heavy = { weight: 30 };
+describe('offerLabel zoom rules', () => {
 	const cut = 20;
+	const offer = (weight: number, zoom: number, small = false) =>
+		offerLabel('p', weight, null, zoom, cut, small);
 
-	it('always shows a lit or selected point', () => {
-		expect(labelVisible(light, 0.2, cut, true)).toBe(true);
+	it('always offers a lit point', () => {
+		expect(offerLabel('p', 1, new Set(['p']), 0.2, cut, false)).toBe(true);
 	});
 
-	it('shows every point from zoom 1.6', () => {
-		expect(labelVisible(light, 1.6, cut, false)).toBe(true);
-		expect(labelVisible(light, 1.59, cut, false)).toBe(false);
+	it('offers every point from zoom 1.6', () => {
+		expect(offer(1, 1.6)).toBe(true);
+		expect(offer(1, 1.59)).toBe(false);
 	});
 
-	it('shows every point of a small graph from zoom 0.5', () => {
+	it('offers every point of a small graph from zoom 0.5', () => {
 		expect(SMALL_GRAPH).toBe(80);
-		expect(labelVisible(light, 0.5, cut, false, true)).toBe(true);
-		expect(labelVisible(light, 1, cut, false, true)).toBe(true);
-		expect(labelVisible(light, 0.49, cut, false, true)).toBe(false);
+		expect(offer(1, 0.5, true)).toBe(true);
+		expect(offer(1, 1, true)).toBe(true);
+		expect(offer(1, 0.49, true)).toBe(false);
 		// Not small: the ordinary rules.
-		expect(labelVisible(light, 1, cut, false, false)).toBe(false);
-		expect(labelVisible(light, 1, cut, false)).toBe(false);
+		expect(offer(1, 1, false)).toBe(false);
 	});
 
-	it('shows the top tenth by weight from zoom 0.9', () => {
-		expect(labelVisible(heavy, 0.9, cut, false)).toBe(true);
-		expect(labelVisible({ weight: cut }, 0.9, cut, false)).toBe(true);
-		expect(labelVisible(heavy, 0.89, cut, false)).toBe(false);
-		expect(labelVisible(light, 1.2, cut, false)).toBe(false);
+	it('offers the top tenth by weight from zoom 0.9', () => {
+		expect(offer(30, 0.9)).toBe(true);
+		expect(offer(cut, 0.9)).toBe(true);
+		expect(offer(30, 0.89)).toBe(false);
+		expect(offer(1, 1.2)).toBe(false);
 	});
 });
 
@@ -140,43 +139,6 @@ describe('isFreshGraph', () => {
 	it('is never fresh when the graph is empty, so parked positions survive', () => {
 		expect(isFreshGraph([], isKnown)).toBe(false);
 		expect(isFreshGraph([], () => false)).toBe(false);
-	});
-});
-
-describe('labelCandidates', () => {
-	// Heaviest first, as the renderer keeps them.
-	const pts = [
-		{ id: 'hub', weight: 40 },
-		{ id: 'mid', weight: 10 },
-		{ id: 'sel', weight: 3 },
-		{ id: 'low', weight: 1 }
-	];
-	const weightOf = (p: { weight: number }) => p.weight;
-	const run = (selected: string[], lit: string[] | null, zoom: number, topTenth = 40) =>
-		[...labelCandidates(pts, weightOf, new Set(selected), lit && new Set(lit), zoom, topTenth)].map(
-			([p, force]) => `${p.id}${force ? '!' : ''}`
-		);
-
-	it('offers selected points first and forced, then the rest by the zoom rules', () => {
-		expect(run(['sel'], null, 1)).toEqual(['sel!', 'hub']);
-		expect(run([], null, 1.6)).toEqual(['hub', 'mid', 'sel', 'low']);
-		expect(run([], null, 0.5)).toEqual([]);
-	});
-
-	it('offers only lit points while something is lit, whatever the zoom', () => {
-		expect(run(['sel'], ['sel', 'low'], 2)).toEqual(['sel!', 'low']);
-		expect(run([], ['mid'], 0.2)).toEqual(['mid']);
-	});
-
-	it('offers every point of a small graph from zoom 0.5, still selected first', () => {
-		const small = (selected: string[], lit: string[] | null, zoom: number) =>
-			[
-				...labelCandidates(pts, weightOf, new Set(selected), lit && new Set(lit), zoom, 40, true)
-			].map(([p, force]) => `${p.id}${force ? '!' : ''}`);
-		expect(small(['sel'], null, 0.5)).toEqual(['sel!', 'hub', 'mid', 'low']);
-		expect(small([], null, 0.4)).toEqual([]);
-		// Lit still wins over the small-graph rule.
-		expect(small([], ['low'], 1)).toEqual(['low']);
 	});
 });
 
@@ -344,7 +306,7 @@ describe('offerLabel', () => {
 		expect(offerLabel('b', 99, lit, 3, 40, false)).toBe(false);
 	});
 
-	it('follows labelVisible otherwise', () => {
+	it('follows the zoom rules otherwise', () => {
 		expect(offerLabel('a', 1, null, 1.6, 40, false)).toBe(true);
 		expect(offerLabel('a', 40, null, 0.9, 40, false)).toBe(true);
 		expect(offerLabel('a', 1, null, 1, 40, false)).toBe(false);
@@ -469,5 +431,124 @@ describe('categoryColour', () => {
 		const first = categoryColour(theme, 'stranger', order);
 		expect(theme.categories).toContain(first);
 		expect(categoryColour(theme, 'stranger', order)).toBe(first);
+	});
+});
+
+describe('startPosition', () => {
+	it('places a newcomer the same way every time, so a filter toggle gives the same picture', () => {
+		expect(startPosition('note-1', 30, -60, 3)).toEqual(startPosition('note-1', 30, -60, 3));
+		expect(startPosition('lonely', 0, 0, 0)).toEqual(startPosition('lonely', 0, 0, 0));
+	});
+
+	it('starts near the mean of its placed neighbours, or near the centre', () => {
+		const p = startPosition('note-1', 30, -60, 3);
+		expect(Math.abs(p.x - 10)).toBeLessThanOrEqual(4);
+		expect(Math.abs(p.y + 20)).toBeLessThanOrEqual(4);
+		const q = startPosition('lonely', 0, 0, 0);
+		expect(Math.abs(q.x)).toBeLessThanOrEqual(15);
+		expect(Math.abs(q.y)).toBeLessThanOrEqual(15);
+	});
+
+	it('gives different ids different places', () => {
+		const spots = new Set(
+			['a', 'b', 'c', 'd', 'e'].map((id) => JSON.stringify(startPosition(id, 0, 0, 0)))
+		);
+		expect(spots.size).toBe(5);
+	});
+});
+
+describe('settleSliceAction', () => {
+	const at = (patch: Partial<SettleSlice>): SettleSlice => ({
+		alpha: 0.5,
+		ticks: 10,
+		sliceTicks: 1,
+		sliceMs: 2,
+		lastTickMs: 2,
+		...patch
+	});
+
+	it('always runs one tick per frame, so a slow tick still makes progress', () => {
+		expect(settleSliceAction(at({ sliceTicks: 0, sliceMs: 0, lastTickMs: 40 }), 0.02)).toBe('tick');
+	});
+
+	it('runs another tick while it fits in about 8 ms, then yields to the next frame', () => {
+		expect(settleSliceAction(at({ sliceMs: 4, lastTickMs: 3 }), 0.02)).toBe('tick');
+		expect(settleSliceAction(at({ sliceMs: 6, lastTickMs: 3 }), 0.02)).toBe('yield');
+		expect(settleSliceAction(at({ sliceMs: 9, lastTickMs: 0.1 }), 0.02)).toBe('yield');
+	});
+
+	it('is done once the layout has cooled, or after the tick cap', () => {
+		expect(settleSliceAction(at({ alpha: 0.019 }), 0.02)).toBe('done');
+		expect(settleSliceAction(at({ ticks: 1000 }), 0.02)).toBe('done');
+		expect(settleSliceAction(at({ ticks: 999 }), 0.02)).toBe('tick');
+	});
+});
+
+describe('create2DRenderer destroy', () => {
+	afterEach(() => {
+		vi.unstubAllGlobals();
+	});
+
+	/** Just enough of a DOM for the renderer to start in Node, with a host that has no size yet. */
+	function fakeDOM() {
+		const listeners = { added: 0, removed: 0 };
+		const target = () => ({
+			addEventListener: () => listeners.added++,
+			removeEventListener: () => listeners.removed++
+		});
+		const canvas = {
+			...target(),
+			width: 0,
+			height: 0,
+			style: { cssText: '', cursor: '', setProperty() {}, removeProperty() {} },
+			setAttribute() {},
+			getContext: () => ({}),
+			remove() {}
+		};
+		const host = {
+			style: { position: '' },
+			dataset: {} as Record<string, string>,
+			clientWidth: 0,
+			clientHeight: 0,
+			appendChild() {}
+		};
+		vi.stubGlobal('document', { ...target(), hidden: false, createElement: () => canvas });
+		vi.stubGlobal('window', { devicePixelRatio: 1 });
+		vi.stubGlobal('getComputedStyle', () => ({ position: 'static' }));
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				observe() {}
+				disconnect() {}
+			}
+		);
+		vi.stubGlobal('Path2D', class {});
+		vi.stubGlobal('requestAnimationFrame', () => 1);
+		vi.stubGlobal('cancelAnimationFrame', () => {});
+		return { host: host as unknown as HTMLElement, listeners };
+	}
+
+	const theme = { font: 'sans-serif' } as GraphTheme;
+	const events = {
+		onNodeClick() {},
+		onNodeOpen() {},
+		onBackgroundClick() {},
+		onHover() {}
+	};
+
+	it('is a no-op the second time: the host the next renderer took over is left alone', () => {
+		const { host, listeners } = fakeDOM();
+		const renderer = create2DRenderer(host, theme, events);
+		expect(host.style.position).toBe('relative');
+		renderer.destroy();
+		expect(host.style.position).toBe('');
+		const removed = listeners.removed;
+		// The next renderer restyles the host and counts its own frames.
+		host.style.position = 'relative';
+		host.dataset.draws = '3';
+		renderer.destroy();
+		expect(host.style.position).toBe('relative');
+		expect(host.dataset.draws).toBe('3');
+		expect(listeners.removed).toBe(removed);
 	});
 });

@@ -1,6 +1,7 @@
 // Pure pieces of the 2D renderer, kept apart so they run in Node without a canvas.
 import { quadtree, type Quadtree, type QuadtreeLeaf } from 'd3-quadtree';
 import { HUB_KINDS, type BrainNode } from './brain-api';
+import { hashID, mix32 } from './constellation-layout';
 
 /** Largest radius `nodeRadius` can return; bounds the hit-test search. */
 export const MAX_RADIUS = 12;
@@ -24,20 +25,11 @@ export function topTenthWeight(weights: number[]): number {
 }
 
 /**
- * Whether a point's label is drawn. `topTenth` is `topTenthWeight` of the
- * visible points; `isLit` is true when the point is lit or selected; `small`
- * is true when the visible graph has at most `SMALL_GRAPH` points.
+ * Whether a point's label is drawn at this zoom. `topTenth` is
+ * `topTenthWeight` of the visible points; `isLit` is true when the point is
+ * lit or selected; `small` is true when the visible graph has at most
+ * `SMALL_GRAPH` points.
  */
-export function labelVisible(
-	node: Pick<BrainNode, 'weight'>,
-	zoom: number,
-	topTenth: number,
-	isLit: boolean,
-	small = false
-): boolean {
-	return visibleAt(node.weight, zoom, topTenth, isLit, small);
-}
-
 function visibleAt(
 	weight: number,
 	zoom: number,
@@ -52,7 +44,8 @@ function visibleAt(
 
 /**
  * Whether a point that is not selected is offered a label: while something is
- * lit, only lit points are; otherwise those `labelVisible` lets through. Takes
+ * lit, only lit points are; otherwise every point from zoom 1.6, every point
+ * of a small graph from zoom 0.5, and the heaviest tenth from zoom 0.9. Takes
  * plain values so the renderer can call it per point without allocating.
  */
 export function offerLabel(
@@ -67,29 +60,6 @@ export function offerLabel(
 }
 
 /**
- * Points in the order their labels are tried, each with whether it is forced
- * (drawn even over another label). Selected points come first and forced;
- * while something is lit only lit points follow, otherwise the points
- * `labelVisible` lets through at this zoom. `byWeight` is heaviest first, and
- * the caller stops once it has drawn its quota.
- */
-export function* labelCandidates<T extends { id: string }>(
-	byWeight: T[],
-	weightOf: (item: T) => number,
-	selected: Set<string>,
-	lit: Set<string> | null,
-	zoom: number,
-	topTenth: number,
-	small = false
-): Generator<[T, boolean]> {
-	if (selected.size > 0) for (const p of byWeight) if (selected.has(p.id)) yield [p, true];
-	for (const p of byWeight) {
-		if (selected.has(p.id)) continue;
-		if (offerLabel(p.id, weightOf(p), lit, zoom, topTenth, small)) yield [p, false];
-	}
-}
-
-/**
  * Whether incoming ids make a fresh graph (laid out from scratch at alpha 1)
  * rather than an update of the current one. An empty graph is never fresh:
  * it would otherwise forget every remembered position.
@@ -101,6 +71,65 @@ export function isFreshGraph(ids: Iterable<string>, known: (id: string) => boole
 		any = true;
 	}
 	return any;
+}
+
+/** A stable value in [-0.5, 0.5) per id and axis. */
+function jitter(id: string, axis: number): number {
+	return mix32(hashID(id) + Math.imul(axis + 1, 0x9e3779b9)) / 0x100000000 - 0.5;
+}
+
+/**
+ * Where a point new to a shown graph starts: the mean of its `n` placed
+ * neighbours (coordinates summed in `sx`, `sy`) a little apart from them, or
+ * near the centre when it has none. The offset is hashed from the id, as the
+ * 3D layout does, so the same filter toggle gives the same picture.
+ */
+export function startPosition(
+	id: string,
+	sx: number,
+	sy: number,
+	n: number
+): { x: number; y: number } {
+	const spread = n > 0 ? 8 : 30;
+	return {
+		x: (n > 0 ? sx / n : 0) + jitter(id, 0) * spread,
+		y: (n > 0 ? sy / n : 0) + jitter(id, 1) * spread
+	};
+}
+
+/** Under reduced motion the layout runs in slices of about this long, one per frame. */
+export const SETTLE_SLICE_MS = 8;
+/** Most ticks a reduced-motion settle runs. */
+export const SETTLE_MAX_TICKS = 1000;
+
+export type SettleSlice = {
+	/** The simulation's alpha now. */
+	alpha: number;
+	/** Ticks run since the settle began. */
+	ticks: number;
+	/** Ticks run in this frame's slice so far, and how long they took. */
+	sliceTicks: number;
+	sliceMs: number;
+	/** How long the last tick took, the estimate for the next one. */
+	lastTickMs: number;
+};
+
+/**
+ * The next step of a reduced-motion settle: run another tick in this frame,
+ * yield to the next frame, or stop because the layout has settled (alpha
+ * below `settleAlpha`) or hit `maxTicks`. A frame always runs one tick, so a
+ * slow one still makes progress; it runs another only while the last tick's
+ * time still fits in `budgetMs`, so the main thread is never held for long.
+ */
+export function settleSliceAction(
+	s: SettleSlice,
+	settleAlpha: number,
+	budgetMs = SETTLE_SLICE_MS,
+	maxTicks = SETTLE_MAX_TICKS
+): 'tick' | 'yield' | 'done' {
+	if (!(s.alpha >= settleAlpha) || s.ticks >= maxTicks) return 'done';
+	if (s.sliceTicks === 0) return 'tick';
+	return s.sliceMs + s.lastTickMs <= budgetMs ? 'tick' : 'yield';
 }
 
 /** How far the first-layout fit may zoom in: a small graph may fill the canvas. */

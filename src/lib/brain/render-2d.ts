@@ -30,7 +30,9 @@ import {
 	placeLabel,
 	recentreOnResize,
 	resizeAction,
+	settleSliceAction,
 	SMALL_GRAPH,
+	startPosition,
 	topTenthWeight,
 	truncateLabel,
 	type HitPoint,
@@ -44,8 +46,6 @@ export {
 	fitZoomCap,
 	hitTest,
 	isFreshGraph,
-	labelCandidates,
-	labelVisible,
 	LabelBoxes,
 	labelOffscreen,
 	labelsAvoidEveryPoint,
@@ -202,8 +202,17 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let refitOnSettle = false;
 	/** An animated move to a fitted view, after a settle. */
 	let fitting: { from: ZoomTransform; to: ZoomTransform; start: number } | null = null;
+	/**
+	 * Reduced motion: the layout settles out of sight, in slices of about 8 ms
+	 * a frame (`settleSliceAction`), and is drawn once when it has.
+	 */
+	let quiet = false;
+	let quietTicks = 0;
+	let lastTickMs = 0;
 	let destroyed = false;
 	let draws = 0;
+	/** The draw count last written to `data-draws`. */
+	let published = 0;
 	let pendingHover: { x: number; y: number } | null = null;
 	let hoverID: string | null = null;
 
@@ -222,6 +231,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		inFrame = true;
 		if (centring) stepCentring(now);
 		if (fitting) stepFitting(now);
+		if (quiet) stepQuietSettle();
 		if (running) {
 			sim.tick();
 			treeStale = true;
@@ -236,18 +246,27 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			}
 		}
 		if (pendingHover) resolveHover(pendingHover);
-		if (dirty) draw();
+		// While the layout settles out of sight the last picture stays up.
+		if (dirty && !quiet) draw();
+		publishDraws();
 		inFrame = false;
-		if (running || centring || fitting || dirty || pendingHover) schedule();
+		if (running || quiet || centring || fitting || dirty || pendingHover) schedule();
 	}
 
 	function onVisibility(): void {
 		if (document.hidden) {
 			cancelAnimationFrame(frame);
 			frame = 0;
-		} else if (running || centring || fitting || dirty || pendingHover) {
+		} else if (running || quiet || centring || fitting || dirty || pendingHover) {
 			schedule();
 		}
+	}
+
+	/** `data-draws` for tests and the perf checks: once a frame at most, and only on change. */
+	function publishDraws(): void {
+		if (draws === published) return;
+		published = draws;
+		host.dataset.draws = String(draws);
 	}
 
 	// ── Layout ───────────────────────────────────────────────────────
@@ -308,19 +327,53 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		);
 	}
 
-	/** Reduced motion: run the remaining ticks at once so points do not swim, then draw once. */
-	function settleNow(): void {
-		for (let i = 0; i < 1000 && sim.alpha() >= SETTLE_ALPHA; i++) sim.tick();
+	/**
+	 * Reduced motion: settle out of sight so points do not swim, a slice a
+	 * frame, then fit and draw once. Restarts from whatever data is current;
+	 * the frame loop stops it on `destroy` and pauses it with the tab.
+	 */
+	function startQuietSettle(): void {
 		running = false;
-		settleFit(false);
-		rebuildTree();
-		invalidate();
+		quiet = true;
+		quietTicks = 0;
+		schedule();
+	}
+
+	function stepQuietSettle(): void {
+		const start = performance.now();
+		let sliceTicks = 0;
+		for (;;) {
+			const action = settleSliceAction(
+				{
+					alpha: sim.alpha(),
+					ticks: quietTicks,
+					sliceTicks,
+					sliceMs: performance.now() - start,
+					lastTickMs
+				},
+				SETTLE_ALPHA
+			);
+			if (action === 'yield') break;
+			if (action === 'done') {
+				quiet = false;
+				settleFit(false);
+				rebuildTree();
+				dirty = true;
+				return;
+			}
+			const t = performance.now();
+			sim.tick();
+			lastTickMs = performance.now() - t;
+			sliceTicks++;
+			quietTicks++;
+		}
+		treeStale = true;
 	}
 
 	function startLayout(alpha: number): void {
 		sim.alpha(Math.max(sim.alpha(), alpha));
 		if (reducedMotion()) {
-			settleNow();
+			startQuietSettle();
 			return;
 		}
 		running = true;
@@ -340,9 +393,9 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 				n++;
 			}
 		}
-		const spread = n > 0 ? 8 : 30;
-		p.x = (n > 0 ? sx / n : 0) + (Math.random() - 0.5) * spread;
-		p.y = (n > 0 ? sy / n : 0) + (Math.random() - 0.5) * spread;
+		const at = startPosition(p.id, sx, sy, n);
+		p.x = at.x;
+		p.y = at.y;
 	}
 
 	function setData(graph: VisibleGraph, colourOf: (n: BrainNode) => string): void {
@@ -408,6 +461,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			sim.nodes([]);
 			edges = [];
 			running = false;
+			quiet = false;
 			rebuildTree();
 			invalidate();
 			return;
@@ -434,16 +488,22 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	// ── Drawing ──────────────────────────────────────────────────────
 	const isSeed = (id: string) => highlight.selected.has(id) || highlight.hover === id;
 
-	function draw(): void {
-		dirty = false;
-		const { k, x: tx, y: ty } = transform;
-		const lit = highlight.lit;
-		// Paint the background ourselves: hub interiors and label plates use it,
-		// so it must be the same colour whatever surface the host sits on.
+	/**
+	 * Paints the background ourselves: hub interiors and label plates use it,
+	 * so it must be the same colour whatever surface the host sits on.
+	 */
+	function paintBackground(): void {
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 		ctx.globalAlpha = 1;
 		ctx.fillStyle = theme.background;
 		ctx.fillRect(0, 0, canvas.width, canvas.height);
+	}
+
+	function draw(): void {
+		dirty = false;
+		const { k, x: tx, y: ty } = transform;
+		const lit = highlight.lit;
+		paintBackground();
 		ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * tx, dpr * ty);
 
 		// The visible world rectangle, padded by the largest point.
@@ -458,7 +518,6 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		drawPoints(k, lit, onScreen);
 		drawLabels(k, lit, tx, ty);
 		draws++;
-		host.dataset.draws = String(draws);
 	}
 
 	function drawEdges(
@@ -631,8 +690,8 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		lplates = new Path2D();
 		lcount = 0;
 
-		// Selected first (forced), then the rest heaviest first; the same order
-		// as `labelCandidates`, without a generator or a tuple per point.
+		// Selected first (forced), then the rest heaviest first, as `offerLabel`
+		// allows; plain loops, so no generator or tuple per point.
 		const small = points.length <= SMALL_GRAPH;
 		if (selected.size > 0) {
 			for (let i = 0; i < byWeight.length && lcount < MAX_LABELS; i++) {
@@ -709,7 +768,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			p.fx = null;
 			p.fy = null;
 		}
-		if (reducedMotion()) settleNow();
+		if (reducedMotion()) startQuietSettle();
 	}
 
 	function onPointerDown(e: PointerEvent): void {
@@ -755,6 +814,8 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			// resize fits check `dragging()`), but the view is still automatic.
 			autoView = nextAutoView(autoView, 'point-drag');
 			fitting = null;
+			// The point follows the pointer, settled or not.
+			quiet = false;
 			sim.alphaTarget(REHEAT_ALPHA);
 			sim.alpha(Math.max(sim.alpha(), REHEAT_ALPHA));
 			running = true;
@@ -878,9 +939,16 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		}
 		// Setting canvas.width cleared the bitmap. A ResizeObserver callback runs
 		// after this frame's rAF callbacks and before paint, so draw now or the
-		// blank canvas reaches the screen for a frame.
-		if (!document.hidden && !inFrame) draw();
-		else invalidate();
+		// blank canvas reaches the screen for a frame. A layout settling out of
+		// sight is not drawn half way: the background shows until it settles.
+		if (quiet) {
+			paintBackground();
+			dirty = true;
+		} else if (!document.hidden && !inFrame) {
+			draw();
+			// `data-draws` is written from the frame loop.
+			schedule();
+		} else invalidate();
 	}
 
 	const observer = new ResizeObserver(() => resize());
@@ -925,6 +993,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		},
 		resize,
 		destroy() {
+			if (destroyed) return;
 			destroyed = true;
 			cancelAnimationFrame(frame);
 			frame = 0;
