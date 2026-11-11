@@ -142,20 +142,23 @@ export class RendererSwitch {
 		this.createdWith = theme;
 		this.#shown = view;
 		this.current = made;
-		if (swap) {
-			// The point under the pointer belonged to the old canvas.
-			events.onHover(null);
-			this.#options.onSwap?.(view);
-		}
+		if (swap) this.#options.onSwap?.(view);
 		return true;
 	}
 
-	/** Whether there was a renderer to destroy. */
+	/**
+	 * Destroys what is on screen, whatever comes next (a swap, a fallback,
+	 * unmount). The point under the pointer belonged to that canvas, so the
+	 * hover is cleared through the event a renderer would send. Returns
+	 * whether there was a renderer.
+	 */
 	#retire(): boolean {
 		const old = this.current;
+		if (!old) return false;
 		this.current = null;
 		this.#shown = null;
-		old?.destroy();
-		return old !== null;
+		old.destroy();
+		this.#events?.onHover(null);
+		return true;
 	}
 }

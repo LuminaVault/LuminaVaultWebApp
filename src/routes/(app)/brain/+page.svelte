@@ -77,7 +77,7 @@
 			navigate({ view: '2d' });
 			toast.error('The 3D view is not available on this device.', { id: 'brain-3d' });
 		},
-		onSwap: (view) => (viewNote = { text: SWITCH_NOTES[view], selected: selection.selected })
+		onSwap: (shown) => (viewNote = { text: SWITCH_NOTES[shown], selected: selection.selected })
 	});
 	const renderer = $derived(renderers.current);
 	let host = $state<HTMLDivElement | null>(null);
@@ -99,6 +99,8 @@
 		similar: needSimilar
 	});
 	const requestKey = $derived(graphQuery(request));
+	/** On its own: `url` is new on every URL change, and the renderer follows only this. */
+	const view = $derived(url.view);
 
 	/**
 	 * `reset: false` keeps both scroll and focus where they are (Kit 3 folds the
@@ -287,7 +289,7 @@
 			renderers.destroy();
 		};
 	});
-	renderers.follow(() => url.view);
+	renderers.follow(() => view);
 
 	/** The list starts below the toolbar, which wraps to two rows on narrower desktops. */
 	$effect(() => {
@@ -522,7 +524,7 @@
 					nodes={visible?.nodes ?? []}
 					notes={items.length}
 					links={linkCount}
-					view={url.view}
+					{view}
 					{filterCount}
 					{panelOpen}
 					{listOpen}

@@ -310,6 +310,27 @@ describe('RendererSwitch', () => {
 		expect(onHover).toHaveBeenCalledExactlyOnceWith(null);
 	});
 
+	it('a 3D factory that throws still clears the hover of the 2D it retired', async () => {
+		const made: Fake[] = [];
+		const onHover = vi.fn();
+		const onSwap = vi.fn();
+		const s = new RendererSwitch({
+			create2D: fakeFactory('2d', made),
+			load3D: async () => () => {
+				throw new Error('Error creating WebGL context.');
+			},
+			onUnavailable: () => {},
+			onSwap
+		});
+		s.attach(fakeHost(), () => theme, { ...events, onHover });
+		await s.show('2d');
+		await s.show('3d');
+		expect(made[0].destroyed).toBe(true);
+		expect(onHover).toHaveBeenCalledWith(null);
+		// Clearing the hover is not an announcement.
+		expect(onSwap).not.toHaveBeenCalled();
+	});
+
 	it('creates with the theme current at creation time', async () => {
 		const made: Fake[] = [];
 		let t = theme;

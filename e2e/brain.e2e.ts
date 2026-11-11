@@ -620,6 +620,92 @@ test.describe('/brain', () => {
 		await expect.poll(() => canvasKind(page)).toBe('webgl');
 	});
 
+	test('a filter change while 3D loads does not start the load again', async ({ page }) => {
+		// Each load asks for WebGL 2 on a canvas of its own before importing;
+		// the renderer's canvas is in the page, so detached asks count loads.
+		await page.addInitScript(() => {
+			const w = window as unknown as { __webglProbes: number };
+			w.__webglProbes = 0;
+			const original = HTMLCanvasElement.prototype.getContext;
+			HTMLCanvasElement.prototype.getContext = function (
+				this: HTMLCanvasElement,
+				...args: Parameters<typeof original>
+			) {
+				if (args[0] === 'webgl2' && !this.isConnected) w.__webglProbes++;
+				return original.apply(this, args);
+			} as typeof original;
+		});
+		let release!: () => void;
+		const gate = new Promise<void>((r) => (release = r));
+		let chunkRequests = 0;
+		await page.route('**/_app/immutable/**/*.js', async (route) => {
+			const response = await route.fetch();
+			const body = await response.text();
+			if (body.includes(THREE_SIGNATURE)) {
+				chunkRequests++;
+				await gate;
+			}
+			return route.fulfill({ response, body });
+		});
+		const probes = () =>
+			page.evaluate(() => (window as unknown as { __webglProbes: number }).__webglProbes);
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+
+		await switchView(page, '3D');
+		await expect(page.getByRole('progressbar', { name: 'Loading the 3D view' })).toBeVisible();
+		await expect.poll(probes).toBe(1);
+
+		await openFilters(page);
+		await page.getByRole('button', { name: 'Acme', exact: true }).click();
+		await expect(page).toHaveURL(/vaults=/);
+		await page.keyboard.press('Escape');
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		expect(await probes()).toBe(1);
+
+		// Not counted from here on: the renderer may take its own context on a
+		// canvas it has not attached yet.
+		release();
+		await expect.poll(() => canvasKind(page)).toBe('webgl');
+		expect(chunkRequests).toBe(1);
+	});
+
+	test('without WebGL a 3D link shows 2D, says so once and fetches no three.js', async ({
+		page
+	}) => {
+		await page.addInitScript(() => {
+			const original = HTMLCanvasElement.prototype.getContext;
+			HTMLCanvasElement.prototype.getContext = function (
+				this: HTMLCanvasElement,
+				...args: Parameters<typeof original>
+			) {
+				if (args[0] === 'webgl2' || args[0] === 'webgl') return null;
+				return original.apply(this, args);
+			} as typeof original;
+		});
+		const bodies: Promise<string>[] = [];
+		page.on('response', (response) => {
+			if (new URL(response.url()).pathname.endsWith('.js')) {
+				bodies.push(response.text().catch(() => ''));
+			}
+		});
+
+		await openBrain(page, '/brain?view=3d');
+		const notice = page.getByText('The 3D view is not available on this device.');
+		await expect(notice).toHaveCount(1);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await expect.poll(() => canvasKind(page)).toBe('2d');
+		await expect.poll(() => draws(page)).toBeGreaterThan(0);
+		await expect(page).not.toHaveURL(/view=3d/);
+		const view = page.getByRole('group', { name: 'View' });
+		await expect(view.getByRole('button', { name: '2D' })).toHaveAttribute('aria-pressed', 'true');
+
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		await expect(notice).toHaveCount(1);
+		const texts = await Promise.all(bodies);
+		expect(texts.some((body) => body.includes(THREE_SIGNATURE))).toBe(false);
+	});
+
 	test('a deep link to 3D opens the constellation', async ({ page }) => {
 		await openBrain(page, '/brain?view=3d');
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
