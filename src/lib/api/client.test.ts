@@ -181,3 +181,31 @@ describe('ApiClient request body encoding', () => {
 		);
 	});
 });
+
+describe('ApiClient X-Vault-ID', () => {
+	function vaultHeader(captured: { init?: RequestInit }): string | null {
+		return new Headers(captured.init?.headers).get('X-Vault-ID');
+	}
+
+	it('sends the active vault by default', async () => {
+		const captured: { init?: RequestInit } = {};
+		const client = new ApiClient({
+			baseUrl: 'https://api.example.test',
+			fetchImpl: makeCapturingFetch(captured),
+			vaultProvider: () => 'ACTIVE'
+		});
+		await client.request('/v1/memory/M1');
+		expect(vaultHeader(captured)).toBe('ACTIVE');
+	});
+
+	it('lets a request name its own vault', async () => {
+		const captured: { init?: RequestInit } = {};
+		const client = new ApiClient({
+			baseUrl: 'https://api.example.test',
+			fetchImpl: makeCapturingFetch(captured),
+			vaultProvider: () => 'ACTIVE'
+		});
+		await client.request('/v1/memory/M1', { headers: { 'X-Vault-ID': 'OTHER' } });
+		expect(vaultHeader(captured)).toBe('OTHER');
+	});
+});

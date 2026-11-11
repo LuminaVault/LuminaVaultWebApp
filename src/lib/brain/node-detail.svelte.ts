@@ -38,10 +38,15 @@ export class NodeDetail {
 		const controller = new AbortController();
 		this.controller = controller;
 		try {
-			// The id as the graph has it; the server accepts either case.
+			// The id as the graph has it; the server accepts either case. The
+			// graph spans every vault and the server looks a memory up in the
+			// vault the request names, so it names the memory's own.
 			const value = await session.api.request<MemoryDTO>(
 				`/v1/memory/${encodeURIComponent(node.id)}`,
-				{ signal: controller.signal }
+				{
+					signal: controller.signal,
+					headers: node.vaultID ? { 'X-Vault-ID': node.vaultID } : undefined
+				}
 			);
 			if (mine === this.seq) this.memory = loadedState(value);
 		} catch (error) {

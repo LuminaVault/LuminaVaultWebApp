@@ -53,3 +53,24 @@ describe('NodeDetail', () => {
 		expect(detail.memory).toBeNull();
 	});
 });
+
+describe('NodeDetail vault', () => {
+	beforeEach(() => request.mockReset());
+
+	it('asks for a memory in the vault it lives in', async () => {
+		request.mockResolvedValue({ id: memory.id, content: 'Body', reviewState: 'approved' });
+		const detail = new NodeDetail();
+		await detail.show({ ...memory, vaultID: 'VAULT-B' });
+		expect(request).toHaveBeenCalledWith(
+			`/v1/memory/${memory.id}`,
+			expect.objectContaining({ headers: { 'X-Vault-ID': 'VAULT-B' } })
+		);
+	});
+
+	it('leaves the vault to the client when the point has none', async () => {
+		request.mockResolvedValue({ id: memory.id, content: 'Body', reviewState: 'approved' });
+		const detail = new NodeDetail();
+		await detail.show(memory);
+		expect(request.mock.calls[0][1].headers).toBeUndefined();
+	});
+});

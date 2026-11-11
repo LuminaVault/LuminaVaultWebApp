@@ -276,7 +276,7 @@ export class ApiClient {
 			const token = await this.tokenProvider();
 			if (token) headers.set('Authorization', `Bearer ${token}`);
 			const vaultId = await this.vaultProvider();
-			if (vaultId) headers.set('X-Vault-ID', vaultId);
+			if (vaultId && !headers.has('X-Vault-ID')) headers.set('X-Vault-ID', vaultId);
 		}
 
 		if (options.idempotencyKey) {
