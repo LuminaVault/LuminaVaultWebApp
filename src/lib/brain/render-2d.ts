@@ -15,10 +15,13 @@ import { isHub, type VisibleGraph } from './graph-model';
 import type { GraphRenderer, Highlight, RendererFactory } from './renderer';
 import {
 	buildHitTree,
+	fitView,
+	fitZoomCap,
 	hitTest,
 	isFreshGraph,
 	labelCandidates,
 	LabelBoxes,
+	labelsAvoidEveryPoint,
 	labelSpots,
 	MAX_RADIUS,
 	nodeRadius,
@@ -32,11 +35,14 @@ import {
 
 export {
 	buildHitTree,
+	fitView,
+	fitZoomCap,
 	hitTest,
 	isFreshGraph,
 	labelCandidates,
 	labelVisible,
 	LabelBoxes,
+	labelsAvoidEveryPoint,
 	labelSpots,
 	nodeRadius,
 	placeLabel,
@@ -191,7 +197,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			sim.tick();
 			treeStale = true;
 			dirty = true;
-			if (autoFit) fitView();
+			if (autoFit) fitToGraph();
 			if (sim.alpha() < SETTLE_ALPHA) {
 				running = false;
 				autoFit = false;
@@ -220,34 +226,28 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	}
 
 	/**
-	 * Frames the whole graph, never zooming in past 1. Runs only while a fresh
-	 * graph lays itself out and the user has not yet panned or zoomed.
+	 * Frames the whole graph: a small graph may zoom in to fill the canvas,
+	 * a larger one never past 1. Runs only while a fresh graph lays itself out
+	 * and the user has not yet panned or zoomed.
 	 */
-	function fitView(): void {
+	function fitToGraph(): void {
 		if (width === 0 || height === 0 || points.length === 0) return;
-		let minX = Infinity;
-		let minY = Infinity;
-		let maxX = -Infinity;
-		let maxY = -Infinity;
+		const b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
 		for (const p of points) {
-			if (p.x < minX) minX = p.x;
-			if (p.x > maxX) maxX = p.x;
-			if (p.y < minY) minY = p.y;
-			if (p.y > maxY) maxY = p.y;
+			if (p.x < b.minX) b.minX = p.x;
+			if (p.x > b.maxX) b.maxX = p.x;
+			if (p.y < b.minY) b.minY = p.y;
+			if (p.y > b.maxY) b.maxY = p.y;
 		}
-		const margin = MAX_RADIUS * 2 + 24;
-		const fit = Math.min(width / (maxX - minX + margin), height / (maxY - minY + margin));
-		const k = Math.max(MIN_ZOOM, Math.min(1, fit));
-		const x = width / 2 - ((minX + maxX) / 2) * k;
-		const y = height / 2 - ((minY + maxY) / 2) * k;
-		view.call(zoomer.transform, zoomIdentity.translate(x, y).scale(k));
+		const t = fitView(b, width, height, fitZoomCap(points.length), MAX_RADIUS, MIN_ZOOM);
+		view.call(zoomer.transform, zoomIdentity.translate(t.x, t.y).scale(t.k));
 	}
 
 	/** Reduced motion: run the remaining ticks at once so points do not swim, then draw once. */
 	function settleNow(): void {
 		for (let i = 0; i < 1000 && sim.alpha() >= SETTLE_ALPHA; i++) sim.tick();
 		running = false;
-		if (autoFit) fitView();
+		if (autoFit) fitToGraph();
 		autoFit = false;
 		rebuildTree();
 		invalidate();
@@ -493,13 +493,17 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		ctx.textBaseline = 'top';
 
 		// Place first, then paint: one path of plates, then the text on top.
-		// Every point drawn at full strength claims its circle first, so a label
-		// never covers another point (a half-hidden hub ring read as a stray "(").
+		// Circles claim their space first so a label never half-covers them (a
+		// hub ring half under a plate read as a stray "("). A small graph keeps
+		// labels off every point; a large one only off hub rings and selected
+		// points, or it would lose most of its labels.
 		const boxes = new LabelBoxes();
 		const screenR = (p: Point) =>
 			Math.max(p.r * k, 1.5) + (highlight.selected.has(p.id) ? SELECTED_RING_PX : 0);
+		const avoidAll = labelsAvoidEveryPoint(points.length);
 		for (const p of points) {
 			if (lit && !lit.has(p.id)) continue;
+			if (!avoidAll && !p.hub && !highlight.selected.has(p.id)) continue;
 			const cx = tx + p.x * k;
 			const cy = ty + p.y * k;
 			const r = screenR(p) + 1;

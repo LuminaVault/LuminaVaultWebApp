@@ -3,12 +3,15 @@ import type { BrainNode } from './brain-api';
 import { categoryColour, type GraphTheme } from './graph-theme';
 import {
 	buildHitTree,
+	fitView,
+	fitZoomCap,
 	hitTest,
 	isFreshGraph,
 	labelCandidates,
 	labelVisible,
 	LabelBoxes,
 	labelSpots,
+	labelsAvoidEveryPoint,
 	nodeRadius,
 	placeLabel,
 	SMALL_GRAPH,
@@ -168,6 +171,45 @@ describe('labelCandidates', () => {
 		expect(small([], null, 0.4)).toEqual([]);
 		// Lit still wins over the small-graph rule.
 		expect(small([], ['low'], 1)).toEqual(['low']);
+	});
+});
+
+describe('fitZoomCap', () => {
+	it('lets a small graph zoom in to 2.2 and caps anything larger at 1', () => {
+		expect(fitZoomCap(80)).toBe(2.2);
+		expect(fitZoomCap(25)).toBe(2.2);
+		expect(fitZoomCap(81)).toBe(1);
+		expect(fitZoomCap(1000)).toBe(1);
+	});
+});
+
+describe('fitView', () => {
+	const bounds = { minX: -50, minY: -25, maxX: 50, maxY: 25 };
+
+	it('fills the canvas inside a 12% margin, up to the cap', () => {
+		// 1000x600: margin 72 px, so 856x456 is available for 124x74 world units.
+		const t = fitView(bounds, 1000, 600, 2.2, 12, 0.15);
+		expect(t.k).toBe(2.2);
+		const tight = fitView(bounds, 1000, 600, 10, 12, 0.15);
+		expect(tight.k).toBeCloseTo(456 / 74);
+	});
+
+	it('centres the bounds', () => {
+		const t = fitView({ minX: 0, minY: 0, maxX: 100, maxY: 40 }, 1000, 600, 1, 12, 0.15);
+		expect(t.x + 50 * t.k).toBeCloseTo(500);
+		expect(t.y + 20 * t.k).toBeCloseTo(300);
+	});
+
+	it('never zooms out past the minimum', () => {
+		const huge = { minX: -1e5, minY: -1e5, maxX: 1e5, maxY: 1e5 };
+		expect(fitView(huge, 1000, 600, 1, 12, 0.15).k).toBe(0.15);
+	});
+});
+
+describe('labelsAvoidEveryPoint', () => {
+	it('keeps labels off every point only in a small graph', () => {
+		expect(labelsAvoidEveryPoint(80)).toBe(true);
+		expect(labelsAvoidEveryPoint(81)).toBe(false);
 	});
 });
 

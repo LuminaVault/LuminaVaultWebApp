@@ -82,6 +82,50 @@ export function isFreshGraph(ids: Iterable<string>, known: (id: string) => boole
 	return any;
 }
 
+/** How far the first-layout fit may zoom in: a small graph may fill the canvas. */
+export function fitZoomCap(pointCount: number): number {
+	return pointCount <= SMALL_GRAPH ? 2.2 : 1;
+}
+
+/**
+ * Whether labels keep off every point and ring. A small graph has the room;
+ * a large one would lose most of its labels, so there labels keep off only hub
+ * rings and selected points and may sit over ordinary points (the plate keeps
+ * them readable).
+ */
+export function labelsAvoidEveryPoint(pointCount: number): boolean {
+	return pointCount <= SMALL_GRAPH;
+}
+
+/** Share of the smaller canvas side left clear around a fitted graph, on each side. */
+export const FIT_MARGIN = 0.12;
+
+/**
+ * The view transform that frames `bounds` (world units, padded by `pad`) in a
+ * width × height canvas, leaving `FIT_MARGIN` clear, at a zoom between
+ * `minZoom` and `cap`.
+ */
+export function fitView(
+	bounds: { minX: number; minY: number; maxX: number; maxY: number },
+	width: number,
+	height: number,
+	cap: number,
+	pad: number,
+	minZoom: number
+): { k: number; x: number; y: number } {
+	const margin = FIT_MARGIN * Math.min(width, height);
+	const w = Math.max(1, width - 2 * margin);
+	const h = Math.max(1, height - 2 * margin);
+	const bw = bounds.maxX - bounds.minX + 2 * pad;
+	const bh = bounds.maxY - bounds.minY + 2 * pad;
+	const k = Math.max(minZoom, Math.min(cap, w / bw, h / bh));
+	return {
+		k,
+		x: width / 2 - ((bounds.minX + bounds.maxX) / 2) * k,
+		y: height / 2 - ((bounds.minY + bounds.maxY) / 2) * k
+	};
+}
+
 export type HitPoint = { id: string; x: number; y: number; r: number };
 
 export function buildHitTree(points: HitPoint[]): Quadtree<HitPoint> {
