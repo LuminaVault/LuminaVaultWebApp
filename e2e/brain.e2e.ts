@@ -17,10 +17,12 @@ import { expect, expectRootIsDark, gotoApp, test } from './fixtures/app';
 import {
 	BRAIN_KNOWLEDGE_CLOUDFLARE,
 	BRAIN_KNOWLEDGE_HERMES,
+	BRAIN_TEAM_VAULT_ID,
 	brainCounts,
 	brainExplanation,
 	brainGraphEmpty,
 	brainGraphFor,
+	brainGraphTruncated,
 	brainItemID,
 	memories,
 	PERSONAL_VAULT_ID
@@ -48,7 +50,8 @@ function plural(n: number, word: string): string {
 }
 
 function countsText(notes: number, links: number): string {
-	return `${plural(notes, 'note')} · ${plural(links, 'link')}`;
+	const items = notes === 1 ? '1 note or memory' : `${notes} notes and memories`;
+	return `${items} · ${plural(links, 'connection')}`;
 }
 
 async function openBrain(page: Page, path = '/brain'): Promise<void> {
@@ -63,6 +66,11 @@ async function openFilters(page: Page): Promise<void> {
 
 function listRegion(page: Page) {
 	return page.getByRole('region', { name: 'Notes and memories' });
+}
+
+/** The list element itself, found even while it is closed (and so inert). */
+function listElement(page: Page) {
+	return page.locator('#brain-list');
 }
 
 function row(page: Page, label: string) {
@@ -83,6 +91,22 @@ function trayAction(page: Page, name: string) {
 
 async function openList(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'List', exact: true }).click();
+}
+
+/**
+ * The 3D view needs WebGL 2. A browser without it (a CI runner with no GPU
+ * path) skips the 3D specs instead of failing them; the no-WebGL fallback
+ * spec stubs WebGL away itself and always runs.
+ */
+async function needsWebGL2(page: Page): Promise<void> {
+	const ok = await page.evaluate(() => {
+		try {
+			return document.createElement('canvas').getContext('webgl2') !== null;
+		} catch {
+			return false;
+		}
+	});
+	test.skip(!ok, 'No WebGL 2 in this browser: the 3D view cannot be drawn here');
 }
 
 /**
@@ -115,7 +139,7 @@ async function draws(page: Page): Promise<number> {
 
 /** Picks a point through search; Shift adds it to the selection. */
 async function pickFromSearch(page: Page, query: string, kind: string, add = false) {
-	const search = page.getByRole('combobox', { name: 'Search notes and tags' });
+	const search = page.getByRole('combobox', { name: 'Search notes and memories' });
 	await search.fill(query);
 	const option = page.getByRole('listbox').getByRole('option').filter({ hasText: kind });
 	await option.first().click({ modifiers: add ? ['Shift'] : [] });
@@ -159,6 +183,7 @@ test.describe('/brain', () => {
 		const seen = countGraphRequests(page);
 		await openBrain(page);
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await expect(page.getByTestId('brain-truncated')).toHaveCount(0);
 		// The page must not ask twice for the same graph on its way in.
 		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
 		expect(seen.urls.length).toBe(1);
@@ -264,7 +289,7 @@ test.describe('/brain', () => {
 	test('search lists matching labels and Enter selects the first', async ({ page }) => {
 		await openBrain(page);
 		await page.keyboard.press('/');
-		const search = page.getByRole('combobox', { name: 'Search notes and tags' });
+		const search = page.getByRole('combobox', { name: 'Search notes and memories' });
 		await expect(search).toBeFocused();
 		await search.fill('migration');
 
@@ -484,7 +509,7 @@ test.describe('/brain', () => {
 		await openBrain(page);
 		const listButton = page.getByRole('button', { name: 'List', exact: true });
 		const region = listRegion(page);
-		const width = () => region.evaluate((el) => el.getBoundingClientRect().width);
+		const width = () => listElement(page).evaluate((el) => el.getBoundingClientRect().width);
 
 		// Escape from a row with nothing selected.
 		await listButton.click();
@@ -500,10 +525,11 @@ test.describe('/brain', () => {
 		await expect(listButton).toBeFocused();
 		await expect.poll(width).toBeLessThanOrEqual(1);
 
-		// Reached through "Skip to list" without opening it, Escape still hides it.
+		// "Skip to list" opens it and lands on the first row; Escape hides it again.
 		await page.getByRole('link', { name: 'Skip to list' }).focus();
 		await page.keyboard.press('Enter');
 		await expect(row(page, 'Migration rollback plan')).toBeFocused();
+		await expect(listButton).toHaveAttribute('aria-expanded', 'true');
 		expect(await width()).toBeGreaterThan(1);
 		await page.keyboard.press('Escape');
 		await expect(listButton).toBeFocused();
@@ -513,6 +539,7 @@ test.describe('/brain', () => {
 	test('switching 2D and 3D asks for no graph and keeps the URL and the history', async ({
 		page
 	}) => {
+		await needsWebGL2(page);
 		const seen = countGraphRequests(page);
 		await openBrain(page, `/brain?vaults=${PERSONAL_VAULT_ID}`);
 		await expect(counts(page)).toBeVisible();
@@ -538,6 +565,7 @@ test.describe('/brain', () => {
 	});
 
 	test('the 2D view downloads no three.js until 3D is picked', async ({ page }) => {
+		await needsWebGL2(page);
 		const urls: string[] = [];
 		const bodies: Promise<string>[] = [];
 		page.on('request', (request) => urls.push(request.url()));
@@ -562,6 +590,7 @@ test.describe('/brain', () => {
 	});
 
 	test('a selection made in 2D survives 3D and the way back', async ({ page }) => {
+		await needsWebGL2(page);
 		await openBrain(page);
 		await openList(page);
 		await row(page, 'Migration write-up').click();
@@ -591,6 +620,7 @@ test.describe('/brain', () => {
 	});
 
 	test('2D stays while 3D loads, and going back to 2D drops the late 3D', async ({ page }) => {
+		await needsWebGL2(page);
 		let release!: () => void;
 		const gate = new Promise<void>((r) => (release = r));
 		await page.route('**/_app/immutable/**/*.js', async (route) => {
@@ -621,6 +651,7 @@ test.describe('/brain', () => {
 	});
 
 	test('a filter change while 3D loads does not start the load again', async ({ page }) => {
+		await needsWebGL2(page);
 		// Each load asks for WebGL 2 on a canvas of its own before importing;
 		// the renderer's canvas is in the page, so detached asks count loads.
 		await page.addInitScript(() => {
@@ -707,6 +738,7 @@ test.describe('/brain', () => {
 	});
 
 	test('a deep link to 3D opens the constellation', async ({ page }) => {
+		await needsWebGL2(page);
 		await openBrain(page, '/brain?view=3d');
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
 		await expect.poll(() => canvasKind(page)).toBe('webgl');
@@ -738,6 +770,7 @@ test.describe('/brain', () => {
 	});
 
 	test('switching theme in 3D recolours the constellation', async ({ page, baseURL }) => {
+		await needsWebGL2(page);
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		await openBrain(page, '/brain?view=3d');
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
@@ -766,6 +799,7 @@ test.describe('/brain', () => {
 	});
 
 	test('3D draws nothing while idle with a point selected', async ({ page }) => {
+		await needsWebGL2(page);
 		await openBrain(page, '/brain?view=3d');
 		await expect.poll(() => canvasKind(page)).toBe('webgl');
 		await openList(page);
@@ -780,7 +814,7 @@ test.describe('/brain', () => {
 
 	test('page keys stay out of the way outside the page', async ({ page }) => {
 		await openBrain(page);
-		const search = page.getByRole('combobox', { name: 'Search notes and tags' });
+		const search = page.getByRole('combobox', { name: 'Search notes and memories' });
 		await page.locator('nav[aria-label="Sections"] a[href="/memories"]').focus();
 		await page.keyboard.press('/');
 		await expect(search).not.toBeFocused();
@@ -957,6 +991,8 @@ test.describe('/brain', () => {
 		await panel.getByRole('button', { name: 'Ask', exact: true }).click();
 		await expect(panel).toContainText('The cutover links both notes.');
 		expect(streams).toBe(1);
+		// Still said with an answer on show, naming the vault.
+		await expect(panel).toContainText('Answers draw on the knowledge in Personal.');
 		const evidence = panel.getByRole('link', { name: /cutover as the risk/ });
 		await expect(evidence).toHaveAttribute(
 			'href',
@@ -980,6 +1016,8 @@ test.describe('/brain', () => {
 		expect(
 			api.calls.some((c) => c.method === 'GET' && c.path === `/v1/memory/${brainItemID(4)}`)
 		).toBe(true);
+		// In the active vault: editable where memories live.
+		await expect(sheet.getByRole('link', { name: 'Open in Memories' })).toBeVisible();
 
 		await page.keyboard.press('Escape');
 		await expect(sheet).toHaveCount(0);
@@ -1053,5 +1091,229 @@ test.describe('/brain', () => {
 		expect(streams).toBe(1);
 		expect(JSON.stringify(body)).toContain('Migration write-up');
 		expect(api.calls.some((c) => c.path === '/v1/knowledge/connections/explain')).toBe(false);
+	});
+
+	test('Open on a memory in another vault reads it from that vault, without the edit link', async ({
+		page,
+		api
+	}) => {
+		const id = brainItemID(17);
+		const sent: (string | undefined)[] = [];
+		page.on('request', (request) => {
+			if (new URL(request.url()).pathname === `/v1/memory/${id}`) {
+				sent.push(request.headers()['x-vault-id']);
+			}
+		});
+		api.override(`GET /v1/memory/${id}`, {
+			...memories[0],
+			id,
+			content: 'Critique notes from the Acme design review.'
+		});
+		await openBrain(page);
+		await openList(page);
+		await row(page, 'Design critique').click();
+		await trayAction(page, 'Open').click();
+
+		const sheet = page.getByRole('dialog', { name: 'Design critique' });
+		await expect(sheet).toContainText('Critique notes from the Acme design review.');
+		expect(sent).toEqual([BRAIN_TEAM_VAULT_ID]);
+		await expect(sheet).toContainText('In Acme');
+		await expect(sheet).toContainText('Switch to Acme to edit this memory.');
+		await expect(sheet.getByRole('link', { name: 'Open in Memories' })).toHaveCount(0);
+	});
+
+	test('a focus that is gone over a shown graph, then Show full graph, brings the graph back', async ({
+		page,
+		api
+	}) => {
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		api.override(`GET ${GRAPH_PATH}`, ({ url }: { url: URL }) =>
+			url.searchParams.has('focus') ? withStatus(404, { error: 'not found' }) : brainGraphFor(url)
+		);
+		await openList(page);
+		await row(page, 'Migration write-up').click();
+		await trayAction(page, 'Focus').click();
+		await expect(page.getByTestId('brain-state')).toContainText('That is no longer in your graph');
+
+		await page.getByRole('button', { name: 'Show full graph' }).click();
+		await expect(page).not.toHaveURL(/focus=/);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await expect(page.getByTestId('brain-state')).toHaveCount(0);
+	});
+
+	test('a refused refetch says the graph is an earlier one, and Retry fetches it', async ({
+		page,
+		api
+	}) => {
+		const seen = countGraphRequests(page);
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		const stale = page.getByTestId('brain-stale');
+		await expect(stale).toHaveCount(0);
+
+		api.override(`GET ${GRAPH_PATH}`, withStatus(429, {}));
+		await openFilters(page);
+		await page.getByRole('button', { name: 'Acme', exact: true }).click();
+		await page.keyboard.press('Escape');
+		await expect(stale).toContainText('Showing an earlier graph');
+		await expect(page.getByTestId('brain-status')).toHaveText('Showing an earlier graph');
+		const before = seen.urls.length;
+
+		api.override(`GET ${GRAPH_PATH}`, ({ url }: { url: URL }) => brainGraphFor(url));
+		await stale.getByRole('button', { name: 'Retry' }).click();
+		await expect(stale).toHaveCount(0);
+		expect(seen.urls.length).toBe(before + 1);
+		expect(seen.urls[seen.urls.length - 1].searchParams.get('vaults')).toBe(PERSONAL_VAULT_ID);
+	});
+
+	test('a truncated graph says it shows the most recent items', async ({ page, api }) => {
+		api.override(`GET ${GRAPH_PATH}`, ({ url }: { url: URL }) => brainGraphTruncated(url));
+		await openBrain(page);
+		await expect(page.getByTestId('brain-truncated')).toHaveText(
+			`Most recent ${brainCounts.notes} shown`
+		);
+		const search = page.getByRole('combobox', { name: 'Search notes and memories' });
+		await search.fill('zzzz');
+		const noMatch = `No match in the ${brainCounts.notes} most recent notes and memories.`;
+		// Shown under the search, and said through its status region.
+		await expect(page.getByText(noMatch).first()).toBeVisible();
+		await expect(page.getByRole('status').filter({ hasText: noMatch })).toHaveCount(1);
+		await search.fill('');
+		await openList(page);
+		await expect(listRegion(page)).toContainText(`Most recent ${brainCounts.notes} shown`);
+	});
+
+	test('a focus deep link selects its point, and authors are not offered', async ({ page }) => {
+		const seen = countGraphRequests(page);
+		await openBrain(page, `/brain?focus=${brainItemID(4).toLowerCase()}`);
+		await expect(chips(page)).toHaveCount(1);
+		await expect(chips(page)).toContainText('Migration retro');
+		await openList(page);
+		await expect(row(page, 'Migration retro')).toHaveAttribute('aria-pressed', 'true');
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		expect(seen.urls.length).toBe(1);
+
+		await openFilters(page);
+		await expect(page.getByRole('switch', { name: 'Authors' })).toBeDisabled();
+		await expect(page.getByRole('dialog', { name: 'Filters' })).toContainText(
+			'Not shown in a focused graph'
+		);
+		await expect(page.getByRole('radio', { name: 'Author' })).toBeDisabled();
+	});
+
+	test('with the list closed, Tab goes from the toolbar to the tray', async ({ page }) => {
+		await openBrain(page);
+		await pickFromSearch(page, 'Migration write', 'Note');
+		await expect(chips(page)).toHaveCount(1);
+		await expect(listElement(page)).toHaveAttribute('inert', '');
+
+		await page.getByRole('button', { name: 'List', exact: true }).focus();
+		const target = tray(page).getByRole('button', { name: /^Remove Migration write-up/ });
+		let reached = false;
+		for (let i = 0; i < 3 && !reached; i++) {
+			await page.keyboard.press('Tab');
+			reached = await target.evaluate((el) => el === document.activeElement);
+		}
+		expect(reached, 'the first chip button within 3 Tabs of the List button').toBe(true);
+	});
+
+	test('a vault set the account cannot read offers every vault instead', async ({ page, api }) => {
+		api.override(`GET ${GRAPH_PATH}`, withStatus(403, { error: 'forbidden' }));
+		await gotoApp(page, '/brain?vaults=99999999-9999-4999-8999-999999999999');
+		const alert = page.getByRole('alert');
+		await expect(alert).toContainText('The graph did not load');
+		await expect(alert).toContainText('Some of these vaults are not available to you.');
+		await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible();
+
+		api.override(`GET ${GRAPH_PATH}`, ({ url }: { url: URL }) => brainGraphFor(url));
+		await alert.getByRole('button', { name: 'Show all vaults' }).click();
+		await expect(page).not.toHaveURL(/vaults=/);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+	});
+
+	test('colour by Type lists its keys with their dots', async ({ page }) => {
+		await openBrain(page);
+		await openFilters(page);
+		const legend = page.getByRole('list', { name: 'Colour key' });
+		await expect(legend).toHaveCount(0);
+		await page.getByRole('dialog', { name: 'Filters' }).getByText('Type', { exact: true }).click();
+		await expect(legend).toBeVisible();
+		await expect(legend.getByRole('listitem').first()).toContainText('Note');
+		await expect(legend).toContainText('Memory');
+		// Hubs are drawn as rings, not in a key's colour, so they are not listed.
+		await expect(legend).not.toContainText('Tag');
+	});
+
+	test('the search is a search landmark whose results list is always there', async ({ page }) => {
+		await openBrain(page);
+		const search = page.getByRole('search');
+		await expect(search.getByRole('combobox', { name: 'Search notes and memories' })).toBeVisible();
+		await expect(page.locator('#brain-search-results')).toBeAttached();
+		await expect(page.locator('#brain-search-results')).toBeHidden();
+	});
+
+	test('docking the reasoning panel closes the list when the canvas would be too narrow', async ({
+		page
+	}) => {
+		// 1280 wide: the page is about 61rem, room to dock (56rem) but not for the list too.
+		await page.setViewportSize({ width: 1280, height: 820 });
+		await openBrain(page);
+		await openList(page);
+		const listButton = page.getByRole('button', { name: 'List', exact: true });
+		await expect(listButton).toHaveAttribute('aria-expanded', 'true');
+		await row(page, 'Migration write-up').click();
+		await trayAction(page, 'Ask').click();
+		await expect(reasoningPanel(page)).toBeVisible();
+		await expect(listButton).toHaveAttribute('aria-expanded', 'false');
+	});
+});
+
+test.describe('/brain on a phone', () => {
+	test.use({ viewport: { width: 390, height: 844 } });
+
+	async function box(locator: ReturnType<Page['locator']>) {
+		const b = await locator.boundingBox();
+		if (!b) throw new Error('not on screen');
+		return b;
+	}
+
+	function overlaps(
+		a: { x: number; y: number; width: number; height: number },
+		b: { x: number; y: number; width: number; height: number }
+	): boolean {
+		return (
+			a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
+		);
+	}
+
+	test('the list opens, a row selects, and the tray clears the dock and the capture button', async ({
+		page
+	}) => {
+		await openBrain(page);
+		await openList(page);
+		await row(page, 'Migration write-up').click();
+		await expect(row(page, 'Migration write-up')).toHaveAttribute('aria-pressed', 'true');
+		await expect(tray(page)).toBeVisible();
+
+		const trayBox = await box(tray(page));
+		const dock = await box(page.getByRole('navigation', { name: 'Primary navigation' }));
+		const capture = await box(page.getByRole('button', { name: 'Quick capture' }));
+		expect(trayBox.y + trayBox.height).toBeLessThanOrEqual(dock.y);
+		expect(overlaps(trayBox, capture), 'tray over the capture button').toBe(false);
+
+		await page.getByRole('button', { name: 'Close list' }).click();
+		const closed = await box(tray(page));
+		expect(closed.y + closed.height).toBeLessThanOrEqual(dock.y);
+		expect(overlaps(closed, capture), 'tray over the capture button').toBe(false);
+	});
+
+	test('the filter panel opens as a bottom sheet', async ({ page }) => {
+		await openBrain(page);
+		await openFilters(page);
+		const sheet = await box(page.getByRole('dialog', { name: 'Filters' }));
+		expect(Math.round(sheet.x)).toBe(0);
+		expect(Math.round(sheet.width)).toBe(390);
+		expect(Math.round(sheet.y + sheet.height)).toBe(844);
 	});
 });

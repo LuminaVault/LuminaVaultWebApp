@@ -184,9 +184,11 @@ const ROUTES: Record<string, Entry> = {
 	'POST /v1/insights/:id/dismiss': json({}),
 
 	/* /brain */
-	// Honours `links` and `vaults` the way the server does, so a spec can see
-	// what each refetch asked for in what comes back.
-	'GET /v1/brain/graph': ({ url }) => p.brainGraphFor(url),
+	// Honours `links`, `vaults`, `focus` and `depth` the way the server does, so
+	// a spec can see what each refetch asked for in what comes back. A focus
+	// the graph does not know is a 404.
+	'GET /v1/brain/graph': ({ url }) =>
+		p.brainGraphFor(url) ?? withStatus(404, { error: 'not found' }),
 	// The reasoning panel. The answer stream is SSE, so specs that ask a
 	// question route `/v1/knowledge/reason/stream` themselves.
 	'POST /v1/knowledge/connections/explain': json(p.brainExplanation),

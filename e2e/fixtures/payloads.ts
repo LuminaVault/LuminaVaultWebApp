@@ -644,17 +644,39 @@ export const brainCounts = {
 
 export const brainItemID = brainItem;
 
-/** The graph the server would send for `url`'s `links` and `vaults`. */
+/**
+ * The graph the server would send for `url`'s `links`, `vaults`, `focus` and
+ * `depth`. A focus (matched in either case, as the server does) keeps the
+ * points within `depth` steps of it over the links asked for; one the graph
+ * does not know gives `null`, which the mock answers with a 404.
+ */
 export function brainGraphFor(url: URL) {
 	const links = new Set((url.searchParams.get('links') ?? '').split(',').filter(Boolean));
 	const vaultParam = url.searchParams.get('vaults');
-	const vaults = vaultParam ? new Set(vaultParam.split(',')) : null;
+	const vaults = vaultParam ? new Set(vaultParam.toUpperCase().split(',')) : null;
 	const inVault = (n: { vaultID?: string }) => !vaults || !n.vaultID || vaults.has(n.vaultID);
-	const nodes = [...brainItems, ...brainHubs].filter(inVault).map((n) => ({ ...n }));
+	let nodes = [...brainItems, ...brainHubs].filter(inVault).map((n) => ({ ...n }));
 	const ids = new Set(nodes.map((n) => n.id));
-	const edges = [...brainEdges, ...brainSimilar].filter(
+	let edges = [...brainEdges, ...brainSimilar].filter(
 		(e) => links.has(e.kind) && ids.has(e.from) && ids.has(e.to)
 	);
+	const focusParam = url.searchParams.get('focus');
+	if (focusParam) {
+		const focus = nodes.find((n) => n.id.toUpperCase() === focusParam.toUpperCase());
+		if (!focus) return null;
+		const depth = Math.max(1, Number(url.searchParams.get('depth') ?? 1));
+		const near = new Set([focus.id]);
+		for (let step = 0; step < depth; step++) {
+			for (const e of edges) {
+				if (near.has(e.from) || near.has(e.to)) {
+					near.add(e.from);
+					near.add(e.to);
+				}
+			}
+		}
+		nodes = nodes.filter((n) => near.has(n.id));
+		edges = edges.filter((e) => near.has(e.from) && near.has(e.to));
+	}
 	const weight = new Map<string, number>();
 	for (const e of edges) {
 		weight.set(e.from, (weight.get(e.from) ?? 0) + 1);
@@ -669,6 +691,15 @@ export function brainGraphFor(url: URL) {
 		edges
 	};
 }
+
+/** As `brainGraphFor`, with the item window cut (the server's `truncated`). */
+export function brainGraphTruncated(url: URL) {
+	const graph = brainGraphFor(url);
+	return graph && { ...graph, truncated: true };
+}
+
+/** Acme, the second fixture vault (items 15 to 22); Personal is the active one. */
+export const BRAIN_TEAM_VAULT_ID = BRAIN_TEAM_VAULT;
 
 /** `POST /v1/knowledge/connections/explain` for the two entity hubs above. */
 export const brainExplanation = {
