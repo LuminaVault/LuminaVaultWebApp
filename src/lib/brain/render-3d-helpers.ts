@@ -1,0 +1,292 @@
+// Pure pieces of the 3D constellation, kept apart so they run in Node without
+// WebGL: colour parsing, the light/dark decision, buffer growth, projection for
+// picking and labels, label ranking and which constellation lines to draw.
+import { hashID, mix32 } from './constellation-layout';
+
+export const MAX_DPR = 2;
+/** Resting constellation lines: the heaviest link/similar edges, at most this many. */
+export const REST_EDGE_LIMIT = 300;
+/** Smallest pick radius on screen, in CSS px. */
+export const PICK_FLOOR_PX = 12;
+export const AUTO_ROTATE_IDLE_MS = 5000;
+
+/** Label tiers: lower is offered first. */
+export const TIER_SELECTED = 0;
+export const TIER_LIT = 1;
+export const TIER_OTHER = 2;
+export const TIER_HIDDEN = 255;
+
+export type RGB = [number, number, number];
+
+const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
+const RGB_FN = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*(?:[,/]\s*[\d.]+%?\s*)?\)$/i;
+
+/**
+ * A CSS colour as 0–1 sRGB channels, for the forms the palette uses (hex and
+ * `rgb()`, comma or space syntax; alpha is dropped). Null for anything else,
+ * which the renderer resolves through the browser instead.
+ */
+export function parseColour(css: string): RGB | null {
+	const text = css.trim();
+	const hex = HEX.exec(text);
+	if (hex) {
+		let h = hex[1];
+		if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+		const v = parseInt(h, 16);
+		return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+	}
+	const fn = RGB_FN.exec(text);
+	if (fn) {
+		const c = (s: string) => Math.min(255, Math.max(0, parseFloat(s))) / 255;
+		return [c(fn[1]), c(fn[2]), c(fn[3])];
+	}
+	return null;
+}
+
+/** WCAG relative luminance of 0–1 sRGB channels. */
+export function relativeLuminance([r, g, b]: RGB): number {
+	const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+	return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** Whether a background is pale enough that stars must be drawn dark, not glowing. */
+export function isLightBackground(css: string | RGB | null): boolean {
+	const rgb = typeof css === 'string' ? parseColour(css) : css;
+	return rgb !== null && relativeLuminance(rgb) > 0.35;
+}
+
+/** Buffer capacity for `needed` points: unchanged while it fits, doubled until it does. */
+export function growCapacity(capacity: number, needed: number, floor = 256): number {
+	let c = Math.max(floor, capacity);
+	while (c < needed) c *= 2;
+	return c;
+}
+
+/**
+ * A star's intensity: brighter with more links, with a small static
+ * variation per id so the sky is not uniform. In (0.3, 1].
+ */
+export function starBrightness(id: string, weight: number): number {
+	const vary = 0.78 + 0.22 * (mix32(hashID(id) ^ 0x2545f491) / 0x100000000);
+	const links = Math.min(1, Math.sqrt(Math.max(0, weight)) / 4);
+	return vary * (0.62 + 0.38 * links);
+}
+
+/**
+ * A sprite's on-screen size in px: world size over view depth, times the
+ * camera's px per world unit at depth 1, clamped. The vertex shader uses the
+ * same formula, so picking matches what is drawn.
+ */
+export function starPixelSize(
+	worldSize: number,
+	depth: number,
+	pxPerUnit: number,
+	minPx: number,
+	maxPx: number
+): number {
+	const px = depth > 0 ? (worldSize * pxPerUnit) / depth : maxPx;
+	return Math.min(maxPx, Math.max(minPx, px));
+}
+
+/**
+ * Projects `count` xyz points through a column-major view-projection matrix
+ * into screen px (y down) of a width × height view. Writes x, y and clip w
+ * (the view depth) per point into `out`; a point behind the camera gets NaN.
+ */
+export function projectPoints(
+	out: Float32Array,
+	positions: Float32Array,
+	count: number,
+	m: ArrayLike<number>,
+	width: number,
+	height: number
+): void {
+	for (let i = 0; i < count; i++) {
+		const x = positions[i * 3];
+		const y = positions[i * 3 + 1];
+		const z = positions[i * 3 + 2];
+		const w = m[3] * x + m[7] * y + m[11] * z + m[15];
+		if (w <= 1e-6) {
+			out[i * 3] = Number.NaN;
+			out[i * 3 + 1] = Number.NaN;
+			out[i * 3 + 2] = Number.NaN;
+			continue;
+		}
+		const cx = (m[0] * x + m[4] * y + m[8] * z + m[12]) / w;
+		const cy = (m[1] * x + m[5] * y + m[9] * z + m[13]) / w;
+		out[i * 3] = (cx * 0.5 + 0.5) * width;
+		out[i * 3 + 1] = (0.5 - cy * 0.5) * height;
+		out[i * 3 + 2] = w;
+	}
+}
+
+/**
+ * The index of the projected star nearest (x, y) whose reach,
+ * `max(radius, floor)` in px, covers it; -1 when none does.
+ */
+export function pickStar(
+	screen: Float32Array,
+	radii: Float32Array,
+	count: number,
+	x: number,
+	y: number,
+	floor = PICK_FLOOR_PX
+): number {
+	let best = -1;
+	let bestD2 = Infinity;
+	for (let i = 0; i < count; i++) {
+		const dx = screen[i * 3] - x;
+		const dy = screen[i * 3 + 1] - y;
+		const d2 = dx * dx + dy * dy;
+		if (!(d2 < bestD2)) continue;
+		const reach = Math.max(radii[i], floor);
+		if (d2 <= reach * reach) {
+			best = i;
+			bestD2 = d2;
+		}
+	}
+	return best;
+}
+
+/**
+ * Indices of projected points to offer a label, best first: by tier
+ * (selected, lit, other), then nearest the camera. Points in `TIER_HIDDEN`,
+ * behind the camera or off a width × height view are left out.
+ */
+export function rankLabels(
+	screen: Float32Array,
+	tiers: Uint8Array,
+	count: number,
+	width: number,
+	height: number,
+	out: number[] = []
+): number[] {
+	out.length = 0;
+	for (let i = 0; i < count; i++) {
+		if (tiers[i] === TIER_HIDDEN) continue;
+		const x = screen[i * 3];
+		const y = screen[i * 3 + 1];
+		if (!(x >= 0 && x <= width && y >= 0 && y <= height)) continue;
+		out.push(i);
+	}
+	out.sort((a, b) => tiers[a] - tiers[b] || screen[a * 3 + 2] - screen[b * 3 + 2] || a - b);
+	return out;
+}
+
+/**
+ * The resting constellation: indices of the `limit` highest-scoring edges whose
+ * kind counts (`eligible`), best first, ties by index. Chosen once per graph.
+ */
+export function restingEdges(
+	eligible: Uint8Array,
+	scores: Float32Array,
+	limit = REST_EDGE_LIMIT
+): Int32Array {
+	const pool: number[] = [];
+	for (let i = 0; i < eligible.length; i++) if (eligible[i]) pool.push(i);
+	pool.sort((a, b) => scores[b] - scores[a] || a - b);
+	return Int32Array.from(pool.slice(0, limit));
+}
+
+/**
+ * Which edges the constellation draws. Nothing lit: the resting set (the
+ * heaviest link/similar edges, chosen once per graph). Something lit: every
+ * edge with both ends lit and at least one end a seed (selected or hovered),
+ * as in the 2D view. `lit` and `seed` are per-point flags.
+ */
+export function constellationEdges(
+	from: Int32Array,
+	to: Int32Array,
+	rest: Int32Array,
+	lit: Uint8Array | null,
+	seed: Uint8Array | null,
+	count = from.length
+): { indices: number[]; lit: boolean } {
+	if (!lit || !seed) return { indices: Array.from(rest), lit: false };
+	const indices: number[] = [];
+	for (let i = 0; i < count; i++) {
+		const a = from[i];
+		const b = to[i];
+		if (lit[a] && lit[b] && (seed[a] || seed[b])) indices.push(i);
+	}
+	return { indices, lit: true };
+}
+
+/**
+ * A world point on the camera's view plane: camera-space x and y, y flipped to
+ * point down like the 2D renderer's. `view` is the column-major view matrix.
+ */
+export function viewPlanePosition(
+	x: number,
+	y: number,
+	z: number,
+	view: ArrayLike<number>
+): { x: number; y: number } {
+	const vx = view[0] * x + view[4] * y + view[8] * z + view[12];
+	const vy = view[1] * x + view[5] * y + view[9] * z + view[13];
+	return { x: vx, y: vy === 0 ? 0 : -vy };
+}
+
+export type RotateState = {
+	selected: number;
+	idleMs: number;
+	hidden: boolean;
+	reducedMotion: boolean;
+	pressing: boolean;
+};
+
+/** Idle auto-rotate: only with nothing selected, after 5 s idle, visible, and motion allowed. */
+export function autoRotateAllowed(s: RotateState): boolean {
+	return (
+		s.selected === 0 &&
+		s.idleMs >= AUTO_ROTATE_IDLE_MS &&
+		!s.hidden &&
+		!s.reducedMotion &&
+		!s.pressing
+	);
+}
+
+/** Share of the points, nearest the centroid first, that a fresh view frames. */
+export const FRAME_SHARE = 0.85;
+
+/**
+ * Where to aim and how far back to stand so the nearest `share` of the points
+ * (by distance from their centroid) fits a camera of vertical field of view
+ * `fovDeg` and the given aspect, whichever of its two angles is narrower. A few
+ * far points are left to sit outside the frame rather than shrink the rest.
+ */
+export function frameCloud(
+	positions: Float32Array,
+	count: number,
+	fovDeg: number,
+	aspect: number,
+	share = FRAME_SHARE
+): { x: number; y: number; z: number; distance: number } {
+	let x = 0;
+	let y = 0;
+	let z = 0;
+	for (let i = 0; i < count; i++) {
+		x += positions[i * 3];
+		y += positions[i * 3 + 1];
+		z += positions[i * 3 + 2];
+	}
+	const n = Math.max(1, count);
+	x /= n;
+	y /= n;
+	z /= n;
+	const d = new Float32Array(count);
+	for (let i = 0; i < count; i++) {
+		d[i] = Math.hypot(positions[i * 3] - x, positions[i * 3 + 1] - y, positions[i * 3 + 2] - z);
+	}
+	d.sort();
+	const r = Math.max(1, count > 0 ? d[Math.min(count - 1, Math.floor((count - 1) * share))] : 1);
+	const vHalf = (fovDeg * Math.PI) / 360;
+	const hHalf = Math.atan(Math.tan(vHalf) * Math.max(1e-3, aspect));
+	return { x, y, z, distance: r / Math.sin(Math.min(vHalf, hHalf)) };
+}
+
+export function easeInOutCubic(t: number): number {
+	if (t <= 0) return 0;
+	if (t >= 1) return 1;
+	return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
