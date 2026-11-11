@@ -556,13 +556,13 @@ describe('determinism on crowded graphs', () => {
 describe('layout cost on hub-heavy graphs', () => {
 	// Counted, not timed: a return of the quadratic cost shows up as pair
 	// visits or simulated bodies whatever the machine.
-	it('visits at most 250 pairs per free point per tick on a 2,000-point single-author vault', () => {
+	it('visits at most 150 pairs per free point per tick on a 2,000-point single-author vault', () => {
 		const { graph } = singleAuthor();
 		layoutConstellation(graph);
 		const { pairVisits, ticks, bodies } = layoutCounters;
 		expect(bodies).toBe(2000);
 		expect(ticks).toBeGreaterThan(0);
-		expect(pairVisits / (bodies * ticks)).toBeLessThanOrEqual(250);
+		expect(pairVisits / (bodies * ticks)).toBeLessThanOrEqual(150);
 	});
 
 	it('simulates fewer than 100 bodies to place 9 newcomers among 2,000 points, moving nobody else', () => {
