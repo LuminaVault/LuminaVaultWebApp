@@ -8,7 +8,10 @@ import {
 	labelCandidates,
 	labelVisible,
 	LabelBoxes,
+	labelSpots,
 	nodeRadius,
+	placeLabel,
+	SMALL_GRAPH,
 	topTenthWeight,
 	truncateLabel
 } from './render-2d';
@@ -53,6 +56,16 @@ describe('labelVisible', () => {
 	it('shows every point from zoom 1.6', () => {
 		expect(labelVisible(light, 1.6, cut, false)).toBe(true);
 		expect(labelVisible(light, 1.59, cut, false)).toBe(false);
+	});
+
+	it('shows every point of a small graph from zoom 0.5', () => {
+		expect(SMALL_GRAPH).toBe(80);
+		expect(labelVisible(light, 0.5, cut, false, true)).toBe(true);
+		expect(labelVisible(light, 1, cut, false, true)).toBe(true);
+		expect(labelVisible(light, 0.49, cut, false, true)).toBe(false);
+		// Not small: the ordinary rules.
+		expect(labelVisible(light, 1, cut, false, false)).toBe(false);
+		expect(labelVisible(light, 1, cut, false)).toBe(false);
 	});
 
 	it('shows the top tenth by weight from zoom 0.9', () => {
@@ -144,6 +157,70 @@ describe('labelCandidates', () => {
 	it('offers only lit points while something is lit, whatever the zoom', () => {
 		expect(run(['sel'], ['sel', 'low'], 2)).toEqual(['sel!', 'low']);
 		expect(run([], ['mid'], 0.2)).toEqual(['mid']);
+	});
+
+	it('offers every point of a small graph from zoom 0.5, still selected first', () => {
+		const small = (selected: string[], lit: string[] | null, zoom: number) =>
+			[
+				...labelCandidates(pts, weightOf, new Set(selected), lit && new Set(lit), zoom, 40, true)
+			].map(([p, force]) => `${p.id}${force ? '!' : ''}`);
+		expect(small(['sel'], null, 0.5)).toEqual(['sel!', 'hub', 'mid', 'low']);
+		expect(small([], null, 0.4)).toEqual([]);
+		// Lit still wins over the small-graph rule.
+		expect(small([], ['low'], 1)).toEqual(['low']);
+	});
+});
+
+describe('labelSpots', () => {
+	// A point at (100, 100) of screen radius 5, label 40 px wide, 11 px type.
+	const [below, above, right] = labelSpots(100, 100, 5, 40, 11);
+
+	it('tries below, then above, then right, never touching the point itself', () => {
+		expect(below.y0).toBeGreaterThan(105);
+		expect(above.y1).toBeLessThan(95);
+		expect(right.x0).toBeGreaterThan(105);
+		for (const s of [below, above]) {
+			expect(s.x1 - s.x0).toBe(44);
+			expect(s.tx).toBe(100);
+		}
+		expect(right.tx).toBe((right.x0 + right.x1) / 2);
+		expect(right.y0).toBeLessThan(100);
+		expect(right.y1).toBeGreaterThan(100);
+	});
+
+	it('anchors the text one pixel inside the top of each box', () => {
+		for (const s of [below, above, right]) expect(s.ty).toBe(s.y0 + 1);
+	});
+});
+
+describe('placeLabel', () => {
+	const spots = labelSpots(100, 100, 5, 40, 11);
+
+	it('takes the first free side', () => {
+		const boxes = new LabelBoxes();
+		expect(placeLabel(boxes, spots, false)).toBe(spots[0]);
+	});
+
+	it('moves to the next side when a circle covers the first', () => {
+		const boxes = new LabelBoxes();
+		// A neighbouring point sitting just below this one.
+		boxes.occupy(95, 108, 105, 118);
+		expect(placeLabel(boxes, spots, false)).toBe(spots[1]);
+		boxes.occupy(95, 82, 105, 92);
+		expect(placeLabel(boxes, spots, false)).toBe(spots[2]);
+	});
+
+	it('skips the label when every side is covered, unless it is forced', () => {
+		const boxes = new LabelBoxes();
+		for (const s of spots) boxes.occupy(s.x0, s.y0, s.x1, s.y1);
+		expect(placeLabel(boxes, spots, false)).toBeNull();
+		expect(placeLabel(boxes, spots, true)).toBe(spots[0]);
+	});
+
+	it('claims the chosen box so a later label cannot land on it', () => {
+		const boxes = new LabelBoxes();
+		placeLabel(boxes, spots, false);
+		expect(boxes.free(spots[0].x0, spots[0].y0, spots[0].x1, spots[0].y1)).toBe(false);
 	});
 });
 

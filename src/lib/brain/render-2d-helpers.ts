@@ -5,6 +5,8 @@ import { HUB_KINDS, type BrainNode } from './brain-api';
 /** Largest radius `nodeRadius` can return; bounds the hit-test search. */
 export const MAX_RADIUS = 12;
 export const LABEL_MAX_CHARS = 28;
+/** A graph this small labels every point from zoom 0.5: there is room, and few points to read. */
+export const SMALL_GRAPH = 80;
 
 export function nodeRadius(node: Pick<BrainNode, 'kind' | 'weight'>): number {
 	const root = Math.sqrt(Math.max(0, node.weight));
@@ -23,15 +25,18 @@ export function topTenthWeight(weights: number[]): number {
 
 /**
  * Whether a point's label is drawn. `topTenth` is `topTenthWeight` of the
- * visible points; `isLit` is true when the point is lit or selected.
+ * visible points; `isLit` is true when the point is lit or selected; `small`
+ * is true when the visible graph has at most `SMALL_GRAPH` points.
  */
 export function labelVisible(
 	node: Pick<BrainNode, 'weight'>,
 	zoom: number,
 	topTenth: number,
-	isLit: boolean
+	isLit: boolean,
+	small = false
 ): boolean {
 	if (isLit || zoom >= 1.6) return true;
+	if (small && zoom >= 0.5) return true;
 	return zoom >= 0.9 && node.weight >= topTenth;
 }
 
@@ -48,12 +53,16 @@ export function* labelCandidates<T extends { id: string }>(
 	selected: Set<string>,
 	lit: Set<string> | null,
 	zoom: number,
-	topTenth: number
+	topTenth: number,
+	small = false
 ): Generator<[T, boolean]> {
 	if (selected.size > 0) for (const p of byWeight) if (selected.has(p.id)) yield [p, true];
 	for (const p of byWeight) {
 		if (selected.has(p.id)) continue;
-		if (lit ? lit.has(p.id) : labelVisible({ weight: weightOf(p) }, zoom, topTenth, false)) {
+		const visible = lit
+			? lit.has(p.id)
+			: labelVisible({ weight: weightOf(p) }, zoom, topTenth, false, small);
+		if (visible) {
 			yield [p, false];
 		}
 	}
@@ -127,33 +136,92 @@ export class LabelBoxes {
 	private static readonly CELL = 64;
 	private cells = new Map<number, number[][]>();
 
-	/**
-	 * Claims the box unless it overlaps one already placed; `force` claims it
-	 * regardless (selected points always get their label). Returns whether it
-	 * was placed.
-	 */
-	place(x0: number, y0: number, x1: number, y1: number, force = false): boolean {
+	/** Whether the box overlaps nothing claimed so far. */
+	free(x0: number, y0: number, x1: number, y1: number): boolean {
 		const c = LabelBoxes.CELL;
-		const cx0 = Math.floor(x0 / c);
-		const cx1 = Math.floor(x1 / c);
-		const cy0 = Math.floor(y0 / c);
-		const cy1 = Math.floor(y1 / c);
-		if (!force) {
-			for (let cx = cx0; cx <= cx1; cx++)
-				for (let cy = cy0; cy <= cy1; cy++)
-					for (const o of this.cells.get(cx * 100003 + cy) ?? [])
-						if (x0 < o[2] && x1 > o[0] && y0 < o[3] && y1 > o[1]) return false;
-		}
+		for (let cx = Math.floor(x0 / c); cx <= Math.floor(x1 / c); cx++)
+			for (let cy = Math.floor(y0 / c); cy <= Math.floor(y1 / c); cy++)
+				for (const o of this.cells.get(cx * 100003 + cy) ?? [])
+					if (x0 < o[2] && x1 > o[0] && y0 < o[3] && y1 > o[1]) return false;
+		return true;
+	}
+
+	/** Claims the box without checking: a placed label, or a point's circle. */
+	occupy(x0: number, y0: number, x1: number, y1: number): void {
+		const c = LabelBoxes.CELL;
 		const box = [x0, y0, x1, y1];
-		for (let cx = cx0; cx <= cx1; cx++)
-			for (let cy = cy0; cy <= cy1; cy++) {
+		for (let cx = Math.floor(x0 / c); cx <= Math.floor(x1 / c); cx++)
+			for (let cy = Math.floor(y0 / c); cy <= Math.floor(y1 / c); cy++) {
 				const key = cx * 100003 + cy;
 				const list = this.cells.get(key);
 				if (list) list.push(box);
 				else this.cells.set(key, [box]);
 			}
+	}
+
+	/**
+	 * Claims the box unless it overlaps one already claimed; `force` claims it
+	 * regardless (selected points always get their label). Returns whether it
+	 * was placed.
+	 */
+	place(x0: number, y0: number, x1: number, y1: number, force = false): boolean {
+		if (!force && !this.free(x0, y0, x1, y1)) return false;
+		this.occupy(x0, y0, x1, y1);
 		return true;
 	}
+}
+
+/** A label box in screen px, and where its centred, top-aligned text goes. */
+export type LabelSpot = { x0: number; y0: number; x1: number; y1: number; tx: number; ty: number };
+
+/**
+ * Where a label may sit around a point at screen (cx, cy) of screen radius r,
+ * in the order tried: below, above, then to the right. No spot touches the
+ * point's own circle. Each box pads the text 2 px either side.
+ */
+export function labelSpots(
+	cx: number,
+	cy: number,
+	r: number,
+	textWidth: number,
+	fontPx: number
+): LabelSpot[] {
+	const half = textWidth / 2 + 2;
+	const h = fontPx + 3;
+	const spot = (x0: number, y0: number): LabelSpot => ({
+		x0,
+		y0,
+		x1: x0 + half * 2,
+		y1: y0 + h,
+		tx: x0 + half,
+		ty: y0 + 1
+	});
+	return [
+		spot(cx - half, cy + r + 2.5),
+		spot(cx - half, cy - r - 2.5 - h),
+		spot(cx + r + 4, cy - h / 2)
+	];
+}
+
+/**
+ * Claims the first spot that is free and returns it. When none is, a forced
+ * label takes the first spot anyway and any other label is skipped (null).
+ */
+export function placeLabel(
+	boxes: LabelBoxes,
+	spots: LabelSpot[],
+	force: boolean
+): LabelSpot | null {
+	for (const s of spots) {
+		if (boxes.free(s.x0, s.y0, s.x1, s.y1)) {
+			boxes.occupy(s.x0, s.y0, s.x1, s.y1);
+			return s;
+		}
+	}
+	if (!force || spots.length === 0) return null;
+	const s = spots[0];
+	boxes.occupy(s.x0, s.y0, s.x1, s.y1);
+	return s;
 }
 
 export function truncateLabel(label: string, max = LABEL_MAX_CHARS): string {

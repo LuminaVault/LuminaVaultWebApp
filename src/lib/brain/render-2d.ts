@@ -19,11 +19,15 @@ import {
 	isFreshGraph,
 	labelCandidates,
 	LabelBoxes,
+	labelSpots,
 	MAX_RADIUS,
 	nodeRadius,
+	placeLabel,
+	SMALL_GRAPH,
 	topTenthWeight,
 	truncateLabel,
-	type HitPoint
+	type HitPoint,
+	type LabelSpot
 } from './render-2d-helpers';
 
 export {
@@ -33,9 +37,13 @@ export {
 	labelCandidates,
 	labelVisible,
 	LabelBoxes,
+	labelSpots,
 	nodeRadius,
+	placeLabel,
+	SMALL_GRAPH,
 	topTenthWeight,
-	truncateLabel
+	truncateLabel,
+	type LabelSpot
 } from './render-2d-helpers';
 
 const SETTLE_ALPHA = 0.02;
@@ -46,7 +54,8 @@ const EDGE_ALPHA = 0.35;
 const LIT_EDGE_ALPHA = 0.9;
 const DIM_ALPHA = 0.12;
 const MAX_LABELS = 160;
-const LABEL_PAD_X = 2;
+/** How far outside a selected point its ring reaches, in screen px. */
+const SELECTED_RING_PX = 4;
 const LABEL_PLATE_ALPHA = 0.78;
 const LABEL_PX = 11;
 const CLICK_SLOP_PX = 4;
@@ -484,8 +493,20 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		ctx.textBaseline = 'top';
 
 		// Place first, then paint: one path of plates, then the text on top.
+		// Every point drawn at full strength claims its circle first, so a label
+		// never covers another point (a half-hidden hub ring read as a stray "(").
 		const boxes = new LabelBoxes();
-		const placed: { p: Point; x: number; y: number }[] = [];
+		const screenR = (p: Point) =>
+			Math.max(p.r * k, 1.5) + (highlight.selected.has(p.id) ? SELECTED_RING_PX : 0);
+		for (const p of points) {
+			if (lit && !lit.has(p.id)) continue;
+			const cx = tx + p.x * k;
+			const cy = ty + p.y * k;
+			const r = screenR(p) + 1;
+			if (cx + r < 0 || cx - r > width || cy + r < 0 || cy - r > height) continue;
+			boxes.occupy(cx - r, cy - r, cx + r, cy + r);
+		}
+		const placed: { p: Point; at: LabelSpot }[] = [];
 		const plates = new Path2D();
 		const candidates = labelCandidates(
 			byWeight,
@@ -493,20 +514,20 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			highlight.selected,
 			lit,
 			k,
-			topTenth
+			topTenth,
+			points.length <= SMALL_GRAPH
 		);
+		const inView = (s: LabelSpot) => s.x1 > 0 && s.x0 < width && s.y1 > 0 && s.y0 < height;
 		for (const [p, force] of candidates) {
 			if (placed.length >= MAX_LABELS) break;
-			const sx = tx + p.x * k;
-			const sy = ty + p.y * k + Math.max(p.r * k, 1.5) + 3;
 			if (p.textWidth < 0) p.textWidth = ctx.measureText(p.text).width;
-			const half = p.textWidth / 2 + LABEL_PAD_X;
-			const top = sy - 1;
-			const bottom = sy + LABEL_PX + 2;
-			if (sx + half < 0 || sx - half > width || top > height || bottom < 0) continue;
-			if (!boxes.place(sx - half, top, sx + half, bottom, force)) continue;
-			roundedRect(plates, sx - half, top, half * 2, bottom - top, 3);
-			placed.push({ p, x: sx, y: sy });
+			const spots = labelSpots(tx + p.x * k, ty + p.y * k, screenR(p), p.textWidth, LABEL_PX);
+			const visible = spots.filter(inView);
+			if (visible.length === 0) continue;
+			const at = placeLabel(boxes, visible, force);
+			if (!at) continue;
+			roundedRect(plates, at.x0, at.y0, at.x1 - at.x0, at.y1 - at.y0, 3);
+			placed.push({ p, at });
 		}
 		// A plate rather than a stroked halo: edges no longer show through the
 		// gaps between letters and words.
@@ -515,7 +536,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		ctx.fill(plates);
 		ctx.globalAlpha = 1;
 		ctx.fillStyle = theme.label;
-		for (const { p, x, y } of placed) ctx.fillText(p.text, x, y);
+		for (const { p, at } of placed) ctx.fillText(p.text, at.tx, at.ty);
 	}
 
 	// ── Input ────────────────────────────────────────────────────────
@@ -707,6 +728,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	}
 
 	function resize(): void {
+		if (destroyed) return;
 		const w = host.clientWidth;
 		const h = host.clientHeight;
 		const ratio = Math.min(MAX_DPR, window.devicePixelRatio || 1);
@@ -767,6 +789,10 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			invalidate();
 		},
 		centreOn,
+		positionOf(id) {
+			const p = byID.get(id);
+			return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? { x: p.x, y: p.y } : null;
+		},
 		resize,
 		destroy() {
 			destroyed = true;
