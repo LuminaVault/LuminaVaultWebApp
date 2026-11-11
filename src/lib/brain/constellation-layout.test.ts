@@ -5,6 +5,7 @@ import {
 	ConstellationMemory,
 	constellationPositions,
 	layoutConstellation,
+	layoutCounters,
 	memoryScale,
 	naturalSpacing,
 	tickBudget,
@@ -281,9 +282,10 @@ describe('ConstellationMemory', () => {
 		expect(next.get('b')?.[1]).toBeCloseTo(CLOUD_RADIUS);
 	});
 
-	it('keeps the positions parked for one vault while a disjoint vault is shown alone', () => {
+	it('lays a disjoint vault shown alone out afresh, and keeps it when both are shown', () => {
 		// A `?vaults=` deep link shows vault A only; a switch to vault B alone
-		// shows nothing seen before; then every vault is shown.
+		// shows nothing seen before, so it starts a new sky (A is forgotten);
+		// then every vault is shown, half of it known, so B stays put.
 		const nodes: BrainNode[] = [];
 		const edges: BrainEdge[] = [];
 		for (const [v, p] of [
@@ -303,11 +305,78 @@ describe('ConstellationMemory', () => {
 			expect(p.every(Number.isFinite)).toBe(true);
 			expect(length(p)).toBeLessThan(CLOUD_RADIUS * 1.5);
 		}
+		expect(onlyA.size).toBe(12);
 		const both = memory.layout(build(nodes, edges));
 		expect(memory.fresh).toBe(false);
-		expect(memory.grew).toBe(false);
-		for (const [id, p] of onlyA) expect(both.get(id)).toEqual(p);
+		expect(memory.grew).toBe(true);
 		for (const [id, p] of onlyB) expect(both.get(id)).toEqual(p);
+		for (const p of both.values()) expect(length(p)).toBeLessThan(CLOUD_RADIUS * 1.5);
+	});
+});
+
+/** A vault of `count` notes in a tree (three children each), ids `${prefix}${i}`. */
+function tree(count: number, prefix: string) {
+	const nodes: BrainNode[] = [];
+	const edges: BrainEdge[] = [];
+	for (let i = 0; i < count; i++) nodes.push(node(`${prefix}${i}`, 'note'));
+	for (let i = 1; i < count; i++)
+		edges.push({ from: `${prefix}${i}`, to: `${prefix}${Math.floor((i - 1) / 3)}`, kind: 'link' });
+	return { nodes, edges };
+}
+
+/** The graph made of the given nodes and the edges between them. */
+const subgraph = (nodes: BrainNode[], edges: BrainEdge[]) => {
+	const ids = new Set(nodes.map((n) => n.id));
+	return build(
+		nodes,
+		edges.filter((e) => ids.has(e.from) && ids.has(e.to))
+	);
+};
+
+describe('ConstellationMemory when most of the sky is new', () => {
+	const near = (r: number) => Math.abs(r - CLOUD_RADIUS) / CLOUD_RADIUS;
+
+	it('lays a large graph out afresh after a small one it contains, filling the cloud', () => {
+		// "Show in graph" on one note, then "Full graph".
+		const { nodes, edges } = tree(800, 's');
+		const memory = new ConstellationMemory();
+		memory.layout(subgraph(nodes.slice(0, 6), edges));
+		const full = memory.layout(build(nodes, edges));
+		expect(near(percentile(full))).toBeLessThan(0.15);
+		expect(memory.fresh).toBe(true);
+	});
+
+	it('lays a large disjoint vault out afresh after a small one, filling the cloud', () => {
+		const a = tree(15, 'a');
+		const b = tree(800, 'b');
+		const memory = new ConstellationMemory();
+		memory.layout(build(a.nodes, a.edges));
+		const out = memory.layout(build(b.nodes, b.edges));
+		expect(near(percentile(out))).toBeLessThan(0.15);
+		expect(memory.fresh).toBe(true);
+	});
+
+	it('still restores every position exactly when a filter hides 30% and shows it again', () => {
+		const { nodes, edges } = tree(800, 's');
+		const memory = new ConstellationMemory();
+		const before = memory.layout(build(nodes, edges));
+		const shown = nodes.filter((_, i) => i % 10 >= 3);
+		const hidden = memory.layout(subgraph(shown, edges));
+		expect(memory.fresh).toBe(false);
+		for (const [id, p] of hidden) expect(p).toEqual(before.get(id));
+		const back = memory.layout(build(nodes, edges));
+		expect(memory.fresh).toBe(false);
+		expect([...back.entries()].sort()).toEqual([...before.entries()].sort());
+	});
+
+	it('moves no known id when 10% newcomers arrive', () => {
+		const { nodes, edges } = tree(880, 's');
+		const memory = new ConstellationMemory();
+		const before = memory.layout(subgraph(nodes.slice(0, 800), edges));
+		const after = memory.layout(build(nodes, edges));
+		expect(memory.fresh).toBe(false);
+		expect(memory.grew).toBe(true);
+		for (const [id, p] of before) expect(after.get(id)).toEqual(p);
 	});
 });
 
@@ -485,26 +554,62 @@ describe('determinism on crowded graphs', () => {
 });
 
 describe('layout cost on hub-heavy graphs', () => {
-	// Generous bounds that hold on a slow CI runner: they catch only a return
-	// of the quadratic cost (measured several times these on a laptop).
-	it('lays out a 2,000-point single-author vault from scratch in well under a second', () => {
+	// Counted, not timed: a return of the quadratic cost shows up as pair
+	// visits or simulated bodies whatever the machine.
+	it('visits at most 500 pairs per free point per tick on a 2,000-point single-author vault', () => {
 		const { graph } = singleAuthor();
-		const t = performance.now();
 		layoutConstellation(graph);
-		expect(performance.now() - t).toBeLessThan(600);
+		const { pairVisits, ticks, bodies } = layoutCounters;
+		expect(bodies).toBe(2000);
+		expect(ticks).toBeGreaterThan(0);
+		expect(pairVisits / (bodies * ticks)).toBeLessThanOrEqual(500);
 	});
 
-	it('places 9 newcomers among 2,000 points quickly, moving nobody else', () => {
+	it('simulates fewer than 100 bodies to place 9 newcomers among 2,000 points, moving nobody else', () => {
 		const { graph } = singleAuthor();
 		const first = layoutConstellation(graph);
 		const prior = new Map(first.positions);
 		for (let i = 0; i < 9; i++) prior.delete(`note-${i * 211}`);
-		const t = performance.now();
 		const next = layoutConstellation(graph, prior, first.scale, first.spacing);
-		expect(performance.now() - t).toBeLessThan(100);
+		expect(layoutCounters.bodies).toBeLessThan(100);
 		for (const [id, p] of prior) expect(next.positions.get(id)).toEqual(p);
 		for (let i = 0; i < 9; i++)
 			expect(next.positions.get(`note-${i * 211}`)?.every(Number.isFinite)).toBe(true);
+	});
+});
+
+describe('newcomers beside tight clumps of pinned memories', () => {
+	it('strands none of 300 newcomers beyond 1.5 times the cloud radius', () => {
+		let worst = 0;
+		for (const seed of [1, 2, 3, 4, 5, 6]) {
+			const rnd = lcg(seed);
+			const nodes: BrainNode[] = [];
+			// Five tight clumps of 240 memories each.
+			for (let i = 0; i < 1200; i++) {
+				const c = i % 5;
+				nodes.push(
+					node(`m${i}`, 'memory', {
+						pos: {
+							x: Math.cos(c) + rnd() * 0.02,
+							y: Math.sin(c) + rnd() * 0.02,
+							z: (c - 2) / 3 + rnd() * 0.02
+						}
+					})
+				);
+			}
+			const memory = new ConstellationMemory();
+			memory.layout(build(nodes, []));
+			const edges: BrainEdge[] = [];
+			const more = [...nodes];
+			for (let i = 0; i < 300; i++) {
+				more.push(node(`n${i}`, 'note'));
+				edges.push({ from: `n${i}`, to: `m${Math.floor(rnd() * 1200)}`, kind: 'source' });
+			}
+			const out = memory.layout(build(more, edges));
+			expect(memory.fresh).toBe(false);
+			for (let i = 0; i < 300; i++) worst = Math.max(worst, length(out.get(`n${i}`) as Vec));
+		}
+		expect(worst).toBeLessThanOrEqual(CLOUD_RADIUS * 1.5);
 	});
 });
 

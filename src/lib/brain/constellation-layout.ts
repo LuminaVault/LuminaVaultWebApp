@@ -51,6 +51,11 @@ const SETTLED = 1e-3;
  * thousand members do not begin inside each other's reach.
  */
 const CHILD_SPREAD = 0.6;
+/**
+ * Farthest a newcomer may end up, in cloud radii. Sampled pushes count k
+ * times over, so beside a tight clump of fixed points one can overshoot.
+ */
+const STRAY_LIMIT = 1.5;
 
 export type Vec = [number, number, number];
 
@@ -171,6 +176,14 @@ export type ConstellationLayout = {
 	normalised: boolean;
 };
 
+/**
+ * What the last `layoutConstellation` call cost, for tests: repulsion pair
+ * visits summed over every tick, ticks run, and bodies simulated (free points).
+ * Reset at the start of every call. Counted per point and cell, not per pair,
+ * so counting costs nothing measurable.
+ */
+export const layoutCounters = { pairVisits: 0, ticks: 0, bodies: 0 };
+
 /** Points of a graph by index in id order: positions, and which are fixed. */
 type Bodies = {
 	x: Float64Array;
@@ -211,6 +224,9 @@ export function layoutConstellation(
 	scale?: number | null,
 	spacing?: number
 ): ConstellationLayout {
+	layoutCounters.pairVisits = 0;
+	layoutCounters.ticks = 0;
+	layoutCounters.bodies = 0;
 	const nodes = [...graph.nodes].sort((a, b) => byID(a.id, b.id));
 	const n = nodes.length;
 	const normalise = prior === undefined || prior.size === 0;
@@ -252,6 +268,9 @@ export function layoutConstellation(
 			? Math.min(INCREMENTAL_TICKS, INCREMENTAL_TICKS_MIN + INCREMENTAL_TICKS_EACH * freeCount)
 			: tickBudget(freeCount);
 		simulate(bodies, springs(graph, at, bodies, space), space, ticks, anchored ? 0.6 : 1);
+		// Sampled pushes are rough beside a crowd of fixed points; a newcomer
+		// they carried off is brought back to the edge of the cloud.
+		if (!normalise) pullIn(bodies, STRAY_LIMIT * CLOUD_RADIUS);
 	}
 
 	const out = new Map<string, Vec>();
@@ -275,6 +294,19 @@ export function layoutConstellation(
 		}
 	}
 	return { positions: out, scale: effectiveScale, spacing: space, normalised };
+}
+
+/** Free points farther than `limit` from the origin are moved in to it, along their direction. */
+function pullIn(b: Bodies, limit: number): void {
+	for (let i = 0; i < b.fixed.length; i++) {
+		if (b.fixed[i]) continue;
+		const d = Math.hypot(b.x[i], b.y[i], b.z[i]);
+		if (!(d > limit)) continue;
+		const k = limit / d;
+		b.x[i] *= k;
+		b.y[i] *= k;
+		b.z[i] *= k;
+	}
 }
 
 /** Each point's visible neighbours other than itself, by index in id order. */
@@ -559,7 +591,8 @@ const fixedCells = new Int32Array(27);
  * the free end pushed). When the other cell holds more than `CELL_SAMPLE`
  * candidates, a point meets every k-th of them, k times over, the offset
  * turning with the point and the tick. Pairs nearer than the floor push as if
- * at the floor; coincident ones part along a hashed direction.
+ * at the floor; coincident ones part along a hashed direction. Returns the
+ * number of pairs visited.
  */
 function repelCell(
 	f: Field,
@@ -568,7 +601,7 @@ function repelCell(
 	h: number,
 	w0: number,
 	tick: number
-): void {
+): number {
 	const { x, y, z, vx, vy, vz, reach2, floor, floor2 } = f;
 	const items = moving.items;
 	const cx = moving.cx[h];
@@ -576,6 +609,7 @@ function repelCell(
 	const cz = moving.cz[h];
 	const sh = moving.start[h];
 	const eh = sh + moving.count[h];
+	let visits = 0;
 	for (let o = -3; o < FORWARD.length; o += 3) {
 		const g =
 			o < 0 ? h : moving.slot(cx + FORWARD[o], cy + FORWARD[o + 1], cz + FORWARD[o + 2], false);
@@ -593,7 +627,9 @@ function repelCell(
 			let pvx = 0;
 			let pvy = 0;
 			let pvz = 0;
-			for (let m = from + ((k + tick) % every); m < eg; m += every) {
+			const first = from + ((k + tick) % every);
+			if (first < eg) visits += ((eg - first + every - 1) / every) | 0;
+			for (let m = first; m < eg; m += every) {
 				const j = items[m];
 				let dx = x[j] - ax;
 				let dy = y[j] - ay;
@@ -626,7 +662,7 @@ function repelCell(
 			vz[a] += pvz;
 		}
 	}
-	if (!standing) return;
+	if (!standing) return visits;
 	let nfc = 0;
 	for (let o = 0; o < AROUND.length; o += 3) {
 		const g = standing.slot(cx + AROUND[o], cy + AROUND[o + 1], cz + AROUND[o + 2], false);
@@ -647,7 +683,9 @@ function repelCell(
 			let pvx = 0;
 			let pvy = 0;
 			let pvz = 0;
-			for (let m = sg + ((a + tick) % every); m < eg; m += every) {
+			const first = sg + ((a + tick) % every);
+			if (first < eg) visits += ((eg - first + every - 1) / every) | 0;
+			for (let m = first; m < eg; m += every) {
 				const j = still[m];
 				let dx = x[j] - ax;
 				let dy = y[j] - ay;
@@ -674,6 +712,7 @@ function repelCell(
 			vz[a] += pvz;
 		}
 	}
+	return visits;
 }
 
 /**
@@ -720,6 +759,8 @@ function simulate(b: Bodies, sp: Springs, space: number, ticks: number, alpha0: 
 	const random = seeded(0x5eed);
 	const jiggle = () => (random() - 0.5) * 1e-6;
 	const settled2 = (space * SETTLED) ** 2;
+	const step2 = space * space;
+	let visits = 0;
 	const decay = 1 - Math.pow(ALPHA_MIN, 1 / ticks);
 	let alpha = alpha0;
 	let tick = 0;
@@ -755,7 +796,7 @@ function simulate(b: Bodies, sp: Springs, space: number, ticks: number, alpha0: 
 		// Repulsion, cell by cell.
 		moving.fill(free, nf, b);
 		for (let o = 0; o < moving.occupiedCount; o++)
-			repelCell(field, moving, standing, moving.occupied[o], strength * alpha, tick);
+			visits += repelCell(field, moving, standing, moving.occupied[o], strength * alpha, tick);
 
 		// Centring, then the step.
 		const pull = CENTRING * alpha;
@@ -765,14 +806,29 @@ function simulate(b: Bodies, sp: Springs, space: number, ticks: number, alpha0: 
 			vx[i] = (vx[i] - x[i] * pull) * VELOCITY_KEEP;
 			vy[i] = (vy[i] - y[i] * pull) * VELOCITY_KEEP;
 			vz[i] = (vz[i] - z[i] * pull) * VELOCITY_KEEP;
+			let d2 = vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i];
+			if (d2 > step2) {
+				// No point moves more than a link length in a tick: a sampled
+				// push counts many times over and can otherwise fling one away.
+				const k = space / Math.sqrt(d2);
+				vx[i] *= k;
+				vy[i] *= k;
+				vz[i] *= k;
+				d2 = step2;
+			}
 			x[i] += vx[i];
 			y[i] += vy[i];
 			z[i] += vz[i];
-			const d2 = vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i];
 			if (d2 > most) most = d2;
 		}
-		if (most < settled2) break;
+		if (most < settled2) {
+			tick++;
+			break;
+		}
 	}
+	layoutCounters.pairVisits = visits;
+	layoutCounters.ticks = tick;
+	layoutCounters.bodies = nf;
 }
 
 /** `layoutConstellation`'s positions alone. */
@@ -786,41 +842,48 @@ export function constellationPositions(
 
 /**
  * The renderer's memory of where every star is, so the sky holds still while
- * filters change. The first graph is laid out from scratch, which fixes the
- * memory scale and the link spacing; any later graph keeps every known id
- * where it was, including ids a filter hid and has now brought back, and lays
- * out only newcomers among them. A later graph made only of new ids (another
- * vault alone, say) is laid out at the stored scale and spacing, and the
- * positions parked for the ids it hides are kept.
+ * filters change. A graph is laid out from scratch when fewer than half of
+ * its ids are known (the first graph, a small focus graph followed by the
+ * full one, another vault alone): everything remembered is forgotten, and the
+ * fresh layout fixes the memory scale and the link spacing, so the sky is
+ * always about `CLOUD_RADIUS` across whatever came before. Any other graph
+ * keeps every known id where it was, including ids a filter hid and has now
+ * brought back, and lays out only newcomers among them.
  */
 export class ConstellationMemory {
 	private known = new Map<string, Vec>();
 	private scale: number | null = null;
 	private spacing: number | undefined;
 
-	/** Whether the last `layout` showed no id seen before: the renderer frames it afresh. */
+	/**
+	 * Whether the last `layout` was laid out from scratch (fewer than half of
+	 * its ids were known): every position may have changed, and the renderer
+	 * frames it afresh.
+	 */
 	fresh = false;
 	/** Whether the last `layout` placed any id it had not seen before. */
 	grew = false;
 
 	layout(graph: VisibleGraph): Map<string, Vec> {
-		let anyKnown = false;
-		let allKnown = true;
-		for (const n of graph.nodes) {
-			if (this.known.has(n.id)) anyKnown = true;
-			else allKnown = false;
-		}
-		this.fresh = graph.nodes.length > 0 && !anyKnown;
+		let knownCount = 0;
+		for (const n of graph.nodes) if (this.known.has(n.id)) knownCount++;
+		const n = graph.nodes.length;
+		const allKnown = knownCount === n;
+		this.fresh = knownCount * 2 < n;
 		this.grew = !allKnown;
 		if (allKnown) {
 			const out = new Map<string, Vec>();
-			for (const n of graph.nodes) {
-				const p = this.known.get(n.id) as Vec;
-				out.set(n.id, [p[0], p[1], p[2]]);
+			for (const node of graph.nodes) {
+				const p = this.known.get(node.id) as Vec;
+				out.set(node.id, [p[0], p[1], p[2]]);
 			}
 			return out;
 		}
-		if (this.known.size === 0) {
+		if (this.fresh) {
+			// Laid out among a few known stars at their old scale, a much larger
+			// graph would overflow the cloud (and the camera's reach) several
+			// times over: start again, normalised.
+			this.known.clear();
 			const result = layoutConstellation(graph);
 			this.scale = result.scale;
 			this.spacing = result.spacing;
