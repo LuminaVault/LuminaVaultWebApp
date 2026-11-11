@@ -1,13 +1,18 @@
 import { describe, expect, it } from 'vitest';
+import { LabelBoxes, labelSpots } from './render-2d-helpers';
 import {
 	autoRotateAllowed,
 	constellationEdges,
 	depthOrder,
 	easeInOutCubic,
 	frameCloud,
+	FRAME_MARGIN,
 	growCapacity,
 	isLightBackground,
 	parseColour,
+	labelQuota,
+	placeClear,
+	spotsInView,
 	pickStar,
 	projectPoints,
 	rankLabels,
@@ -274,23 +279,78 @@ describe('easeInOutCubic', () => {
 });
 
 describe('frameCloud', () => {
-	it('aims at the centroid and fits the bulk, not the far outlier', () => {
-		// Nineteen points at the origin and one 1000 away.
-		const pts = new Float32Array(60);
-		pts[57] = 1000;
-		const f = frameCloud(pts, 20, 60, 1);
-		expect(f.x).toBeCloseTo(50);
-		expect(f.y).toBe(0);
-		// The 85th-percentile point is 50 from the centroid; at a 30° half
-		// angle the camera stands 100 back, not 1900.
-		expect(f.distance).toBeCloseTo(100);
+	it('aims at a robust centroid and fits the 95th-percentile radius, not a stray point', () => {
+		// Thirty-nine points on a ring of radius 10 round (5, 0, 0), and one 1000 away.
+		const pts: number[] = [];
+		for (let i = 0; i < 39; i++) {
+			const a = (i / 39) * Math.PI * 2;
+			pts.push(5 + Math.cos(a) * 10, Math.sin(a) * 10, 0);
+		}
+		pts.push(1000, 0, 0);
+		const f = frameCloud(new Float32Array(pts), 40, 60, 1);
+		expect(f.x).toBeCloseTo(5, 3);
+		expect(f.y).toBeCloseTo(0, 3);
+		// Radius 10 with the margin, at a 30° half angle.
+		expect(f.distance).toBeCloseTo((10 * FRAME_MARGIN) / 0.5, 2);
 	});
 
 	it('stands farther back for a narrow (portrait) view', () => {
 		const pts = new Float32Array([-10, 0, 0, 10, 0, 0]);
-		const wide = frameCloud(pts, 2, 50, 1.6, 1);
-		const tall = frameCloud(pts, 2, 50, 0.5, 1);
-		expect(wide.distance).toBeCloseTo(10 / Math.sin((25 * Math.PI) / 180));
+		const wide = frameCloud(pts, 2, 50, 1.6);
+		const tall = frameCloud(pts, 2, 50, 0.5);
+		expect(wide.distance).toBeCloseTo((10 * FRAME_MARGIN) / Math.sin((25 * Math.PI) / 180));
 		expect(tall.distance).toBeGreaterThan(wide.distance);
+	});
+});
+
+describe('placeClear', () => {
+	const out = () => ({ x0: 0, y0: 0, x1: 0, y1: 0, tx: 0, ty: 0 });
+
+	it('takes the first free spot', () => {
+		const boxes = new LabelBoxes();
+		const at = placeClear(boxes, labelSpots(100, 100, 5, 40, 11), false, out());
+		expect(at?.y0).toBeGreaterThan(100);
+	});
+
+	it('drops a lower-ranked label that would overlap one already placed', () => {
+		const boxes = new LabelBoxes();
+		boxes.occupy(0, 0, 400, 400);
+		expect(placeClear(boxes, labelSpots(100, 100, 5, 40, 11), false, out())).toBeNull();
+	});
+
+	it('moves a selected label down until it is clear', () => {
+		const boxes = new LabelBoxes();
+		const spots = labelSpots(100, 100, 5, 40, 11);
+		// Block all three spots and the first row below the first spot.
+		for (const s of spots) boxes.occupy(s.x0, s.y0, s.x1, s.y1);
+		const row = spots[0].y1 - spots[0].y0 + 1;
+		boxes.occupy(spots[0].x0, spots[0].y0 + row, spots[0].x1, spots[0].y1 + row);
+		const at = placeClear(boxes, spots, true, out());
+		expect(at?.y0).toBeCloseTo(spots[0].y0 + 2 * row);
+		expect(boxes.free(at!.x0, at!.y0, at!.x1, at!.y1)).toBe(false);
+	});
+});
+
+describe('spotsInView and labelQuota', () => {
+	it('keeps only spots wholly inside the view', () => {
+		const spots = labelSpots(5, 50, 4, 60, 11);
+		const out = spotsInView(spots, 200, 100, false, []);
+		// Below and above overflow to the left; the right-hand spot fits.
+		expect(out.length).toBe(1);
+		expect(out[0]).toBe(spots[2]);
+	});
+
+	it('slides a must-show label into view when no spot fits', () => {
+		const spots = labelSpots(198, 50, 4, 60, 11);
+		expect(spotsInView(spots, 200, 100, false, []).length).toBe(0);
+		const [s] = spotsInView(spots, 200, 100, true, []);
+		expect(s.x1).toBeLessThanOrEqual(200);
+		expect(s.x0).toBeGreaterThanOrEqual(0);
+	});
+
+	it('gives a phone-sized view fewer labels than a desktop one', () => {
+		expect(labelQuota(1136, 776)).toBe(24);
+		expect(labelQuota(358, 650)).toBeLessThan(24);
+		expect(labelQuota(100, 100)).toBe(8);
 	});
 });

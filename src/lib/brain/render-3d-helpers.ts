@@ -2,6 +2,7 @@
 // WebGL: colour parsing, the light/dark decision, buffer growth, projection for
 // picking and labels, label ranking and which constellation lines to draw.
 import { hashID, mix32 } from './constellation-layout';
+import type { LabelBoxes, LabelSpot } from './render-2d-helpers';
 
 export const MAX_DPR = 2;
 /** Resting constellation lines: the heaviest link/similar edges, at most this many. */
@@ -278,14 +279,25 @@ export function autoRotateAllowed(s: RotateState): boolean {
 	);
 }
 
-/** Share of the points, nearest the centroid first, that a fresh view frames. */
-export const FRAME_SHARE = 0.85;
+/** Share of the points, nearest the centre first, that an automatic view frames. */
+export const FRAME_SHARE = 0.95;
+/** Room left around the framed points, as a factor on their radius. */
+export const FRAME_MARGIN = 1.12;
+
+function percentileOf(values: Float32Array, share: number): number {
+	if (values.length === 0) return 0;
+	values.sort();
+	return values[Math.max(0, Math.ceil(values.length * share) - 1)];
+}
 
 /**
- * Where to aim and how far back to stand so the nearest `share` of the points
- * (by distance from their centroid) fits a camera of vertical field of view
- * `fovDeg` and the given aspect, whichever of its two angles is narrower. A few
- * far points are left to sit outside the frame rather than shrink the rest.
+ * Where to aim and how far back to stand to frame the visible stars.
+ * The aim is a robust centroid: the mean of the points within the
+ * `share` percentile of distance from the plain mean, so a stray point does not
+ * pull the view off centre. The distance fits the `share`-percentile radius
+ * around that aim, times `FRAME_MARGIN`, into the narrower of the camera's two
+ * angles (vertical `fovDeg`, and horizontal from `aspect`), so a portrait host
+ * stands back further. The caller clamps the distance.
  */
 export function frameCloud(
 	positions: Float32Array,
@@ -294,6 +306,7 @@ export function frameCloud(
 	aspect: number,
 	share = FRAME_SHARE
 ): { x: number; y: number; z: number; distance: number } {
+	const n = Math.max(1, count);
 	let x = 0;
 	let y = 0;
 	let z = 0;
@@ -302,23 +315,116 @@ export function frameCloud(
 		y += positions[i * 3 + 1];
 		z += positions[i * 3 + 2];
 	}
-	const n = Math.max(1, count);
 	x /= n;
 	y /= n;
 	z /= n;
 	const d = new Float32Array(count);
+	const dist = (i: number, cx: number, cy: number, cz: number) =>
+		Math.hypot(positions[i * 3] - cx, positions[i * 3 + 1] - cy, positions[i * 3 + 2] - cz);
+	for (let i = 0; i < count; i++) d[i] = dist(i, x, y, z);
+	const cut = percentileOf(d.slice(), share);
+	// One trimming pass: re-centre on the points inside the cut.
+	let rx = 0;
+	let ry = 0;
+	let rz = 0;
+	let k = 0;
 	for (let i = 0; i < count; i++) {
-		d[i] = Math.hypot(positions[i * 3] - x, positions[i * 3 + 1] - y, positions[i * 3 + 2] - z);
+		if (d[i] > cut) continue;
+		rx += positions[i * 3];
+		ry += positions[i * 3 + 1];
+		rz += positions[i * 3 + 2];
+		k++;
 	}
-	d.sort();
-	const r = Math.max(1, count > 0 ? d[Math.min(count - 1, Math.floor((count - 1) * share))] : 1);
+	if (k > 0) {
+		x = rx / k;
+		y = ry / k;
+		z = rz / k;
+	}
+	for (let i = 0; i < count; i++) d[i] = dist(i, x, y, z);
+	const r = percentileOf(d, share);
 	const vHalf = (fovDeg * Math.PI) / 360;
 	const hHalf = Math.atan(Math.tan(vHalf) * Math.max(1e-3, aspect));
-	return { x, y, z, distance: r / Math.sin(Math.min(vHalf, hHalf)) };
+	return { x, y, z, distance: (r * FRAME_MARGIN) / Math.sin(Math.min(vHalf, hHalf)) };
 }
 
 export function easeInOutCubic(t: number): number {
 	if (t <= 0) return 0;
 	if (t >= 1) return 1;
 	return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
+/**
+ * Places a label without overlap. The first free spot of `spots` wins. When
+ * none is free, a label that must show (a selected point's) takes the first
+ * spot moved down a row at a time until it is clear, up to `tries` rows, and
+ * failing that the first spot as is; any other label is dropped (null), so the
+ * higher-ranked label already placed keeps its place. `out` receives the
+ * chosen box.
+ */
+export function placeClear(
+	boxes: LabelBoxes,
+	spots: LabelSpot[],
+	mustShow: boolean,
+	out: LabelSpot,
+	tries = 6
+): LabelSpot | null {
+	for (let i = 0; i < spots.length; i++) {
+		const s = spots[i];
+		if (boxes.free(s.x0, s.y0, s.x1, s.y1)) return claim(boxes, s, 0, out);
+	}
+	if (!mustShow || spots.length === 0) return null;
+	const first = spots[0];
+	const row = first.y1 - first.y0 + 1;
+	for (let k = 1; k <= tries; k++) {
+		const dy = row * k;
+		if (boxes.free(first.x0, first.y0 + dy, first.x1, first.y1 + dy))
+			return claim(boxes, first, dy, out);
+	}
+	return claim(boxes, first, 0, out);
+}
+
+function claim(boxes: LabelBoxes, s: LabelSpot, dy: number, out: LabelSpot): LabelSpot {
+	out.x0 = s.x0;
+	out.y0 = s.y0 + dy;
+	out.x1 = s.x1;
+	out.y1 = s.y1 + dy;
+	out.tx = s.tx;
+	out.ty = s.ty + dy;
+	boxes.occupy(out.x0, out.y0, out.x1, out.y1);
+	return out;
+}
+
+/**
+ * The spots of `spots` that lie wholly inside a width × height view, copied
+ * into `out` (reused). When none does and the label must show, the first spot
+ * is slid into the view instead, so a selected point's name is never cut off
+ * at the edge. Returns `out`.
+ */
+export function spotsInView(
+	spots: LabelSpot[],
+	width: number,
+	height: number,
+	mustShow: boolean,
+	out: LabelSpot[]
+): LabelSpot[] {
+	out.length = 0;
+	for (const s of spots) if (s.x0 >= 0 && s.y0 >= 0 && s.x1 <= width && s.y1 <= height) out.push(s);
+	if (out.length > 0 || !mustShow || spots.length === 0) return out;
+	const s = spots[0];
+	const dx = s.x0 < 0 ? -s.x0 : s.x1 > width ? width - s.x1 : 0;
+	const dy = s.y0 < 0 ? -s.y0 : s.y1 > height ? height - s.y1 : 0;
+	out.push({
+		x0: s.x0 + dx,
+		y0: s.y0 + dy,
+		x1: s.x1 + dx,
+		y1: s.y1 + dy,
+		tx: s.tx + dx,
+		ty: s.ty + dy
+	});
+	return out;
+}
+
+/** How many labels a view of this size can carry without crowding: 8 to 24. */
+export function labelQuota(width: number, height: number, max = 24): number {
+	return Math.max(8, Math.min(max, Math.round((width * height) / 14000)));
 }

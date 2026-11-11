@@ -1,8 +1,14 @@
 // The constellation's label overlay: up to 24 HTML labels over the canvas,
 // chosen and placed when the camera stops, carried along while it glides.
 import type { GraphTheme } from './graph-theme';
-import { LabelBoxes, labelSpotsInto, placeLabel, type LabelSpot } from './render-2d-helpers';
-import { rankLabels, TIER_SELECTED } from './render-3d-helpers';
+import { LabelBoxes, labelSpotsInto, SMALL_GRAPH, type LabelSpot } from './render-2d-helpers';
+import {
+	labelQuota,
+	placeClear,
+	rankLabels,
+	spotsInView,
+	TIER_SELECTED
+} from './render-3d-helpers';
 
 export const MAX_LABELS = 24;
 const LABEL_PX = 11;
@@ -28,6 +34,8 @@ export class StarLabels {
 	private readonly els: HTMLSpanElement[] = [];
 	private readonly boxes = new LabelBoxes();
 	private readonly spots: LabelSpot[] = [];
+	private readonly fitting: LabelSpot[] = [];
+	private readonly chosen: LabelSpot = { x0: 0, y0: 0, x1: 0, y1: 0, tx: 0, ty: 0 };
 	private readonly ranked: number[] = [];
 	/** Per shown label: its point and its offset from it, for following a glide. */
 	private readonly point = new Int32Array(MAX_LABELS);
@@ -84,14 +92,31 @@ export class StarLabels {
 		this.shown = 0;
 	}
 
-	/** Chooses and places up to 24 labels: selected first, then lit, then the heaviest. */
+	/**
+	 * Chooses and places up to 24 labels (fewer in a small view): selected
+	 * first, then lit, then the heaviest. Labels stay wholly inside the view.
+	 */
 	layout(v: LabelView): void {
 		this.hide();
 		if (v.count === 0 || v.width === 0 || v.height === 0) return;
 		rankLabels(v.screen, v.tiers, v.weights, v.count, v.width, v.height, this.ranked);
 		this.boxes.clear();
+		// Selection rings claim their space first, so no label covers one; in a
+		// small graph every star does, as the 2D view keeps labels off points.
+		const ring = this.ringPx / 2 + 1;
+		const everyStar = v.count <= SMALL_GRAPH;
+		for (let r = 0; r < this.ranked.length; r++) {
+			const i = this.ranked[r];
+			const selected = v.tiers[i] === TIER_SELECTED;
+			if (!selected && !everyStar) break;
+			const cx = v.screen[i * 3];
+			const cy = v.screen[i * 3 + 1];
+			const half = selected ? ring : v.radii[i] * this.clear + 1;
+			this.boxes.occupy(cx - half, cy - half, cx + half, cy + half);
+		}
 		let placed = 0;
-		for (let r = 0; r < this.ranked.length && placed < MAX_LABELS; r++) {
+		const quota = labelQuota(v.width, v.height, MAX_LABELS);
+		for (let r = 0; r < this.ranked.length && placed < quota; r++) {
 			const i = this.ranked[r];
 			const cx = v.screen[i * 3];
 			const cy = v.screen[i * 3 + 1];
@@ -100,7 +125,10 @@ export class StarLabels {
 			const text = v.texts[i];
 			// The label box is the plate: text plus padding either side.
 			labelSpotsInto(this.spots, cx, cy, reach, this.textWidth(text) + PAD_X * 2 - 4, LABEL_PX);
-			const at = placeLabel(this.boxes, this.spots, seed, 3);
+			// Overlaps are resolved by rank: a lower-ranked label that would
+			// collide is dropped; a selected one moves down until clear.
+			const fit = spotsInView(this.spots, v.width, v.height, seed, this.fitting);
+			const at = placeClear(this.boxes, fit, seed, this.chosen);
 			if (!at) continue;
 			const el = this.els[placed];
 			el.textContent = text;

@@ -69,6 +69,7 @@ const FOV = 50;
 /** A point's sprite spans this many times its `nodeRadius`, in world units. */
 const STAR_SCALE = 1.2;
 const HUB_SCALE = 1.2;
+const SMALL_BOOST = 1.7;
 /** Sprite size bounds, CSS px. */
 const MIN_STAR_PX = 5;
 const MAX_STAR_PX = 58;
@@ -94,6 +95,8 @@ const BACKDROP_COUNT = 600;
 const BACKDROP_RADIUS = 1800;
 const BACKDROP_ALPHA = 0.55;
 const MIN_DISTANCE = 12;
+/** Closest an automatic fit stands, so a two-point graph is not blown up. */
+const MIN_FIT_DISTANCE = 140;
 const MAX_DISTANCE = 600;
 /** How far `centreOn` puts the camera from the star. */
 const COMFORT_DISTANCE = 70;
@@ -135,6 +138,14 @@ function colourResolver(): (css: string) => RGB {
 		cache.set(css, rgb);
 		return rgb;
 	};
+}
+
+/**
+ * A small vault is laid out as widely as a large one, so its stars would look
+ * lost; they grow up to `SMALL_BOOST` times as the count falls below 300.
+ */
+function smallGraphBoost(n: number): number {
+	return Math.min(SMALL_BOOST, Math.max(1, Math.cbrt(300 / Math.max(1, n))));
 }
 
 function attribute(array: Float32Array, size: number): BufferAttribute {
@@ -607,10 +618,12 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		// Known ids keep their place, including ids a filter hid and has now
 		// brought back; only newcomers are placed, around them. A fresh graph
 		// (no id seen before) is laid out from scratch and framed.
+		const changedSet = n !== count || graph.nodes.some((node) => !indexOf.has(node.id));
 		const layout = chart.layout(graph);
 		const fresh = chart.fresh;
 
 		ensureCapacity(n);
+		const sizeBoost = smallGraphBoost(n);
 		const nextIndex = new Map<string, number>();
 		ids = new Array(n);
 		texts.length = n;
@@ -628,7 +641,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			colours[i * 3 + 2] = rgb[2];
 			const hub = isHub(node);
 			hubs[i] = hub ? 1 : 0;
-			sizes[i] = nodeRadius(node) * (hub ? HUB_SCALE : STAR_SCALE);
+			sizes[i] = nodeRadius(node) * (hub ? HUB_SCALE : STAR_SCALE) * sizeBoost;
 			bright[i] = hub ? 0.7 : starBrightness(node.id, node.weight);
 			weights[i] = hub ? node.weight * HUB_LABEL_WEIGHT : node.weight;
 			texts[i] = truncateLabel(node.label);
@@ -659,10 +672,10 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		starGeometry.setDrawRange(0, count);
 		projectionStale = true;
 		orderStale = light;
-		if (fresh) {
-			autoView = true;
-			fitCamera();
-		}
+		// A fresh graph is framed; an automatic view (untouched since the last
+		// fit) also follows the set of visible stars as filters change it.
+		if (fresh) autoView = true;
+		if (fresh || (autoView && changedSet)) fitCamera();
 		if (count === 0) stopRotating();
 		applyHighlight();
 	}
@@ -677,7 +690,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		const dir = new Vector3().subVectors(camera.position, controls.target);
 		if (dir.lengthSq() === 0) dir.set(0, 0, 1);
 		dir.normalize();
-		const distance = Math.min(MAX_DISTANCE, Math.max(MIN_DISTANCE * 2, f.distance));
+		const distance = Math.min(MAX_DISTANCE, Math.max(MIN_FIT_DISTANCE, f.distance));
 		controls.target.set(f.x, f.y, f.z);
 		camera.position.set(f.x, f.y, f.z).addScaledVector(dir, distance);
 		centring = null;
