@@ -119,8 +119,13 @@ function refIn(node: BrainNode, vaultID: string): string | null {
 	return node.refs?.find((r) => r.vaultID.toLowerCase() === wanted)?.id ?? null;
 }
 
+/** Names at most this many points in a prefilled question. */
+const ASK_NAMES = 5;
+
 export function askQuery(labels: string[]): string {
-	return `What connects ${labels.join(', ')}?`;
+	const named = labels.slice(0, ASK_NAMES).join(', ');
+	const rest = labels.length - ASK_NAMES;
+	return `What connects ${named}${rest > 0 ? ` and ${rest} more` : ''}?`;
 }
 
 export function explainQuery(a: string, b: string): string {

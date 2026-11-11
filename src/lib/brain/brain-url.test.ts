@@ -30,4 +30,20 @@ describe('brain URL', () => {
 		expect(brainSearch(q('focus=ABC'), { depth: 2 })).toBe('focus=ABC&depth=2');
 		expect(brainSearch(q('focus=ABC&depth=2'), { focus: null })).toBe('');
 	});
+
+	it('uppercases hand-typed vault ids, the way the server writes them', () => {
+		expect(readBrainURL(q('vaults=abc-1,ABC-1,def-2')).vaults).toEqual(['ABC-1', 'DEF-2']);
+	});
+
+	it('falls back to the stored view only when the URL names none', () => {
+		expect(readBrainURL(q(''), '3d').view).toBe('3d');
+		expect(readBrainURL(q('view=2d'), '3d').view).toBe('2d');
+		expect(readBrainURL(q('view=3d'), '2d').view).toBe('3d');
+		expect(readBrainURL(q('view=4d'), '3d').view).toBe('3d');
+	});
+
+	it('leaves an explicit view alone when something else changes', () => {
+		expect(brainSearch(q('view=2d'), { vaults: ['V1'] })).toBe('view=2d&vaults=V1');
+		expect(brainSearch(q('view=2d'), { view: '2d' })).toBe('');
+	});
 });

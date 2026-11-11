@@ -1,4 +1,4 @@
-import type { BrainEdge, BrainGraph, BrainNode, LinkKind } from './brain-api';
+import type { BrainEdge, BrainGraph, BrainNode, GraphRequest, LinkKind } from './brain-api';
 
 export type ColourBy = 'vault' | 'space' | 'author' | 'kind';
 export type GraphFilters = {
@@ -43,14 +43,17 @@ export function isHub(node: BrainNode): boolean {
  * `from` side of those edges. Never mutates `graph`.
  */
 export function visibleGraph(graph: BrainGraph, filters: GraphFilters): VisibleGraph {
-	const { links, vaults } = filters;
+	const { links } = filters;
+	// The server writes vault ids in uppercase; a hand-typed set may not be.
+	const vaults = filters.vaults && new Set([...filters.vaults].map((v) => v.toUpperCase()));
 
 	// Rules 2 and 3: node-level toggles and vault restriction.
 	const alive = new Map<string, BrainNode>();
 	for (const n of graph.nodes) {
 		const hub = isHub(n);
 		if (hub && !links[n.kind as LinkKind]) continue;
-		if (vaults && (!hub || n.kind === 'space') && !(n.vaultID && vaults.has(n.vaultID))) continue;
+		const inVault = n.vaultID !== undefined && vaults?.has(n.vaultID.toUpperCase());
+		if (vaults && (!hub || n.kind === 'space') && !inVault) continue;
 		alive.set(n.id, n);
 	}
 
@@ -157,4 +160,59 @@ export function colourKey(node: BrainNode, by: ColourBy, index: GraphIndex): str
 			}
 			return 'none';
 	}
+}
+
+/**
+ * Similar is on and was asked for, and the server found none: worth saying,
+ * or the switch looks broken.
+ */
+export function noSimilarFound(
+	graph: BrainGraph | null,
+	loaded: GraphRequest | null,
+	similarOn: boolean
+): boolean {
+	if (!graph || !loaded?.similar || !similarOn) return false;
+	return !graph.edges.some((e) => e.kind === 'similar');
+}
+
+export type LegendKey = { key: string; label: string; count: number };
+
+const LEGEND_MAX = 8;
+const KIND_NAMES: Record<string, string> = {
+	note: 'Note',
+	memory: 'Memory',
+	tag: 'Tag',
+	author: 'Author',
+	entity: 'Mention',
+	space: 'Space'
+};
+
+/**
+ * What each colour means when points are coloured by Space, author or type:
+ * the commonest keys among the notes and memories on screen (hubs are drawn
+ * as rings, not in a key's colour), then how many more there are. Vaults have
+ * none: their chips carry the dots. `labelOf` names a hub by id from the
+ * whole graph.
+ */
+export function colourLegend(
+	visible: VisibleGraph,
+	by: ColourBy,
+	labelOf: (id: string) => string | null
+): { keys: LegendKey[]; more: number } {
+	if (by === 'vault') return { keys: [], more: 0 };
+	const counts = new Map<string, number>();
+	for (const n of visible.nodes) {
+		if (isHub(n)) continue;
+		const key = colourKey(n, by, visible.index);
+		counts.set(key, (counts.get(key) ?? 0) + 1);
+	}
+	const name = (key: string): string => {
+		if (by === 'kind') return KIND_NAMES[key] ?? key;
+		if (key === 'none') return by === 'space' ? 'No Space' : 'No author';
+		return labelOf(by === 'space' ? `space:${key}` : key) ?? key;
+	};
+	const keys = [...counts]
+		.map(([key, count]) => ({ key, label: name(key), count }))
+		.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+	return { keys: keys.slice(0, LEGEND_MAX), more: Math.max(0, keys.length - LEGEND_MAX) };
 }

@@ -210,6 +210,13 @@ describe('copy', () => {
 		expect(askQuery(['A', 'B', 'C'])).toBe('What connects A, B, C?');
 		expect(explainQuery('A', 'B')).toBe('How are "A" and "B" connected?');
 	});
+
+	it('names the first five in a prefilled question, then how many more', () => {
+		const labels = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+		expect(askQuery(labels.slice(0, 5))).toBe('What connects A, B, C, D, E?');
+		expect(askQuery(labels.slice(0, 6))).toBe('What connects A, B, C, D, E and 1 more?');
+		expect(askQuery(labels)).toBe('What connects A, B, C, D, E and 3 more?');
+	});
 });
 
 describe('withReasoning', () => {

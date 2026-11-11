@@ -1,3 +1,4 @@
+import { friendlyLoadError } from '#lib/dashboard/format.js';
 import { session } from '#lib/stores/session.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
 
@@ -26,11 +27,26 @@ export class ReasoningViewModel {
 	error = $state<string | null>(null);
 	/** The suggestion being confirmed or dismissed. */
 	reviewing = $state<string | null>(null);
+	/** The question `result` answers. */
+	private answered: string | null = null;
 
 	private seq = 0;
 	/** Bumped by `dispose` only: a review does not abandon the answer it belongs to. */
 	private generation = 0;
 	private controller: AbortController | null = null;
+
+	/**
+	 * Puts `query` in the question box without asking it. An answer to a
+	 * different question no longer applies, so it goes.
+	 */
+	prefill(query: string): void {
+		if (!this.result || query.trim() !== this.answered) {
+			this.result = null;
+			this.explanation = null;
+			this.explanationSubject = null;
+		}
+		this.query = query;
+	}
 
 	async reason(): Promise<void> {
 		const query = this.query.trim();
@@ -39,6 +55,7 @@ export class ReasoningViewModel {
 		this.explanation = null;
 		this.explanationSubject = null;
 		this.result = null;
+		this.answered = query;
 		try {
 			await session.api.requestStream('/v1/knowledge/reason/stream', {
 				method: 'POST',
@@ -51,7 +68,7 @@ export class ReasoningViewModel {
 			});
 		} catch (error) {
 			if (mine === this.seq) {
-				this.error = error instanceof Error ? error.message : 'Reasoning query failed';
+				this.error = friendlyLoadError(error, 'Reasoning query failed');
 			}
 		} finally {
 			this.end(mine);
@@ -83,7 +100,7 @@ export class ReasoningViewModel {
 			if (mine === this.seq) this.explanation = explanation;
 		} catch (error) {
 			if (mine === this.seq) {
-				this.error = error instanceof Error ? error.message : 'Connection explanation failed';
+				this.error = friendlyLoadError(error, 'Connection explanation failed');
 			}
 		} finally {
 			this.end(mine);
@@ -107,7 +124,7 @@ export class ReasoningViewModel {
 			}
 		} catch (error) {
 			if (generation === this.generation) {
-				this.error = error instanceof Error ? error.message : 'Connection review failed';
+				this.error = friendlyLoadError(error, 'Connection review failed');
 			}
 		} finally {
 			if (generation === this.generation) this.reviewing = null;

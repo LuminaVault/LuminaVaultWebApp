@@ -43,6 +43,14 @@ describe('graphQuery', () => {
 		}
 	});
 
+	it('caps an author focus by limit and depth 1: a hub can pull in thousands', () => {
+		const p = params(graphQuery({ ...base, focus: 'author:user:ABC', depth: 3 }));
+		expect(p.get('limit')).toBe('800');
+		expect(p.get('depth')).toBe('1');
+		// Any other focus is bounded by depth alone.
+		expect(params(graphQuery({ ...base, focus: 'tag:author', depth: 3 })).has('limit')).toBe(false);
+	});
+
 	it('keeps similar last on a focused request', () => {
 		const p = params(graphQuery({ ...base, focus: 'ABC', similar: true }));
 		expect(p.get('links')).toBe('link,source,tag,entity,space,similar');

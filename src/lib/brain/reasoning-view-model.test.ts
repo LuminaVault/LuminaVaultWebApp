@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { APIError } from '#lib/api/errors.js';
 import type {
 	ConnectionExplanation,
 	KnowledgeEdge,
@@ -205,5 +206,43 @@ describe('ReasoningViewModel', () => {
 		first(explanation);
 		await older;
 		expect(vm.explanation?.explanation).toBe('Newer.');
+	});
+});
+
+describe('ReasoningViewModel errors and prefill', () => {
+	beforeEach(() => {
+		request.mockReset();
+		requestStream.mockReset();
+	});
+
+	it('says what an API failure was, not a generic line', async () => {
+		requestStream.mockRejectedValueOnce(APIError.rateLimited(null));
+		const vm = new ReasoningViewModel();
+		vm.query = 'Why?';
+		await vm.reason();
+		expect(vm.error).toBe("You've hit today's limit. Try again later.");
+
+		request.mockRejectedValueOnce(APIError.networkFailure(new TypeError('offline')));
+		await vm.explainNodes('A', 'B');
+		expect(vm.error).toBe('Network unavailable.');
+	});
+
+	it('a prefilled question that differs from the answered one clears the answer', async () => {
+		requestStream.mockImplementationOnce(async (_path, options) => {
+			options.onEvent(encode({ type: 'context', response: { ...result, answer: 'Yes.' } }));
+		});
+		const vm = new ReasoningViewModel();
+		vm.query = 'What connects A, B?';
+		await vm.reason();
+		expect(vm.result?.answer).toBe('Yes.');
+
+		vm.prefill('What connects A, B?');
+		expect(vm.result?.answer).toBe('Yes.');
+
+		vm.explanation = explanation;
+		vm.prefill('What connects A, B, C?');
+		expect(vm.query).toBe('What connects A, B, C?');
+		expect(vm.result).toBeNull();
+		expect(vm.explanation).toBeNull();
 	});
 });

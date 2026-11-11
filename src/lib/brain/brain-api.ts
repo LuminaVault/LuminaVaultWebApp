@@ -38,29 +38,33 @@ export type GraphRequest = {
 
 const UNFOCUSED_LIMIT = 800;
 
+/** An author hub can hold every item a person wrote: its graph is capped like the full one. */
+export function isAuthorFocus(focus: string | null): boolean {
+	return focus !== null && focus.startsWith('author:');
+}
+
 /**
  * Builds the `/v1/brain/graph` URL. `similar` is requested only when asked for.
  * A focused request omits `author`: a single author hub would pull in the whole
  * graph. Focused on an author hub itself it keeps `author`, or the graph asked
- * for could not contain the focus and the server would answer 404. An
- * unfocused request is capped by `limit`; a focused one is bounded by `depth`
- * instead.
+ * for could not contain the focus and the server would answer 404; that graph
+ * is one step deep and capped by `limit`, since one author can reach
+ * thousands of items. An unfocused request is capped by `limit`; any other
+ * focused one is bounded by `depth` instead.
  */
 export function graphQuery(req: GraphRequest): string {
 	const focused = req.focus !== null && req.focus !== '';
-	const dropAuthor = focused && !(req.focus as string).startsWith('author:');
+	const author = focused && isAuthorFocus(req.focus);
 	const links = LINK_KINDS.filter((kind) => {
 		if (kind === 'similar') return req.similar;
-		return !(dropAuthor && kind === 'author');
+		return !(focused && !author && kind === 'author');
 	});
-	// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Local query builder, stringified into the URL below and then dropped.
 	const params = new URLSearchParams({ links: links.join(',') });
 	if (focused) {
 		params.set('focus', req.focus as string);
-		params.set('depth', String(clampDepth(req.depth)));
-	} else {
-		params.set('limit', String(UNFOCUSED_LIMIT));
+		params.set('depth', String(author ? 1 : clampDepth(req.depth)));
 	}
+	if (!focused || author) params.set('limit', String(UNFOCUSED_LIMIT));
 	if (req.vaults && req.vaults.length > 0) params.set('vaults', req.vaults.join(','));
 	return `/v1/brain/graph?${params}`;
 }

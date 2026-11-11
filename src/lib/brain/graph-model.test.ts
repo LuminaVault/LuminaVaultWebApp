@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { BrainGraph, BrainNode, LinkKind } from './brain-api';
 import {
 	colourKey,
+	colourLegend,
 	defaultFilters,
 	groupMembers,
 	isHub,
 	litSet,
+	noSimilarFound,
 	searchNodes,
 	visibleGraph,
 	type GraphFilters
@@ -107,6 +109,12 @@ describe('visibleGraph', () => {
 		expect(v.index.byID.has('tag:go')).toBe(false);
 		expect(v.index.byID.has('n1')).toBe(true);
 		expect(v.index.byID.has(`space:${S1}`)).toBe(true);
+	});
+
+	it('matches vault ids in either case', () => {
+		const v = visibleGraph(graph, filters({ vaults: new Set([V1.toLowerCase()]) }));
+		expect(v.index.byID.has('n1')).toBe(true);
+		expect(v.index.byID.has('n3')).toBe(false);
 	});
 
 	it('drops space hubs whose vault is not selected', () => {
@@ -247,5 +255,63 @@ describe('colourKey', () => {
 	it('author: the first author hub the item is attached to, or none', () => {
 		expect(colourKey(get('n1'), 'author', index)).toBe('author:user:U1');
 		expect(colourKey(get('n2'), 'author', index)).toBe('none');
+	});
+});
+
+describe('noSimilarFound', () => {
+	const asked = { vaults: null, focus: null, depth: 1, similar: true };
+	const similarEdge = { from: 'n1', to: 'n3', kind: 'similar' as const };
+
+	it('is true only when similar was asked for, is on, and none came back', () => {
+		expect(noSimilarFound(graph, asked, true)).toBe(true);
+		expect(noSimilarFound(graph, asked, false)).toBe(false);
+		expect(noSimilarFound(graph, { ...asked, similar: false }, true)).toBe(false);
+		expect(noSimilarFound({ ...graph, edges: [...graph.edges, similarEdge] }, asked, true)).toBe(
+			false
+		);
+		expect(noSimilarFound(null, asked, true)).toBe(false);
+		expect(noSimilarFound(graph, null, true)).toBe(false);
+	});
+});
+
+describe('colourLegend', () => {
+	const v = visibleGraph(graph, filters());
+	const labels = (id: string) => graph.nodes.find((n) => n.id === id)?.label ?? null;
+
+	it('lists the kinds of notes and memories by count, leaving hubs (drawn as rings) out', () => {
+		const { keys, more } = colourLegend(v, 'kind', labels);
+		expect(keys).toEqual([
+			{ key: 'note', label: 'Note', count: 4 },
+			{ key: 'memory', label: 'Memory', count: 1 }
+		]);
+		expect(more).toBe(0);
+	});
+
+	it('names Spaces and authors after their hubs, counting notes and memories only', () => {
+		expect(colourLegend(v, 'space', labels).keys).toEqual([
+			{ key: 'none', label: 'No Space', count: 3 },
+			{ key: S1, label: 'Space one', count: 2 }
+		]);
+		expect(colourLegend(v, 'author', labels).keys).toEqual([
+			{ key: 'none', label: 'No author', count: 3 },
+			{ key: 'author:user:U1', label: 'Me', count: 2 }
+		]);
+	});
+
+	it('shows the top eight and counts the rest', () => {
+		const many: BrainGraph = {
+			...graph,
+			nodes: Array.from({ length: 11 }, (_, i) =>
+				node(`x${i}`, 'note', `X${i}`, { spaceID: `S${i}` })
+			),
+			edges: []
+		};
+		const { keys, more } = colourLegend(visibleGraph(many, filters()), 'space', () => null);
+		expect(keys).toHaveLength(8);
+		expect(more).toBe(3);
+	});
+
+	it('has nothing to list for vaults, whose chips carry the dots', () => {
+		expect(colourLegend(v, 'vault', labels)).toEqual({ keys: [], more: 0 });
 	});
 });
