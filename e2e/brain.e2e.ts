@@ -1161,8 +1161,11 @@ test.describe('/brain', () => {
 		const before = seen.urls.length;
 
 		api.override(`GET ${GRAPH_PATH}`, ({ url }: { url: URL }) => brainGraphFor(url));
-		await stale.getByRole('button', { name: 'Retry' }).click();
+		await stale.getByRole('button', { name: 'Retry' }).focus();
+		await page.keyboard.press('Enter');
 		await expect(stale).toHaveCount(0);
+		// The button went with the banner; focus did not fall to <body>.
+		await expect(page.getByRole('button', { name: 'List', exact: true })).toBeFocused();
 		expect(seen.urls.length).toBe(before + 1);
 		expect(seen.urls[seen.urls.length - 1].searchParams.get('vaults')).toBe(PERSONAL_VAULT_ID);
 	});
@@ -1266,6 +1269,40 @@ test.describe('/brain', () => {
 		await trayAction(page, 'Ask').click();
 		await expect(reasoningPanel(page)).toBeVisible();
 		await expect(listButton).toHaveAttribute('aria-expanded', 'false');
+	});
+	test('a refresh starting drops the switch note, so it is not said again after', async ({
+		page
+	}) => {
+		await needsWebGL2(page);
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await switchView(page, '3D');
+		const status = page.getByTestId('brain-status');
+		await expect(status).toHaveText('Showing the 3D constellation');
+
+		await openFilters(page);
+		await page.getByRole('switch', { name: 'Similar' }).click();
+		await page.keyboard.press('Escape');
+		await expect(counts(page)).toHaveText(
+			countsText(brainCounts.notes, brainCounts.links + brainCounts.similarLinks)
+		);
+		await expect(status).toHaveText('');
+	});
+
+	test('focus rings stay drawn in forced-colours mode', async ({ page }) => {
+		await openBrain(page);
+		await page.keyboard.press('/');
+		const outline = (selector: string) =>
+			page
+				.locator(selector)
+				.first()
+				.evaluate((el) => {
+					const style = getComputedStyle(el);
+					return `${style.outlineStyle} ${style.outlineWidth}`;
+				});
+		await expect.poll(() => outline('.search-input')).toBe('solid 2px');
+		await page.getByRole('group', { name: 'View' }).getByRole('button', { name: '2D' }).focus();
+		expect(await outline('.segment')).toBe('solid 2px');
 	});
 });
 

@@ -125,6 +125,12 @@
 		}
 	}
 
+	/** Retry goes away once the refetch starts: focus moves to List first, not to <body>. */
+	function retry(event: MouseEvent): void {
+		if (event.currentTarget === document.activeElement) listButton?.focus();
+		onRetry();
+	}
+
 	function optionID(i: number): string {
 		return `brain-search-option-${i}`;
 	}
@@ -245,7 +251,7 @@
 			{#if stale}
 				<p class="note stale" data-testid="brain-stale">
 					Showing an earlier graph
-					<button type="button" class="retry" onclick={onRetry}>Retry</button>
+					<button type="button" class="retry" onclick={retry}>Retry</button>
 				</p>
 			{/if}
 			{#if truncatedTo !== null}
