@@ -42,7 +42,8 @@ describe('BrainGraphViewModel', () => {
 		expect(vm.refreshing).toBe(false);
 		expect(vm.request).toEqual(all);
 		expect(request).toHaveBeenCalledWith(
-			'/v1/brain/graph?links=link%2Csource%2Ctag%2Cauthor%2Centity%2Cspace&limit=800'
+			'/v1/brain/graph?links=link%2Csource%2Ctag%2Cauthor%2Centity%2Cspace&limit=800',
+			expect.anything()
 		);
 	});
 
@@ -203,5 +204,269 @@ describe('BrainGraphViewModel', () => {
 		await first;
 		expect(vm.state).toEqual({ status: 'loaded', graph: other });
 		expect(vm.request).toEqual(focused);
+	});
+
+	it('passes an abort signal and aborts a superseded request', async () => {
+		const signals: AbortSignal[] = [];
+		request.mockImplementation(
+			(_url: string, options: { signal: AbortSignal }) =>
+				new Promise((resolve) => {
+					signals.push(options.signal);
+					if (signals.length === 2) resolve(graph);
+				})
+		);
+		const vm = new BrainGraphViewModel();
+		void vm.load(all);
+		await vm.load(focused);
+		expect(signals).toHaveLength(2);
+		expect(signals[0].aborted).toBe(true);
+		expect(signals[1].aborted).toBe(false);
+	});
+
+	it('keeps the HTTP status of a failed load', async () => {
+		request.mockRejectedValueOnce(httpError(403));
+		const vm = new BrainGraphViewModel();
+		await vm.load({ ...all, vaults: ['V9'] });
+		expect(vm.state.status === 'failed' && vm.state.code).toBe(403);
+	});
+
+	it('clears rateLimited after a later request that fails with something else', async () => {
+		request.mockResolvedValueOnce(graph);
+		const vm = new BrainGraphViewModel();
+		await vm.load(all);
+		request.mockRejectedValueOnce(APIError.rateLimited(null));
+		await vm.load(focused);
+		expect(vm.rateLimited).toBe(true);
+		request.mockRejectedValueOnce(httpError(500));
+		await vm.load({ ...all, similar: true });
+		expect(vm.rateLimited).toBe(false);
+		expect(vm.refreshError).toBeTruthy();
+	});
+
+	it('load cancels a pending schedule', async () => {
+		vi.useFakeTimers();
+		request.mockResolvedValue(graph);
+		const vm = new BrainGraphViewModel();
+		vm.schedule(focused);
+		await vm.load(all);
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(request).toHaveBeenCalledTimes(1);
+		expect(vm.loaded).toEqual(all);
+	});
+
+	it('a superseding load keeps refreshing true until the newest lands', async () => {
+		request.mockResolvedValueOnce(graph);
+		const vm = new BrainGraphViewModel();
+		await vm.load(all);
+		let releaseB!: (g: BrainGraph) => void;
+		let releaseC!: (g: BrainGraph) => void;
+		request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (releaseB = r)));
+		request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (releaseC = r)));
+		const b = vm.load(focused);
+		const c = vm.load({ ...all, similar: true });
+		releaseB(other);
+		await b;
+		expect(vm.refreshing).toBe(true);
+		expect(vm.state).toEqual({ status: 'loaded', graph });
+		releaseC(other);
+		await c;
+		expect(vm.refreshing).toBe(false);
+		expect(vm.loaded).toEqual({ ...all, similar: true });
+	});
+
+	it('dispose drops a response that is in flight', async () => {
+		let release!: (g: BrainGraph) => void;
+		request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (release = r)));
+		const vm = new BrainGraphViewModel();
+		const pending = vm.load(all);
+		vm.dispose();
+		release(graph);
+		await pending;
+		expect(vm.state).toEqual({ status: 'loading' });
+		expect(vm.loaded).toBeNull();
+		expect(vm.knownVaults).toEqual([]);
+	});
+
+	describe('sync', () => {
+		it('loads the first request at once', async () => {
+			vi.useFakeTimers();
+			request.mockResolvedValue(graph);
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			expect(request).toHaveBeenCalledTimes(1);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(vm.state.status).toBe('loaded');
+		});
+
+		it('debounces every later request by 400 ms', async () => {
+			vi.useFakeTimers();
+			request.mockResolvedValue(graph);
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			await vi.advanceTimersByTimeAsync(0);
+			vm.sync(focused);
+			await vi.advanceTimersByTimeAsync(399);
+			expect(request).toHaveBeenCalledTimes(1);
+			await vi.advanceTimersByTimeAsync(1);
+			expect(request).toHaveBeenCalledTimes(2);
+			expect(vm.loaded).toEqual(focused);
+		});
+
+		it('going back to the graph on screen cancels the pending request and asks nothing', async () => {
+			vi.useFakeTimers();
+			request.mockResolvedValue(graph);
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			await vi.advanceTimersByTimeAsync(0);
+			vm.sync(focused);
+			await vi.advanceTimersByTimeAsync(100);
+			vm.sync({ ...all });
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(request).toHaveBeenCalledTimes(1);
+			expect(vm.stale).toBe(false);
+		});
+
+		it('fetches the full graph again after a focus 404 over it (P2)', async () => {
+			vi.useFakeTimers();
+			request.mockResolvedValueOnce(graph);
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(vm.state.status).toBe('loaded');
+			request.mockRejectedValueOnce(httpError(404));
+			vm.sync(focused);
+			await vi.advanceTimersByTimeAsync(400);
+			expect(vm.state).toEqual({ status: 'missing-focus' });
+			request.mockResolvedValueOnce(other);
+			vm.sync(all);
+			await vi.advanceTimersByTimeAsync(400);
+			expect(request).toHaveBeenCalledTimes(3);
+			expect(vm.state).toEqual({ status: 'loaded', graph: other });
+			expect(vm.loaded).toEqual(all);
+		});
+
+		it('fetches the same request again after a failed first load', async () => {
+			vi.useFakeTimers();
+			request.mockRejectedValueOnce(httpError(500));
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(vm.state.status).toBe('failed');
+			request.mockResolvedValueOnce(graph);
+			vm.sync({ ...all });
+			await vi.advanceTimersByTimeAsync(400);
+			expect(request).toHaveBeenCalledTimes(2);
+			expect(vm.state.status).toBe('loaded');
+		});
+	});
+
+	describe('stale', () => {
+		async function shown() {
+			vi.useFakeTimers();
+			request.mockResolvedValueOnce(graph);
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			await vi.advanceTimersByTimeAsync(0);
+			return vm;
+		}
+
+		it('is false while nothing differs, while debouncing and while refreshing', async () => {
+			const vm = await shown();
+			expect(vm.stale).toBe(false);
+			let release!: (g: BrainGraph) => void;
+			request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (release = r)));
+			vm.sync(focused);
+			expect(vm.stale).toBe(false);
+			await vi.advanceTimersByTimeAsync(400);
+			expect(vm.refreshing).toBe(true);
+			expect(vm.stale).toBe(false);
+			release(other);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(vm.stale).toBe(false);
+		});
+
+		it('is true after a refused refetch, and retry clears it', async () => {
+			const vm = await shown();
+			request.mockRejectedValueOnce(APIError.rateLimited(null));
+			vm.sync(focused);
+			await vi.advanceTimersByTimeAsync(400);
+			expect(vm.rateLimited).toBe(true);
+			expect(vm.stale).toBe(true);
+			request.mockResolvedValueOnce(other);
+			await vm.retry();
+			expect(request).toHaveBeenLastCalledWith(
+				expect.stringContaining('focus=ABC'),
+				expect.anything()
+			);
+			expect(vm.stale).toBe(false);
+			expect(vm.rateLimited).toBe(false);
+			expect(vm.loaded).toEqual(focused);
+		});
+
+		it('is true after a failed refetch', async () => {
+			const vm = await shown();
+			request.mockRejectedValueOnce(httpError(500));
+			vm.sync(focused);
+			await vi.advanceTimersByTimeAsync(400);
+			expect(vm.state.status).toBe('loaded');
+			expect(vm.stale).toBe(true);
+		});
+
+		it('clears when the request goes back to the graph on screen', async () => {
+			const vm = await shown();
+			request.mockRejectedValueOnce(httpError(500));
+			vm.sync(focused);
+			await vi.advanceTimersByTimeAsync(400);
+			expect(vm.stale).toBe(true);
+			vm.sync(all);
+			expect(vm.stale).toBe(false);
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(request).toHaveBeenCalledTimes(2);
+		});
+
+		it('retry loads the last request after a failed first load', async () => {
+			request.mockRejectedValueOnce(httpError(500));
+			const vm = new BrainGraphViewModel();
+			vm.sync(focused);
+			await Promise.resolve();
+			await Promise.resolve();
+			expect(vm.state.status).toBe('failed');
+			request.mockResolvedValueOnce(graph);
+			await vm.retry();
+			expect(vm.state.status).toBe('loaded');
+			expect(vm.loaded).toEqual(focused);
+		});
+	});
+
+	describe('knownVaults', () => {
+		const personal = { id: 'V1', name: 'Personal', personal: true };
+		const acme = { id: 'V2', name: 'Acme', personal: false };
+		const zeta = { id: 'V0', name: 'Acme', personal: false };
+		const withVaults = (vaults: BrainGraph['vaults']): BrainGraph => ({ ...graph, vaults });
+
+		it('is every vault of the first unfiltered response, sorted by name then id', async () => {
+			const vm = new BrainGraphViewModel();
+			expect(vm.knownVaults).toEqual([]);
+			request.mockResolvedValueOnce(withVaults([personal, acme, zeta]));
+			await vm.load(all);
+			expect(vm.knownVaults).toEqual([zeta, acme, personal]);
+			// A narrowed response later does not shrink it.
+			request.mockResolvedValueOnce(withVaults([personal]));
+			await vm.load({ ...all, vaults: ['V1'] });
+			expect(vm.knownVaults).toEqual([zeta, acme, personal]);
+		});
+
+		it('is the union of vaults seen until an unfiltered response arrives', async () => {
+			const vm = new BrainGraphViewModel();
+			request.mockResolvedValueOnce(withVaults([personal]));
+			await vm.load({ ...all, vaults: ['V1'] });
+			expect(vm.knownVaults).toEqual([personal]);
+			request.mockResolvedValueOnce(withVaults([acme]));
+			await vm.load({ ...all, vaults: ['V2'] });
+			expect(vm.knownVaults).toEqual([acme, personal]);
+			request.mockResolvedValueOnce(withVaults([personal, zeta]));
+			await vm.load(all);
+			expect(vm.knownVaults).toEqual([zeta, personal]);
+		});
 	});
 });
