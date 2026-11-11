@@ -55,6 +55,32 @@
 	--lv-graph-neutral: #67e8f9;
 	--lv-graph-star: #9fd4ff;
 
+	/* Brain graph, 2D canvas (`graph-theme.ts`). One hue per link kind, used by
+	   the canvas and the legend alike, and eight swatches for colouring points by
+	   vault, space, author or kind. Like the recap series they are held constant
+	   across the accent variants: a variant's primary or accent would collide
+	   with a neighbouring kind in one theme only. Each clears 3:1 against every
+	   dark background and stays apart from the others; the light block restates
+	   them darker. The neutral roles follow the text tokens. */
+	--lv-graph-link-link: #6fc7d6;
+	--lv-graph-link-source: #86a8e8;
+	--lv-graph-link-tag: #7cc49a;
+	--lv-graph-link-author: #b79be0;
+	--lv-graph-link-entity: #dc8fae;
+	--lv-graph-link-space: #e2a06e;
+	--lv-graph-link-similar: #98a3b3;
+	--lv-graph-node-hub: var(--lv-text-secondary);
+	--lv-graph-label: var(--lv-text-secondary);
+	--lv-graph-dim: var(--lv-text-secondary);
+	--lv-graph-cat-1: #5fcfdc;
+	--lv-graph-cat-2: #8fb0f0;
+	--lv-graph-cat-3: #84cf9f;
+	--lv-graph-cat-4: #c3a3ec;
+	--lv-graph-cat-5: #e8b56a;
+	--lv-graph-cat-6: #ec9a85;
+	--lv-graph-cat-7: #e48fc0;
+	--lv-graph-cat-8: #b9c96d;
+
 	/* Recap activity series (Your week, the recap dialog). Four hues that stay
 	   apart from each other in both themes; held constant across the accent
 	   variants so a chart reads the same whichever accent is on. */
@@ -154,6 +180,25 @@
 	--lv-graph-supports: #047857;
 	--lv-graph-neutral: #0e7490;
 	--lv-graph-star: #94a3b8;
+
+	--lv-graph-link-link: #12707d;
+	--lv-graph-link-source: #3e5fa8;
+	--lv-graph-link-tag: #2f7a50;
+	--lv-graph-link-author: #7651a6;
+	--lv-graph-link-entity: #a8456e;
+	--lv-graph-link-space: #9a5524;
+	--lv-graph-link-similar: #5d6878;
+	--lv-graph-node-hub: var(--lv-text-secondary);
+	--lv-graph-label: var(--lv-text-secondary);
+	--lv-graph-dim: var(--lv-text-secondary);
+	--lv-graph-cat-1: #0f7480;
+	--lv-graph-cat-2: #3b62b0;
+	--lv-graph-cat-3: #2c7d4d;
+	--lv-graph-cat-4: #7a4fb0;
+	--lv-graph-cat-5: #8f6312;
+	--lv-graph-cat-6: #b04a35;
+	--lv-graph-cat-7: #a8407a;
+	--lv-graph-cat-8: #5e6e12;
 
 	--lv-recap-captures: #0e7490;
 	--lv-recap-learned: #047857;
