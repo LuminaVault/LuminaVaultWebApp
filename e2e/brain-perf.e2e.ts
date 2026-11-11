@@ -12,6 +12,10 @@
  * into a pull request. Assertions are deliberately loose (p95 <= 34 ms, no
  * long task over 200 ms): the numbers are the point, not a flaky gate.
  *
+ * Hardware mode: add PERF_GPU=1 to run the installed Google Chrome headed
+ * with GPU rasterisation (Metal via ANGLE) instead of headless software
+ * raster. The 3D spec records the WebGL renderer string so a run can prove it.
+ *
  * The graph is 1,000 notes and memories, about 60 hubs and 2,500 edges from
  * `fixtures/brain-perf-graph.ts`.
  */
@@ -26,9 +30,17 @@ const P95_BUDGET_MS = 34;
 const LONG_TASK_BUDGET_MS = 200;
 
 test.describe.configure({ timeout: 180_000 });
+const GPU = Boolean(process.env.PERF_GPU);
 test.use({
 	viewport: { width: 1440, height: 900 },
-	launchOptions: { args: ['--js-flags=--expose-gc', '--enable-precise-memory-info'] }
+	...(GPU ? { channel: 'chrome' as const, headless: false } : {}),
+	launchOptions: {
+		args: [
+			'--js-flags=--expose-gc',
+			'--enable-precise-memory-info',
+			...(GPU ? ['--enable-gpu-rasterization', '--ignore-gpu-blocklist', '--use-angle=metal'] : [])
+		]
+	}
 });
 
 /* ------------------------------------------------------------- helpers --- */
@@ -286,6 +298,46 @@ for (const dpr of [1, 2]) {
 		});
 	});
 }
+
+/* ------------------------------------------------ DPR cap mitigation ---- */
+
+/**
+ * What an "interaction renders at lower resolution" change would buy: on a
+ * DPR 2 screen, make the renderer see devicePixelRatio 1 (it re-reads it on
+ * resize) and drive the same zoom gesture. Nothing in src/ changes.
+ */
+test.describe('2D DPR 2 with the ratio capped to 1', () => {
+	test.use({ deviceScaleFactor: 2 });
+
+	test('@perf 2D zoom and pan at DPR 2 rendered at DPR 1', async ({ page, api }, testInfo) => {
+		await page.addInitScript(() => {
+			const real = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+			Object.defineProperty(window, 'devicePixelRatio', {
+				configurable: true,
+				get() {
+					const cap = (window as unknown as { __dprCap?: number }).__dprCap;
+					return cap ?? (real?.get ? real.get.call(window) : 1);
+				}
+			});
+		});
+		const t0 = await open(page, api, '/brain');
+		await settle(page, t0);
+		await page.evaluate(() => ((window as unknown as { __dprCap: number }).__dprCap = 1));
+		await page.setViewportSize({ width: 1441, height: 900 });
+		await settle(page, Date.now(), 1_000);
+		const canvasPx = await page.evaluate(() => {
+			const c = document.querySelector('[data-testid="brain-canvas"] canvas') as HTMLCanvasElement;
+			return { width: c.width, height: c.height, cssWidth: c.clientWidth };
+		});
+		const zoom = await measure(page, () => wheelSteps(page, 60));
+		await settle(page, Date.now(), 500);
+		const box = await hostBox(page);
+		const pan = await measure(page, () =>
+			dragSteps(page, { x: box.x + 90, y: box.y + box.height - 80 }, 600, 60)
+		);
+		await report(testInfo, '2d-dpr2-capped-to-1', { canvasPx, zoom, pan });
+	});
+});
 
 /* ------------------------------------------------------- CPU profile ---- */
 
