@@ -2,6 +2,7 @@
 	import Minus from '@lucide/svelte/icons/minus';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { LINK_KINDS, LINK_LABELS, type BrainVault, type LinkKind } from '#lib/brain/brain-api.js';
+	import { MAX_DEPTH, MIN_DEPTH } from '#lib/brain/brain-url.js';
 	import type { ColourBy, GraphFilters } from '#lib/brain/graph-model.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
@@ -50,9 +51,6 @@
 		{ value: 'author', label: 'Author' },
 		{ value: 'kind', label: 'Type' }
 	];
-
-	const MIN_DEPTH = 1;
-	const MAX_DEPTH = 3;
 </script>
 
 <Sheet.Root bind:open>
@@ -65,7 +63,6 @@
 	>
 		<Sheet.Header class="border-b border-border px-5 pt-5 pb-4">
 			<Sheet.Title>Filters</Sheet.Title>
-			<Sheet.Description>Changes show at once.</Sheet.Description>
 		</Sheet.Header>
 
 		<div class="panel-body">
@@ -133,7 +130,8 @@
 				</div>
 			</fieldset>
 
-			<section aria-label="More">
+			<section aria-labelledby="brain-filter-display">
+				<h3 id="brain-filter-display" class="lv-kicker">Display</h3>
 				<div class="row">
 					<label for="brain-orphans" class="row-label">Show unlinked notes</label>
 					<Switch
@@ -166,11 +164,11 @@
 					</div>
 				{/if}
 			</section>
-		</div>
 
-		<Sheet.Footer class="border-t border-border px-5 py-3">
-			<Button variant="ghost" size="sm" class="self-start" onclick={onReset}>Reset</Button>
-		</Sheet.Footer>
+			<div class="reset">
+				<Button variant="outline" size="sm" onclick={onReset}>Reset filters</Button>
+			</div>
+		</div>
 	</Sheet.Content>
 </Sheet.Root>
 
@@ -284,6 +282,11 @@
 		height: 1px;
 		opacity: 0;
 		pointer-events: none;
+	}
+
+	.reset {
+		padding-top: 1rem;
+		border-top: 1px solid var(--border);
 	}
 
 	.stepper {

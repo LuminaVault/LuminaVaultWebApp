@@ -26,7 +26,7 @@
 		type VisibleGraph
 	} from '#lib/brain/graph-model.js';
 	import { categoryColour, readGraphTheme, type GraphTheme } from '#lib/brain/graph-theme.js';
-	import { isArrowKey, neighbourTowards } from '#lib/brain/neighbour-step.js';
+	import { isArrowKey, neighbourTowards, positionSource } from '#lib/brain/neighbour-step.js';
 	import { create2DRenderer } from '#lib/brain/render-2d.js';
 	import type { GraphRenderer } from '#lib/brain/renderer.js';
 	import { GraphSelection } from '#lib/brain/selection.svelte.js';
@@ -46,13 +46,17 @@
 	let listOpen = $state(false);
 	/** Sticky: once similar edges are asked for, later refetches keep them so the toggle stays in place. */
 	let needSimilar = $state(prefs.filters.links.similar);
-	/** Every vault seen in a response, in the order first seen. A narrowed response lists fewer. */
-	let knownVaults = $state<BrainVault[]>([]);
+	/** The vaults of the first unfiltered response: every vault the user can see. */
+	let fullVaults = $state<BrainVault[] | null>(null);
+	/** Until an unfiltered response arrives (a `?vaults=` deep link), every vault seen so far. */
+	let seenVaults = $state<BrainVault[]>([]);
 	let theme = $state.raw<GraphTheme>(readGraphTheme());
 	let renderer = $state.raw<GraphRenderer | null>(null);
 	let host = $state<HTMLDivElement | null>(null);
 	let pageEl = $state<HTMLDivElement | null>(null);
 	let searchInput = $state<HTMLInputElement | null>(null);
+	let listButton = $state<HTMLElement | null>(null);
+	let toolbarSlot = $state<HTMLDivElement | null>(null);
 	let listView = $state<ReturnType<typeof BrainListView> | null>(null);
 
 	// ── URL state and the request it implies ─────────────────────────
@@ -65,25 +69,36 @@
 	});
 	const requestKey = $derived(graphQuery(request));
 
+	/**
+	 * `reset: false` keeps both scroll and focus where they are (Kit 3 folds the
+	 * old keepFocus/noScroll into it). The view and the vault set replace the
+	 * history entry, so Back does not step through every toggle; a focus or a
+	 * depth is a place worth going back to, so it pushes.
+	 */
 	function navigate(change: Partial<BrainURLState>): void {
 		const search = brainSearch(page.url.searchParams, change);
-		// `reset: false` keeps both scroll and focus where they are (Kit 3 folds
-		// the old keepFocus/noScroll into it).
-		void goto(search ? resolve(`brain?${search}`) : resolve('brain'), { reset: false });
+		const replace = !('focus' in change) && !('depth' in change);
+		void goto(search ? resolve(`brain?${search}`) : resolve('brain'), { reset: false, replace });
 	}
 
 	let started = false;
 	$effect(() => {
-		void requestKey;
+		const key = requestKey;
 		// Untracked: `load` reads `vm.state` before its first await, and this
 		// effect must re-run for a new request only, never for the response.
 		untrack(() => {
 			if (!started) {
 				started = true;
 				void vm.load(request);
-			} else {
-				vm.schedule(request);
+				return;
 			}
+			// Back to what is already on screen (a chip off and on inside the
+			// debounce, or Similar given up after a failure): nothing to fetch.
+			if (!vm.refreshing && vm.loaded && graphQuery(vm.loaded) === key) {
+				vm.cancel();
+				return;
+			}
+			vm.schedule(request);
 		});
 	});
 
@@ -92,21 +107,41 @@
 
 	$effect(() => {
 		if (!graph) return;
-		const seen = untrack(() => knownVaults);
-		const fresh = graph.vaults.filter((v) => !seen.some((k) => k.id === v.id));
-		if (fresh.length > 0) knownVaults = [...seen, ...fresh];
+		const unfiltered = vm.loaded !== null && vm.loaded.vaults === null;
+		untrack(() => {
+			if (fullVaults) return;
+			if (unfiltered) {
+				fullVaults = graph.vaults;
+				return;
+			}
+			const fresh = graph.vaults.filter((v) => !seenVaults.some((k) => k.id === v.id));
+			if (fresh.length > 0) seenVaults = [...seenVaults, ...fresh];
+		});
 	});
 
+	/** Sorted by name, so chips and vault colours do not depend on what loaded first. */
+	const knownVaults = $derived(
+		[...(fullVaults ?? seenVaults)].sort((a, b) => a.name.localeCompare(b.name))
+	);
+	const vaultOrder = $derived(knownVaults.map((v) => v.id));
 	const vaultNames = $derived(new Map(knownVaults.map((v) => [v.id, v.name])));
-	const activeVaults = $derived(new Set(url.vaults ?? knownVaults.map((v) => v.id)));
+	/** A string, so a `?view=` change (a new `url` object) does not rebuild the graph. */
+	const vaultKey = $derived(url.vaults?.join(',') ?? '');
+	const activeVaults = $derived(new Set(vaultKey ? vaultKey.split(',') : vaultOrder));
 
 	const visible = $derived.by<VisibleGraph | null>(() => {
 		if (!graph) return null;
-		return visibleGraph(graph, { ...filters, vaults: url.vaults ? new Set(url.vaults) : null });
+		const vaults = vaultKey ? new Set(vaultKey.split(',')) : null;
+		return visibleGraph(graph, { ...filters, vaults });
 	});
 
-	/** Category keys sorted, so a key keeps its colour however the points are ordered. */
+	/**
+	 * Vaults take swatches by their place in the known-vault list, so a vault
+	 * keeps its colour when another is filtered out and matches its chip. Other
+	 * keys are sorted, so a key keeps its colour however the points are ordered.
+	 */
 	const colourOrder = $derived.by(() => {
+		if (filters.colourBy === 'vault') return vaultOrder;
 		if (!visible) return [];
 		const v = visible;
 		const keys = v.nodes.map((n) => colourKey(n, filters.colourBy, v.index));
@@ -129,6 +164,17 @@
 	const linkCount = $derived(visible?.edges.length ?? 0);
 	const isEmpty = $derived(graph !== null && !graph.nodes.some((n) => !isHub(n)));
 	const allHidden = $derived(!isEmpty && visible !== null && visible.nodes.length === 0);
+
+	/** Said through one live region that never leaves the page, so changes are announced. */
+	const statusText = $derived.by(() => {
+		if (vm.state.status === 'loading') return 'Mapping your notes…';
+		if (vm.state.status === 'missing-focus') return 'That note is no longer in your graph';
+		if (vm.state.status === 'failed') return '';
+		if (isEmpty) return 'Nothing to map yet';
+		if (allHidden) return 'No notes match these filters';
+		if (vm.refreshing) return 'Refreshing the graph';
+		return '';
+	});
 
 	const filterCount = $derived.by(() => {
 		const base = defaultFilters();
@@ -183,13 +229,20 @@
 			attributeFilter: ['class', THEME_ATTRIBUTE]
 		});
 
+		// Anything that moves or resizes the shell around the page (a banner, a
+		// web font landing, the window) changes these boxes.
+		const sizer = new ResizeObserver(() => fitHeight());
+		const main = host.closest('main');
+		if (main) {
+			sizer.observe(main);
+			if (main.parentElement) sizer.observe(main.parentElement);
+		}
 		window.addEventListener('resize', fitHeight);
 		fitHeight();
-		// A web font landing can change the header's height.
-		void document.fonts?.ready.then(fitHeight);
 
 		return () => {
 			window.removeEventListener('resize', fitHeight);
+			sizer.disconnect();
 			observer.disconnect();
 			vm.dispose();
 			renderer = null;
@@ -218,26 +271,52 @@
 		);
 	}
 
+	/** The list starts below the toolbar, which wraps to two rows on narrower desktops. */
+	$effect(() => {
+		const slot = toolbarSlot;
+		const el = pageEl;
+		if (!slot || !el) return;
+		const sync = () =>
+			el.style.setProperty('--brain-toolbar-bottom', `${slot.offsetTop + slot.offsetHeight + 8}px`);
+		const watch = new ResizeObserver(sync);
+		watch.observe(slot);
+		sync();
+		return () => watch.disconnect();
+	});
+
 	// ── Prefs and notices ────────────────────────────────────────────
 	$effect(() => savePrefs({ filters, panelOpen }));
 
+	/**
+	 * One notice per failed refetch over a shown graph. When the request that
+	 * failed was the one asking for similar edges, the switch goes back off
+	 * (the graph on screen has none) and that is what the notice says; turning
+	 * it off matches the graph on screen, so it asks the server for nothing.
+	 */
 	$effect(() => {
-		if (vm.rateLimited && vm.state.status === 'loaded') {
-			untrack(() =>
+		const limited = vm.rateLimited;
+		const error = vm.refreshError;
+		const settled = !vm.refreshing && vm.state.status === 'loaded';
+		const loaded = vm.loaded;
+		if (!settled || (!limited && !error)) return;
+		untrack(() => {
+			if (needSimilar && loaded && !loaded.similar) {
+				needSimilar = false;
+				filters.links.similar = false;
+				toast.error('Could not load similar notes. Try again in a minute.', {
+					id: 'brain-similar'
+				});
+			} else if (limited) {
 				toast.warning('Too many refreshes. Showing the graph you already have.', {
 					id: 'brain-rate-limited'
-				})
-			);
-		}
-	});
-
-	$effect(() => {
-		const message = vm.refreshError;
-		if (message) {
-			untrack(() =>
-				toast.error('Could not refresh the graph.', { id: 'brain-refresh', description: message })
-			);
-		}
+				});
+			} else {
+				toast.error('Could not refresh the graph.', {
+					id: 'brain-refresh',
+					description: error ?? undefined
+				});
+			}
+		});
 	});
 
 	// ── Controls ─────────────────────────────────────────────────────
@@ -272,7 +351,24 @@
 	}
 
 	function vaultColour(id: string): string {
-		return categoryColour(theme, id, colourOrder);
+		return categoryColour(theme, id, vaultOrder);
+	}
+
+	function focusInList(): boolean {
+		const list = document.getElementById('brain-list');
+		return list !== null && list.contains(document.activeElement);
+	}
+
+	/** Focus goes back to the List button, so it is never stranded on <body>. */
+	function closeList(): void {
+		const hadFocus = focusInList();
+		listOpen = false;
+		if (hadFocus) listButton?.focus();
+	}
+
+	function toggleList(): void {
+		if (listOpen) closeList();
+		else listOpen = true;
 	}
 
 	function edgeCount(id: string): number {
@@ -289,13 +385,18 @@
 		);
 	}
 
+	/** Keys meant for this page: focus is on it, or nowhere in particular. */
+	function onPage(target: EventTarget | null): boolean {
+		return target === document.body || (target instanceof Node && !!pageEl?.contains(target));
+	}
+
 	/** Capture phase, so an open sheet is still open when Escape is looked at. */
 	function onKeydown(event: KeyboardEvent): void {
 		if (panelOpen || event.metaKey || event.ctrlKey || event.altKey) return;
-		if (isTyping(event.target)) return;
+		if (!onPage(event.target) || isTyping(event.target)) return;
 		if (event.key === 'Escape') {
 			if (selection.selected.length > 0) selection.clear();
-			else if (listOpen) listOpen = false;
+			else if (listOpen || focusInList()) closeList();
 			else return;
 			event.preventDefault();
 		} else if (event.key === '/') {
@@ -303,10 +404,12 @@
 			event.preventDefault();
 			searchInput.focus();
 		} else if (isArrowKey(event.key) && selection.selected.length === 1 && visible) {
-			const next = neighbourTowards(visible.index, selection.selected[0], event.key, (id) => {
-				const pos = visible?.index.byID.get(id)?.pos;
-				return pos ? { x: pos.x, y: pos.y } : null;
-			});
+			const next = neighbourTowards(
+				visible.index,
+				selection.selected[0],
+				event.key,
+				positionSource(renderer, visible.index)
+			);
 			if (!next) return;
 			event.preventDefault();
 			selection.selectGroup([next], false);
@@ -328,12 +431,14 @@
 
 	<div class="brain-canvas" bind:this={host} data-testid="brain-canvas"></div>
 
+	<p class="sr-only" role="status" data-testid="brain-status">{statusText}</p>
+
 	{#if vm.refreshing}
 		<div class="progress" role="progressbar" aria-label="Refreshing the graph"></div>
 	{/if}
 
 	{#if graph && !isEmpty}
-		<div class="toolbar-slot">
+		<div class="toolbar-slot" bind:this={toolbarSlot}>
 			<BrainToolbar
 				nodes={visible?.nodes ?? []}
 				notes={items.length}
@@ -346,10 +451,11 @@
 				{vaultName}
 				onView={(view) => navigate({ view })}
 				onFilters={() => (panelOpen = true)}
-				onList={() => (listOpen = !listOpen)}
+				onList={toggleList}
 				onFullGraph={() => navigate({ focus: null })}
 				onPick={pick}
 				bind:searchInput
+				bind:listButton
 			/>
 		</div>
 
@@ -361,13 +467,13 @@
 			{vaultName}
 			linkCount={edgeCount}
 			onActivate={(id, additive) => selection.click(id, additive)}
-			onClose={() => (listOpen = false)}
+			onClose={closeList}
 		/>
 
 		{#if allHidden}
 			<div class="state">
-				<div class="state-card">
-					<p class="state-title">Nothing matches these filters</p>
+				<div class="state-card" data-testid="brain-state">
+					<p class="state-title">No notes match these filters</p>
 					<p class="state-body">Every note on the graph is hidden by a filter.</p>
 					<Button variant="outline" size="sm" onclick={resetFilters}>Reset filters</Button>
 				</div>
@@ -376,12 +482,12 @@
 	{/if}
 
 	{#if vm.state.status === 'loading'}
-		<div class="state" aria-live="polite">
-			<p class="state-body">Mapping your notes…</p>
+		<div class="state">
+			<p class="state-body" aria-hidden="true" data-testid="brain-state">Mapping your notes…</p>
 		</div>
 	{:else if vm.state.status === 'failed'}
 		<div class="state">
-			<div class="state-card" role="alert">
+			<div class="state-card" role="alert" data-testid="brain-state">
 				<p class="state-title">The graph did not load</p>
 				<p class="state-body">{vm.state.message}</p>
 				<Button size="sm" onclick={() => void vm.load(request)}>Retry</Button>
@@ -389,7 +495,7 @@
 		</div>
 	{:else if vm.state.status === 'missing-focus'}
 		<div class="state">
-			<div class="state-card">
+			<div class="state-card" data-testid="brain-state">
 				<p class="state-title">That note is no longer in your graph</p>
 				<p class="state-body">It may have been deleted or moved to a vault you cannot see.</p>
 				<Button size="sm" onclick={() => navigate({ focus: null })}>Show full graph</Button>
@@ -397,12 +503,12 @@
 		</div>
 	{:else if isEmpty}
 		<div class="state">
-			<div class="state-card">
+			<div class="state-card" data-testid="brain-state">
 				<p class="state-title">Nothing to map yet</p>
 				<p class="state-body">
 					Capture a note or a memory and it shows up here, joined to everything it mentions.
 				</p>
-				<Button size="sm" href={resolve('home')}>Capture something</Button>
+				<Button href={resolve('home')}>Capture something</Button>
 			</div>
 		</div>
 	{/if}

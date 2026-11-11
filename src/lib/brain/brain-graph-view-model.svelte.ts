@@ -36,6 +36,8 @@ export class BrainGraphViewModel {
 	refreshError = $state<string | null>(null);
 	/** The last request asked for. */
 	request = $state<GraphRequest>({ vaults: null, focus: null, depth: 1, similar: false });
+	/** The request behind the graph on screen; null until one loads. */
+	loaded = $state<GraphRequest | null>(null);
 
 	private seq = 0;
 	private timer: ReturnType<typeof setTimeout> | null = null;
@@ -54,6 +56,7 @@ export class BrainGraphViewModel {
 			const graph = await session.api.request<BrainGraph>(graphQuery(req));
 			if (mine !== this.seq) return;
 			this.state = { status: 'loaded', graph };
+			this.loaded = req;
 			this.rateLimited = false;
 			this.refreshError = null;
 			this.refreshing = false;
@@ -83,6 +86,11 @@ export class BrainGraphViewModel {
 			this.timer = null;
 			void this.load(req);
 		}, DEBOUNCE_MS);
+	}
+
+	/** Drops a scheduled load that has not started; one already in flight still lands. */
+	cancel(): void {
+		this.cancelTimer();
 	}
 
 	dispose(): void {

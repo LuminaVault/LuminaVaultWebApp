@@ -1,4 +1,5 @@
 import type { GraphIndex } from './graph-model';
+import type { GraphRenderer } from './renderer';
 
 export type ArrowKey = 'ArrowRight' | 'ArrowDown' | 'ArrowLeft' | 'ArrowUp';
 
@@ -17,9 +18,24 @@ export function isArrowKey(key: string): key is ArrowKey {
 type Position = { x: number; y: number };
 
 /**
+ * Where a point is on screen: the renderer's layout first, then the server's
+ * `pos`, else null (the label-order fallback below takes over).
+ */
+export function positionSource(
+	renderer: Pick<GraphRenderer, 'positionOf'> | null,
+	index: GraphIndex
+): (id: string) => Position | null {
+	return (id) => {
+		const laid = renderer?.positionOf(id);
+		if (laid) return laid;
+		const pos = index.byID.get(id)?.pos;
+		return pos ? { x: pos.x, y: pos.y } : null;
+	};
+}
+
+/**
  * The neighbour of `id` that lies closest to the arrow's direction. Positions
- * come from `positionOf` (the server's `pos`, or the renderer's layout when it
- * offers one). Without positions for every candidate there is no angle to
+ * come from `positionOf` (see `positionSource`). Without positions for every candidate there is no angle to
  * compare, so the neighbours are taken in label order instead: Right and Down
  * step to the first, Left and Up to the last.
  */

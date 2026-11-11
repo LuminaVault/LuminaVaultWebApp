@@ -161,6 +161,27 @@ describe('BrainGraphViewModel', () => {
 		expect(vm.request).toEqual({ ...focused, depth: 3 });
 	});
 
+	it('remembers the request behind the graph on screen, not one that failed', async () => {
+		request.mockResolvedValueOnce(graph);
+		const vm = new BrainGraphViewModel();
+		expect(vm.loaded).toBeNull();
+		await vm.load(all);
+		expect(vm.loaded).toEqual(all);
+		request.mockRejectedValueOnce(APIError.rateLimited(null));
+		await vm.load({ ...all, similar: true });
+		expect(vm.request).toEqual({ ...all, similar: true });
+		expect(vm.loaded).toEqual(all);
+	});
+
+	it('cancel drops a scheduled load', async () => {
+		vi.useFakeTimers();
+		const vm = new BrainGraphViewModel();
+		vm.schedule(all);
+		vm.cancel();
+		await vi.advanceTimersByTimeAsync(1000);
+		expect(request).not.toHaveBeenCalled();
+	});
+
 	it('dispose cancels a pending debounce', async () => {
 		vi.useFakeTimers();
 		const vm = new BrainGraphViewModel();

@@ -26,6 +26,8 @@
 		onFullGraph: () => void;
 		onPick: (id: string) => void;
 		searchInput?: HTMLInputElement | null;
+		/** Where focus goes back to when the list closes. */
+		listButton?: HTMLElement | null;
 	};
 
 	let {
@@ -43,7 +45,8 @@
 		onList,
 		onFullGraph,
 		onPick,
-		searchInput = $bindable(null)
+		searchInput = $bindable(null),
+		listButton = $bindable(null)
 	}: Props = $props();
 
 	const KIND_LABEL: Record<string, string> = {
@@ -123,12 +126,12 @@
 			onfocus={() => (dismissed = false)}
 			type="search"
 			role="combobox"
-			aria-label="Search notes"
+			aria-label="Search notes and tags"
 			aria-autocomplete="list"
 			aria-expanded={open}
 			aria-controls="brain-search-results"
 			aria-activedescendant={open ? optionID(active) : undefined}
-			placeholder="Search notes"
+			placeholder="Search notes and tags"
 			autocomplete="off"
 			spellcheck="false"
 			class="search-input"
@@ -159,8 +162,10 @@
 				{/each}
 			</ul>
 		{:else if noMatch}
-			<p class="results no-match" role="status">No notes match “{query.trim()}”.</p>
+			<p class="results no-match" aria-hidden="true">No notes match “{query.trim()}”.</p>
 		{/if}
+		<!-- Always in the DOM, so a screen reader hears the text change. -->
+		<p class="sr-only" role="status">{noMatch ? `No notes match ${query.trim()}` : ''}</p>
 	</div>
 
 	<div class="controls">
@@ -194,6 +199,7 @@
 		</Button>
 
 		<Button
+			bind:ref={listButton}
 			variant="outline"
 			size="sm"
 			aria-expanded={listOpen}

@@ -60,9 +60,13 @@ function row(page: Page, label: string) {
 }
 
 test.describe('/brain', () => {
-	test('shows note and link counts matching the graph', async ({ page }) => {
+	test('shows note and link counts matching the graph, from one request', async ({ page }) => {
+		const seen = countGraphRequests(page);
 		await openBrain(page);
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		// The page must not ask twice for the same graph on its way in.
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		expect(seen.urls.length).toBe(1);
 	});
 
 	test('a list row selects its point, and Escape clears the selection', async ({ page }) => {
@@ -165,7 +169,7 @@ test.describe('/brain', () => {
 	test('search lists matching labels and Enter selects the first', async ({ page }) => {
 		await openBrain(page);
 		await page.keyboard.press('/');
-		const search = page.getByRole('combobox', { name: 'Search notes' });
+		const search = page.getByRole('combobox', { name: 'Search notes and tags' });
 		await expect(search).toBeFocused();
 		await search.fill('migration');
 
@@ -188,13 +192,16 @@ test.describe('/brain', () => {
 
 		api.override(`GET ${GRAPH_PATH}`, withStatus(429, {}));
 		await openFilters(page);
-		await page.getByRole('switch', { name: 'Similar' }).click();
+		await page.getByRole('button', { name: 'Acme', exact: true }).click();
 		await page.keyboard.press('Escape');
+		// The chip filters in place at once; the refetch behind it is refused.
+		await expect(counts(page)).not.toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		const narrowed = await counts(page).textContent();
 
 		await expect(
 			page.getByText('Too many refreshes. Showing the graph you already have.')
 		).toHaveCount(1);
-		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await expect(counts(page)).toHaveText(narrowed ?? '');
 		await expect(page.getByTestId('brain-canvas')).toBeVisible();
 	});
 
@@ -204,7 +211,12 @@ test.describe('/brain', () => {
 		);
 		await gotoApp(page, '/brain?focus=AAAAAAAA-0000-4000-8000-999999999999');
 
-		await expect(page.getByText('That note is no longer in your graph')).toBeVisible();
+		await expect(page.getByTestId('brain-state')).toContainText(
+			'That note is no longer in your graph'
+		);
+		await expect(page.getByTestId('brain-status')).toHaveText(
+			'That note is no longer in your graph'
+		);
 		await page.getByRole('button', { name: 'Show full graph' }).click();
 
 		await expect(page).not.toHaveURL(/focus=/);
@@ -215,7 +227,8 @@ test.describe('/brain', () => {
 		api.override(`GET ${GRAPH_PATH}`, brainGraphEmpty);
 		await gotoApp(page, '/brain');
 
-		await expect(page.getByText('Nothing to map yet')).toBeVisible();
+		await expect(page.getByTestId('brain-state')).toContainText('Nothing to map yet');
+		await expect(page.getByTestId('brain-status')).toHaveText('Nothing to map yet');
 		const capture = page.getByRole('link', { name: /capture/i });
 		await expect(capture).toBeVisible();
 		await expect(capture).toHaveAttribute('href', '/home');
@@ -261,10 +274,12 @@ test.describe('/brain', () => {
 			await route.fallback();
 		});
 		await gotoApp(page, '/brain');
-		await expect(page.getByText('Mapping your notes…')).toBeVisible();
+		await expect(page.getByTestId('brain-state')).toHaveText('Mapping your notes…');
+		await expect(page.getByTestId('brain-status')).toHaveText('Mapping your notes…');
 		release();
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
-		await expect(page.getByText('Mapping your notes…')).toHaveCount(0);
+		await expect(page.getByTestId('brain-state')).toHaveCount(0);
+		await expect(page.getByTestId('brain-status')).toHaveText('');
 	});
 
 	test('a refetch shows a thin progress bar and keeps the graph', async ({ page }) => {
@@ -307,11 +322,13 @@ test.describe('/brain', () => {
 
 		api.override(`GET ${GRAPH_PATH}`, withStatus(500, {}));
 		await openFilters(page);
-		await page.getByRole('switch', { name: 'Similar' }).click();
+		await page.getByRole('button', { name: 'Acme', exact: true }).click();
 		await page.keyboard.press('Escape');
+		await expect(counts(page)).not.toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		const narrowed = await counts(page).textContent();
 
 		await expect(page.getByText('Could not refresh the graph.')).toBeVisible();
-		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await expect(counts(page)).toHaveText(narrowed ?? '');
 		await expect(page.getByText('The graph did not load')).toHaveCount(0);
 	});
 
@@ -342,5 +359,98 @@ test.describe('/brain', () => {
 		await row(page, 'Migration write-up').focus();
 		await page.keyboard.press('Escape');
 		await expect(row(page, 'Migration write-up')).toHaveAttribute('aria-pressed', 'false');
+	});
+	test('a failed Similar request turns the switch back off and asks nothing more', async ({
+		page,
+		api
+	}) => {
+		const seen = countGraphRequests(page);
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		const before = seen.urls.length;
+
+		api.override(`GET ${GRAPH_PATH}`, withStatus(429, {}));
+		await openFilters(page);
+		const similar = page.getByRole('switch', { name: 'Similar' });
+		await similar.click();
+		await expect(similar).toBeChecked();
+
+		await expect(
+			page.getByText('Could not load similar notes. Try again in a minute.')
+		).toHaveCount(1);
+		await expect(similar).not.toBeChecked();
+		await expect(
+			page.getByText('Too many refreshes. Showing the graph you already have.')
+		).toHaveCount(0);
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		expect(seen.urls.length).toBe(before + 1);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+	});
+
+	test('closing the list returns focus to the List button', async ({ page }) => {
+		await openBrain(page);
+		const listButton = page.getByRole('button', { name: 'List', exact: true });
+		const region = listRegion(page);
+		const width = () => region.evaluate((el) => el.getBoundingClientRect().width);
+
+		// Escape from a row with nothing selected.
+		await listButton.click();
+		await row(page, 'Migration write-up').focus();
+		await page.keyboard.press('Escape');
+		await expect(listButton).toBeFocused();
+		await expect(listButton).toHaveAttribute('aria-expanded', 'false');
+		await expect.poll(width).toBeLessThanOrEqual(1);
+
+		// The Close button.
+		await listButton.click();
+		await region.getByRole('button', { name: 'Close list' }).click();
+		await expect(listButton).toBeFocused();
+		await expect.poll(width).toBeLessThanOrEqual(1);
+
+		// Reached through "Skip to list" without opening it, Escape still hides it.
+		await page.getByRole('link', { name: 'Skip to list' }).focus();
+		await page.keyboard.press('Enter');
+		await expect(row(page, 'Migration rollback plan')).toBeFocused();
+		expect(await width()).toBeGreaterThan(1);
+		await page.keyboard.press('Escape');
+		await expect(listButton).toBeFocused();
+		await expect.poll(width).toBeLessThanOrEqual(1);
+	});
+
+	test('switching 2D and 3D leaves the graph alone and the history short', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		const host = page.getByTestId('brain-canvas');
+		const snapshot = () =>
+			host.locator('canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
+		await expect.poll(async () => (await snapshot()) === (await snapshot())).toBe(true);
+		const picture = await snapshot();
+		const draws = Number(await host.getAttribute('data-draws'));
+		const history = await page.evaluate(() => history.length);
+
+		const view = page.getByRole('group', { name: 'View' });
+		await view.getByRole('button', { name: '3D' }).click();
+		await expect(page).toHaveURL(/view=3d/);
+		await view.getByRole('button', { name: '2D' }).click();
+		await expect(page).not.toHaveURL(/view=/);
+		await page.waitForTimeout(500);
+
+		// Not one frame: the toolbar changed, the graph did not, so nothing is
+		// handed to the renderer (a stray setData costs a draw each time).
+		expect(Number(await host.getAttribute('data-draws'))).toBe(draws);
+		expect(await snapshot()).toBe(picture);
+		expect(await page.evaluate(() => history.length)).toBe(history);
+	});
+
+	test('page keys stay out of the way outside the page', async ({ page }) => {
+		await openBrain(page);
+		const search = page.getByRole('combobox', { name: 'Search notes and tags' });
+		await page.locator('nav[aria-label="Sections"] a[href="/memories"]').focus();
+		await page.keyboard.press('/');
+		await expect(search).not.toBeFocused();
+		await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+		await page.keyboard.press('/');
+		await expect(search).toBeFocused();
 	});
 });
