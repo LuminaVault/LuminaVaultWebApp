@@ -16,6 +16,7 @@
 	import { BrainGraphViewModel } from '#lib/brain/brain-graph-view-model.svelte.js';
 	import { brainSearch, readBrainURL, type BrainURLState } from '#lib/brain/brain-url.js';
 	import { loadPrefs, savePrefs } from '#lib/brain/brain-prefs.js';
+	import { keepFitted } from '#lib/brain/fit-height.js';
 	import {
 		colourKey,
 		defaultFilters,
@@ -31,6 +32,7 @@
 	import { ReasoningViewModel } from '#lib/brain/reasoning-view-model.svelte.js';
 	import { create2DRenderer } from '#lib/brain/render-2d.js';
 	import type { GraphRenderer } from '#lib/brain/renderer.js';
+	import { RendererSwitch, SWITCH_NOTES } from '#lib/brain/renderer-switch.svelte.js';
 	import { GraphSelection } from '#lib/brain/selection.svelte.js';
 	import {
 		runTrayAction,
@@ -67,7 +69,17 @@
 	/** Until an unfiltered response arrives (a `?vaults=` deep link), every vault seen so far. */
 	let seenVaults = $state<BrainVault[]>([]);
 	let theme = $state.raw<GraphTheme>(readGraphTheme());
-	let renderer = $state.raw<GraphRenderer | null>(null);
+	/** Said once after a switch, until the selection changes. */
+	let viewNote = $state.raw<{ text: string; selected: string[] } | null>(null);
+	const renderers = new RendererSwitch({
+		create2D: create2DRenderer,
+		onUnavailable: () => {
+			navigate({ view: '2d' });
+			toast.error('The 3D view is not available on this device.', { id: 'brain-3d' });
+		},
+		onSwap: (view) => (viewNote = { text: SWITCH_NOTES[view], selected: selection.selected })
+	});
+	const renderer = $derived(renderers.current);
 	let host = $state<HTMLDivElement | null>(null);
 	let pageEl = $state<HTMLDivElement | null>(null);
 	let searchInput = $state<HTMLInputElement | null>(null);
@@ -198,9 +210,14 @@
 		if (isEmpty) return 'Nothing to map yet';
 		if (allHidden) return 'No notes match these filters';
 		if (vm.refreshing) return 'Refreshing the graph';
+		if (viewNote?.selected === selection.selected) return viewNote.text;
 		if (selectedNodes.length > 0) return `${selectedNodes.length} selected`;
 		return '';
 	});
+
+	const busy = $derived(
+		vm.refreshing ? 'Refreshing the graph' : renderers.loading ? 'Loading the 3D view' : null
+	);
 
 	const filterCount = $derived.by(() => {
 		const base = defaultFilters();
@@ -211,6 +228,7 @@
 	});
 
 	// ── Renderer: prune, then data, then highlight ───────────────────
+	let shownRenderer: GraphRenderer | null = null;
 	let shownTheme: GraphTheme | null = null;
 	let shownGraph: VisibleGraph | null = null;
 	let shownColour: ((n: BrainNode) => string) | null = null;
@@ -222,6 +240,9 @@
 		const c = colourOf;
 		if (!r || !v) return;
 		untrack(() => selection.prune(new Set(v.index.byID.keys())));
+		// A renderer fresh from a switch has its theme and nothing else.
+		if (r !== shownRenderer)
+			[shownRenderer, shownTheme, shownGraph] = [r, renderers.createdWith, null];
 		if (t !== shownTheme) {
 			r.setTheme(t);
 			shownTheme = t;
@@ -237,8 +258,8 @@
 	});
 
 	onMount(() => {
-		if (!host) return;
-		const created = create2DRenderer(host, theme, {
+		if (!host || !pageEl) return;
+		renderers.attach(host, () => theme, {
 			onNodeClick: (id, additive) => selection.click(id, additive),
 			onNodeOpen: (id) => {
 				if (!selection.selected.includes(id)) selection.selectGroup([id], false);
@@ -246,8 +267,6 @@
 			onBackgroundClick: () => selection.clear(),
 			onHover: (id) => selection.setHover(id)
 		});
-		shownTheme = theme;
-		renderer = created;
 
 		// Light/dark and the accent variant both restyle <html>; the canvas
 		// cannot follow CSS on its own, so hand it a fresh snapshot.
@@ -257,49 +276,18 @@
 			attributeFilter: ['class', THEME_ATTRIBUTE]
 		});
 
-		// Anything that moves or resizes the shell around the page (a banner, a
-		// web font landing, the window) changes these boxes.
-		const sizer = new ResizeObserver(() => fitHeight());
-		const main = host.closest('main');
-		if (main) {
-			sizer.observe(main);
-			if (main.parentElement) sizer.observe(main.parentElement);
-		}
-		window.addEventListener('resize', fitHeight);
-		fitHeight();
+		const unfit = keepFitted(pageEl);
 
 		return () => {
-			window.removeEventListener('resize', fitHeight);
-			sizer.disconnect();
+			unfit();
 			observer.disconnect();
 			vm.dispose();
 			reasoning.dispose();
 			detail.dispose();
-			renderer = null;
-			created.destroy();
+			renderers.destroy();
 		};
 	});
-
-	/**
-	 * The page fills the window below the shell's header and stops at <main>'s
-	 * bottom padding, which on phones is what clears the dock. Measured, not
-	 * computed from fixed numbers: the header's height varies, and the shell
-	 * row is as tall as the sidebar, so filling <main> would run off screen.
-	 * `offsetTop` ignores the route's fly-in transform.
-	 */
-	function fitHeight(): void {
-		if (!pageEl) return;
-		let top = 0;
-		for (let el: HTMLElement | null = pageEl; el; el = el.offsetParent as HTMLElement | null) {
-			top += el.offsetTop;
-		}
-		const main = pageEl.closest('main');
-		const bottom = main ? parseFloat(getComputedStyle(main).paddingBottom) || 0 : 0;
-		pageEl.style.setProperty(
-			'--brain-height',
-			`${Math.max(0, window.innerHeight - top - bottom)}px`
-		);
-	}
+	renderers.follow(() => url.view);
 
 	/** The list starts below the toolbar, which wraps to two rows on narrower desktops. */
 	$effect(() => {
@@ -524,8 +512,8 @@
 
 		<p class="sr-only" role="status" data-testid="brain-status">{statusText}</p>
 
-		{#if vm.refreshing}
-			<div class="progress" role="progressbar" aria-label="Refreshing the graph"></div>
+		{#if busy}
+			<div class="progress" role="progressbar" aria-label={busy}></div>
 		{/if}
 
 		{#if graph && !isEmpty}
@@ -654,7 +642,7 @@
 />
 
 <style>
-	/* Height set by fitHeight(); the fallback is close enough for the first frame. */
+	/* Height set by keepFitted(); the fallback is close enough for the first frame. */
 	.brain-page {
 		position: relative;
 		display: flex;

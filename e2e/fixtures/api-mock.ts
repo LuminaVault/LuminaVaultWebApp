@@ -187,11 +187,6 @@ const ROUTES: Record<string, Entry> = {
 	// Honours `links` and `vaults` the way the server does, so a spec can see
 	// what each refetch asked for in what comes back.
 	'GET /v1/brain/graph': ({ url }) => p.brainGraphFor(url),
-	// The old /brain view models (removed in a later task) and the parity
-	// endpoints still read these.
-	'GET /v1/memory/graph': json(p.memoryGraph),
-	'GET /v1/memory/facets': json(p.memoryFacets),
-	'GET /v1/knowledge/graph': json(p.knowledgeGraph),
 	// The reasoning panel. The answer stream is SSE, so specs that ask a
 	// question route `/v1/knowledge/reason/stream` themselves.
 	'POST /v1/knowledge/connections/explain': json(p.brainExplanation),
@@ -388,7 +383,7 @@ function resolveRoute(
 			}
 		}
 		if (!ok) continue;
-		// Prefer the most literal match: `/v1/memory/graph` must beat `/v1/memory/:id`.
+		// Prefer the most literal match: a literal segment beats a `:param` in the same place.
 		if (!best || route.wildcards < best.wildcards) {
 			best = { entry: route.entry, params, wildcards: route.wildcards };
 		}

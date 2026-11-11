@@ -22,7 +22,8 @@ import {
 	brainGraphEmpty,
 	brainGraphFor,
 	brainItemID,
-	memories
+	memories,
+	PERSONAL_VAULT_ID
 } from './fixtures/payloads';
 
 const GRAPH_PATH = '/v1/brain/graph';
@@ -82,6 +83,34 @@ function trayAction(page: Page, name: string) {
 
 async function openList(page: Page): Promise<void> {
 	await page.getByRole('button', { name: 'List', exact: true }).click();
+}
+
+/**
+ * A string only three.js's WebGLRenderer carries, so a spec can tell from the
+ * scripts the page fetched whether three came down (chunk names are hashes).
+ */
+const THREE_SIGNATURE = 'Error creating WebGL context';
+
+/** Everything over the canvas hidden, so a screenshot shows the renderer alone. */
+const CANVAS_ONLY =
+	'.brain-stage > :not([data-testid="brain-canvas"]) { visibility: hidden !important; }';
+
+async function switchView(page: Page, name: '2D' | '3D'): Promise<void> {
+	await page.getByRole('group', { name: 'View' }).getByRole('button', { name }).click();
+}
+
+/** Which renderer owns the canvas: the 2D graph or the WebGL constellation. */
+function canvasKind(page: Page): Promise<'2d' | 'webgl' | null> {
+	return page.evaluate(() => {
+		const canvases = document.querySelectorAll('[data-testid="brain-canvas"] canvas');
+		if (canvases.length !== 1) return null;
+		return (canvases[0] as HTMLCanvasElement).getContext('2d') ? '2d' : 'webgl';
+	});
+}
+
+/** Frames the renderer on screen has drawn; each renderer counts from its own start. */
+async function draws(page: Page): Promise<number> {
+	return Number((await page.getByTestId('brain-canvas').getAttribute('data-draws')) ?? 0);
 }
 
 /** Picks a point through search; Shift adds it to the selection. */
@@ -481,30 +510,186 @@ test.describe('/brain', () => {
 		await expect.poll(width).toBeLessThanOrEqual(1);
 	});
 
-	test('switching 2D and 3D leaves the graph alone and the history short', async ({ page }) => {
-		await page.emulateMedia({ reducedMotion: 'reduce' });
-		await openBrain(page);
-		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
-		const host = page.getByTestId('brain-canvas');
-		const snapshot = () =>
-			host.locator('canvas').evaluate((c) => (c as HTMLCanvasElement).toDataURL());
-		await expect.poll(async () => (await snapshot()) === (await snapshot())).toBe(true);
-		const picture = await snapshot();
-		const draws = Number(await host.getAttribute('data-draws'));
+	test('switching 2D and 3D asks for no graph and keeps the URL and the history', async ({
+		page
+	}) => {
+		const seen = countGraphRequests(page);
+		await openBrain(page, `/brain?vaults=${PERSONAL_VAULT_ID}`);
+		await expect(counts(page)).toBeVisible();
+		const notes = await counts(page).textContent();
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		const before = seen.urls.length;
 		const history = await page.evaluate(() => history.length);
 
-		const view = page.getByRole('group', { name: 'View' });
-		await view.getByRole('button', { name: '3D' }).click();
+		await switchView(page, '3D');
+		await expect.poll(() => canvasKind(page)).toBe('webgl');
 		await expect(page).toHaveURL(/view=3d/);
-		await view.getByRole('button', { name: '2D' }).click();
-		await expect(page).not.toHaveURL(/view=/);
-		await page.waitForTimeout(500);
+		await expect(page).toHaveURL(new RegExp(`vaults=${PERSONAL_VAULT_ID}`));
+		await expect(counts(page)).toHaveText(notes ?? '');
 
-		// Not one frame: the toolbar changed, the graph did not, so nothing is
-		// handed to the renderer (a stray setData costs a draw each time).
-		expect(Number(await host.getAttribute('data-draws'))).toBe(draws);
-		expect(await snapshot()).toBe(picture);
+		await switchView(page, '2D');
+		await expect.poll(() => canvasKind(page)).toBe('2d');
+		await expect(page).not.toHaveURL(/view=/);
+		await expect(page).toHaveURL(new RegExp(`vaults=${PERSONAL_VAULT_ID}`));
+
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		expect(seen.urls.length).toBe(before);
 		expect(await page.evaluate(() => history.length)).toBe(history);
+	});
+
+	test('the 2D view downloads no three.js until 3D is picked', async ({ page }) => {
+		const urls: string[] = [];
+		const bodies: Promise<string>[] = [];
+		page.on('request', (request) => urls.push(request.url()));
+		page.on('response', (response) => {
+			if (new URL(response.url()).pathname.endsWith('.js')) {
+				bodies.push(response.text().catch(() => ''));
+			}
+		});
+		const hasThree = async () =>
+			(await Promise.all(bodies)).some((body) => body.includes(THREE_SIGNATURE));
+
+		await openBrain(page, '/brain?view=2d');
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
+		expect(urls.filter((u) => /three|render-3d/.test(u))).toEqual([]);
+		expect(await hasThree()).toBe(false);
+
+		// The control: picking 3D is what brings it in.
+		await switchView(page, '3D');
+		await expect.poll(() => canvasKind(page)).toBe('webgl');
+		await expect.poll(hasThree).toBe(true);
+	});
+
+	test('a selection made in 2D survives 3D and the way back', async ({ page }) => {
+		await openBrain(page);
+		await openList(page);
+		await row(page, 'Migration write-up').click();
+		await expect(chips(page)).toHaveCount(1);
+		await expect.poll(() => canvasKind(page)).toBe('2d');
+
+		await switchView(page, '3D');
+		await expect.poll(() => canvasKind(page)).toBe('webgl');
+		await expect(page.getByTestId('brain-canvas').locator('canvas')).toHaveCount(1);
+		const view = page.getByRole('group', { name: 'View' });
+		await expect(view.getByRole('button', { name: '3D' })).toHaveAttribute('aria-pressed', 'true');
+		await expect(page.getByTestId('brain-status')).toHaveText('Showing the 3D constellation');
+		await expect(row(page, 'Migration write-up')).toHaveAttribute('aria-pressed', 'true');
+		await expect(chips(page)).toHaveCount(1);
+		await expect(chips(page)).toContainText('Migration write-up');
+
+		await switchView(page, '2D');
+		await expect.poll(() => canvasKind(page)).toBe('2d');
+		await expect(page.getByTestId('brain-canvas').locator('canvas')).toHaveCount(1);
+		await expect(page.getByTestId('brain-status')).toHaveText('Showing the 2D graph');
+		await expect(row(page, 'Migration write-up')).toHaveAttribute('aria-pressed', 'true');
+		await expect(chips(page)).toHaveCount(1);
+		// A selection change says the count again.
+		await row(page, 'Hermes introspection').focus();
+		await page.keyboard.press('Shift+Enter');
+		await expect(page.getByTestId('brain-status')).toHaveText('2 selected');
+	});
+
+	test('2D stays while 3D loads, and going back to 2D drops the late 3D', async ({ page }) => {
+		let release!: () => void;
+		const gate = new Promise<void>((r) => (release = r));
+		await page.route('**/_app/immutable/**/*.js', async (route) => {
+			const response = await route.fetch();
+			const body = await response.text();
+			if (body.includes(THREE_SIGNATURE)) await gate;
+			return route.fulfill({ response, body });
+		});
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+
+		await switchView(page, '3D');
+		const bar = page.getByRole('progressbar', { name: 'Loading the 3D view' });
+		await expect(bar).toBeVisible();
+		expect(await canvasKind(page)).toBe('2d');
+
+		await switchView(page, '2D');
+		await expect(bar).toHaveCount(0);
+		release();
+		await page.waitForTimeout(1_000);
+		expect(await canvasKind(page)).toBe('2d');
+		await expect(page).not.toHaveURL(/view=/);
+		await expect(page.getByText('The 3D view is not available on this device.')).toHaveCount(0);
+
+		// The code is here now; picking 3D again uses it.
+		await switchView(page, '3D');
+		await expect.poll(() => canvasKind(page)).toBe('webgl');
+	});
+
+	test('a deep link to 3D opens the constellation', async ({ page }) => {
+		await openBrain(page, '/brain?view=3d');
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await expect.poll(() => canvasKind(page)).toBe('webgl');
+		const view = page.getByRole('group', { name: 'View' });
+		await expect(view.getByRole('button', { name: '3D' })).toHaveAttribute('aria-pressed', 'true');
+		await expect.poll(() => draws(page)).toBeGreaterThan(0);
+	});
+
+	test('a 3D view that cannot load leaves the 2D graph and says so once', async ({ page }) => {
+		await page.route('**/_app/immutable/**/*.js', async (route) => {
+			const response = await route.fetch();
+			const body = await response.text();
+			if (body.includes(THREE_SIGNATURE)) return route.abort('failed');
+			return route.fulfill({ response, body });
+		});
+		await openBrain(page);
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+
+		await switchView(page, '3D');
+		const notice = page.getByText('The 3D view is not available on this device.');
+		await expect(notice).toHaveCount(1);
+		await expect(page).not.toHaveURL(/view=3d/);
+		const view = page.getByRole('group', { name: 'View' });
+		await expect(view.getByRole('button', { name: '2D' })).toHaveAttribute('aria-pressed', 'true');
+		expect(await canvasKind(page)).toBe('2d');
+		await page.waitForTimeout(500);
+		await expect(notice).toHaveCount(1);
+		await expect(page.getByRole('progressbar')).toHaveCount(0);
+	});
+
+	test('switching theme in 3D recolours the constellation', async ({ page, baseURL }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await openBrain(page, '/brain?view=3d');
+		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
+		await expect.poll(() => canvasKind(page)).toBe('webgl');
+		await expectRootIsDark(page, true);
+
+		// A WebGL canvas without preserveDrawingBuffer reads back blank, so this
+		// compares what is on screen, with everything over the canvas hidden.
+		const canvas = page.getByTestId('brain-canvas').locator('canvas');
+		const shot = () => canvas.screenshot({ style: CANVAS_ONLY, animations: 'disabled' });
+		await expect.poll(async () => (await shot()).equals(await shot())).toBe(true);
+		const dark = await shot();
+		const drawsBefore = await draws(page);
+
+		const origin = new URL(baseURL ?? 'http://localhost:4173').origin;
+		const other = await page.context().newPage();
+		await new ApiMock(origin).install(other);
+		await gotoApp(other, '/settings/appearance');
+		await other.getByRole('button', { name: 'Light', exact: true }).click();
+		await expectRootIsDark(page, false);
+
+		await expect.poll(() => draws(page)).toBeGreaterThan(drawsBefore);
+		await expect.poll(async () => (await shot()).equals(dark)).toBe(false);
+		await expect(page).toHaveURL(/view=3d/);
+		await other.close();
+	});
+
+	test('3D draws nothing while idle with a point selected', async ({ page }) => {
+		await openBrain(page, '/brain?view=3d');
+		await expect.poll(() => canvasKind(page)).toBe('webgl');
+		await openList(page);
+		await row(page, 'Migration write-up').click();
+		await expect(chips(page)).toHaveCount(1);
+
+		await page.waitForTimeout(3_000);
+		const before = await draws(page);
+		await page.waitForTimeout(2_000);
+		expect(await draws(page)).toBe(before);
 	});
 
 	test('page keys stay out of the way outside the page', async ({ page }) => {
