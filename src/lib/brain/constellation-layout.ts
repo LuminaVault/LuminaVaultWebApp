@@ -1,14 +1,6 @@
 // Pure: where every point sits in the 3D constellation. No three.js here, so
 // it runs in Node and the renderer only copies numbers into its buffers.
-import {
-	forceLink,
-	forceSimulation,
-	forceX,
-	forceY,
-	forceZ,
-	type SimulationNode
-} from 'd3-force-3d';
-import { HUB_KINDS, type BrainEdge, type BrainNode, type LinkKind } from './brain-api';
+import { HUB_KINDS, type BrainNode, type LinkKind } from './brain-api';
 import type { VisibleGraph } from './graph-model';
 
 /**
@@ -19,20 +11,46 @@ import type { VisibleGraph } from './graph-model';
 export const CLOUD_RADIUS = 100;
 /** A fresh layout is scaled so this share of points lies within `CLOUD_RADIUS`. */
 export const CLOUD_PERCENTILE = 0.95;
-/** Tick budget for a fresh layout of up to `FULL_TICKS_UP_TO` points. */
+/** Tick budget for a fresh layout of up to `FULL_TICKS_UP_TO` free points. */
 export const FULL_TICKS = 300;
 const FULL_TICKS_UP_TO = 500;
 /** Fewest ticks a large fresh layout gets. */
 const MIN_TICKS = 80;
-/** Ticks when only newcomers move among fixed points. */
+/** Most ticks when only newcomers move among fixed points. */
 const INCREMENTAL_TICKS = 80;
+/** Fewest ticks when only newcomers move; each newcomer adds `INCREMENTAL_TICKS_EACH`. */
+const INCREMENTAL_TICKS_MIN = 30;
+const INCREMENTAL_TICKS_EACH = 2;
 const ALPHA_MIN = 0.001;
+/** d3's velocity decay: the share of its velocity a point keeps from one tick to the next. */
+const VELOCITY_KEEP = 0.6;
 /** Pull of every free point toward the origin: keeps separate groups near the cloud. */
 const CENTRING = 0.03;
 /** Repulsion reaches this many link lengths; beyond it only the centring pull acts. */
 const REPULSION_REACH = 2;
 /** Repulsion strength at a link length of 30; scaled with the square of the spacing. */
 const REPULSION = -750;
+/**
+ * Pairs nearer than this many link lengths push as if this far apart (d3's
+ * `distanceMin`), so two points that start almost on top of each other part
+ * at a sane speed instead of blasting out of the cloud.
+ */
+const REPULSION_FLOOR = 0.1;
+/**
+ * Most points of one grid cell that push on a point in a tick. A fuller cell
+ * is sampled evenly (every k-th point, the offset turning with the tick) and
+ * each sampled push counts k times, so the expected push is unchanged and a
+ * crowd costs a bounded amount per point instead of one push per member.
+ */
+const CELL_SAMPLE = 12;
+/** A run ends once no free point moves farther than this share of a link length in a tick. */
+const SETTLED = 1e-3;
+/**
+ * A parent with c unplaced neighbours starts them in a ball of about
+ * `CHILD_SPREAD` × cbrt(c) link lengths, not all on one sphere, so a hub's
+ * thousand members do not begin inside each other's reach.
+ */
+const CHILD_SPREAD = 0.6;
 
 export type Vec = [number, number, number];
 
@@ -118,13 +136,13 @@ export function naturalSpacing(n: number): number {
 	return Math.min(60, Math.max(8, 130 / Math.cbrt(Math.max(1, n))));
 }
 
-/** Ticks for a fresh layout of n points: the full budget up to 500, then fewer. */
+/** Ticks for a fresh layout of n free points: the full budget up to 500, then fewer. */
 export function tickBudget(n: number): number {
 	if (n <= FULL_TICKS_UP_TO) return FULL_TICKS;
 	return Math.max(MIN_TICKS, Math.round((FULL_TICKS * FULL_TICKS_UP_TO) / n));
 }
 
-/** A small seeded generator for d3's jiggle, so ties break the same way every run. */
+/** A small seeded generator for the link force's jiggle, so ties break the same way every run. */
 function seeded(seed: number): () => number {
 	let s = seed >>> 0 || 1;
 	return () => {
@@ -143,9 +161,6 @@ function percentileRadius(points: Iterable<Vec>, share: number): number {
 
 const HUB_LINK = new Set<LinkKind>(HUB_KINDS as LinkKind[]);
 
-type Body = SimulationNode & { id: string; x: number; y: number; z: number };
-type Spring = { source: string | Body; target: string | Body; kind: LinkKind };
-
 export type ConstellationLayout = {
 	positions: Map<string, Vec>;
 	/** Factor from server `pos` to world units actually used, or null if none was needed. */
@@ -154,6 +169,14 @@ export type ConstellationLayout = {
 	spacing: number;
 	/** Whether the layout was normalised (no prior: a fresh layout). */
 	normalised: boolean;
+};
+
+/** Points of a graph by index in id order: positions, and which are fixed. */
+type Bodies = {
+	x: Float64Array;
+	y: Float64Array;
+	z: Float64Array;
+	fixed: Uint8Array;
 };
 
 /**
@@ -167,11 +190,19 @@ export type ConstellationLayout = {
  * deterministic 3D force layout: links pull (hub edges shorter, `similar`
  * longer), points repel within a cap, and a weak pull toward the origin keeps
  * separate groups and unlinked points near the cloud. No timers run: the
- * simulation is stopped at once and ticked a fixed number of times.
+ * simulation is ticked in a plain loop, at most a fixed number of times, and
+ * stops early once no point moves.
  *
- * Without a prior the result is scaled so 95% of points lie within
- * `CLOUD_RADIUS`, and the returned `scale` and `spacing` include that factor,
- * so a later call with a prior places newcomers at the same density.
+ * Only free points are simulated. Fixed points push on them from a grid built
+ * once and pull on them through their links; nothing loops over the fixed
+ * points per tick, so placing a few newcomers among thousands costs about as
+ * much as the newcomers and their surroundings.
+ *
+ * Without a prior (or with an empty one) the result is scaled so 95% of points
+ * lie within `CLOUD_RADIUS`, and the returned `scale` and `spacing` include that
+ * factor, so a later call with a prior places newcomers at the same density. A
+ * non-empty prior is never rescaled, even when no visible id is in it: a
+ * disjoint set is laid out at the given `scale` and `spacing` as it stands.
  * Deterministic, and independent of node and edge order.
  */
 export function layoutConstellation(
@@ -182,66 +213,54 @@ export function layoutConstellation(
 ): ConstellationLayout {
 	const nodes = [...graph.nodes].sort((a, b) => byID(a.id, b.id));
 	const n = nodes.length;
-	const hasPrior = prior !== undefined && nodes.some((node) => prior.has(node.id));
+	const normalise = prior === undefined || prior.size === 0;
 	const memScale = scale ?? memoryScale(nodes);
 	let space = spacing ?? naturalSpacing(n);
 
 	// Fixed points first: what is already shown, then server positions.
-	const fixed = new Map<string, Vec>();
-	for (const node of nodes) {
-		const p = prior?.get(node.id);
-		if (p) fixed.set(node.id, [p[0], p[1], p[2]]);
-		else if (hasPosition(node) && memScale !== null)
-			fixed.set(node.id, placeMemory(node.pos as { x: number; y: number; z: number }, memScale));
-		else if (hasPosition(node)) fixed.set(node.id, [0, 0, 0]);
+	const at = new Map<string, number>();
+	const bodies: Bodies = {
+		x: new Float64Array(n),
+		y: new Float64Array(n),
+		z: new Float64Array(n),
+		fixed: new Uint8Array(n)
+	};
+	let anchored = false;
+	let freeCount = 0;
+	for (let i = 0; i < n; i++) {
+		const node = nodes[i];
+		at.set(node.id, i);
+		let p = prior?.get(node.id);
+		if (p) anchored = true;
+		else if (hasPosition(node))
+			p =
+				memScale === null
+					? [0, 0, 0]
+					: placeMemory(node.pos as { x: number; y: number; z: number }, memScale);
+		if (p) {
+			bodies.x[i] = p[0];
+			bodies.y[i] = p[1];
+			bodies.z[i] = p[2];
+			bodies.fixed[i] = 1;
+		} else freeCount++;
+	}
+
+	if (freeCount > 0) {
+		const near = neighbourLists(nodes, graph, at);
+		startingPoints(nodes, near, bodies, space, freeCount);
+		const ticks = anchored
+			? Math.min(INCREMENTAL_TICKS, INCREMENTAL_TICKS_MIN + INCREMENTAL_TICKS_EACH * freeCount)
+			: tickBudget(freeCount);
+		simulate(bodies, springs(graph, at, bodies, space), space, ticks, anchored ? 0.6 : 1);
 	}
 
 	const out = new Map<string, Vec>();
-	const free = nodes.filter((node) => !fixed.has(node.id));
-	if (free.length === 0) {
-		for (const node of nodes) out.set(node.id, fixed.get(node.id) as Vec);
-	} else {
-		const visible = new Set(nodes.map((node) => node.id));
-		const edges: BrainEdge[] = graph.edges
-			.filter((e) => e.from !== e.to && visible.has(e.from) && visible.has(e.to))
-			.sort((a, b) => byID(a.from, b.from) || byID(a.to, b.to) || byID(a.kind, b.kind));
-
-		const bodies = startingPoints(nodes, graph, fixed, space, free.length);
-
-		const springs: Spring[] = edges.map((e) => ({ source: e.from, target: e.to, kind: e.kind }));
-		// Every body costs a tick, fixed or not, so the budget follows the total.
-		const ticks = hasPrior ? INCREMENTAL_TICKS : tickBudget(n);
-		const sim = forceSimulation<Body>([], 3).stop();
-		sim
-			.randomSource(seeded(0x5eed))
-			.alpha(hasPrior ? 0.6 : 1)
-			.alphaMin(ALPHA_MIN)
-			.alphaDecay(1 - Math.pow(ALPHA_MIN, 1 / ticks))
-			.nodes(bodies)
-			.force(
-				'link',
-				forceLink<Body, Spring>(springs)
-					.id((b) => b.id)
-					.distance((l) =>
-						HUB_LINK.has(l.kind) ? space * 0.7 : l.kind === 'similar' ? space * 1.4 : space
-					)
-			)
-			.force('charge', shortRepulsion(space * REPULSION_REACH, REPULSION * (space / 30) ** 2))
-			.force('x', forceX<Body>(0).strength(CENTRING))
-			.force('y', forceY<Body>(0).strength(CENTRING))
-			.force('z', forceZ<Body>(0).strength(CENTRING));
-		sim.tick(ticks);
-		sim.stop();
-		for (const b of bodies) {
-			const f = fixed.get(b.id);
-			out.set(b.id, f ?? [b.x, b.y, b.z]);
-		}
-	}
+	for (let i = 0; i < n; i++) out.set(nodes[i].id, [bodies.x[i], bodies.y[i], bodies.z[i]]);
 
 	// A fresh layout is scaled once so the bulk fills the cloud.
 	let effectiveScale = memScale;
 	let normalised = false;
-	if (!hasPrior) {
+	if (normalise) {
 		const r = percentileRadius(out.values(), CLOUD_PERCENTILE);
 		const f = CLOUD_RADIUS / r;
 		if (r > 1e-9 && Number.isFinite(f)) {
@@ -258,187 +277,502 @@ export function layoutConstellation(
 	return { positions: out, scale: effectiveScale, spacing: space, normalised };
 }
 
+/** Each point's visible neighbours other than itself, by index in id order. */
+function neighbourLists(
+	nodes: BrainNode[],
+	graph: VisibleGraph,
+	at: ReadonlyMap<string, number>
+): (i: number) => number[] {
+	const cache = new Map<number, number[]>();
+	return (i) => {
+		let list = cache.get(i);
+		if (list) return list;
+		list = [];
+		for (const other of graph.index.neighbours.get(nodes[i].id) ?? []) {
+			const j = at.get(other);
+			if (j !== undefined && j !== i) list.push(j);
+		}
+		list.sort((a, b) => a - b);
+		cache.set(i, list);
+		return list;
+	};
+}
+
 /**
  * Where the free points start: fixed points stay put; the rest are reached
  * outward from them (and from each group's heaviest point, when a group has
- * nothing fixed) one link length at a time in a hashed direction, so the
- * simulation begins from the graph's own shape and settles in few ticks.
- * Neighbours are visited in id order, so the result does not depend on input order.
+ * nothing fixed) in a hashed direction, so the simulation begins from the
+ * graph's own shape and settles in few ticks. A parent with a few children
+ * puts them one link length away; one with many spreads them through a ball
+ * that gives each about a link length of room. Neighbours are visited in id
+ * order, so the result does not depend on input order. Only fixed points next
+ * to a free one are visited.
  */
 function startingPoints(
 	nodes: BrainNode[],
-	graph: VisibleGraph,
-	fixed: ReadonlyMap<string, Vec>,
+	near: (i: number) => number[],
+	bodies: Bodies,
 	space: number,
 	freeCount: number
-): Body[] {
-	const placed = new Map<string, Vec>(fixed);
-	const visible = new Set(nodes.map((n) => n.id));
-	const near = (id: string) =>
-		[...(graph.index.neighbours.get(id) ?? [])]
-			.filter((o) => o !== id && visible.has(o))
-			.sort(byID);
-	const queue: string[] = [];
-	for (const n of nodes) if (fixed.has(n.id)) queue.push(n.id);
-	const step = (from: string) => {
-		const p = placed.get(from) as Vec;
-		for (const other of near(from)) {
-			if (placed.has(other)) continue;
-			const dx = unit(other, 0);
-			const dy = unit(other, 1);
-			const dz = unit(other, 2);
+): void {
+	const n = nodes.length;
+	const { x, y, z, fixed } = bodies;
+	const placed = Uint8Array.from(fixed);
+	const queue = new Int32Array(n);
+	let tail = 0;
+	// The fixed points with a free neighbour, in id order: the only ones that place anything.
+	const seeds = new Uint8Array(n);
+	for (let i = 0; i < n; i++) {
+		if (fixed[i]) continue;
+		for (const j of near(i)) if (fixed[j]) seeds[j] = 1;
+	}
+	for (let i = 0; i < n; i++) if (seeds[i]) queue[tail++] = i;
+	const children: number[] = [];
+	const step = (from: number) => {
+		children.length = 0;
+		for (const j of near(from)) if (!placed[j]) children.push(j);
+		const crowd = CHILD_SPREAD * Math.cbrt(children.length);
+		for (const j of children) {
+			const id = nodes[j].id;
+			const dx = unit(id, 0);
+			const dy = unit(id, 1);
+			const dz = unit(id, 2);
 			const len = Math.hypot(dx, dy, dz) || 1;
-			placed.set(other, [
-				p[0] + (dx / len) * space,
-				p[1] + (dy / len) * space,
-				p[2] + (dz / len) * space
-			]);
-			queue.push(other);
+			const r = space * Math.max(1, crowd * Math.cbrt((unit(id, 6) + 1) / 2));
+			x[j] = x[from] + (dx / len) * r;
+			y[j] = y[from] + (dy / len) * r;
+			z[j] = z[from] + (dz / len) * r;
+			placed[j] = 1;
+			queue[tail++] = j;
 		}
 	};
 	const ball = space * Math.cbrt(Math.max(1, freeCount)) * 0.6;
-	const byWeight = [...nodes].sort((a, b) => b.weight - a.weight || byID(a.id, b.id));
+	const byWeight = [...nodes.keys()].sort((a, b) => nodes[b].weight - nodes[a].weight || a - b);
 	let head = 0;
 	let root = 0;
 	for (;;) {
-		while (head < queue.length) step(queue[head++]);
-		while (root < byWeight.length && placed.has(byWeight[root].id)) root++;
-		if (root >= byWeight.length) break;
-		const id = byWeight[root].id;
-		placed.set(id, [unit(id, 3) * ball, unit(id, 4) * ball, unit(id, 5) * ball]);
-		queue.push(id);
+		while (head < tail) step(queue[head++]);
+		while (root < n && placed[byWeight[root]]) root++;
+		if (root >= n) break;
+		const i = byWeight[root];
+		const id = nodes[i].id;
+		x[i] = unit(id, 3) * ball;
+		y[i] = unit(id, 4) * ball;
+		z[i] = unit(id, 5) * ball;
+		placed[i] = 1;
+		queue[tail++] = i;
 	}
-	return nodes.map((n) => {
-		const p = placed.get(n.id) as Vec;
-		const f = fixed.get(n.id);
-		return f
-			? { id: n.id, x: f[0], y: f[1], z: f[2], fx: f[0], fy: f[1], fz: f[2] }
-			: { id: n.id, x: p[0], y: p[1], z: p[2] };
-	});
 }
 
-/** Neighbour cells visited from each cell: half of the 26, so each pair is met once. */
+/** Links as parallel arrays, in a stable order. Only links with a free end are kept. */
+type Springs = {
+	source: Int32Array;
+	target: Int32Array;
+	length: Float64Array;
+	strength: Float64Array;
+	/** Share of the correction the target takes (d3's bias); the source takes the rest. */
+	bias: Float64Array;
+};
+
+/**
+ * d3's link force: strength 1 / the smaller endpoint degree, the correction
+ * split by degree. Degrees count every visible link, so a hub with a
+ * thousand members pulls on a newcomer exactly as it did in the fresh layout.
+ */
+function springs(
+	graph: VisibleGraph,
+	at: ReadonlyMap<string, number>,
+	bodies: Bodies,
+	space: number
+): Springs {
+	const degree = new Int32Array(bodies.fixed.length);
+	const kept: { s: number; t: number; kind: LinkKind }[] = [];
+	for (const e of graph.edges) {
+		if (e.from === e.to) continue;
+		const s = at.get(e.from);
+		const t = at.get(e.to);
+		if (s === undefined || t === undefined) continue;
+		degree[s]++;
+		degree[t]++;
+		if (!(bodies.fixed[s] && bodies.fixed[t])) kept.push({ s, t, kind: e.kind });
+	}
+	// Indices follow id order, so this is the order of (from, to, kind) ids.
+	kept.sort((a, b) => a.s - b.s || a.t - b.t || byID(a.kind, b.kind));
+	const m = kept.length;
+	const out: Springs = {
+		source: new Int32Array(m),
+		target: new Int32Array(m),
+		length: new Float64Array(m),
+		strength: new Float64Array(m),
+		bias: new Float64Array(m)
+	};
+	for (let i = 0; i < m; i++) {
+		const { s, t, kind } = kept[i];
+		out.source[i] = s;
+		out.target[i] = t;
+		out.length[i] = HUB_LINK.has(kind) ? space * 0.7 : kind === 'similar' ? space * 1.4 : space;
+		out.strength[i] = 1 / Math.min(degree[s], degree[t]);
+		out.bias[i] = degree[s] / (degree[s] + degree[t]);
+	}
+	return out;
+}
+
+/** Neighbour cell offsets: the cell itself and its 26 neighbours. */
+const AROUND: number[] = [];
+/** Half of the 26 neighbours, so each pair of cells is met once. */
 const FORWARD: number[] = [];
 for (let ox = -1; ox <= 1; ox++)
 	for (let oy = -1; oy <= 1; oy++)
-		for (let oz = -1; oz <= 1; oz++)
+		for (let oz = -1; oz <= 1; oz++) {
+			AROUND.push(ox, oy, oz);
 			if (ox > 0 || (ox === 0 && (oy > 0 || (oy === 0 && oz > 0)))) FORWARD.push(ox, oy, oz);
+		}
 
 const GRID_SPAN = 4096;
 const GRID_OFFSET = 2048;
 
 /**
- * Short-range repulsion on a uniform grid of cells `reach` wide: each point
- * pushes only on points in its own and the neighbouring cells, so a tick
- * costs about O(n) instead of the octree build and walk of d3's many-body
- * force (measured about 8× cheaper at 2,000 points). The push follows d3's
- * many-body law (velocity change along the separation, times `strength` ×
- * alpha over distance squared) and tapers to nothing at `reach`. Long-range
- * order comes from the links and the centring pull. Cells live in an
- * open-addressing table built once per run, so a tick allocates nothing.
+ * A uniform grid of cells, in an open-addressing table: each cell's points sit
+ * together in `items`, from `start` for `count`, so a crowded cell can be
+ * sampled without walking it. Built from scratch for every fill; allocates
+ * nothing after creation.
  */
-function shortRepulsion(reach: number, strength: number) {
-	let nodes: Body[] = [];
-	let random: () => number = () => 0.5;
-	let next = new Int32Array(0);
-	/** Fixed points: two of them never need pushing apart. */
-	let pinned = new Uint8Array(0);
-	let keys = new Float64Array(0);
-	let heads = new Int32Array(0);
-	let mask = 0;
-	const inv = 1 / reach;
-	const reach2 = reach * reach;
+class Grid {
+	private keys: Float64Array;
+	private mask: number;
+	readonly cx: Int32Array;
+	readonly cy: Int32Array;
+	readonly cz: Int32Array;
+	readonly start: Int32Array;
+	readonly count: Int32Array;
+	private cursor: Int32Array;
+	/** Occupied slots, in the order they were first filled. */
+	readonly occupied: Int32Array;
+	occupiedCount = 0;
+	readonly items: Int32Array;
+	private slotOf: Int32Array;
 
-	function slot(cx: number, cy: number, cz: number, make: boolean): number {
-		const k = (cx * GRID_SPAN + cy) * GRID_SPAN + cz;
-		let h = (Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663) ^ Math.imul(cz, 83492791)) & mask;
+	constructor(
+		capacity: number,
+		private readonly inv: number
+	) {
+		let cap = 16;
+		while (cap < capacity * 2) cap *= 2;
+		this.keys = new Float64Array(cap);
+		this.mask = cap - 1;
+		this.cx = new Int32Array(cap);
+		this.cy = new Int32Array(cap);
+		this.cz = new Int32Array(cap);
+		this.start = new Int32Array(cap);
+		this.count = new Int32Array(cap);
+		this.cursor = new Int32Array(cap);
+		this.occupied = new Int32Array(capacity);
+		this.items = new Int32Array(capacity);
+		this.slotOf = new Int32Array(capacity);
+	}
+
+	/** The slot of a cell, or -1 when the cell is empty (and `make` is false). */
+	slot(cx: number, cy: number, cz: number, make: boolean): number {
+		const k =
+			((cx + GRID_OFFSET) * GRID_SPAN + (cy + GRID_OFFSET)) * GRID_SPAN + (cz + GRID_OFFSET);
+		let h =
+			(Math.imul(cx, 73856093) ^ Math.imul(cy, 19349663) ^ Math.imul(cz, 83492791)) & this.mask;
 		for (;;) {
-			const at = keys[h];
+			const at = this.keys[h];
 			if (at === k) return h;
 			if (at === -1) {
 				if (!make) return -1;
-				keys[h] = k;
-				heads[h] = -1;
+				this.keys[h] = k;
+				this.cx[h] = cx;
+				this.cy[h] = cy;
+				this.cz[h] = cz;
+				this.count[h] = 0;
+				this.occupied[this.occupiedCount++] = h;
 				return h;
 			}
-			h = (h + 1) & mask;
+			h = (h + 1) & this.mask;
 		}
 	}
 
-	function push(a: Body, b: Body, alpha: number): void {
-		let dx = b.x - a.x;
-		let dy = b.y - a.y;
-		let dz = b.z - a.z;
-		let l2 = dx * dx + dy * dy + dz * dz;
-		if (l2 >= reach2) return;
-		if (l2 < 1e-12) {
-			// Coincident: part them in a seeded direction.
-			dx = (random() - 0.5) * 1e-6;
-			dy = (random() - 0.5) * 1e-6;
-			dz = (random() - 0.5) * 1e-6;
-			l2 = dx * dx + dy * dy + dz * dz;
-		}
-		const taper = 1 - l2 / reach2;
-		const w = ((strength * alpha) / l2) * taper * taper;
-		a.vx = (a.vx as number) + dx * w;
-		a.vy = (a.vy as number) + dy * w;
-		a.vz = (a.vz as number) + dz * w;
-		b.vx = (b.vx as number) - dx * w;
-		b.vy = (b.vy as number) - dy * w;
-		b.vz = (b.vz as number) - dz * w;
-	}
-
-	function force(alpha: number): void {
-		const n = nodes.length;
-		keys.fill(-1);
-		for (let i = 0; i < n; i++) {
-			const b = nodes[i];
-			const h = slot(
-				Math.floor(b.x * inv) + GRID_OFFSET,
-				Math.floor(b.y * inv) + GRID_OFFSET,
-				Math.floor(b.z * inv) + GRID_OFFSET,
+	/** Puts the points `ids[0..m)` in their cells. */
+	fill(ids: Int32Array, m: number, b: Bodies): void {
+		this.keys.fill(-1);
+		this.occupiedCount = 0;
+		const inv = this.inv;
+		for (let t = 0; t < m; t++) {
+			const i = ids[t];
+			const h = this.slot(
+				Math.floor(b.x[i] * inv),
+				Math.floor(b.y[i] * inv),
+				Math.floor(b.z[i] * inv),
 				true
 			);
-			next[i] = heads[h];
-			heads[h] = i;
+			this.count[h]++;
+			this.slotOf[t] = h;
 		}
-		for (let h = 0; h <= mask; h++) {
-			const k = keys[h];
-			if (k === -1) continue;
-			const cz = k % GRID_SPAN;
-			const cy = ((k - cz) / GRID_SPAN) % GRID_SPAN;
-			const cx = Math.floor(k / GRID_SPAN / GRID_SPAN);
-			for (let i = heads[h]; i !== -1; i = next[i]) {
-				const a = nodes[i];
-				const p = pinned[i];
-				for (let j = next[i]; j !== -1; j = next[j])
-					if (!(p && pinned[j])) push(a, nodes[j], alpha);
-			}
-			for (let f = 0; f < FORWARD.length; f += 3) {
-				const g = slot(cx + FORWARD[f], cy + FORWARD[f + 1], cz + FORWARD[f + 2], false);
-				if (g < 0) continue;
-				for (let i = heads[h]; i !== -1; i = next[i]) {
-					const a = nodes[i];
-					const p = pinned[i];
-					for (let j = heads[g]; j !== -1; j = next[j])
-						if (!(p && pinned[j])) push(a, nodes[j], alpha);
+		let acc = 0;
+		for (let o = 0; o < this.occupiedCount; o++) {
+			const h = this.occupied[o];
+			this.start[h] = acc;
+			this.cursor[h] = acc;
+			acc += this.count[h];
+		}
+		for (let t = 0; t < m; t++) this.items[this.cursor[this.slotOf[t]]++] = ids[t];
+	}
+}
+
+/** What the repulsion reads and writes in one run. */
+type Field = {
+	x: Float64Array;
+	y: Float64Array;
+	z: Float64Array;
+	vx: Float64Array;
+	vy: Float64Array;
+	vz: Float64Array;
+	reach2: number;
+	floor: number;
+	floor2: number;
+};
+
+/** Scratch for `part`: the separation it picks for a coincident pair. */
+const parted = new Float64Array(3);
+
+/**
+ * A separation for two points on the same spot: `floor` long at most, in a
+ * direction hashed from the pair, opposite for the two ends.
+ */
+function part(a: number, j: number, floor: number): void {
+	const h = mix32(Math.imul(a < j ? a : j, 0x9e3779b1) ^ (a < j ? j : a));
+	const sign = a < j ? floor : -floor;
+	parted[0] = ((h & 0x3ff) / 0x3ff - 0.5) * sign;
+	parted[1] = (((h >>> 10) & 0x3ff) / 0x3ff - 0.5) * sign;
+	parted[2] = (((h >>> 20) & 0x3ff) / 0x3ff - 0.5) * sign;
+}
+
+/** Fixed cells around the current one, filled by `repelCell`. */
+const fixedCells = new Int32Array(27);
+
+/**
+ * The repulsion on the free points of cell `h`: among themselves and with the
+ * free points of the forward half of the neighbouring cells (each pair once,
+ * both ends pushed), then from the fixed points of all 27 cells around (only
+ * the free end pushed). When the other cell holds more than `CELL_SAMPLE`
+ * candidates, a point meets every k-th of them, k times over, the offset
+ * turning with the point and the tick. Pairs nearer than the floor push as if
+ * at the floor; coincident ones part along a hashed direction.
+ */
+function repelCell(
+	f: Field,
+	moving: Grid,
+	standing: Grid | null,
+	h: number,
+	w0: number,
+	tick: number
+): void {
+	const { x, y, z, vx, vy, vz, reach2, floor, floor2 } = f;
+	const items = moving.items;
+	const cx = moving.cx[h];
+	const cy = moving.cy[h];
+	const cz = moving.cz[h];
+	const sh = moving.start[h];
+	const eh = sh + moving.count[h];
+	for (let o = -3; o < FORWARD.length; o += 3) {
+		const g =
+			o < 0 ? h : moving.slot(cx + FORWARD[o], cy + FORWARD[o + 1], cz + FORWARD[o + 2], false);
+		if (g < 0) continue;
+		const sg = moving.start[g];
+		const eg = sg + moving.count[g];
+		for (let k = sh; k < eh; k++) {
+			const a = items[k];
+			const from = g === h ? k + 1 : sg;
+			const c = eg - from;
+			const every = c <= CELL_SAMPLE ? 1 : Math.ceil(c / CELL_SAMPLE);
+			const ax = x[a];
+			const ay = y[a];
+			const az = z[a];
+			let pvx = 0;
+			let pvy = 0;
+			let pvz = 0;
+			for (let m = from + ((k + tick) % every); m < eg; m += every) {
+				const j = items[m];
+				let dx = x[j] - ax;
+				let dy = y[j] - ay;
+				let dz = z[j] - az;
+				let l2 = dx * dx + dy * dy + dz * dz;
+				if (l2 >= reach2) continue;
+				const taper = 1 - l2 / reach2;
+				if (l2 < floor2) {
+					if (l2 < 1e-12 * floor2) {
+						part(a, j, floor);
+						dx = parted[0];
+						dy = parted[1];
+						dz = parted[2];
+					}
+					l2 = floor2;
 				}
+				const w = ((w0 * every) / l2) * taper * taper;
+				dx *= w;
+				dy *= w;
+				dz *= w;
+				pvx += dx;
+				pvy += dy;
+				pvz += dz;
+				vx[j] -= dx;
+				vy[j] -= dy;
+				vz[j] -= dz;
 			}
+			vx[a] += pvx;
+			vy[a] += pvy;
+			vz[a] += pvz;
 		}
 	}
-	force.initialize = (ns: Body[], rand?: () => number) => {
-		nodes = ns;
-		if (rand) random = rand;
-		next = new Int32Array(ns.length);
-		pinned = new Uint8Array(ns.length);
-		for (let i = 0; i < ns.length; i++) pinned[i] = ns[i].fx != null ? 1 : 0;
-		let cap = 16;
-		while (cap < ns.length * 4) cap *= 2;
-		keys = new Float64Array(cap);
-		heads = new Int32Array(cap);
-		mask = cap - 1;
-	};
-	return force;
+	if (!standing) return;
+	let nfc = 0;
+	for (let o = 0; o < AROUND.length; o += 3) {
+		const g = standing.slot(cx + AROUND[o], cy + AROUND[o + 1], cz + AROUND[o + 2], false);
+		if (g >= 0) fixedCells[nfc++] = g;
+	}
+	const still = standing.items;
+	for (let c = 0; c < nfc; c++) {
+		const g = fixedCells[c];
+		const sg = standing.start[g];
+		const n = standing.count[g];
+		const eg = sg + n;
+		const every = n <= CELL_SAMPLE ? 1 : Math.ceil(n / CELL_SAMPLE);
+		for (let k = sh; k < eh; k++) {
+			const a = items[k];
+			const ax = x[a];
+			const ay = y[a];
+			const az = z[a];
+			let pvx = 0;
+			let pvy = 0;
+			let pvz = 0;
+			for (let m = sg + ((a + tick) % every); m < eg; m += every) {
+				const j = still[m];
+				let dx = x[j] - ax;
+				let dy = y[j] - ay;
+				let dz = z[j] - az;
+				let l2 = dx * dx + dy * dy + dz * dz;
+				if (l2 >= reach2) continue;
+				const taper = 1 - l2 / reach2;
+				if (l2 < floor2) {
+					if (l2 < 1e-12 * floor2) {
+						part(a, j, floor);
+						dx = parted[0];
+						dy = parted[1];
+						dz = parted[2];
+					}
+					l2 = floor2;
+				}
+				const w = ((w0 * every) / l2) * taper * taper;
+				pvx += dx * w;
+				pvy += dy * w;
+				pvz += dz * w;
+			}
+			vx[a] += pvx;
+			vy[a] += pvy;
+			vz[a] += pvz;
+		}
+	}
+}
+
+/**
+ * Ticks the free points: d3's link force, a short-range repulsion and a weak
+ * pull toward the origin, integrated as d3 does (velocity decay 0.6). Fixed
+ * points never move and their velocities stay zero.
+ *
+ * The repulsion follows d3's many-body law (velocity change along the
+ * separation, times strength × alpha over distance squared), tapers to nothing
+ * at `REPULSION_REACH` link lengths, and is floored at `REPULSION_FLOOR`. Free
+ * points sit in a grid rebuilt every tick, fixed ones in a grid built once;
+ * each free point is pushed by the points in its own and the neighbouring
+ * cells of both, at most `CELL_SAMPLE` per cell. Long-range order comes from
+ * the links and the centring pull.
+ */
+function simulate(b: Bodies, sp: Springs, space: number, ticks: number, alpha0: number): void {
+	const n = b.fixed.length;
+	const { x, y, z, fixed } = b;
+	const vx = new Float64Array(n);
+	const vy = new Float64Array(n);
+	const vz = new Float64Array(n);
+	const free = new Int32Array(n);
+	const still = new Int32Array(n);
+	let nf = 0;
+	let ns = 0;
+	for (let i = 0; i < n; i++) {
+		if (fixed[i]) still[ns++] = i;
+		else free[nf++] = i;
+	}
+
+	const reach = space * REPULSION_REACH;
+	const reach2 = reach * reach;
+	const floor = space * REPULSION_FLOOR;
+	const floor2 = floor * floor;
+	const strength = REPULSION * (space / 30) ** 2;
+	const inv = 1 / reach;
+	const moving = new Grid(nf, inv);
+	let standing: Grid | null = null;
+	if (ns > 0) {
+		standing = new Grid(ns, inv);
+		standing.fill(still, ns, b);
+	}
+	const field: Field = { x, y, z, vx, vy, vz, reach2, floor, floor2 };
+	const random = seeded(0x5eed);
+	const jiggle = () => (random() - 0.5) * 1e-6;
+	const settled2 = (space * SETTLED) ** 2;
+	const decay = 1 - Math.pow(ALPHA_MIN, 1 / ticks);
+	let alpha = alpha0;
+	let tick = 0;
+
+	for (; tick < ticks; tick++) {
+		alpha += -alpha * decay;
+
+		// Links, in place as d3 does: each sees the velocities the earlier ones left.
+		for (let e = 0; e < sp.source.length; e++) {
+			const s = sp.source[e];
+			const t = sp.target[e];
+			let dx = x[t] + vx[t] - x[s] - vx[s] || jiggle();
+			let dy = y[t] + vy[t] - y[s] - vy[s] || jiggle();
+			let dz = z[t] + vz[t] - z[s] - vz[s] || jiggle();
+			const l = Math.sqrt(dx * dx + dy * dy + dz * dz);
+			const k = ((l - sp.length[e]) / l) * alpha * sp.strength[e];
+			dx *= k;
+			dy *= k;
+			dz *= k;
+			const bt = sp.bias[e];
+			if (!fixed[t]) {
+				vx[t] -= dx * bt;
+				vy[t] -= dy * bt;
+				vz[t] -= dz * bt;
+			}
+			if (!fixed[s]) {
+				vx[s] += dx * (1 - bt);
+				vy[s] += dy * (1 - bt);
+				vz[s] += dz * (1 - bt);
+			}
+		}
+
+		// Repulsion, cell by cell.
+		moving.fill(free, nf, b);
+		for (let o = 0; o < moving.occupiedCount; o++)
+			repelCell(field, moving, standing, moving.occupied[o], strength * alpha, tick);
+
+		// Centring, then the step.
+		const pull = CENTRING * alpha;
+		let most = 0;
+		for (let f = 0; f < nf; f++) {
+			const i = free[f];
+			vx[i] = (vx[i] - x[i] * pull) * VELOCITY_KEEP;
+			vy[i] = (vy[i] - y[i] * pull) * VELOCITY_KEEP;
+			vz[i] = (vz[i] - z[i] * pull) * VELOCITY_KEEP;
+			x[i] += vx[i];
+			y[i] += vy[i];
+			z[i] += vz[i];
+			const d2 = vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i];
+			if (d2 > most) most = d2;
+		}
+		if (most < settled2) break;
+	}
 }
 
 /** `layoutConstellation`'s positions alone. */
@@ -452,17 +786,19 @@ export function constellationPositions(
 
 /**
  * The renderer's memory of where every star is, so the sky holds still while
- * filters change. A fresh graph (no id seen before) is laid out from scratch,
- * which fixes the memory scale and the link spacing; any later graph keeps
- * every known id where it was, including ids a filter hid and has now brought
- * back, and lays out only newcomers among them.
+ * filters change. The first graph is laid out from scratch, which fixes the
+ * memory scale and the link spacing; any later graph keeps every known id
+ * where it was, including ids a filter hid and has now brought back, and lays
+ * out only newcomers among them. A later graph made only of new ids (another
+ * vault alone, say) is laid out at the stored scale and spacing, and the
+ * positions parked for the ids it hides are kept.
  */
 export class ConstellationMemory {
 	private known = new Map<string, Vec>();
 	private scale: number | null = null;
 	private spacing: number | undefined;
 
-	/** Whether the last `layout` started from scratch. */
+	/** Whether the last `layout` showed no id seen before: the renderer frames it afresh. */
 	fresh = false;
 	/** Whether the last `layout` placed any id it had not seen before. */
 	grew = false;
@@ -484,8 +820,7 @@ export class ConstellationMemory {
 			}
 			return out;
 		}
-		if (this.fresh) {
-			this.known.clear();
+		if (this.known.size === 0) {
 			const result = layoutConstellation(graph);
 			this.scale = result.scale;
 			this.spacing = result.spacing;

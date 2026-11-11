@@ -280,6 +280,232 @@ describe('ConstellationMemory', () => {
 		expect(memory.fresh).toBe(true);
 		expect(next.get('b')?.[1]).toBeCloseTo(CLOUD_RADIUS);
 	});
+
+	it('keeps the positions parked for one vault while a disjoint vault is shown alone', () => {
+		// A `?vaults=` deep link shows vault A only; a switch to vault B alone
+		// shows nothing seen before; then every vault is shown.
+		const nodes: BrainNode[] = [];
+		const edges: BrainEdge[] = [];
+		for (const [v, p] of [
+			[V1, 'a'],
+			[V2, 'b']
+		]) {
+			for (let i = 0; i < 12; i++) nodes.push(node(`${p}${i}`, 'note', { vaultID: v }));
+			for (let i = 1; i < 12; i++)
+				edges.push({ from: `${p}${i}`, to: `${p}${Math.floor((i - 1) / 2)}`, kind: 'link' });
+		}
+		const memory = new ConstellationMemory();
+		const onlyA = memory.layout(build(nodes, edges, filters({ vaults: new Set([V1]) })));
+		const onlyB = memory.layout(build(nodes, edges, filters({ vaults: new Set([V2]) })));
+		// Nothing on screen was seen before, so the renderer frames it afresh.
+		expect(memory.fresh).toBe(true);
+		for (const p of onlyB.values()) {
+			expect(p.every(Number.isFinite)).toBe(true);
+			expect(length(p)).toBeLessThan(CLOUD_RADIUS * 1.5);
+		}
+		const both = memory.layout(build(nodes, edges));
+		expect(memory.fresh).toBe(false);
+		expect(memory.grew).toBe(false);
+		for (const [id, p] of onlyA) expect(both.get(id)).toEqual(p);
+		for (const [id, p] of onlyB) expect(both.get(id)).toEqual(p);
+	});
+});
+
+/** `count` notes with no links at all, ids `${prefix}${i}`. */
+const unlinked = (count: number, prefix: string, extra: string[] = []) =>
+	build(
+		[...extra, ...Array.from({ length: count }, (_, i) => `${prefix}${i}`)].map((id) =>
+			node(id, 'note')
+		),
+		[]
+	);
+
+describe('repulsion between points that start close together', () => {
+	// These two ids share an FNV-1a hash, so every hashed placement puts them
+	// on exactly the same spot.
+	const SAME_SPOT = ['star-836998', 'star-1037286'];
+	// These two start about a thousandth of a link length apart.
+	const NEAR_SPOT = ['near-61991', 'near-50099'];
+
+	it('parts two coincident starting points without flinging them out of the cloud', () => {
+		const out = constellationPositions(unlinked(48, 'dot-', SAME_SPOT));
+		for (const p of out.values()) expect(length(p)).toBeLessThan(CLOUD_RADIUS * 1.5);
+		const [a, b] = SAME_SPOT.map((id) => out.get(id) as Vec);
+		expect(distance(a, b)).toBeGreaterThan(1);
+	});
+
+	it('parts two near-coincident starting points without flinging them out of the cloud', () => {
+		const out = constellationPositions(unlinked(48, 'dot-', NEAR_SPOT));
+		for (const p of out.values()) expect(length(p)).toBeLessThan(CLOUD_RADIUS * 1.5);
+		const [a, b] = NEAR_SPOT.map((id) => out.get(id) as Vec);
+		expect(distance(a, b)).toBeGreaterThan(1);
+	});
+
+	it('keeps every one of 2,000 unlinked points within 1.5 times the cloud radius', () => {
+		const out = constellationPositions(unlinked(2000, 'n'));
+		for (const p of out.values()) expect(length(p)).toBeLessThan(CLOUD_RADIUS * 1.5);
+	});
+});
+
+/** A small LCG, so the generated graphs are the same on every run. */
+function lcg(seed: number): () => number {
+	let s = seed >>> 0;
+	return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 0x100000000;
+}
+
+/**
+ * The owner's own vault: every note has the same author, and about a third
+ * also carry one of nine tags. 2,000 points in all.
+ */
+function singleAuthor() {
+	const rnd = lcg(7);
+	const nodes: BrainNode[] = [node('author:me', 'author')];
+	const edges: BrainEdge[] = [];
+	const tagOf = new Map<string, number>();
+	for (let k = 0; k < 9; k++) nodes.push(node(`tag:${k}`, 'tag'));
+	for (let i = 0; i < 1990; i++) {
+		const id = `note-${i}`;
+		nodes.push(node(id, 'note'));
+		edges.push({ from: id, to: 'author:me', kind: 'author' });
+		if (rnd() < 0.3) {
+			const k = Math.floor(rnd() * 9);
+			tagOf.set(id, k);
+			edges.push({ from: id, to: `tag:${k}`, kind: 'tag' });
+		}
+	}
+	return { graph: build(nodes, edges), tagOf };
+}
+
+describe('layout quality', () => {
+	it('lays out a small three-part vault with linked stars close and no two on top of each other', () => {
+		const g = threeParts();
+		const out = constellationPositions(g);
+		const linked = new Set(g.edges.flatMap((e) => [`${e.from}|${e.to}`, `${e.to}|${e.from}`]));
+		const ids = [...out.keys()];
+		let near = 0;
+		let nearCount = 0;
+		let far = 0;
+		let farCount = 0;
+		let closest = Infinity;
+		for (let i = 0; i < ids.length; i++)
+			for (let j = i + 1; j < ids.length; j++) {
+				const d = distance(out.get(ids[i]) as Vec, out.get(ids[j]) as Vec);
+				closest = Math.min(closest, d);
+				if (linked.has(`${ids[i]}|${ids[j]}`)) {
+					near += d;
+					nearCount++;
+				} else {
+					far += d;
+					farCount++;
+				}
+			}
+		expect(near / nearCount).toBeLessThan((far / farCount) * 0.75);
+		// 22 stars fill a cloud of radius 100 about 57 apart on average; closer
+		// than 15, two stars and their labels run into each other.
+		expect(closest).toBeGreaterThan(15);
+		for (const p of out.values()) expect(length(p)).toBeLessThan(CLOUD_RADIUS * 1.5);
+	});
+
+	it('spreads a single author’s notes through a volume around the hub, with tags as clusters', () => {
+		const { graph, tagOf } = singleAuthor();
+		const { positions: out, spacing } = layoutConstellation(graph);
+		const hub = out.get('author:me') as Vec;
+		const r: number[] = [];
+		for (let i = 0; i < 1990; i++) r.push(distance(out.get(`note-${i}`) as Vec, hub));
+		const mean = r.reduce((x, y) => x + y, 0) / r.length;
+		const sd = Math.sqrt(r.reduce((x, y) => x + (y - mean) ** 2, 0) / r.length);
+		// Not a tight ball crushed onto the hub: the author links rest at 0.7
+		// link lengths, so notes held there would average 0.7; a volume that
+		// gives each note room sits at several (about 4 measured).
+		expect(mean).toBeGreaterThan(spacing * 2);
+		// Not a hollow shell either. Points uniform in a ball give sd/mean = 0.26;
+		// a shell whose thickness is a fifth of its radius gives about 0.06.
+		expect(sd / mean).toBeGreaterThan(0.15);
+		// Notes that share a tag sit closer to each other than to the rest.
+		let same = 0;
+		let sameCount = 0;
+		let other = 0;
+		let otherCount = 0;
+		const tagged = [...tagOf.keys()];
+		for (let i = 0; i < tagged.length; i += 3)
+			for (let j = 0; j < 1990; j += 7) {
+				const b = `note-${j}`;
+				if (b === tagged[i]) continue;
+				const d = distance(out.get(tagged[i]) as Vec, out.get(b) as Vec);
+				if (tagOf.get(b) === tagOf.get(tagged[i])) {
+					same += d;
+					sameCount++;
+				} else {
+					other += d;
+					otherCount++;
+				}
+			}
+		expect(same / sameCount).toBeLessThan((other / otherCount) * 0.75);
+	});
+});
+
+describe('determinism on crowded graphs', () => {
+	/** A big hub, a dense cluster of pinned memories, and notes linked to both. */
+	const crowded = () => {
+		const rnd = lcg(3);
+		const nodes: BrainNode[] = [node('tag:big', 'tag')];
+		const edges: BrainEdge[] = [];
+		for (let i = 0; i < 120; i++)
+			nodes.push(
+				node(`m${i}`, 'memory', {
+					pos: { x: 1 + rnd() * 0.01, y: rnd() * 0.01, z: rnd() * 0.01 }
+				})
+			);
+		for (let i = 0; i < 400; i++) {
+			nodes.push(node(`n${i}`, 'note'));
+			edges.push({ from: `n${i}`, to: 'tag:big', kind: 'tag' });
+			if (i % 4 === 0) edges.push({ from: `n${i}`, to: `m${i % 120}`, kind: 'source' });
+		}
+		return build(nodes, edges);
+	};
+
+	it('gives bit-identical output for any input order, fresh and incremental', () => {
+		const g = crowded();
+		const reversed: VisibleGraph = {
+			...g,
+			nodes: [...g.nodes].reverse(),
+			edges: [...g.edges].reverse()
+		};
+		const a = layoutConstellation(g);
+		const b = layoutConstellation(reversed);
+		expect([...b.positions].sort()).toEqual([...a.positions].sort());
+		const prior = new Map(a.positions);
+		for (let i = 0; i < 400; i += 37) prior.delete(`n${i}`);
+		const c = layoutConstellation(g, prior, a.scale, a.spacing);
+		const d = layoutConstellation(reversed, prior, a.scale, a.spacing);
+		expect([...d.positions].sort()).toEqual([...c.positions].sort());
+		for (const [id, p] of prior) expect(c.positions.get(id)).toEqual(p);
+		for (const p of c.positions.values()) expect(p.every(Number.isFinite)).toBe(true);
+	});
+});
+
+describe('layout cost on hub-heavy graphs', () => {
+	// Generous bounds that hold on a slow CI runner: they catch only a return
+	// of the quadratic cost (measured several times these on a laptop).
+	it('lays out a 2,000-point single-author vault from scratch in well under a second', () => {
+		const { graph } = singleAuthor();
+		const t = performance.now();
+		layoutConstellation(graph);
+		expect(performance.now() - t).toBeLessThan(600);
+	});
+
+	it('places 9 newcomers among 2,000 points quickly, moving nobody else', () => {
+		const { graph } = singleAuthor();
+		const first = layoutConstellation(graph);
+		const prior = new Map(first.positions);
+		for (let i = 0; i < 9; i++) prior.delete(`note-${i * 211}`);
+		const t = performance.now();
+		const next = layoutConstellation(graph, prior, first.scale, first.spacing);
+		expect(performance.now() - t).toBeLessThan(100);
+		for (const [id, p] of prior) expect(next.positions.get(id)).toEqual(p);
+		for (let i = 0; i < 9; i++)
+			expect(next.positions.get(`note-${i * 211}`)?.every(Number.isFinite)).toBe(true);
+	});
 });
 
 describe('memoryScale and degenerate positions', () => {
