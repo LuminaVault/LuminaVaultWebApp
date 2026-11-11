@@ -45,15 +45,11 @@
 	--lv-star: transparent;
 	--lv-seam-hot: rgb(216 174 126 / 0.35);
 
-	/* Brain graph semantics. Read by `graph-3d.ts` through getComputedStyle —
-	   three.js cannot resolve CSS variables itself, so these are the only way
-	   the WebGL canvas follows the theme. Keep them as plain hexes. */
+	/* Brain graph semantics. Read by `graph-theme.ts` through getComputedStyle —
+	   neither canvas can resolve CSS variables itself, so these are the only way
+	   the 2D graph and the WebGL constellation follow the theme. Keep them as
+	   plain hexes. */
 	--lv-graph-highlight: #fbbf24;
-	--lv-graph-contradicts: #fb7185;
-	--lv-graph-causal: #fbbf24;
-	--lv-graph-supports: #34d399;
-	--lv-graph-neutral: #67e8f9;
-	--lv-graph-star: #9fd4ff;
 
 	/* Brain graph, 2D canvas (`graph-theme.ts`). One hue per link kind, used by
 	   the canvas and the legend alike, and eight swatches for colouring points by
@@ -172,14 +168,8 @@
 	--lv-seam-hot: rgb(138 100 36 / 0.3);
 
 	/* Graph hues darken so nodes and edges stay legible against the near-white
-	   canvas the brain viz paints in light mode. The 3D starfield dims rather
-	   than vanishing — unlike the CSS motif it is the scene's only depth cue. */
+	   canvas the brain viz paints in light mode. */
 	--lv-graph-highlight: #b45309;
-	--lv-graph-contradicts: #be123c;
-	--lv-graph-causal: #b45309;
-	--lv-graph-supports: #047857;
-	--lv-graph-neutral: #0e7490;
-	--lv-graph-star: #94a3b8;
 
 	--lv-graph-link-link: #12707d;
 	--lv-graph-link-source: #3e5fa8;
@@ -276,11 +266,6 @@
 	--lv-node-dot: rgb(255 107 61 / 0.14);
 	--lv-seam-hot: rgb(255 200 87 / 0.35);
 	--lv-graph-highlight: #ffc857;
-	--lv-graph-contradicts: #fb7185;
-	--lv-graph-causal: #ffc857;
-	--lv-graph-supports: #4ade80;
-	--lv-graph-neutral: #ff9c6e;
-	--lv-graph-star: #ffd9a8;
 	--primary-foreground: #1a0600;
 	--accent-foreground: #1a1200;
 }
@@ -302,11 +287,6 @@
 	--lv-node-dot: rgb(178 60 20 / 0.16);
 	--lv-seam-hot: rgb(138 90 0 / 0.3);
 	--lv-graph-highlight: #b45309;
-	--lv-graph-contradicts: #be123c;
-	--lv-graph-causal: #b45309;
-	--lv-graph-supports: #047857;
-	--lv-graph-neutral: #b23c14;
-	--lv-graph-star: #a8968f;
 }
 
 /* Verdant — growing things. Emerald and lime on deep moss. */
@@ -327,11 +307,6 @@
 	--lv-node-dot: rgb(52 211 153 / 0.14);
 	--lv-seam-hot: rgb(163 230 53 / 0.32);
 	--lv-graph-highlight: #a3e635;
-	--lv-graph-contradicts: #fb7185;
-	--lv-graph-causal: #a3e635;
-	--lv-graph-supports: #34d399;
-	--lv-graph-neutral: #5eead4;
-	--lv-graph-star: #bbf7d0;
 	--primary-foreground: #04140e;
 	--accent-foreground: #0e1400;
 }
@@ -353,11 +328,6 @@
 	--lv-node-dot: rgb(5 112 79 / 0.16);
 	--lv-seam-hot: rgb(77 107 10 / 0.3);
 	--lv-graph-highlight: #4d6b0a;
-	--lv-graph-contradicts: #be123c;
-	--lv-graph-causal: #4d6b0a;
-	--lv-graph-supports: #05704f;
-	--lv-graph-neutral: #0f766e;
-	--lv-graph-star: #94a3b8;
 }
 
 /* Violet — quiet and late. Soft violet with a fuchsia edge. */
@@ -378,11 +348,6 @@
 	--lv-node-dot: rgb(167 139 250 / 0.14);
 	--lv-seam-hot: rgb(240 171 252 / 0.32);
 	--lv-graph-highlight: #f0abfc;
-	--lv-graph-contradicts: #fb7185;
-	--lv-graph-supports: #5eead4;
-	--lv-graph-causal: #f0abfc;
-	--lv-graph-neutral: #c4b5fd;
-	--lv-graph-star: #ddd6fe;
 	--primary-foreground: #140a26;
 	--accent-foreground: #200a24;
 }
@@ -404,11 +369,6 @@
 	--lv-node-dot: rgb(91 33 182 / 0.16);
 	--lv-seam-hot: rgb(162 28 175 / 0.28);
 	--lv-graph-highlight: #a21caf;
-	--lv-graph-contradicts: #be123c;
-	--lv-graph-causal: #a21caf;
-	--lv-graph-supports: #047857;
-	--lv-graph-neutral: #5b21b6;
-	--lv-graph-star: #94a3b8;
 }
 
 @theme inline {
