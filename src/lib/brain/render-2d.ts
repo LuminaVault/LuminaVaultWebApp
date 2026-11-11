@@ -25,13 +25,16 @@ import {
 	labelSpotsInto,
 	MAX_RADIUS,
 	nodeRadius,
+	nextAutoView,
 	offerLabel,
 	placeLabel,
 	recentreOnResize,
+	resizeAction,
 	SMALL_GRAPH,
 	topTenthWeight,
 	truncateLabel,
 	type HitPoint,
+	type ViewEvent,
 	type LabelSpot
 } from './render-2d-helpers';
 
@@ -49,13 +52,16 @@ export {
 	labelSpots,
 	labelSpotsInto,
 	nodeRadius,
+	nextAutoView,
 	offerLabel,
 	placeLabel,
 	recentreOnResize,
+	resizeAction,
 	SMALL_GRAPH,
 	topTenthWeight,
 	truncateLabel,
-	type LabelSpot
+	type LabelSpot,
+	type ViewEvent
 } from './render-2d-helpers';
 
 const SETTLE_ALPHA = 0.02;
@@ -185,7 +191,17 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let inFrame = false;
 	let dirty = false;
 	let running = false;
-	let autoFit = false;
+	// "The view is still the automatic fit": true until the user zooms, pans or
+	// asks to centre a point; a fresh graph restores it (`nextAutoView`). While
+	// it holds, a resize refits the whole graph, and so does the settle after a
+	// filter changes which points are shown.
+	let autoView = true;
+	/** Fit on every tick: a fresh graph is laying itself out. */
+	let fitEachTick = false;
+	/** Fit once the reheated layout settles: the set of points changed. */
+	let refitOnSettle = false;
+	/** An animated move to a fitted view, after a settle. */
+	let fitting: { from: ZoomTransform; to: ZoomTransform; start: number } | null = null;
 	let destroyed = false;
 	let draws = 0;
 	let pendingHover: { x: number; y: number } | null = null;
@@ -205,28 +221,31 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		frame = 0;
 		inFrame = true;
 		if (centring) stepCentring(now);
+		if (fitting) stepFitting(now);
 		if (running) {
 			sim.tick();
 			treeStale = true;
 			dirty = true;
-			if (autoFit) fitToGraph();
+			if (fitEachTick && autoView && !dragging()) applyFit(false);
 			if (sim.alpha() < SETTLE_ALPHA) {
 				running = false;
-				autoFit = false;
+				// Framed every tick already: finish exactly. A reheat moved points
+				// under a still view: glide to the new fit.
+				settleFit(!fitEachTick);
 				rebuildTree();
 			}
 		}
 		if (pendingHover) resolveHover(pendingHover);
 		if (dirty) draw();
 		inFrame = false;
-		if (running || centring || dirty || pendingHover) schedule();
+		if (running || centring || fitting || dirty || pendingHover) schedule();
 	}
 
 	function onVisibility(): void {
 		if (document.hidden) {
 			cancelAnimationFrame(frame);
 			frame = 0;
-		} else if (running || centring || dirty || pendingHover) {
+		} else if (running || centring || fitting || dirty || pendingHover) {
 			schedule();
 		}
 	}
@@ -237,13 +256,14 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		treeStale = false;
 	}
 
+	const dragging = () => press?.dragging === true;
+
 	/**
-	 * Frames the whole graph: a small graph may zoom in to fill the canvas,
-	 * a larger one never past 1. Runs only while a fresh graph lays itself out
-	 * and the user has not yet panned or zoomed.
+	 * The view that frames the whole graph: a small graph may zoom in to fill
+	 * the canvas, a larger one never past 1. Null when there is nothing to frame.
 	 */
-	function fitToGraph(): void {
-		if (width === 0 || height === 0 || points.length === 0) return;
+	function fitTarget(): ZoomTransform | null {
+		if (width === 0 || height === 0 || points.length === 0) return null;
 		const b = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
 		for (const p of points) {
 			if (p.x < b.minX) b.minX = p.x;
@@ -252,15 +272,47 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			if (p.y > b.maxY) b.maxY = p.y;
 		}
 		const t = fitView(b, width, height, fitZoomCap(points.length), MAX_RADIUS, MIN_ZOOM);
-		view.call(zoomer.transform, zoomIdentity.translate(t.x, t.y).scale(t.k));
+		return zoomIdentity.translate(t.x, t.y).scale(t.k);
+	}
+
+	/** Moves to the fitted view: at once, or over CENTRE_MS (never under reduced motion). */
+	function applyFit(animate: boolean): void {
+		const to = fitTarget();
+		if (!to) return;
+		if (animate && !reducedMotion()) {
+			fitting = { from: transform, to, start: performance.now() };
+			schedule();
+			return;
+		}
+		fitting = null;
+		view.call(zoomer.transform, to);
+	}
+
+	/** The layout has settled: refit if a fit was owed and the view is still automatic. */
+	function settleFit(animate: boolean): void {
+		if ((fitEachTick || refitOnSettle) && autoView && !dragging()) applyFit(animate);
+		fitEachTick = false;
+		refitOnSettle = false;
+	}
+
+	function stepFitting(now: number): void {
+		if (!fitting) return;
+		const { from, to, start } = fitting;
+		const t = Math.min(1, (now - start) / CENTRE_MS);
+		const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+		if (t >= 1) fitting = null;
+		const k = from.k + (to.k - from.k) * e;
+		view.call(
+			zoomer.transform,
+			zoomIdentity.translate(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e).scale(k)
+		);
 	}
 
 	/** Reduced motion: run the remaining ticks at once so points do not swim, then draw once. */
 	function settleNow(): void {
 		for (let i = 0; i < 1000 && sim.alpha() >= SETTLE_ALPHA; i++) sim.tick();
 		running = false;
-		if (autoFit) fitToGraph();
-		autoFit = false;
+		settleFit(false);
 		rebuildTree();
 		invalidate();
 	}
@@ -300,7 +352,9 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			known
 		);
 		if (fresh) parked.clear();
-		let reshaped = fresh || graph.nodes.length !== byID.size;
+		const nodesChanged =
+			graph.nodes.length !== byID.size || graph.nodes.some((n) => !byID.has(n.id));
+		let reshaped = fresh || nodesChanged;
 		const next = new Map<string, Point>();
 		for (const n of graph.nodes) {
 			const old = byID.get(n.id) ?? parked.get(n.id);
@@ -368,7 +422,12 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		linkForce.links(links);
 		edges = links.map((l) => ({ a: l.source as Point, b: l.target as Point, kind: l.kind }));
 		rebuildTree();
-		autoFit = fresh;
+		if (fresh) {
+			autoView = nextAutoView(autoView, 'fresh-graph');
+			fitEachTick = true;
+		} else if (nodesChanged && autoView) {
+			refitOnSettle = true;
+		}
 		startLayout(fresh ? 1 : REHEAT_ALPHA);
 	}
 
@@ -629,9 +688,13 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		})
 		.on('zoom', (event: D3ZoomEvent<HTMLCanvasElement, unknown>) => {
 			transform = event.transform;
-			if (event.sourceEvent) {
+			const source = event.sourceEvent as Event | null;
+			if (source) {
+				// The user moved the view: no animation or refit may move it back.
 				centring = null;
-				autoFit = false;
+				fitting = null;
+				const kind: ViewEvent = source.type === 'mousemove' ? 'user-pan' : 'user-zoom';
+				autoView = nextAutoView(autoView, kind);
 			}
 			invalidate();
 		});
@@ -688,8 +751,10 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		p.fy = wy;
 		if (!press.dragging) {
 			press.dragging = true;
-			// The camera must not move under a point being dragged.
-			autoFit = false;
+			// The camera must not move under a point being dragged (per-tick and
+			// resize fits check `dragging()`), but the view is still automatic.
+			autoView = nextAutoView(autoView, 'point-drag');
+			fitting = null;
 			sim.alphaTarget(REHEAT_ALPHA);
 			sim.alpha(Math.max(sim.alpha(), REHEAT_ALPHA));
 			running = true;
@@ -773,8 +838,9 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	function centreOn(id: string): void {
 		const p = byID.get(id);
 		if (!p) return;
-		// An explicit request outranks framing the first layout.
-		autoFit = false;
+		// An explicit request outranks the automatic fit, now and on later resizes.
+		autoView = nextAutoView(autoView, 'centre-on');
+		fitting = null;
 		if (reducedMotion()) {
 			centring = null;
 			view.call(zoomer.transform, centredOn(p, transform.k));
@@ -800,12 +866,16 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		dpr = ratio;
 		canvas.width = Math.max(1, Math.round(w * dpr));
 		canvas.height = Math.max(1, Math.round(h * dpr));
-		// Keep the world point at the middle of the view in the middle, so a
-		// docked panel takes width from both sides. While the first layout is
-		// still being framed, frame it again for the new size instead. Neither
-		// starts or reheats the simulation.
-		view.call(zoomer.transform, zoomIdentity.translate(next.x, next.y).scale(next.k));
-		if (autoFit) fitToGraph();
+		// While the view is still the automatic fit, frame the whole graph for
+		// the new size, at once so it does not slide while a panel animates.
+		// Otherwise keep the world point at the middle of the view in the middle.
+		// Neither starts or reheats the simulation.
+		if (resizeAction(autoView && points.length > 0, dragging()) === 'refit') {
+			applyFit(false);
+		} else {
+			fitting = null;
+			view.call(zoomer.transform, zoomIdentity.translate(next.x, next.y).scale(next.k));
+		}
 		// Setting canvas.width cleared the bitmap. A ResizeObserver callback runs
 		// after this frame's rAF callbacks and before paint, so draw now or the
 		// blank canvas reaches the screen for a frame.

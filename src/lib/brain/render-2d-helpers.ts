@@ -163,6 +163,35 @@ export function recentreOnResize(
 	return { k: t.k, x: t.x + (newW - oldW) / 2, y: t.y + (newH - oldH) / 2 };
 }
 
+/** What can happen to the view, as far as "is it still the automatic fit" goes. */
+export type ViewEvent = 'fresh-graph' | 'user-zoom' | 'user-pan' | 'centre-on' | 'point-drag';
+
+/**
+ * Whether the view is still the automatic fit after `event`. A renderer starts
+ * on it, and a fresh graph returns to it. The user zooming or panning, or an
+ * explicit `centreOn`, leaves it for good. Dragging a point does not: the view
+ * itself did not move.
+ */
+export function nextAutoView(autoView: boolean, event: ViewEvent): boolean {
+	switch (event) {
+		case 'fresh-graph':
+			return true;
+		case 'point-drag':
+			return autoView;
+		default:
+			return false;
+	}
+}
+
+/**
+ * What a host resize does to the view: refit the whole graph while the view is
+ * still the automatic fit, otherwise keep the centre (`recentreOnResize`). The
+ * camera never moves under a point being dragged.
+ */
+export function resizeAction(autoView: boolean, dragging: boolean): 'refit' | 'recentre' {
+	return autoView && !dragging ? 'refit' : 'recentre';
+}
+
 export type HitPoint = { id: string; x: number; y: number; r: number };
 
 export function buildHitTree(points: HitPoint[]): Quadtree<HitPoint> {

@@ -16,8 +16,10 @@ import {
 	labelsAvoidEveryPoint,
 	offerLabel,
 	nodeRadius,
+	nextAutoView,
 	placeLabel,
 	recentreOnResize,
+	resizeAction,
 	SMALL_GRAPH,
 	topTenthWeight,
 	truncateLabel
@@ -214,6 +216,43 @@ describe('labelsAvoidEveryPoint', () => {
 	it('keeps labels off every point only in a small graph', () => {
 		expect(labelsAvoidEveryPoint(80)).toBe(true);
 		expect(labelsAvoidEveryPoint(81)).toBe(false);
+	});
+});
+
+describe('nextAutoView', () => {
+	it('starts true: a renderer begins on the automatic fit', () => {
+		expect(nextAutoView(false, 'fresh-graph')).toBe(true);
+		expect(nextAutoView(true, 'fresh-graph')).toBe(true);
+	});
+
+	it('turns false when the user moves the view or asks to centre a point', () => {
+		expect(nextAutoView(true, 'user-zoom')).toBe(false);
+		expect(nextAutoView(true, 'user-pan')).toBe(false);
+		expect(nextAutoView(true, 'centre-on')).toBe(false);
+	});
+
+	it('is left alone by dragging a point', () => {
+		expect(nextAutoView(true, 'point-drag')).toBe(true);
+		expect(nextAutoView(false, 'point-drag')).toBe(false);
+	});
+
+	it('is restored by a fresh graph after the user moved the view', () => {
+		const moved = nextAutoView(true, 'user-pan');
+		expect(nextAutoView(moved, 'fresh-graph')).toBe(true);
+	});
+});
+
+describe('resizeAction', () => {
+	it('refits while the view is still the automatic fit', () => {
+		expect(resizeAction(true, false)).toBe('refit');
+	});
+
+	it('keeps the centre once the user has moved the view', () => {
+		expect(resizeAction(false, false)).toBe('recentre');
+	});
+
+	it('never refits under a point being dragged', () => {
+		expect(resizeAction(true, true)).toBe('recentre');
 	});
 });
 
