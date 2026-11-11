@@ -4,6 +4,8 @@ import { categoryColour, type GraphTheme } from './graph-theme';
 import {
 	buildHitTree,
 	hitTest,
+	isFreshGraph,
+	labelCandidates,
 	labelVisible,
 	LabelBoxes,
 	nodeRadius,
@@ -98,6 +100,50 @@ describe('hitTest', () => {
 
 	it('returns null for an empty tree', () => {
 		expect(hitTest(buildHitTree([]), 0, 0, 1)).toBeNull();
+	});
+});
+
+describe('isFreshGraph', () => {
+	const known = new Set(['a', 'b']);
+	const isKnown = (id: string) => known.has(id);
+
+	it('is fresh when none of the ids are known', () => {
+		expect(isFreshGraph(['x', 'y'], isKnown)).toBe(true);
+	});
+
+	it('is not fresh when any id is known', () => {
+		expect(isFreshGraph(['x', 'b'], isKnown)).toBe(false);
+	});
+
+	it('is never fresh when the graph is empty, so parked positions survive', () => {
+		expect(isFreshGraph([], isKnown)).toBe(false);
+		expect(isFreshGraph([], () => false)).toBe(false);
+	});
+});
+
+describe('labelCandidates', () => {
+	// Heaviest first, as the renderer keeps them.
+	const pts = [
+		{ id: 'hub', weight: 40 },
+		{ id: 'mid', weight: 10 },
+		{ id: 'sel', weight: 3 },
+		{ id: 'low', weight: 1 }
+	];
+	const weightOf = (p: { weight: number }) => p.weight;
+	const run = (selected: string[], lit: string[] | null, zoom: number, topTenth = 40) =>
+		[...labelCandidates(pts, weightOf, new Set(selected), lit && new Set(lit), zoom, topTenth)].map(
+			([p, force]) => `${p.id}${force ? '!' : ''}`
+		);
+
+	it('offers selected points first and forced, then the rest by the zoom rules', () => {
+		expect(run(['sel'], null, 1)).toEqual(['sel!', 'hub']);
+		expect(run([], null, 1.6)).toEqual(['hub', 'mid', 'sel', 'low']);
+		expect(run([], null, 0.5)).toEqual([]);
+	});
+
+	it('offers only lit points while something is lit, whatever the zoom', () => {
+		expect(run(['sel'], ['sel', 'low'], 2)).toEqual(['sel!', 'low']);
+		expect(run([], ['mid'], 0.2)).toEqual(['mid']);
 	});
 });
 

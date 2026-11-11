@@ -16,7 +16,8 @@ import type { GraphRenderer, Highlight, RendererFactory } from './renderer';
 import {
 	buildHitTree,
 	hitTest,
-	labelVisible,
+	isFreshGraph,
+	labelCandidates,
 	LabelBoxes,
 	MAX_RADIUS,
 	nodeRadius,
@@ -28,6 +29,8 @@ import {
 export {
 	buildHitTree,
 	hitTest,
+	isFreshGraph,
+	labelCandidates,
 	labelVisible,
 	LabelBoxes,
 	nodeRadius,
@@ -43,6 +46,8 @@ const EDGE_ALPHA = 0.35;
 const LIT_EDGE_ALPHA = 0.9;
 const DIM_ALPHA = 0.12;
 const MAX_LABELS = 160;
+const LABEL_PAD_X = 2;
+const LABEL_PLATE_ALPHA = 0.78;
 const LABEL_PX = 11;
 const CLICK_SLOP_PX = 4;
 const CLICK_MS = 500;
@@ -83,6 +88,15 @@ type Press = {
 	moved: boolean;
 	dragging: boolean;
 };
+
+function roundedRect(path: Path2D, x: number, y: number, w: number, h: number, r: number): void {
+	path.moveTo(x + r, y);
+	path.arcTo(x + w, y, x + w, y + h, r);
+	path.arcTo(x + w, y + h, x, y + h, r);
+	path.arcTo(x, y + h, x, y, r);
+	path.arcTo(x, y, x + w, y, r);
+	path.closePath();
+}
 
 const reducedMotion = () =>
 	typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -137,7 +151,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let height = 0;
 	let dpr = 1;
 	let transform: ZoomTransform = zoomIdentity;
-	let centring: { from: ZoomTransform; to: ZoomTransform; start: number } | null = null;
+	let centring: { id: string; from: ZoomTransform; start: number } | null = null;
 
 	// ── Loop ─────────────────────────────────────────────────────────
 	let frame = 0;
@@ -220,16 +234,20 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		view.call(zoomer.transform, zoomIdentity.translate(x, y).scale(k));
 	}
 
+	/** Reduced motion: run the remaining ticks at once so points do not swim, then draw once. */
+	function settleNow(): void {
+		for (let i = 0; i < 1000 && sim.alpha() >= SETTLE_ALPHA; i++) sim.tick();
+		running = false;
+		if (autoFit) fitView();
+		autoFit = false;
+		rebuildTree();
+		invalidate();
+	}
+
 	function startLayout(alpha: number): void {
 		sim.alpha(Math.max(sim.alpha(), alpha));
 		if (reducedMotion()) {
-			// Settle in one go so points do not swim, then draw once.
-			for (let i = 0; i < 1000 && sim.alpha() >= SETTLE_ALPHA; i++) sim.tick();
-			running = false;
-			if (autoFit) fitView();
-			autoFit = false;
-			rebuildTree();
-			invalidate();
+			settleNow();
 			return;
 		}
 		running = true;
@@ -256,7 +274,10 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 
 	function setData(graph: VisibleGraph, colourOf: (n: BrainNode) => string): void {
 		const known = (id: string) => byID.has(id) || parked.has(id);
-		const fresh = !graph.nodes.some((n) => known(n.id));
+		const fresh = isFreshGraph(
+			graph.nodes.map((n) => n.id),
+			known
+		);
 		if (fresh) parked.clear();
 		let reshaped = fresh || graph.nodes.length !== byID.size;
 		const next = new Map<string, Point>();
@@ -337,8 +358,12 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		dirty = false;
 		const { k, x: tx, y: ty } = transform;
 		const lit = highlight.lit;
+		// Paint the background ourselves: hub interiors and label plates use it,
+		// so it must be the same colour whatever surface the host sits on.
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
-		ctx.clearRect(0, 0, canvas.width, canvas.height);
+		ctx.globalAlpha = 1;
+		ctx.fillStyle = theme.background;
+		ctx.fillRect(0, 0, canvas.width, canvas.height);
 		ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * tx, dpr * ty);
 
 		// The visible world rectangle, padded by the largest point.
@@ -457,40 +482,40 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		ctx.font = `${LABEL_PX}px ${theme.font}`;
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'top';
-		ctx.lineJoin = 'round';
-		ctx.lineWidth = 3;
-		ctx.strokeStyle = theme.background;
-		ctx.fillStyle = theme.label;
 
+		// Place first, then paint: one path of plates, then the text on top.
 		const boxes = new LabelBoxes();
-		let count = 0;
-		const tryLabel = (p: Point, isLit: boolean, force: boolean) => {
+		const placed: { p: Point; x: number; y: number }[] = [];
+		const plates = new Path2D();
+		const candidates = labelCandidates(
+			byWeight,
+			(p) => p.node.weight,
+			highlight.selected,
+			lit,
+			k,
+			topTenth
+		);
+		for (const [p, force] of candidates) {
+			if (placed.length >= MAX_LABELS) break;
 			const sx = tx + p.x * k;
 			const sy = ty + p.y * k + Math.max(p.r * k, 1.5) + 3;
 			if (p.textWidth < 0) p.textWidth = ctx.measureText(p.text).width;
-			const half = p.textWidth / 2 + 2;
-			if (sx + half < 0 || sx - half > width || sy > height || sy + LABEL_PX < 0) return;
-			if (!boxes.place(sx - half, sy, sx + half, sy + LABEL_PX + 2, force)) return;
-			ctx.globalAlpha = lit && !isLit ? DIM_ALPHA : 1;
-			ctx.strokeText(p.text, sx, sy);
-			ctx.fillText(p.text, sx, sy);
-			count++;
-		};
-
-		// Selected first (always), then lit, then the rest, each heaviest first.
-		for (const id of highlight.selected) {
-			const p = byID.get(id);
-			if (p && count < MAX_LABELS) tryLabel(p, true, true);
+			const half = p.textWidth / 2 + LABEL_PAD_X;
+			const top = sy - 1;
+			const bottom = sy + LABEL_PX + 2;
+			if (sx + half < 0 || sx - half > width || top > height || bottom < 0) continue;
+			if (!boxes.place(sx - half, top, sx + half, bottom, force)) continue;
+			roundedRect(plates, sx - half, top, half * 2, bottom - top, 3);
+			placed.push({ p, x: sx, y: sy });
 		}
-		for (const pass of [true, false]) {
-			for (const p of byWeight) {
-				if (count >= MAX_LABELS) return;
-				if (highlight.selected.has(p.id)) continue;
-				const isLit = lit !== null && lit.has(p.id);
-				if (isLit !== pass) continue;
-				if (labelVisible(p.node, k, topTenth, isLit)) tryLabel(p, isLit, false);
-			}
-		}
+		// A plate rather than a stroked halo: edges no longer show through the
+		// gaps between letters and words.
+		ctx.globalAlpha = LABEL_PLATE_ALPHA;
+		ctx.fillStyle = theme.background;
+		ctx.fill(plates);
+		ctx.globalAlpha = 1;
+		ctx.fillStyle = theme.label;
+		for (const { p, x, y } of placed) ctx.fillText(p.text, x, y);
 	}
 
 	// ── Input ────────────────────────────────────────────────────────
@@ -543,6 +568,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			p.fx = null;
 			p.fy = null;
 		}
+		if (reducedMotion()) settleNow();
 	}
 
 	function onPointerDown(e: PointerEvent): void {
@@ -584,6 +610,8 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		p.fy = wy;
 		if (!press.dragging) {
 			press.dragging = true;
+			// The camera must not move under a point being dragged.
+			autoFit = false;
 			sim.alphaTarget(REHEAT_ALPHA);
 			sim.alpha(Math.max(sim.alpha(), REHEAT_ALPHA));
 			running = true;
@@ -641,29 +669,40 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	document.addEventListener('visibilitychange', onVisibility);
 
 	// ── View ─────────────────────────────────────────────────────────
+	/** Where the view must be for `p` to sit in the middle at zoom `k`. */
+	function centredOn(p: Point, k: number): ZoomTransform {
+		return zoomIdentity.translate(width / 2 - p.x * k, height / 2 - p.y * k).scale(k);
+	}
+
 	function stepCentring(now: number): void {
 		if (!centring) return;
-		const { from, to, start } = centring;
+		const { id, from, start } = centring;
+		const p = byID.get(id);
+		if (!p) {
+			centring = null;
+			return;
+		}
+		// Aim at where the point is now: it may still be moving with the layout.
+		const to = centredOn(p, from.k);
 		const t = Math.min(1, (now - start) / CENTRE_MS);
 		const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-		const k = from.k + (to.k - from.k) * e;
 		const x = from.x + (to.x - from.x) * e;
 		const y = from.y + (to.y - from.y) * e;
 		if (t >= 1) centring = null;
-		view.call(zoomer.transform, zoomIdentity.translate(x, y).scale(k));
+		view.call(zoomer.transform, zoomIdentity.translate(x, y).scale(from.k));
 	}
 
 	function centreOn(id: string): void {
 		const p = byID.get(id);
 		if (!p) return;
-		const k = transform.k;
-		const to = zoomIdentity.translate(width / 2 - p.x * k, height / 2 - p.y * k).scale(k);
+		// An explicit request outranks framing the first layout.
+		autoFit = false;
 		if (reducedMotion()) {
 			centring = null;
-			view.call(zoomer.transform, to);
+			view.call(zoomer.transform, centredOn(p, transform.k));
 			return;
 		}
-		centring = { from: transform, to, start: performance.now() };
+		centring = { id, from: transform, start: performance.now() };
 		schedule();
 	}
 
@@ -686,11 +725,31 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			? zoomIdentity.translate(w / 2, h / 2)
 			: zoomIdentity.translate(transform.x + dx, transform.y + dy).scale(transform.k);
 		view.call(zoomer.transform, next);
-		invalidate();
+		// Setting canvas.width cleared the bitmap. A ResizeObserver callback runs
+		// after this frame's rAF callbacks and before paint, so draw now or the
+		// blank canvas reaches the screen for a frame.
+		if (!document.hidden && !inFrame) draw();
+		else invalidate();
 	}
 
 	const observer = new ResizeObserver(() => resize());
 	observer.observe(host);
+
+	// Moving to a screen with another pixel ratio resizes nothing, so watch the
+	// ratio itself. The query names the current value, so re-arm after each change.
+	let dprQuery: MediaQueryList | null = null;
+	function watchPixelRatio(): void {
+		dprQuery?.removeEventListener('change', onPixelRatio);
+		dprQuery = null;
+		if (typeof matchMedia !== 'function') return;
+		dprQuery = matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+		dprQuery.addEventListener('change', onPixelRatio);
+	}
+	function onPixelRatio(): void {
+		resize();
+		watchPixelRatio();
+	}
+	watchPixelRatio();
 	resize();
 
 	const renderer: GraphRenderer = {
@@ -716,6 +775,8 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			sim.stop();
 			sim.nodes([]);
 			observer.disconnect();
+			dprQuery?.removeEventListener('change', onPixelRatio);
+			dprQuery = null;
 			document.removeEventListener('visibilitychange', onVisibility);
 			canvas.removeEventListener('pointerdown', onPointerDown);
 			canvas.removeEventListener('pointermove', onPointerMove);

@@ -35,6 +35,44 @@ export function labelVisible(
 	return zoom >= 0.9 && node.weight >= topTenth;
 }
 
+/**
+ * Points in the order their labels are tried, each with whether it is forced
+ * (drawn even over another label). Selected points come first and forced;
+ * while something is lit only lit points follow, otherwise the points
+ * `labelVisible` lets through at this zoom. `byWeight` is heaviest first, and
+ * the caller stops once it has drawn its quota.
+ */
+export function* labelCandidates<T extends { id: string }>(
+	byWeight: T[],
+	weightOf: (item: T) => number,
+	selected: Set<string>,
+	lit: Set<string> | null,
+	zoom: number,
+	topTenth: number
+): Generator<[T, boolean]> {
+	if (selected.size > 0) for (const p of byWeight) if (selected.has(p.id)) yield [p, true];
+	for (const p of byWeight) {
+		if (selected.has(p.id)) continue;
+		if (lit ? lit.has(p.id) : labelVisible({ weight: weightOf(p) }, zoom, topTenth, false)) {
+			yield [p, false];
+		}
+	}
+}
+
+/**
+ * Whether incoming ids make a fresh graph (laid out from scratch at alpha 1)
+ * rather than an update of the current one. An empty graph is never fresh:
+ * it would otherwise forget every remembered position.
+ */
+export function isFreshGraph(ids: Iterable<string>, known: (id: string) => boolean): boolean {
+	let any = false;
+	for (const id of ids) {
+		if (known(id)) return false;
+		any = true;
+	}
+	return any;
+}
+
 export type HitPoint = { id: string; x: number; y: number; r: number };
 
 export function buildHitTree(points: HitPoint[]): Quadtree<HitPoint> {
