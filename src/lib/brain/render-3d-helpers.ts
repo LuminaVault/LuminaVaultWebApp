@@ -279,6 +279,107 @@ export function autoRotateAllowed(s: RotateState): boolean {
 	);
 }
 
+/** Idle turn: drawn at most every this many display frames... */
+export const TURN_EVERY_FRAMES = 3;
+/** ...and at most this many times a second, whatever the display rate. */
+export const TURN_MAX_PER_S = 30;
+/** Slack on the time bound, for frame timestamps that land a little early. */
+const TURN_JITTER_MS = 1;
+/** The idle turn stops for good (until pointer activity) after this long. */
+export const AUTO_ROTATE_MAX_MS = 90_000;
+/** While turning, how often the renderer checks that nothing covers the canvas. */
+export const COVER_CHECK_MS = 2000;
+
+/**
+ * Whether this display frame draws the next step of the idle turn: the third
+ * frame since the last step at the soonest, and never sooner than a thirtieth
+ * of a second after it, so a 120 Hz display draws no more than a 90 Hz one.
+ * Skipped frames turn nothing; the next step turns by the time that passed.
+ */
+export function turnFrameDue(framesSinceTurn: number, msSinceTurn: number): boolean {
+	return (
+		framesSinceTurn >= TURN_EVERY_FRAMES && msSinceTurn >= 1000 / TURN_MAX_PER_S - TURN_JITTER_MS
+	);
+}
+
+export type TurnState = {
+	/** How long the turn has run since the last pointer activity. */
+	turnedMs: number;
+	/** Whether at least half of the host is in the viewport. */
+	inView: boolean;
+	/** Whether the canvas is the topmost element at its centre. */
+	onTop: boolean;
+};
+
+/**
+ * Whether the idle turn may start or go on, beyond `autoRotateAllowed`: not
+ * while the host is mostly out of the viewport or something covers the canvas
+ * (a modal sheet leaves the intersection alone), and not past `maxMs` of
+ * turning since the last pointer activity.
+ */
+export function idleTurnContinues(s: TurnState, maxMs = AUTO_ROTATE_MAX_MS): boolean {
+	return s.turnedMs < maxMs && s.inView && s.onTop;
+}
+
+/** What can happen to the camera, as far as "is it still the automatic fit" goes. */
+export type CameraEvent =
+	| 'fresh-graph'
+	| 'press'
+	| 'user-orbit'
+	| 'user-zoom'
+	| 'centre-on'
+	| 'programmatic'
+	| 'idle-turn';
+
+/**
+ * Whether the camera is still the automatic fit after `event`, as the 2D
+ * `nextAutoView`. A renderer starts on it and a fresh graph returns to it. A
+ * real orbit or zoom, or an explicit `centreOn`, leaves it. A press alone (a
+ * click on a star), the renderer's own moves and the idle turn do not.
+ */
+export function nextCameraAutoView(autoView: boolean, event: CameraEvent): boolean {
+	switch (event) {
+		case 'fresh-graph':
+			return true;
+		case 'user-orbit':
+		case 'user-zoom':
+		case 'centre-on':
+			return false;
+		default:
+			return autoView;
+	}
+}
+
+/**
+ * What an OrbitControls `change` is, given how many pointers are down and
+ * whether the one down has moved beyond the click slop.
+ */
+export function controlsChangeEvent(pointers: number, movedBeyondSlop: boolean): CameraEvent {
+	if (pointers >= 2) return 'user-zoom';
+	if (pointers === 1 && movedBeyondSlop) return 'user-orbit';
+	return 'programmatic';
+}
+
+/**
+ * Sprite size bounds in CSS px, each no larger than the driver draws a point
+ * (`maxPointSize`, device px, from `ALIASED_POINT_SIZE_RANGE`) at `ratio`.
+ */
+export function pointSizeLimits(
+	ratio: number,
+	maxPointSize: number,
+	minPx: number,
+	maxPx: number,
+	hubMaxPx: number
+): { minPx: number; maxPx: number; hubMaxPx: number } {
+	if (!(maxPointSize > 0) || !(ratio > 0)) return { minPx, maxPx, hubMaxPx };
+	const top = maxPointSize / ratio;
+	return {
+		minPx: Math.min(minPx, top),
+		maxPx: Math.min(maxPx, top),
+		hubMaxPx: Math.min(hubMaxPx, top)
+	};
+}
+
 /** Share of the points, nearest the centre first, that an automatic view frames. */
 export const FRAME_SHARE = 0.95;
 /** Room left around the framed points, as a factor on their radius. */
@@ -345,6 +446,28 @@ export function frameCloud(
 	const vHalf = (fovDeg * Math.PI) / 360;
 	const hHalf = Math.atan(Math.tan(vHalf) * Math.max(1e-3, aspect));
 	return { x, y, z, distance: (r * FRAME_MARGIN) / Math.sin(Math.min(vHalf, hHalf)) };
+}
+
+/** Closest an automatic fit stands, so a two-point graph is not blown up. */
+export const MIN_FIT_DISTANCE = 140;
+/** Farthest the user may zoom out (unless an automatic fit stood farther). */
+export const MAX_DISTANCE = 600;
+/**
+ * Farthest an automatic fit stands: well inside the far sky (radius 1,800),
+ * and enough for a radius-100 cloud to fit a host down to an aspect of about
+ * 0.16. A tall, narrow host needs more than `MAX_DISTANCE` (967 at 0.25).
+ */
+export const MAX_FIT_DISTANCE = 1500;
+
+/**
+ * How far an automatic fit stands from its aim, given `frameCloud`'s distance,
+ * and how far the controls then let the user zoom out: `MAX_DISTANCE`, or the
+ * fit's own distance when that is farther, so the user can always zoom back
+ * out to the automatic view.
+ */
+export function automaticFit(distance: number): { distance: number; maxDistance: number } {
+	const d = Math.min(MAX_FIT_DISTANCE, Math.max(MIN_FIT_DISTANCE, distance));
+	return { distance: d, maxDistance: Math.max(MAX_DISTANCE, d) };
 }
 
 export function easeInOutCubic(t: number): number {

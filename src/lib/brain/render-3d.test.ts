@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { LabelBoxes, labelSpots } from './render-2d-helpers';
 import {
 	autoRotateAllowed,
+	automaticFit,
+	controlsChangeEvent,
+	idleTurnContinues,
+	nextCameraAutoView,
+	pointSizeLimits,
+	turnFrameDue,
 	constellationEdges,
 	depthOrder,
 	easeInOutCubic,
@@ -9,6 +15,7 @@ import {
 	FRAME_MARGIN,
 	growCapacity,
 	isLightBackground,
+	MAX_DISTANCE,
 	parseColour,
 	labelQuota,
 	placeClear,
@@ -269,6 +276,99 @@ describe('autoRotateAllowed', () => {
 	});
 });
 
+describe('nextCameraAutoView', () => {
+	it('starts true again with a fresh graph', () => {
+		expect(nextCameraAutoView(false, 'fresh-graph')).toBe(true);
+	});
+
+	it('survives a press alone, programmatic moves and the idle turn', () => {
+		expect(nextCameraAutoView(true, 'press')).toBe(true);
+		expect(nextCameraAutoView(true, 'programmatic')).toBe(true);
+		expect(nextCameraAutoView(true, 'idle-turn')).toBe(true);
+		expect(nextCameraAutoView(false, 'press')).toBe(false);
+	});
+
+	it('ends with a real orbit, a zoom or an explicit centreOn', () => {
+		expect(nextCameraAutoView(true, 'user-orbit')).toBe(false);
+		expect(nextCameraAutoView(true, 'user-zoom')).toBe(false);
+		expect(nextCameraAutoView(true, 'centre-on')).toBe(false);
+	});
+});
+
+describe('controlsChangeEvent', () => {
+	it('is the user only for a drag beyond the click slop, or two pointers', () => {
+		// A click: the pointer is down but has not left the slop.
+		expect(controlsChangeEvent(1, false)).toBe('programmatic');
+		expect(controlsChangeEvent(1, true)).toBe('user-orbit');
+		expect(controlsChangeEvent(2, false)).toBe('user-zoom');
+		// The damped glide after release, a fit, an ease, the idle turn.
+		expect(controlsChangeEvent(0, false)).toBe('programmatic');
+		expect(controlsChangeEvent(0, true)).toBe('programmatic');
+	});
+});
+
+describe('turnFrameDue', () => {
+	/** Draws in one second of a display at `hz`, frame by frame. */
+	const drawsPerSecond = (hz: number) => {
+		let draws = 0;
+		let frames = 0;
+		let last = 0;
+		for (let f = 1; f <= hz; f++) {
+			const now = (f * 1000) / hz;
+			frames++;
+			if (turnFrameDue(frames, now - last)) {
+				draws++;
+				frames = 0;
+				last = now;
+			}
+		}
+		return draws;
+	};
+
+	it('draws every third frame at 60 Hz and never more than 30 a second', () => {
+		expect(drawsPerSecond(60)).toBe(20);
+		for (const hz of [90, 120, 144, 240]) expect(drawsPerSecond(hz)).toBeLessThanOrEqual(30);
+		expect(drawsPerSecond(120)).toBeGreaterThanOrEqual(24);
+	});
+
+	it('waits for both the third frame and the time', () => {
+		expect(turnFrameDue(2, 100)).toBe(false);
+		expect(turnFrameDue(3, 25)).toBe(false);
+		expect(turnFrameDue(3, 50)).toBe(true);
+	});
+});
+
+describe('idleTurnContinues', () => {
+	const on = { turnedMs: 0, inView: true, onTop: true };
+
+	it('turns while the host is in view, uncovered, and for at most 90 s', () => {
+		expect(idleTurnContinues(on)).toBe(true);
+		expect(idleTurnContinues({ ...on, inView: false })).toBe(false);
+		expect(idleTurnContinues({ ...on, onTop: false })).toBe(false);
+		expect(idleTurnContinues({ ...on, turnedMs: 89_999 })).toBe(true);
+		expect(idleTurnContinues({ ...on, turnedMs: 90_000 })).toBe(false);
+		expect(idleTurnContinues({ ...on, turnedMs: 500 }, 400)).toBe(false);
+	});
+});
+
+describe('pointSizeLimits', () => {
+	it('keeps every sprite bound within what the driver draws', () => {
+		// A driver that draws points up to 64 device px, at a pixel ratio of 2.
+		expect(pointSizeLimits(2, 64, 5, 58, 15)).toEqual({ minPx: 5, maxPx: 32, hubMaxPx: 15 });
+		expect(pointSizeLimits(2, 8, 5, 58, 15)).toEqual({ minPx: 4, maxPx: 4, hubMaxPx: 4 });
+	});
+
+	it('leaves the bounds alone on a driver with room, or one that does not say', () => {
+		expect(pointSizeLimits(2, 1024, 5, 58, 15)).toEqual({ minPx: 5, maxPx: 58, hubMaxPx: 15 });
+		expect(pointSizeLimits(1, Number.NaN, 5, 58, 15)).toEqual({
+			minPx: 5,
+			maxPx: 58,
+			hubMaxPx: 15
+		});
+		expect(pointSizeLimits(1, 0, 5, 58, 15)).toEqual({ minPx: 5, maxPx: 58, hubMaxPx: 15 });
+	});
+});
+
 describe('easeInOutCubic', () => {
 	it('runs from 0 to 1 through the middle', () => {
 		expect(easeInOutCubic(0)).toBe(0);
@@ -300,6 +400,39 @@ describe('frameCloud', () => {
 		const tall = frameCloud(pts, 2, 50, 0.5);
 		expect(wide.distance).toBeCloseTo((10 * FRAME_MARGIN) / Math.sin((25 * Math.PI) / 180));
 		expect(tall.distance).toBeGreaterThan(wide.distance);
+	});
+});
+
+describe('automaticFit', () => {
+	// 200 points on a sphere of radius 100 round the origin: the
+	// 95th-percentile radius is exactly 100.
+	const sphere = new Float32Array(600);
+	for (let i = 0; i < 200; i++) {
+		const y = 1 - (2 * (i + 0.5)) / 200;
+		const r = Math.sqrt(1 - y * y);
+		const a = i * Math.PI * (3 - Math.sqrt(5));
+		sphere.set([Math.cos(a) * r * 100, y * 100, Math.sin(a) * r * 100], i * 3);
+	}
+	const FOV = 50;
+
+	for (const aspect of [0.25, 0.46, 1, 2.4]) {
+		it(`fits the whole 95th-percentile sphere at aspect ${aspect}, and lets the user zoom back out to it`, () => {
+			const f = frameCloud(sphere, 200, FOV, aspect);
+			const fit = automaticFit(f.distance);
+			const vHalf = (FOV * Math.PI) / 360;
+			const hHalf = Math.atan(Math.tan(vHalf) * aspect);
+			// The sphere's angular radius from the camera fits the narrower half-angle.
+			expect(Math.asin(100 / fit.distance)).toBeLessThanOrEqual(Math.min(vHalf, hHalf) + 1e-9);
+			expect(fit.distance).toBeCloseTo(f.distance, 6);
+			expect(fit.maxDistance).toBeGreaterThanOrEqual(fit.distance);
+			expect(fit.maxDistance).toBeGreaterThanOrEqual(MAX_DISTANCE);
+		});
+	}
+
+	it('keeps a tiny graph at a comfortable distance and the user zoom-out limit at 600', () => {
+		expect(automaticFit(10).distance).toBe(140);
+		expect(automaticFit(10).maxDistance).toBe(600);
+		expect(automaticFit(450).maxDistance).toBe(600);
 	});
 });
 

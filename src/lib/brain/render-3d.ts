@@ -2,8 +2,9 @@
 // between related ones. One `Points` for every note, memory and hub, one
 // `LineSegments` for the constellation lines, one `Points` for selection rings
 // and one for the far sky. No meshes per point, no post-processing. Frames are
-// drawn only when something changes, or while the idle auto-rotate or a
-// `centreOn` ease runs; an idle scene draws nothing.
+// drawn only when something changes, or while the idle auto-rotate (paced at
+// most 30 draws a second, for at most 90 s) or a `centreOn` ease runs; an idle
+// scene draws nothing.
 import {
 	AdditiveBlending,
 	BufferAttribute,
@@ -31,20 +32,29 @@ import { isHub, type VisibleGraph } from './graph-model';
 import { nodeRadius, truncateLabel } from './render-2d-helpers';
 import {
 	autoRotateAllowed,
+	automaticFit,
 	AUTO_ROTATE_IDLE_MS,
+	AUTO_ROTATE_MAX_MS,
 	constellationEdges,
+	controlsChangeEvent,
+	COVER_CHECK_MS,
 	depthOrder,
 	easeInOutCubic,
 	frameCloud,
 	growCapacity,
+	idleTurnContinues,
 	isLightBackground,
+	MAX_DISTANCE,
 	MAX_DPR,
+	nextCameraAutoView,
 	parseColour,
 	pickStar,
+	pointSizeLimits,
 	projectPoints,
 	restingEdges,
 	starBrightness,
 	starPixelSize,
+	turnFrameDue,
 	TIER_HIDDEN,
 	TIER_LIT,
 	TIER_OTHER,
@@ -63,7 +73,13 @@ import {
 	STAR_FRAGMENT,
 	STAR_VERTEX
 } from './render-3d-shaders';
-import type { GraphRenderer, Highlight, RendererFactory } from './renderer';
+import type {
+	GraphRenderer,
+	GraphTheme,
+	Highlight,
+	RendererEvents,
+	RendererFactory
+} from './renderer';
 
 const FOV = 50;
 /** A point's sprite spans this many times its `nodeRadius`, in world units. */
@@ -95,9 +111,6 @@ const BACKDROP_COUNT = 600;
 const BACKDROP_RADIUS = 1800;
 const BACKDROP_ALPHA = 0.55;
 const MIN_DISTANCE = 12;
-/** Closest an automatic fit stands, so a two-point graph is not blown up. */
-const MIN_FIT_DISTANCE = 140;
-const MAX_DISTANCE = 600;
 /** How far `centreOn` puts the camera from the star. */
 const COMFORT_DISTANCE = 70;
 const CENTRE_MS = 400;
@@ -154,7 +167,26 @@ function attribute(array: Float32Array, size: number): BufferAttribute {
 	return a;
 }
 
-export const create3DRenderer: RendererFactory = (host, initialTheme, events) => {
+/** Timings a harness or test may shorten; the page uses `create3DRenderer` as it is. */
+export type Constellation3DTiming = {
+	/** How long the idle turn may run before it waits for pointer activity. */
+	maxTurnMs?: number;
+};
+
+/** `create3DRenderer` with some of its timings replaced. */
+export function create3DRendererWith(timing: Constellation3DTiming): RendererFactory {
+	return (host, theme, events) => makeConstellation(host, theme, events, timing);
+}
+
+export const create3DRenderer: RendererFactory = create3DRendererWith({});
+
+function makeConstellation(
+	host: HTMLElement,
+	initialTheme: GraphTheme,
+	events: RendererEvents,
+	timing: Constellation3DTiming
+): GraphRenderer {
+	const maxTurnMs = timing.maxTurnMs ?? AUTO_ROTATE_MAX_MS;
 	// The WebGL context comes first, on a canvas not yet in the page: if it
 	// cannot be had, the host is left exactly as it was and the error goes to
 	// the page, which can stay on 2D.
@@ -167,6 +199,13 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		alpha: false,
 		powerPreference: 'high-performance'
 	});
+	// The largest point the driver draws, in device px: sprites are clamped to
+	// it, and picking uses the same clamped sizes.
+	const sizeRange = renderer
+		.getContext()
+		.getParameter(0x846d /* ALIASED_POINT_SIZE_RANGE */) as Float32Array | null;
+	const maxPointSize = sizeRange ? sizeRange[1] : Number.NaN;
+	let starPx = pointSizeLimits(1, maxPointSize, MIN_STAR_PX, MAX_STAR_PX, MAX_HUB_PX);
 
 	let theme = initialTheme;
 	const resolve = colourResolver();
@@ -334,8 +373,19 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let destroyed = false;
 	let contextLost = false;
 	let draws = 0;
-	let lastFrame = 0;
+	/** The draw count last written to `data-draws`. */
+	let published = 0;
 	let rotating = false;
+	/** When the idle turn last stepped, and display frames since. */
+	let lastTurnAt = 0;
+	let turnFrames = 0;
+	/** How long the idle turn has run since the last pointer activity. */
+	let turnedMs = 0;
+	/** At least half of the host is in the viewport (IntersectionObserver). */
+	let inView = true;
+	/** Nothing covered the canvas centre when last checked, and when. */
+	let onTop = true;
+	let lastCoverCheck = 0;
 	let dragging = false;
 	let labelsStale = false;
 	/** The camera moved since labels were last ranked. */
@@ -349,9 +399,14 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let orderStale = false;
 	/**
 	 * The camera is where the automatic fit put it: the user has not orbited or
-	 * zoomed and nothing called `centreOn`. While true, a resize refits.
+	 * zoomed and nothing called `centreOn` (`nextCameraAutoView`). While true,
+	 * a resize refits.
 	 */
 	let autoView = true;
+	/** The pointer gesture under way: where it started and whether it left the click slop. */
+	let gestureX = 0;
+	let gestureY = 0;
+	let gestureMoved = false;
 	let centring: Centring | null = null;
 	let pendingHover: { x: number; y: number } | null = null;
 	let hoverID: string | null = null;
@@ -372,11 +427,20 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	function onFrame(now: number): void {
 		frame = 0;
 		inFrame = true;
-		const dt = lastFrame ? Math.min(0.1, (now - lastFrame) / 1000) : 1 / 60;
-		lastFrame = now;
 		if (rotating && (reducedMotion() || highlight.selected.size > 0)) stopRotating();
+		if (rotating) {
+			turnFrames++;
+			// Nothing but the turn to draw: wait for its next paced step.
+			const turnOnly = !dirty && !centring && !pendingHover && !dragging && !wheeling;
+			if (turnOnly && !turnFrameDue(turnFrames, now - lastTurnAt)) {
+				inFrame = false;
+				schedule();
+				return;
+			}
+		}
 		if (centring) stepCentring(now);
-		if (rotating) turn(dt);
+		const rerank = rotating && now - lastRank > ROTATE_RERANK_MS;
+		if (rotating) stepTurn(now);
 		const moved = controls.update();
 		if (moved) {
 			projectionStale = true;
@@ -384,19 +448,20 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			orderStale = true;
 		}
 		if (pendingHover) resolveHover(pendingHover);
-		if (!moved && orderStale) sortForBlending();
+		// The idle turn never stops the camera, so a pale theme re-sorts the
+		// draw order whenever it re-chooses labels.
+		if ((!moved || (rerank && rotating)) && orderStale) sortForBlending();
 		if (dirty || moved) draw();
 		if (!dragging && !centring && !wheeling) {
 			// Re-choose labels once the camera stops, and every couple of seconds
 			// of the idle turn; in between, move the chosen ones with the camera.
-			if (labelsStale || (settling && !moved) || (rotating && now - lastRank > ROTATE_RERANK_MS))
-				layoutLabels();
+			if (labelsStale || (settling && !moved) || (rerank && rotating)) layoutLabels();
 			else if (moved) followLabels();
 			if (!moved) settling = false;
 		}
+		publishDraws();
 		inFrame = false;
 		if (moved || centring || rotating || pendingHover || dirty) schedule();
-		else lastFrame = 0;
 	}
 
 	function draw(): void {
@@ -405,6 +470,12 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		if (width === 0 || height === 0) return;
 		renderer.render(scene, camera);
 		draws++;
+	}
+
+	/** `data-draws` for tests and the perf checks: once a frame at most, and only on change. */
+	function publishDraws(): void {
+		if (draws === published) return;
+		published = draws;
 		host.dataset.draws = String(draws);
 	}
 
@@ -448,12 +519,64 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			reducedMotion: reducedMotion(),
 			pressing: dragging || press !== null
 		});
-		// Not now: the next pointer activity, cleared selection or return to
-		// the tab arms it again.
+		// Not now: the next pointer activity, cleared selection, return to the
+		// tab or to the viewport arms it again.
 		if (!ok || count === 0 || rotating) return;
+		onTop = canvasOnTop();
+		if (!idleTurnContinues({ turnedMs, inView, onTop }, maxTurnMs)) {
+			waitUncovered();
+			return;
+		}
+		const now = performance.now();
 		rotating = true;
-		lastRank = performance.now();
+		lastRank = now;
+		lastTurnAt = now;
+		lastCoverCheck = now;
+		turnFrames = 0;
 		schedule();
+	}
+
+	/**
+	 * Covered by something else on the page (a modal sheet does not change the
+	 * intersection): look again in a while, as long as nothing else stops it.
+	 */
+	function waitUncovered(): void {
+		if (onTop || !inView || turnedMs >= maxTurnMs || destroyed) return;
+		clearIdle();
+		idleTimer = setTimeout(onIdle, COVER_CHECK_MS);
+	}
+
+	/** Whether the canvas is what the page shows at its centre (labels let pointers through). */
+	function canvasOnTop(): boolean {
+		const r = canvas.getBoundingClientRect();
+		if (r.width === 0 || r.height === 0) return false;
+		return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === canvas;
+	}
+
+	/** One paced step of the idle turn, by the time since the last, or its end. */
+	function stepTurn(now: number): void {
+		const dt = Math.min(0.1, Math.max(0, now - lastTurnAt) / 1000);
+		lastTurnAt = now;
+		turnFrames = 0;
+		if (now - lastCoverCheck >= COVER_CHECK_MS) {
+			lastCoverCheck = now;
+			onTop = canvasOnTop();
+		}
+		if (!idleTurnContinues({ turnedMs, inView, onTop }, maxTurnMs)) {
+			stopRotating();
+			waitUncovered();
+			return;
+		}
+		turnedMs += dt * 1000;
+		turn(dt);
+	}
+
+	function onIntersect(entries: IntersectionObserverEntry[]): void {
+		const e = entries[entries.length - 1];
+		if (!e) return;
+		inView = e.isIntersecting && e.intersectionRatio >= 0.499;
+		if (!inView) stopRotating();
+		else armIdle();
 	}
 
 	function stopRotating(): void {
@@ -479,6 +602,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 
 	function noteActivity(): void {
 		lastActivity = performance.now();
+		turnedMs = 0;
 		stopRotating();
 		armIdle();
 	}
@@ -674,7 +798,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		orderStale = light;
 		// A fresh graph is framed; an automatic view (untouched since the last
 		// fit) also follows the set of visible stars as filters change it.
-		if (fresh) autoView = true;
+		if (fresh) autoView = nextCameraAutoView(autoView, 'fresh-graph');
 		if (fresh || (autoView && changedSet)) fitCamera();
 		if (count === 0) stopRotating();
 		applyHighlight();
@@ -690,7 +814,8 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		const dir = new Vector3().subVectors(camera.position, controls.target);
 		if (dir.lengthSq() === 0) dir.set(0, 0, 1);
 		dir.normalize();
-		const distance = Math.min(MAX_DISTANCE, Math.max(MIN_FIT_DISTANCE, f.distance));
+		const { distance, maxDistance } = automaticFit(f.distance);
+		controls.maxDistance = maxDistance;
 		controls.target.set(f.x, f.y, f.z);
 		camera.position.set(f.x, f.y, f.z).addScaledVector(dir, distance);
 		centring = null;
@@ -798,9 +923,9 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		const k = pxPerUnit();
 		for (let i = 0; i < count; i++) {
 			// A hub's ring is the mark itself; a star's core is about a third of its sprite.
-			const top = hubs[i] ? MAX_HUB_PX : MAX_STAR_PX;
+			const top = hubs[i] ? starPx.hubMaxPx : starPx.maxPx;
 			const share = hubs[i] ? 0.5 : PICK_SHARE;
-			radii[i] = starPixelSize(sizes[i], screen[i * 3 + 2], k, MIN_STAR_PX, top) * share;
+			radii[i] = starPixelSize(sizes[i], screen[i * 3 + 2], k, starPx.minPx, top) * share;
 		}
 	}
 
@@ -852,11 +977,14 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	function onControlsStart(): void {
 		dragging = true;
 		centring = null;
-		autoView = false;
+		// A press alone (a click on a star) keeps the automatic view; only a
+		// real move of the camera ends it, in `onControlsChange` and `onWheel`.
+		autoView = nextCameraAutoView(autoView, 'press');
 		noteActivity();
 	}
 
 	function onControlsChange(): void {
+		autoView = nextCameraAutoView(autoView, controlsChangeEvent(pointers.size, gestureMoved));
 		projectionStale = true;
 		// Labels hide while the user drags or the camera eases to a star; the
 		// damped glide after a drag and the idle turn carry them along instead.
@@ -873,8 +1001,15 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		schedule();
 	}
 
+	// Down and move listen in the capture phase, ahead of OrbitControls, so a
+	// `change` the move causes already knows whether the gesture left the slop.
 	function onPointerDown(e: PointerEvent): void {
 		noteActivity();
+		if (pointers.size === 0) {
+			gestureX = e.clientX;
+			gestureY = e.clientY;
+			gestureMoved = false;
+		}
 		pointers.add(e.pointerId);
 		if (pointers.size > 1 || e.button !== 0) {
 			press = null;
@@ -891,6 +1026,12 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 
 	function onPointerMove(e: PointerEvent): void {
 		noteActivity();
+		if (
+			!gestureMoved &&
+			pointers.has(e.pointerId) &&
+			Math.hypot(e.clientX - gestureX, e.clientY - gestureY) > CLICK_SLOP_PX
+		)
+			gestureMoved = true;
 		if (press && e.pointerId === press.pointerId) {
 			if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > CLICK_SLOP_PX)
 				press.moved = true;
@@ -948,6 +1089,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	 */
 	function onWheel(): void {
 		noteActivity();
+		autoView = nextCameraAutoView(autoView, 'user-zoom');
 		wheeling = true;
 		hideLabels();
 		labelsStale = true;
@@ -986,8 +1128,8 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	controls.addEventListener('start', onControlsStart);
 	controls.addEventListener('change', onControlsChange);
 	controls.addEventListener('end', onControlsEnd);
-	canvas.addEventListener('pointerdown', onPointerDown);
-	canvas.addEventListener('pointermove', onPointerMove);
+	canvas.addEventListener('pointerdown', onPointerDown, { capture: true });
+	canvas.addEventListener('pointermove', onPointerMove, { capture: true });
 	canvas.addEventListener('pointerup', onPointerUp);
 	canvas.addEventListener('pointercancel', onPointerCancel);
 	canvas.addEventListener('pointerleave', onPointerLeave);
@@ -995,6 +1137,11 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 	canvas.addEventListener('webglcontextlost', onContextLost);
 	canvas.addEventListener('webglcontextrestored', onContextRestored);
 	document.addEventListener('visibilitychange', onVisibility);
+	const intersection =
+		typeof IntersectionObserver === 'function'
+			? new IntersectionObserver(onIntersect, { threshold: [0, 0.5, 1] })
+			: null;
+	intersection?.observe(host);
 
 	// ── View ─────────────────────────────────────────────────────────
 	function stepCentring(now: number): void {
@@ -1019,7 +1166,7 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		dir.normalize();
 		const toC = toT.clone().addScaledVector(dir, COMFORT_DISTANCE);
 		stopRotating();
-		autoView = false;
+		autoView = nextCameraAutoView(autoView, 'centre-on');
 		if (reducedMotion()) {
 			centring = null;
 			controls.target.copy(toT);
@@ -1055,11 +1202,13 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		renderer.setSize(w, h, false);
 		camera.aspect = w / h;
 		camera.updateProjectionMatrix();
+		starPx = pointSizeLimits(ratio, maxPointSize, MIN_STAR_PX, MAX_STAR_PX, MAX_HUB_PX);
 		starMaterial.uniforms.uPxPerUnit.value = pxPerUnit() * ratio;
-		starMaterial.uniforms.uMinPx.value = MIN_STAR_PX * ratio;
-		starMaterial.uniforms.uMaxPx.value = MAX_STAR_PX * ratio;
-		starMaterial.uniforms.uHubMaxPx.value = MAX_HUB_PX * ratio;
-		ringMaterial.uniforms.uPx.value = RING_PX * ratio;
+		starMaterial.uniforms.uMinPx.value = starPx.minPx * ratio;
+		starMaterial.uniforms.uMaxPx.value = starPx.maxPx * ratio;
+		starMaterial.uniforms.uHubMaxPx.value = starPx.hubMaxPx * ratio;
+		ringMaterial.uniforms.uPx.value =
+			pointSizeLimits(ratio, maxPointSize, RING_PX, RING_PX, RING_PX).maxPx * ratio;
 		backdropMaterial.uniforms.uPixelRatio.value = ratio;
 		// Until the user takes the view, it follows the host: the first real
 		// size (a host that started collapsed) and every change of shape refit.
@@ -1072,6 +1221,8 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		if (!document.hidden && !inFrame && !contextLost) {
 			draw();
 			if (!dragging) layoutLabels();
+			// `data-draws` is written from the frame loop.
+			schedule();
 		} else invalidate();
 	}
 
@@ -1139,12 +1290,13 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 			dprQuery?.removeEventListener('change', onPixelRatio);
 			dprQuery = null;
 			document.removeEventListener('visibilitychange', onVisibility);
+			intersection?.disconnect();
 			controls.removeEventListener('start', onControlsStart);
 			controls.removeEventListener('change', onControlsChange);
 			controls.removeEventListener('end', onControlsEnd);
 			controls.dispose();
-			canvas.removeEventListener('pointerdown', onPointerDown);
-			canvas.removeEventListener('pointermove', onPointerMove);
+			canvas.removeEventListener('pointerdown', onPointerDown, { capture: true });
+			canvas.removeEventListener('pointermove', onPointerMove, { capture: true });
 			canvas.removeEventListener('pointerup', onPointerUp);
 			canvas.removeEventListener('pointercancel', onPointerCancel);
 			canvas.removeEventListener('pointerleave', onPointerLeave);
@@ -1163,4 +1315,4 @@ export const create3DRenderer: RendererFactory = (host, initialTheme, events) =>
 		}
 	};
 	return api;
-};
+}
