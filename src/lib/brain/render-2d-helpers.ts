@@ -147,6 +147,22 @@ export function fitView(
 	};
 }
 
+/**
+ * The view after the canvas changes from oldW × oldH to newW × newH (CSS px):
+ * the world point that was at the centre stays at the centre, at the same
+ * scale. A side panel docking beside the canvas then takes its width from
+ * both sides of the graph instead of hiding the right-hand part.
+ */
+export function recentreOnResize(
+	t: { k: number; x: number; y: number },
+	oldW: number,
+	oldH: number,
+	newW: number,
+	newH: number
+): { k: number; x: number; y: number } {
+	return { k: t.k, x: t.x + (newW - oldW) / 2, y: t.y + (newH - oldH) / 2 };
+}
+
 export type HitPoint = { id: string; x: number; y: number; r: number };
 
 export function buildHitTree(points: HitPoint[]): Quadtree<HitPoint> {

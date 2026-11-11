@@ -27,6 +27,7 @@ import {
 	nodeRadius,
 	offerLabel,
 	placeLabel,
+	recentreOnResize,
 	SMALL_GRAPH,
 	topTenthWeight,
 	truncateLabel,
@@ -50,6 +51,7 @@ export {
 	nodeRadius,
 	offerLabel,
 	placeLabel,
+	recentreOnResize,
 	SMALL_GRAPH,
 	topTenthWeight,
 	truncateLabel,
@@ -790,18 +792,20 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		// A collapsed host (display: none) keeps the last size and view.
 		if (w === 0 || h === 0 || (w === width && h === height && ratio === dpr)) return;
 		const first = width === 0;
-		const dx = (w - width) / 2;
-		const dy = (h - height) / 2;
+		const next = first
+			? { k: 1, x: w / 2, y: h / 2 }
+			: recentreOnResize(transform, width, height, w, h);
 		width = w;
 		height = h;
 		dpr = ratio;
 		canvas.width = Math.max(1, Math.round(w * dpr));
 		canvas.height = Math.max(1, Math.round(h * dpr));
-		// Keep the middle of the graph in the middle of the view.
-		const next = first
-			? zoomIdentity.translate(w / 2, h / 2)
-			: zoomIdentity.translate(transform.x + dx, transform.y + dy).scale(transform.k);
-		view.call(zoomer.transform, next);
+		// Keep the world point at the middle of the view in the middle, so a
+		// docked panel takes width from both sides. While the first layout is
+		// still being framed, frame it again for the new size instead. Neither
+		// starts or reheats the simulation.
+		view.call(zoomer.transform, zoomIdentity.translate(next.x, next.y).scale(next.k));
+		if (autoFit) fitToGraph();
 		// Setting canvas.width cleared the bitmap. A ResizeObserver callback runs
 		// after this frame's rAF callbacks and before paint, so draw now or the
 		// blank canvas reaches the screen for a frame.

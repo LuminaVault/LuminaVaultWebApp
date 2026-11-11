@@ -17,6 +17,7 @@ import {
 	offerLabel,
 	nodeRadius,
 	placeLabel,
+	recentreOnResize,
 	SMALL_GRAPH,
 	topTenthWeight,
 	truncateLabel
@@ -213,6 +214,39 @@ describe('labelsAvoidEveryPoint', () => {
 	it('keeps labels off every point only in a small graph', () => {
 		expect(labelsAvoidEveryPoint(80)).toBe(true);
 		expect(labelsAvoidEveryPoint(81)).toBe(false);
+	});
+});
+
+describe('recentreOnResize', () => {
+	const t = { k: 1.5, x: 120, y: -40 };
+	const worldAt = (v: { k: number; x: number; y: number }, sx: number, sy: number) => [
+		(sx - v.x) / v.k,
+		(sy - v.y) / v.k
+	];
+
+	it('keeps the world point under the old centre under the new centre', () => {
+		const next = recentreOnResize(t, 1200, 800, 850, 800);
+		const [ox, oy] = worldAt(t, 600, 400);
+		const [nx, ny] = worldAt(next, 425, 400);
+		expect(nx).toBeCloseTo(ox);
+		expect(ny).toBeCloseTo(oy);
+		const taller = recentreOnResize(t, 1200, 800, 1200, 500);
+		const [hx, hy] = worldAt(taller, 600, 250);
+		expect(hx).toBeCloseTo(ox);
+		expect(hy).toBeCloseTo(oy);
+	});
+
+	it('leaves the scale alone', () => {
+		expect(recentreOnResize(t, 1200, 800, 850, 600).k).toBe(1.5);
+	});
+
+	it('returns to the same view when the size comes back', () => {
+		const back = recentreOnResize(recentreOnResize(t, 1200, 800, 850, 800), 850, 800, 1200, 800);
+		expect(back).toEqual(t);
+	});
+
+	it('is a no-op when the size did not change', () => {
+		expect(recentreOnResize(t, 1200, 800, 1200, 800)).toEqual(t);
 	});
 });
 
