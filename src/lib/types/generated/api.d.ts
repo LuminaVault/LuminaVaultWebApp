@@ -38,6 +38,46 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/.well-known/apple-app-site-association': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Apple App Site Association document (passkeys / associated domains).
+		 * @description Static JSON backing the iOS app's `webcredentials` associated domain, so passkeys bound to the WebAuthn relying-party domain work in the app. The body is a constant for the single production app identity and is served with `Content-Type: application/json`.
+		 */
+		get: operations['getAppleAppSiteAssociation'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/health/deep': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Deep health — round-trips the Hermes gateway.
+		 * @description Probes Hermes `GET /v1/models` through the shared gateway probe. Deliberately separate from `/health` (process liveness): a Hermes outage degrades this endpoint to 503 without flipping the pod NotReady. Unauthenticated and secret-free — reports only reachability and latency.
+		 */
+		get: operations['getDeepHealth'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/internal/metrics': {
 		parameters: {
 			query?: never;
@@ -245,7 +285,7 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
-	'/v1/auth/oauth/apple/exchange': {
+	'/v1/auth/oauth/{provider}/exchange': {
 		parameters: {
 			query?: never;
 			header?: never;
@@ -254,25 +294,20 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Exchange Apple Sign-In ID token for a LuminaVault session. */
-		post: operations['authOAuthAppleExchange'];
-		delete?: never;
-		options?: never;
-		head?: never;
-		patch?: never;
-		trace?: never;
-	};
-	'/v1/auth/oauth/google/exchange': {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		get?: never;
-		put?: never;
-		/** Exchange Google ID token for a LuminaVault session. */
-		post: operations['authOAuthGoogleExchange'];
+		/**
+		 * Exchange an Apple Sign-In or Google ID token for a LuminaVault session.
+		 * @description One handler serves every ID-token provider (`POST
+		 *     /v1/auth/oauth/:provider/exchange`). `apple` verifies an Apple Sign-In
+		 *     ID token; `google` verifies a Google ID token. A provider is
+		 *     registered only when its client-ID audience list is configured; an
+		 *     unconfigured or unknown provider answers 404 `unsupported provider`.
+		 *
+		 *     X (Twitter) is not served here: it returns an access token rather than
+		 *     an ID token and has its own concrete route,
+		 *     `POST /v1/auth/oauth/x/exchange` (`authOAuthXExchange`), which takes
+		 *     precedence over this template.
+		 */
+		post: operations['authOAuthExchange'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -290,6 +325,76 @@ export interface paths {
 		put?: never;
 		/** Exchange X (Twitter) access token for a LuminaVault session. */
 		post: operations['authOAuthXExchange'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/pairing/start': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Start a QR-from-mobile web sign-in pairing.
+		 * @description Unauthenticated. Mints a pending pairing the browser renders as a QR
+		 *     (`pairingId` + `code`). The signed-in iOS app scans it and calls
+		 *     `POST /v1/auth/pairing/{pairingId}/approve`; the browser polls
+		 *     `GET /v1/auth/pairing/{pairingId}` until the token pair appears. The
+		 *     pairing lives for 120 s. No request body is read. Rate-limited per IP
+		 *     (same policy as registration).
+		 */
+		post: operations['authPairingStart'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/pairing/{pairingId}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Poll a pairing — pending, or the minted token pair once approved.
+		 * @description Unauthenticated: the unguessable `pairingId` is the bearer secret.
+		 *     Pending → `{ "approved": false }` (every other field omitted).
+		 *     Approved → `approved: true` plus the session fields, which remain
+		 *     readable until the record's 120 s TTL lapses.
+		 */
+		get: operations['authPairingPoll'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/pairing/{pairingId}/approve': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Approve a pairing from the signed-in app, minting a session for the browser.
+		 * @description JWT-authenticated. The app confirms the `code` shown beside the QR;
+		 *     the server mints a token pair for the authenticated user and stores it
+		 *     on the pairing for the browser's next poll.
+		 */
+		post: operations['authPairingApprove'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -384,6 +489,27 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/auth/webauthn/register/options': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Deprecated alias of `POST /v1/auth/webauthn/register/begin`.
+		 * @deprecated
+		 * @description Same handler as `authWebAuthnRegisterBegin` (HER-216 renamed `/options` to `/begin`; the alias stays until no client uses it). Authenticated; the credential is bound to the bearer token's user.
+		 */
+		post: operations['authWebAuthnRegisterOptions'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/auth/webauthn/register/finish': {
 		parameters: {
 			query?: never;
@@ -415,6 +541,27 @@ export interface paths {
 		put?: never;
 		/** Begin WebAuthn passkey authentication — returns PublicKeyCredentialRequestOptions. */
 		post: operations['authWebAuthnAuthenticateBegin'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/webauthn/authenticate/options': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Deprecated alias of `POST /v1/auth/webauthn/authenticate/begin`.
+		 * @deprecated
+		 * @description Same handler as `authWebAuthnAuthenticateBegin` (HER-216 renamed `/options` to `/begin`; the alias stays until no client uses it). Unauthenticated; shares the per-IP passkey sign-in rate limit.
+		 */
+		post: operations['authWebAuthnAuthenticateOptions'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -515,6 +662,26 @@ export interface paths {
 		};
 		/** Tier + trial status + days remaining. */
 		get: operations['meBilling'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/auth/me/usage': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Usage metering for the current UTC calendar month.
+		 * @description Storage footprint plus token, TTS and memory-compile totals for the UTC month containing the request time, with a per-day breakdown.
+		 */
+		get: operations['meUsage'];
 		put?: never;
 		post?: never;
 		delete?: never;
@@ -1934,6 +2101,101 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/hermes/cron': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** List the tenant's Hermes cron jobs (managed container, else linked BYO dashboard). */
+		get: operations['hermesCronList'];
+		put?: never;
+		/** Create a Hermes cron job (managed container, else linked BYO dashboard). */
+		post: operations['hermesCronCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes/cron/preview': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Turn natural language into a cron spec for the user to confirm (no write). */
+		post: operations['hermesCronPreview'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes/cron/{id}/pause': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Pause a managed Hermes cron job.
+		 * @description Managed containers only — there is no BYO path; the response `source` is always `managed`.
+		 */
+		post: operations['hermesCronPause'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes/cron/{id}/resume': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Resume a paused managed Hermes cron job.
+		 * @description Managed containers only — there is no BYO path; the response `source` is always `managed`.
+		 */
+		post: operations['hermesCronResume'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes/cron/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/**
+		 * Remove a managed Hermes cron job.
+		 * @description Managed containers only — there is no BYO path. Returns 200 with the remaining jobs (not 204); `source` is always `managed`.
+		 */
+		delete: operations['hermesCronDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/hermes/cron/config': {
 		parameters: {
 			query?: never;
@@ -2903,6 +3165,52 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/providers/{provider}/pool': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		/**
+		 * List the round-robin credential-pool keys for a provider.
+		 * @description Key material is never returned — only id, label and creation time.
+		 */
+		get: operations['providerPoolList'];
+		put?: never;
+		/**
+		 * Add a key to a provider's round-robin credential pool.
+		 * @description The key is sealed at rest; the response carries only its id, label and creation time.
+		 */
+		post: operations['providerPoolAdd'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/providers/{provider}/pool/{keyID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+				keyID: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Remove a key from a provider's credential pool. */
+		delete: operations['providerPoolDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/hermes-gateways': {
 		parameters: {
 			query?: never;
@@ -3119,6 +3427,101 @@ export interface paths {
 		 *     Returns the refreshed gateway entry (status back to `not_configured`).
 		 */
 		delete: operations['hermesGatewaysWhatsAppUnlink'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/photon/setup': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Start a Photon iMessage setup session (device-code login + phone bind).
+		 * @description The free iMessage path. Starts a device-code login to the Photon
+		 *     dashboard and returns a `sessionID`; the client opens the SSE stream
+		 *     for the verification URI / user code and live status, then submits the
+		 *     user's phone with `POST .../photon/setup/{sessionID}/phone`. No request
+		 *     body is read.
+		 */
+		post: operations['hermesGatewaysPhotonSetupStart'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/photon/setup/{sessionID}/phone': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Submit (or replace) the E.164 phone number for a Photon setup session.
+		 * @description Stores the phone on the session. If the device-code approval has
+		 *     already arrived this triggers the rest of provisioning (project,
+		 *     Spectrum, user registration, line assignment), reported on the SSE
+		 *     stream; otherwise provisioning starts when approval lands.
+		 */
+		post: operations['hermesGatewaysPhotonSetupPhone'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/hermes-gateways/photon/setup/{sessionID}/stream': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * SSE stream of HermesPhotonSetupEvent for a Photon setup session.
+		 * @description `text/event-stream`; each `data:` line is one JSON-encoded `HermesPhotonSetupEvent` (discriminated by `type`: `status` | `deviceCode` | `assignedLine` | `error`), blank-line terminated. If the underlying stream fails, a final `error` event carries the failure text before the stream closes. An unknown session yields a single `error` event rather than an HTTP error.
+		 */
+		get: operations['hermesGatewaysPhotonSetupStream'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/gateways/photon/inbound': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Inbound Photon (iMessage) event from the central sidecar.
+		 * @description Called by the Photon sidecar, not by users: gated by the shared sidecar
+		 *     token (`photonSidecarToken`) presented as `X-Lumina-Sidecar-Token` or
+		 *     `Authorization: Bearer <token>` (a bare `Authorization` value is also
+		 *     accepted). When the token is unset the route answers 404
+		 *     `sidecar webhook disabled`.
+		 *
+		 *     The event is delivered to the tenant's Hermes and the reply is sent
+		 *     back through the sidecar before the response returns. Success and the
+		 *     decode/delivery failure path both respond with an empty body.
+		 */
+		post: operations['photonInboundWebhook'];
+		delete?: never;
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -3747,7 +4150,12 @@ export interface paths {
 		};
 		get?: never;
 		put?: never;
-		/** Image embedding (HER-205). Returns a float vector. */
+		/**
+		 * Image embedding (HER-205). Returns a float vector.
+		 * @description Raw image body, 8 MB cap. The vector is padded or truncated to 1536, the
+		 *     width of `memories.embedding`. `indexAs=memory&memoryId=<uuid>` also writes
+		 *     it to that memory.
+		 */
 		post: operations['llmVisionEmbed'];
 		delete?: never;
 		options?: never;
@@ -3774,6 +4182,202 @@ export interface paths {
 		 *     Raw image body, same media types and 8 MB cap as `/v1/vision/embed`.
 		 */
 		post: operations['llmVisionSearch'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/integrations/xai': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Current state of the tenant's xAI Grok OAuth connection. */
+		get: operations['integrationsXaiStatus'];
+		put?: never;
+		post?: never;
+		/**
+		 * Disconnect xAI Grok OAuth for the tenant.
+		 * @description Returns the post-revoke status (200 with a body, not 204).
+		 */
+		delete: operations['integrationsXaiRevoke'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/integrations/xai/start': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Begin the xAI Grok OAuth flow — returns the authorize URL to open.
+		 * @description The client opens `authorizeURL` in a web view and echoes `sessionID` to `/complete` together with the captured callback URL. Server-side session TTL is 10 minutes. No request body is read.
+		 */
+		post: operations['integrationsXaiStart'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/integrations/xai/complete': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Finish the xAI Grok OAuth flow with the captured callback URL. */
+		post: operations['integrationsXaiComplete'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/integrations/nous': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** Current state of the tenant's Nous Portal OAuth connection. */
+		get: operations['integrationsNousStatus'];
+		put?: never;
+		post?: never;
+		/**
+		 * Disconnect Nous Portal OAuth for the tenant.
+		 * @description Returns the post-revoke status (200 with a body, not 204).
+		 */
+		delete: operations['integrationsNousRevoke'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/integrations/nous/start': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Begin the Nous Portal OAuth device-code flow.
+		 * @description Returns the verification URL (and user code when the backend prints one) for the user to approve; then call `/complete` with `sessionID`. No request body is read.
+		 */
+		post: operations['integrationsNousStart'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/integrations/nous/complete': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Finish the Nous Portal OAuth device-code flow. */
+		post: operations['integrationsNousComplete'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/grok/chat': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Chat with Grok through the tenant's Hermes container.
+		 * @description Premium-gated (pro / ultimate, or a tier override) and requires a completed xAI OAuth connection. Always answers with one JSON body — `stream` is validated, then ignored: it is not sent upstream.
+		 */
+		post: operations['grokChat'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/grok/x-search': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Grok `x_search` — answer a query from X posts, with citations.
+		 * @description Premium-gated (pro / ultimate, or a tier override) and requires a completed xAI OAuth connection.
+		 */
+		post: operations['grokXSearch'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/grok/vision': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Grok multimodal — answer a prompt about one or more images.
+		 * @description Premium-gated (pro / ultimate, or a tier override) and requires a completed xAI OAuth connection. `imageURLs` takes public HTTPS image URLs; base64 data URIs are not supported.
+		 */
+		post: operations['grokVision'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/grok/tts': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Grok text-to-speech — not implemented yet; always 501.
+		 * @description Reserved route. After the premium guard it always answers 501 `tts_coming_soon`; the body is not read. `GrokTTSRequest` is the shape clients are expected to send once an upstream TTS provider is wired.
+		 */
+		post: operations['grokTTS'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -4773,6 +5377,29 @@ export interface paths {
 		 *     here so they flow through categorize → approve.
 		 */
 		post: operations['importFiles'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/import/vault-bulk': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Bulk-ingest external markdown (a Hermes/Obsidian vault) into one Space.
+		 * @description Each file becomes a vault file + memory + embedding in the named Space
+		 *     (created if missing), deduplicated. At most 2000 files per request and
+		 *     a 96 MB body; large vaults import in batches. Also drivable directly,
+		 *     e.g. by a VPS push-sync script.
+		 */
+		post: operations['importVaultBulk'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -5865,6 +6492,60 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/admin/memory/chunks/backfill/{userID}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Index one batch of a tenant's un-chunked memories.
+		 * @description Batch-at-a-time, not run-to-completion: each memory costs several
+		 *     embedding calls, so an operator draining a large vault can watch
+		 *     progress and stop. Call repeatedly until `scanned` comes back 0.
+		 *
+		 *     Admin token is read from the `X-Admin-Token` header
+		 *     (`AdminTokenMiddleware`); an unset `admin.token` answers 404
+		 *     `admin disabled`.
+		 */
+		post: operations['adminMemoryChunkBackfill'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/admin/usage-events/prune': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Retention sweep — delete `usage_events` rows past the retention window.
+		 * @description Batched and idempotent; driven by host cron. Returns the policy with
+		 *     the result, so a sweep reporting `enabled: false` signals a
+		 *     configuration problem (`usageEvents.retentionDays` ≤ 0 disables
+		 *     retention) instead of silently doing nothing. When `moreRemaining` is
+		 *     true, run it again.
+		 *
+		 *     Admin token is read from the `X-Admin-Token` header
+		 *     (`AdminTokenMiddleware`); an unset `admin.token` answers 404
+		 *     `admin disabled`.
+		 */
+		post: operations['adminUsageEventsPrune'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/admin/users/{userID}/tier-override': {
 		parameters: {
 			query?: never;
@@ -6909,6 +7590,35 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/cards/{cardID}/promote': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Promote a card to a scheduled job (skill).
+		 * @description Requires vault AI access plus write permission. The body is optional:
+		 *     when present and decodable, its fields are written onto the card before
+		 *     the job is authored (single-call promote); when absent — or not
+		 *     decodable, which is treated the same as absent — the card's existing
+		 *     job config is used. The job needs a `cron` or `runAt`, and a `prompt`
+		 *     or a card body.
+		 *
+		 *     On a shared (non-personal) vault the request must carry
+		 *     `X-Board-Version` (the expected board version); a missing or stale
+		 *     version is a 409.
+		 */
+		post: operations['cardsPromote'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/teams': {
 		parameters: {
 			query?: never;
@@ -7180,6 +7890,315 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
 	schemas: {
+		AppleAppSiteAssociation: {
+			webcredentials: {
+				apps: string[];
+			};
+		};
+		DeepHealthResponse: {
+			/** @enum {string} */
+			status: 'ok' | 'degraded';
+			hermes: {
+				reachable: boolean;
+				/** @description Probe round-trip in milliseconds. Always present; `null` when no latency was measured. */
+				latencyMs: number | null;
+			};
+		};
+		PairingStartResponse: {
+			/** @description UUID string; the bearer secret for polling. */
+			pairingId: string;
+			/** @description One-time code the app confirms on approve. */
+			code: string;
+			/**
+			 * Format: int64
+			 * @description Expiry as epoch **milliseconds** (not ISO-8601) — the web client renders a countdown.
+			 */
+			expiresAt: number;
+		};
+		PairingApproveRequest: {
+			code: string;
+		};
+		/** @description `approved: false` carries no other field. `approved: true` carries the session fields (same meaning as `AuthResponse`); `email` may still be omitted when the account has none. */
+		PairingPollResponse: {
+			approved: boolean;
+			/** Format: uuid */
+			userId?: string;
+			email?: string;
+			accessToken?: string;
+			refreshToken?: string;
+			expiresIn?: number;
+			vaultInitialized?: boolean;
+		};
+		MeUsageResponse: {
+			/** @enum {string} */
+			tier: 'free' | 'trial' | 'pro' | 'ultimate' | 'lapsed' | 'archived';
+			/**
+			 * Format: date-time
+			 * @description Start of the current UTC calendar month.
+			 */
+			periodStart: string;
+			/** Format: date-time */
+			periodEnd: string;
+			/** Format: date-time */
+			generatedAt: string;
+			/** Format: int64 */
+			storageBytes: number;
+			/** Format: int64 */
+			tokensIn: number;
+			/** Format: int64 */
+			tokensOut: number;
+			/**
+			 * Format: int64
+			 * @description `tokensIn + tokensOut`.
+			 */
+			tokensTotal: number;
+			/** Format: int64 */
+			ttsCharacters: number;
+			/** Format: int64 */
+			compileRuns: number;
+			/** Format: int64 */
+			compileFiles: number;
+			daily: components['schemas']['UsageDailyPointDTO'][];
+		};
+		UsageDailyPointDTO: {
+			/** Format: date-time */
+			day: string;
+			/** Format: int64 */
+			tokensIn: number;
+			/** Format: int64 */
+			tokensOut: number;
+			/** Format: int64 */
+			ttsCharacters: number;
+			/** Format: int64 */
+			compileRuns: number;
+			/** Format: int64 */
+			compileFiles: number;
+		};
+		CronCreateSpec: {
+			/** @description Cron expression or Hermes schedule string; must not be blank on create. */
+			schedule: string;
+			prompt?: string;
+			name?: string;
+			deliver?: string;
+			skills?: string[];
+		};
+		CronPreviewRequest: {
+			/** @description Natural-language description of the job. */
+			text: string;
+		};
+		ProviderPoolKeyDTO: {
+			/** Format: uuid */
+			id: string;
+			label?: string;
+			/** Format: date-time */
+			createdAt?: string;
+		};
+		ProviderPoolListResponse: {
+			provider: components['schemas']['ProviderID'];
+			keys: components['schemas']['ProviderPoolKeyDTO'][];
+		};
+		ProviderPoolAddRequest: {
+			/** @description Write-only; sealed at rest and never returned. */
+			apiKey: string;
+			label?: string;
+		};
+		StartPhotonSetupResponse: {
+			/** Format: uuid */
+			sessionID: string;
+		};
+		/** @description Server-local `PhoneBody` in `HermesGatewaysController.photonSubmitPhone`. */
+		PhotonSetupPhoneRequest: {
+			/** @description Phone number; normalised server-side and required to be E.164 (e.g. `+15551234567`). */
+			phone: string;
+		};
+		/** @enum {string} */
+		HermesPhotonSetupStatus:
+			| 'starting'
+			| 'awaitingApproval'
+			| 'approved'
+			| 'provisioning'
+			| 'done'
+			| 'failed';
+		HermesPhotonDeviceCode: {
+			verificationUri: string;
+			userCode: string;
+			/** @description Seconds until the device code expires. */
+			expiresIn: number;
+		};
+		/** @description Discriminated-union SSE frame. `type` selects the case; `payload` carries the case value and is always present. */
+		HermesPhotonSetupEvent: {
+			/** @enum {string} */
+			type: 'status' | 'deviceCode' | 'assignedLine' | 'error';
+			/** @description `status` → HermesPhotonSetupStatus; `deviceCode` → HermesPhotonDeviceCode; `assignedLine` → the iMessage number contacts text to reach the agent; `error` → message string. */
+			payload:
+				| components['schemas']['HermesPhotonSetupStatus']
+				| components['schemas']['HermesPhotonDeviceCode']
+				| string;
+		};
+		/** @description Server-local `PhotonInboundEvent` in `PhotonDeliveryService.swift`. */
+		PhotonInboundEvent: {
+			projectId: string;
+			/** Format: uuid */
+			tenantId: string;
+			spaceId: string;
+			spaceName?: string;
+			messageId?: string;
+			sender?: {
+				[key: string]: string;
+			};
+			text: string;
+			content?: {
+				[key: string]: string;
+			};
+			timestamp?: number;
+		};
+		XaiStatusResponse: {
+			connected: boolean;
+			/** @description Mirrors the user row's `tier` column. */
+			tier: string;
+			/** Format: date-time */
+			xaiConnectedAt?: string;
+		};
+		XaiStartResponse: {
+			/** @description Opaque session id; echo it to `/complete`. */
+			sessionID: string;
+			authorizeURL: string;
+		};
+		XaiCompleteRequest: {
+			sessionID: string;
+			/** @description Full callback URL captured from the web view (`http://127.0.0.1:56121/callback?code=…&state=…`). */
+			callbackURL: string;
+		};
+		NousStatusResponse: {
+			connected: boolean;
+			/** Format: date-time */
+			nousConnectedAt?: string;
+			plan?: string;
+		};
+		NousStartResponse: {
+			sessionID: string;
+			verifyURL: string;
+			userCode?: string;
+		};
+		NousCompleteRequest: {
+			sessionID: string;
+		};
+		/** @description Literal body written by `PremiumGuardMiddleware` — note `error` is a string code here, not the `{ "error": { "message" } }` HTTPError shape. */
+		PremiumRequiredError: {
+			/** @enum {string} */
+			error: 'premium_required';
+			/** @description The effective tier that was rejected. */
+			tier: string;
+			/** @enum {boolean} */
+			requiresXaiConnect: true;
+		};
+		GrokChatMessage: {
+			role: string;
+			content: string;
+		};
+		GrokChatRequest: {
+			messages: components['schemas']['GrokChatMessage'][];
+			model?: string;
+			/** @description Validated and ignored. Not sent upstream; the route returns a single JSON body. */
+			stream?: boolean;
+			maxTokens?: number;
+		};
+		GrokUsage: {
+			promptTokens: number;
+			completionTokens: number;
+		};
+		GrokChatResponse: {
+			answer: string;
+			model: string;
+			usage?: components['schemas']['GrokUsage'];
+		};
+		GrokXSearchRequest: {
+			query: string;
+			allowedXHandles?: string[];
+			excludedXHandles?: string[];
+			fromDate?: string;
+			toDate?: string;
+			enableImageUnderstanding?: boolean;
+			enableVideoUnderstanding?: boolean;
+		};
+		GrokXSearchCitation: {
+			url: string;
+			title?: string;
+			/** Format: date-time */
+			publishedAt?: string;
+		};
+		GrokXSearchResponse: {
+			answer: string;
+			citations: components['schemas']['GrokXSearchCitation'][];
+			model: string;
+		};
+		GrokVisionRequest: {
+			prompt: string;
+			imageURLs: string[];
+		};
+		GrokVisionResponse: {
+			answer: string;
+			model: string;
+		};
+		GrokTTSRequest: {
+			text: string;
+			voice?: string;
+		};
+		VaultBulkImportFile: {
+			/** @description Path of the file inside the source vault. */
+			path: string;
+			/** @description Markdown file contents. */
+			content: string;
+		};
+		VaultBulkImportRequest: {
+			/** @description Target Space name (created if missing); must not be blank. */
+			space: string;
+			files: components['schemas']['VaultBulkImportFile'][];
+		};
+		VaultBulkImportResponse: {
+			/** Format: uuid */
+			spaceID: string;
+			spaceSlug: string;
+			imported: number;
+			skipped: number;
+			failed: number;
+		};
+		CardPromoteRequest: {
+			cron?: string;
+			/** Format: date-time */
+			runAt?: string;
+			domain?: string;
+			prompt?: string;
+			/** Format: uuid */
+			spaceID?: string;
+		};
+		ChunkBackfillResult: {
+			/** Format: uuid */
+			tenantID: string;
+			/** @description Memories examined in this pass; 0 means the backfill is done. */
+			scanned: number;
+			/** @description Memories that gained chunk rows. */
+			indexed: number;
+			/** @description Chunk rows written across all indexed memories. */
+			chunks: number;
+			/** @description Memories skipped because they already had chunks. */
+			alreadyIndexed: number;
+			/** @description Memories that could not be chunked; retried on the next run. */
+			failed: number;
+		};
+		/** @description `UsageEventsRetentionService.Summary`. */
+		UsageEventsRetentionSummary: {
+			enabled: boolean;
+			retentionDays: number;
+			/**
+			 * Format: date-time
+			 * @description Omitted when retention is disabled.
+			 */
+			cutoff?: string;
+			deleted: number;
+			/** @description The sweep hit its batch cap with rows still past the cutoff — run again. */
+			moreRemaining: boolean;
+		};
 		TeamSummary: {
 			/** Format: uuid */
 			id: string;
@@ -10728,18 +11747,16 @@ export interface components {
 			 */
 			format: 'mp3';
 		};
-		VisionEmbedRequest: {
-			/**
-			 * Format: byte
-			 * @description Base64-encoded image bytes.
-			 */
-			image: string;
-			/** @enum {string} */
-			mimeType?: 'image/png' | 'image/jpeg' | 'image/webp';
-			model?: string;
-		};
 		VisionEmbedResponse: {
 			embedding: number[];
+			/** @description Always 1536. */
+			dim: number;
+			/** @description Which provider model answered. */
+			model: string;
+			/** @description 0 when the provider doesn't report it. */
+			source_width: number;
+			/** @description 0 when the provider doesn't report it. */
+			source_height: number;
 		};
 		VisionSearchResponse: {
 			hits: components['schemas']['VisionSearchHit'][];
@@ -10753,7 +11770,7 @@ export interface components {
 			/** @description pgvector cosine distance — smaller is closer. */
 			distance: number;
 			/** Format: date-time */
-			createdAt?: string | null;
+			createdAt?: string;
 		};
 		MemoryDTO: {
 			/** Format: uuid */
@@ -12795,6 +13812,52 @@ export interface components {
 				'application/json': components['schemas']['ErrorEnvelope'];
 			};
 		};
+		/**
+		 * @description The server's data volume is nearly full, so the write was refused
+		 *     before anything was stored (`insufficient_storage`). This is not the
+		 *     plan quota (that is a 413), and nothing the user can buy or configure
+		 *     fixes it: show the message and let them retry later. No `cta`, no
+		 *     `Retry-After`.
+		 */
+		InsufficientStorage: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['StructuredAPIErrorEnvelope'];
+			};
+		};
+		/** @description `PremiumGuardMiddleware` — the effective tier (tier override, else tier) is not `pro` or `ultimate`. */
+		PremiumRequired: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['PremiumRequiredError'];
+			};
+		};
+		/** @description `xai_not_connected` — no Hermes container yet, or xAI OAuth not completed. */
+		XaiNotConnected: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorEnvelope'];
+			};
+		};
+		/**
+		 * @description The tenant container's Grok call failed. Stable code in `message`:
+		 *     `grok_upstream_<status>`, `grok_upstream_decode_failed`, or
+		 *     `grok_upstream_missing_answer`.
+		 */
+		GrokUpstreamError: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorEnvelope'];
+			};
+		};
 	};
 	parameters: {
 		/** @description The messaging platform this audio arrived on ("telegram", "discord", …), used only to attribute usage metering. Advisory: an absent or unrecognised value is recorded as "unknown" and never rejects the request, because a voice note must not fail over attribution. The value is reduced to a bare [a-z0-9_-] token, truncated at the first character outside that set. /v1/transcribe defaults to "app" when the header is absent, since that route is the iOS microphone surface. */
@@ -12806,6 +13869,8 @@ export interface components {
 		MemoryId: string;
 		/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
 		IdempotencyKey: string;
+		/** @description Hermes cron job id (opaque string from `HermesCronJob.id`). */
+		HermesCronJobID: string;
 	};
 	requestBodies: never;
 	headers: never;
@@ -12849,6 +13914,64 @@ export interface operations {
 				};
 				content: {
 					'text/plain': string;
+				};
+			};
+		};
+	};
+	getAppleAppSiteAssociation: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description AASA document. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					/**
+					 * @example {
+					 *       "webcredentials": {
+					 *         "apps": [
+					 *           "84X9WYBF36.com.lumina.fernando"
+					 *         ]
+					 *       }
+					 *     }
+					 */
+					'application/json': components['schemas']['AppleAppSiteAssociation'];
+				};
+			};
+		};
+	};
+	getDeepHealth: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Hermes reachable (`status` = `ok`). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DeepHealthResponse'];
+				};
+			};
+			/** @description Hermes unreachable (`status` = `degraded`). Same body shape as 200. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DeepHealthResponse'];
 				};
 			};
 		};
@@ -13145,11 +14268,13 @@ export interface operations {
 			};
 		};
 	};
-	authOAuthAppleExchange: {
+	authOAuthExchange: {
 		parameters: {
 			query?: never;
 			header?: never;
-			path?: never;
+			path: {
+				provider: 'apple' | 'google';
+			};
 			cookie?: never;
 		};
 		requestBody: {
@@ -13167,32 +14292,31 @@ export interface operations {
 					'application/json': components['schemas']['AuthResponse'];
 				};
 			};
-			401: components['responses']['Unauthorized'];
-		};
-	};
-	authOAuthGoogleExchange: {
-		parameters: {
-			query?: never;
-			header?: never;
-			path?: never;
-			cookie?: never;
-		};
-		requestBody: {
-			content: {
-				'application/json': components['schemas']['OAuthIDTokenRequest'];
+			/** @description Body missing or not decodable as `OAuthIDTokenRequest`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
-		};
-		responses: {
-			/** @description Session issued. */
-			200: {
+			/** @description `invalid id_token` — signature, issuer, audience or expiry check failed. */
+			401: {
 				headers: {
 					[name: string]: unknown;
 				};
 				content: {
-					'application/json': components['schemas']['AuthResponse'];
+					'application/json': components['schemas']['ErrorEnvelope'];
 				};
 			};
-			401: components['responses']['Unauthorized'];
+			/** @description `unsupported provider` — provider unknown or not configured on this deployment. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
 		};
 	};
 	authOAuthXExchange: {
@@ -13215,6 +14339,118 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['AuthResponse'];
+				};
+			};
+		};
+	};
+	authPairingStart: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pending pairing created. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PairingStartResponse'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	authPairingPoll: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description UUID string returned by `authPairingStart`. Not validated as a UUID; any unknown value is a 404. */
+				pairingId: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pairing state. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['PairingPollResponse'];
+				};
+			};
+			/** @description `pairing expired or unknown`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	authPairingApprove: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description UUID string returned by `authPairingStart`. */
+				pairingId: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PairingApproveRequest'];
+			};
+		};
+		responses: {
+			/** @description Approved; the browser's next poll receives the tokens. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Body missing or not decodable as `PairingApproveRequest`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Not authenticated, or `pairing code mismatch`. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `pairing expired or unknown`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `pairing already approved`. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
 				};
 			};
 		};
@@ -13358,6 +14594,51 @@ export interface operations {
 			};
 		};
 	};
+	authWebAuthnRegisterOptions: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WebAuthnBeginRegistrationRequest'];
+			};
+		};
+		responses: {
+			/** @description PublicKeyCredentialCreationOptions JSON. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WebAuthnOptions'];
+				};
+			};
+			/** @description Not authenticated. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Body `username` does not match the authenticated user. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description WebAuthn disabled (WEBAUTHN_ENABLED=false). */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
 	authWebAuthnRegisterFinish: {
 		parameters: {
 			query?: never;
@@ -13418,6 +14699,31 @@ export interface operations {
 					'application/json': components['schemas']['WebAuthnOptions'];
 				};
 			};
+		};
+	};
+	authWebAuthnAuthenticateOptions: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['WebAuthnAuthOptionsRequest'];
+			};
+		};
+		responses: {
+			/** @description PublicKeyCredentialRequestOptions JSON. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['WebAuthnOptions'];
+				};
+			};
+			429: components['responses']['RateLimited'];
 		};
 	};
 	authWebAuthnAuthenticateFinish: {
@@ -13561,6 +14867,27 @@ export interface operations {
 					'application/json': components['schemas']['MeBillingResponse'];
 				};
 			};
+		};
+	};
+	meUsage: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Usage snapshot. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['MeUsageResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
 		};
 	};
 	meToday: {
@@ -15708,6 +17035,328 @@ export interface operations {
 			};
 		};
 	};
+	hermesCronList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Jobs and the source they came from. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesCronListResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `no_hermes_cron_source` — no managed container and no BYO dashboard linked. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/**
+			 * @description BYO dashboard call failed. `message` is a stable code:
+			 *     `byo_cron_http_<status>`, `byo_cron_http_401` (token rejected),
+			 *     `hermes_dashboard_auth_mode_unsupported`, or a transport code
+			 *     (`hermes_dashboard_unreachable`, `hermes_mirror_invalid_response`, …).
+			 */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesCronCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CronCreateSpec'];
+			};
+		};
+		responses: {
+			/** @description The job list after the create. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesCronListResponse'];
+				};
+			};
+			/** @description Body not decodable, or `schedule_required` (blank `schedule`). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `no_hermes_cron_source` — no managed container and no BYO dashboard linked. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/**
+			 * @description `cron_create_failed` (managed CLI failed) or a BYO dashboard error
+			 *     code (`byo_cron_create_<status>`, `byo_cron_create_401`,
+			 *     `hermes_dashboard_auth_mode_unsupported`, transport codes).
+			 */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesCronPreview: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['CronPreviewRequest'];
+			};
+		};
+		responses: {
+			/** @description Proposed spec; nothing is created. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CronCreateSpec'];
+				};
+			};
+			/** @description Body missing or not decodable as `CronPreviewRequest`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `not_a_schedulable_job` — the text does not describe a recurring/scheduled job. */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesCronPause: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description Hermes cron job id (opaque string from `HermesCronJob.id`). */
+				id: components['parameters']['HermesCronJobID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The job list after the change. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesCronListResponse'];
+				};
+			};
+			/** @description `id_required`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `no_hermes_container` — the tenant has no managed container. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `cron_pause_failed` — the Hermes CLI reported failure. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesCronResume: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description Hermes cron job id (opaque string from `HermesCronJob.id`). */
+				id: components['parameters']['HermesCronJobID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The job list after the change. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesCronListResponse'];
+				};
+			};
+			/** @description `id_required`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `no_hermes_container` — the tenant has no managed container. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `cron_resume_failed` — the Hermes CLI reported failure. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	hermesCronDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description Hermes cron job id (opaque string from `HermesCronJob.id`). */
+				id: components['parameters']['HermesCronJobID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The job list after the removal. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['HermesCronListResponse'];
+				};
+			};
+			/** @description `id_required`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `no_hermes_container` — the tenant has no managed container. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `cron_remove_failed` — the Hermes CLI reported failure. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
 	hermesCronConfigPut: {
 		parameters: {
 			query?: never;
@@ -17355,6 +19004,140 @@ export interface operations {
 			};
 		};
 	};
+	providerPoolList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Pool keys. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProviderPoolListResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `unsupported_provider` — unknown path param. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	providerPoolAdd: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['ProviderPoolAddRequest'];
+			};
+		};
+		responses: {
+			/** @description The stored pool key (no key material). */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ProviderPoolKeyDTO'];
+				};
+			};
+			/** @description Body not decodable, or `api_key_required` (empty `apiKey`). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `unsupported_provider` — unknown path param. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	providerPoolDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				provider: components['schemas']['ProviderID'];
+				keyID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted (idempotent — 204 even if absent). */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `invalid_key_id` — `keyID` is not a UUID. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `unsupported_provider` — unknown path param. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
 	hermesGatewaysList: {
 		parameters: {
 			query?: never;
@@ -17689,6 +19472,204 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
+			};
+		};
+	};
+	hermesGatewaysPhotonSetupStart: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Setup session started. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['StartPhotonSetupResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `photon_provisioning_unavailable` — Photon provisioning is not configured. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	hermesGatewaysPhotonSetupPhone: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				sessionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PhotonSetupPhoneRequest'];
+			};
+		};
+		responses: {
+			/** @description Phone accepted. Empty body. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `sessionID` is not a UUID, or body not decodable as `PhotonSetupPhoneRequest`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `photon_provisioning_unavailable` — Photon provisioning is not configured. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+			/**
+			 * @description Unknown or already-completed session, or a phone that is not E.164
+			 *     after normalisation. The service's `PhotonProvisioningError` is not
+			 *     translated to an HTTP status, so these surface as an untyped 500.
+			 */
+			500: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	hermesGatewaysPhotonSetupStream: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				sessionID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Event stream. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'text/event-stream': string;
+				};
+			};
+			/** @description `invalid_session_id`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `photon_provisioning_unavailable` — Photon provisioning is not configured. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			429: components['responses']['RateLimited'];
+		};
+	};
+	photonInboundWebhook: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['PhotonInboundEvent'];
+			};
+		};
+		responses: {
+			/** @description Delivered. Empty body. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Body not decodable as `PhotonInboundEvent`, or delivery threw. Empty body. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `sidecar token invalid`. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `sidecar webhook disabled` — no sidecar token configured. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description Photon delivery service not available. Empty body. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
@@ -18921,14 +20902,22 @@ export interface operations {
 	};
 	llmVisionEmbed: {
 		parameters: {
-			query?: never;
+			query?: {
+				/** @description Only `memory`. Needs memoryId. */
+				indexAs?: 'memory';
+				/** @description The caller's memory to index. */
+				memoryId?: string;
+			};
 			header?: never;
 			path?: never;
 			cookie?: never;
 		};
 		requestBody: {
 			content: {
-				'application/json': components['schemas']['VisionEmbedRequest'];
+				'image/png': string;
+				'image/jpeg': string;
+				'image/webp': string;
+				'image/heic': string;
 			};
 		};
 		responses: {
@@ -18940,6 +20929,48 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['VisionEmbedResponse'];
 				};
+			};
+			/** @description indexAs and memoryId are not a valid pair. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description The memory to index is not the caller's. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Image body exceeded the 8 MB cap. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Unsupported image media type. */
+			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description The provider failed or rejected the image. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No vision embed provider configured. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
@@ -18998,6 +21029,452 @@ export interface operations {
 					[name: string]: unknown;
 				};
 				content?: never;
+			};
+		};
+	};
+	integrationsXaiStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Connection status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['XaiStatusResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	integrationsXaiRevoke: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Status after revocation. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['XaiStatusResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	integrationsXaiStart: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description OAuth session started. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['XaiStartResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	integrationsXaiComplete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['XaiCompleteRequest'];
+			};
+		};
+		responses: {
+			/** @description Connection status after completion. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['XaiStatusResponse'];
+				};
+			};
+			/** @description Body not decodable, or `sessionID required` / `callbackURL required` (empty string). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `session not found or expired`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `xai oauth backend not enabled`. */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `xai oauth backend failed`. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	integrationsNousStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Connection status. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['NousStatusResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	integrationsNousRevoke: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Status after revocation. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['NousStatusResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	integrationsNousStart: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Device-code session started. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['NousStartResponse'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `nous oauth backend not enabled`. */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `nous oauth backend did not return a verification URL`. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	integrationsNousComplete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['NousCompleteRequest'];
+			};
+		};
+		responses: {
+			/** @description Connection status after completion. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['NousStatusResponse'];
+				};
+			};
+			/** @description Body not decodable, or `sessionID required` (empty string). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `session not found or expired`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `nous oauth backend failed`. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	grokChat: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['GrokChatRequest'];
+			};
+		};
+		responses: {
+			/** @description Synthesised reply. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GrokChatResponse'];
+				};
+			};
+			/** @description Body missing or not decodable as `GrokChatRequest`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Not authenticated. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			402: components['responses']['PremiumRequired'];
+			409: components['responses']['XaiNotConnected'];
+			502: components['responses']['GrokUpstreamError'];
+		};
+	};
+	grokXSearch: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['GrokXSearchRequest'];
+			};
+		};
+		responses: {
+			/** @description Answer and citations. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GrokXSearchResponse'];
+				};
+			};
+			/** @description Body not decodable, or `query required` (empty `query`). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Not authenticated. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			402: components['responses']['PremiumRequired'];
+			409: components['responses']['XaiNotConnected'];
+			502: components['responses']['GrokUpstreamError'];
+		};
+	};
+	grokVision: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['GrokVisionRequest'];
+			};
+		};
+		responses: {
+			/** @description Answer. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GrokVisionResponse'];
+				};
+			};
+			/** @description Body not decodable, or `imageURLs required` (empty array). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Not authenticated. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			402: components['responses']['PremiumRequired'];
+			409: components['responses']['XaiNotConnected'];
+			502: components['responses']['GrokUpstreamError'];
+		};
+	};
+	grokTTS: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['GrokTTSRequest'];
+			};
+		};
+		responses: {
+			/** @description Not authenticated. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			402: components['responses']['PremiumRequired'];
+			/** @description `tts_coming_soon`. */
+			501: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
 			};
 		};
 	};
@@ -19514,6 +21991,7 @@ export interface operations {
 					'application/json': components['schemas']['CaptureSafariResponse'];
 				};
 			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	query: {
@@ -20033,6 +22511,7 @@ export interface operations {
 				};
 				content?: never;
 			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	vaultMove: {
@@ -20067,6 +22546,7 @@ export interface operations {
 			query?: never;
 			header?: never;
 			path: {
+				/** @description Tenant-relative vault path. Served by a Hummingbird `**` wildcard, so it spans multiple `/`-separated segments (e.g. `notes/2026/today.md`), unlike an ordinary single-segment path parameter. */
 				path: string;
 			};
 			cookie?: never;
@@ -20093,6 +22573,7 @@ export interface operations {
 				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
 			};
 			path: {
+				/** @description Tenant-relative vault path. Served by a Hummingbird `**` wildcard, so it spans multiple `/`-separated segments (e.g. `notes/2026/today.md`), unlike an ordinary single-segment path parameter. */
 				path: string;
 			};
 			cookie?: never;
@@ -20434,6 +22915,7 @@ export interface operations {
 					'application/json': components['schemas']['ImportCreateResponse'];
 				};
 			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	importFiles: {
@@ -20458,6 +22940,58 @@ export interface operations {
 					'application/json': components['schemas']['ImportCreateResponse'];
 				};
 			};
+		};
+	};
+	importVaultBulk: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultBulkImportRequest'];
+			};
+		};
+		responses: {
+			/** @description Per-batch counts. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultBulkImportResponse'];
+				};
+			};
+			/**
+			 * @description Stable code in `message`: `invalid_body` (not decodable),
+			 *     `space_required` (blank `space`), `no_files` (empty `files`),
+			 *     `too_many_files_max_2000`.
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Body larger than 96 MB. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	importStatus: {
@@ -20572,6 +23106,7 @@ export interface operations {
 					'application/json': components['schemas']['IngestionBatchDTO'];
 				};
 			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	ingestionSourceDownload: {
@@ -20708,6 +23243,7 @@ export interface operations {
 				};
 				content?: never;
 			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	ingestionCompleteUpload: {
@@ -20731,6 +23267,7 @@ export interface operations {
 					'application/json': components['schemas']['IngestionBatchDTO'];
 				};
 			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	ingestionRetry: {
@@ -22213,6 +24750,103 @@ export interface operations {
 			};
 		};
 	};
+	adminMemoryChunkBackfill: {
+		parameters: {
+			query?: {
+				/** @description Memories per call; default 50, clamped to 1–500. A non-integer value is ignored (the default applies), not rejected. */
+				batchSize?: number;
+			};
+			header?: never;
+			path: {
+				userID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Batch result. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ChunkBackfillResult'];
+				};
+			};
+			/** @description `invalid userID`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `admin token invalid`. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `admin disabled` — no admin token configured. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `SQL driver required for chunk backfill`. */
+			500: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	adminUsageEventsPrune: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Sweep summary. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['UsageEventsRetentionSummary'];
+				};
+			};
+			/** @description `admin token invalid`. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `admin disabled` — no admin token configured. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
 	adminTierOverride: {
 		parameters: {
 			query?: never;
@@ -22883,6 +25517,7 @@ export interface operations {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
 			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	todosDelete: {
@@ -24262,6 +26897,74 @@ export interface operations {
 			};
 			401: components['responses']['Unauthorized'];
 			404: components['responses']['NotFound'];
+		};
+	};
+	cardsPromote: {
+		parameters: {
+			query?: never;
+			header?: {
+				/** @description Expected board version. Required on shared vaults; ignored on the personal vault. */
+				'X-Board-Version'?: number;
+			};
+			path: {
+				cardID: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['CardPromoteRequest'];
+			};
+		};
+		responses: {
+			/** @description The authored job, as a skill. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['SkillDTO'];
+				};
+			};
+			/**
+			 * @description `invalid_cardID`, `card_job_requires_cron_or_run_at`, or
+			 *     `card_job_requires_prompt_or_body`.
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			/** @description `vault write permission required`, or no AI access to the vault. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			404: components['responses']['NotFound'];
+			/** @description Shared-vault board version missing (`shared board mutation requires X-Board-Version`) or stale. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description `job_authoring_unavailable`. */
+			500: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
 		};
 	};
 	teamsList: {

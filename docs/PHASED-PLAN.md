@@ -114,7 +114,7 @@ flowchart LR
    - Document source paths in `docs/ASSETS.md`
 5. **Types** — add script:
    ```bash
-   openapi-typescript ../LuminaVaultServer/Sources/AppAPI/openapi.yaml -o src/lib/types/generated/api.d.ts
+   openapi-typescript ../LuminaVaultServerV2/api/openapi.yaml -o src/lib/types/generated/api.d.ts
    ```
    Hand-add `src/lib/types/pairing.ts` from `PairingController.swift` structs.
 6. **API client** — copy patterns from iOS, not invent:
