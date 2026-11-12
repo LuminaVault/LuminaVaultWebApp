@@ -2,7 +2,7 @@
 
 SvelteKit PWA — **Agentic OS companion** for LuminaVault. Same Hummingbird API as iOS: Command Center home, Think/chat (SSE), spaces, Brain graph, skills, settings. Static UI on Cloudflare; **all API traffic goes directly from the browser to `LuminaVaultServer`** (no API proxy through Workers).
 
-Monorepo context: lives beside `LuminaVaultServer/`, `LuminaVaultClient/`, and `LuminaVaultShared/` under `ObsidianClaudeBrain/`. OpenAPI types are generated from `LuminaVaultServer/Sources/AppAPI/openapi.yaml`. The brain-graph types (`src/lib/types/generated/api-go.d.ts`) come from the Go server's spec instead, through `npm run gen:api:go`. Positioning: [../docs/AGENTIC_OS.md](../docs/AGENTIC_OS.md).
+Monorepo context: lives beside `LuminaVaultServer/`, `LuminaVaultClient/`, and `LuminaVaultShared/` under `ObsidianClaudeBrain/`. OpenAPI types are generated from the Go server's spec, `LuminaVaultServerV2/api/openapi.yaml` (`npm run gen:api`, and `npm run gen:api:go` for the brain-graph types in `src/lib/types/generated/api-go.d.ts`). Positioning: [../docs/AGENTIC_OS.md](../docs/AGENTIC_OS.md).
 
 ## Prerequisites
 

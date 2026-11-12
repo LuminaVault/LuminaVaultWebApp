@@ -16,7 +16,7 @@
 		"test": "npm run test:unit -- --run && npm run test:e2e",
 		"test:e2e": "playwright install chromium && playwright test",
 		"gen": "wrangler types",
-		"gen:api": "openapi-typescript ../LuminaVaultServer/Sources/AppAPI/openapi.yaml -o src/lib/types/generated/api.d.ts",
+		"gen:api": "openapi-typescript ../LuminaVaultServerV2/api/openapi.yaml -o src/lib/types/generated/api.d.ts",
 		"gen:api:go": "openapi-typescript ../LuminaVaultServerV2/api/openapi.yaml -o src/lib/types/generated/api-go.d.ts",
 		"copy-assets": "node scripts/copy-assets.mjs",
 		"predev": "npm run copy-assets",
