@@ -91,8 +91,9 @@ export class BrainGraphViewModel {
 	 * The page's one entry point. The first call loads at once; later ones
 	 * wait out the debounce. Back to the graph on screen (a chip off and on
 	 * inside the debounce, Similar given up after a failure) asks nothing and
-	 * drops whatever was on its way. A missing focus or a failure is not a
-	 * graph on screen, so after either any request fetches.
+	 * drops whatever was on its way. Back to the request in flight asks nothing
+	 * either. A missing focus or a failure is not a graph on screen, so after
+	 * either any request fetches.
 	 */
 	sync(req: GraphRequest): void {
 		this.wanted = req;
@@ -106,6 +107,12 @@ export class BrainGraphViewModel {
 			if (this.refreshing) this.abandon();
 			this.refreshing = false;
 			this.request = req;
+			return;
+		}
+		// Back to the request already on its way: it lands on its own, so asking
+		// again would only spend a request; whatever was scheduled since is dropped.
+		if (this.controller !== null && same(this.request, req)) {
+			this.cancelTimer();
 			return;
 		}
 		this.schedule(req);

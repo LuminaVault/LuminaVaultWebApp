@@ -358,6 +358,63 @@ describe('BrainGraphViewModel', () => {
 			expect(request).toHaveBeenCalledTimes(2);
 			expect(vm.state.status).toBe('loaded');
 		});
+
+		it('does not send the first request again while it is still loading', async () => {
+			vi.useFakeTimers();
+			let resolve: (g: BrainGraph) => void = () => {};
+			request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (resolve = r)));
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			vm.sync({ ...all });
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(request).toHaveBeenCalledTimes(1);
+			resolve(graph);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(vm.state).toEqual({ status: 'loaded', graph });
+			expect(vm.loaded).toEqual(all);
+		});
+
+		it('does not send a refetch again while it is in flight', async () => {
+			vi.useFakeTimers();
+			request.mockResolvedValueOnce(graph);
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			await vi.advanceTimersByTimeAsync(0);
+			let resolve: (g: BrainGraph) => void = () => {};
+			request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (resolve = r)));
+			vm.sync(focused);
+			await vi.advanceTimersByTimeAsync(400);
+			expect(request).toHaveBeenCalledTimes(2);
+			expect(vm.refreshing).toBe(true);
+			vm.sync({ ...focused });
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(request).toHaveBeenCalledTimes(2);
+			resolve(other);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(vm.loaded).toEqual(focused);
+			expect(vm.refreshing).toBe(false);
+		});
+
+		it('going back to the request in flight drops the one scheduled since', async () => {
+			vi.useFakeTimers();
+			request.mockResolvedValueOnce(graph);
+			const vm = new BrainGraphViewModel();
+			vm.sync(all);
+			await vi.advanceTimersByTimeAsync(0);
+			let resolve: (g: BrainGraph) => void = () => {};
+			request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (resolve = r)));
+			vm.sync(focused);
+			await vi.advanceTimersByTimeAsync(400);
+			vm.sync({ ...all, similar: true });
+			await vi.advanceTimersByTimeAsync(100);
+			vm.sync({ ...focused });
+			await vi.advanceTimersByTimeAsync(1000);
+			expect(request).toHaveBeenCalledTimes(2);
+			resolve(other);
+			await vi.advanceTimersByTimeAsync(0);
+			expect(vm.loaded).toEqual(focused);
+			expect(vm.stale).toBe(false);
+		});
 	});
 
 	describe('stale', () => {
