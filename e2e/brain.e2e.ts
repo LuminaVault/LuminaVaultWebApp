@@ -13,6 +13,7 @@
 
 import type { Locator, Page, Route } from '@playwright/test';
 import { ApiMock, withStatus } from './fixtures/api-mock';
+import { brainPerfGraph } from './fixtures/brain-perf-graph';
 import { expect, expectRootIsDark, gotoApp, test } from './fixtures/app';
 import {
 	BRAIN_KNOWLEDGE_CLOUDFLARE,
@@ -398,6 +399,22 @@ test.describe('/brain', () => {
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
 		await expect(page.getByTestId('brain-state')).toHaveCount(0);
 		await expect(page.getByTestId('brain-status')).toHaveText('');
+	});
+
+	test('with reduced motion a large fresh graph says it is mapping until it is drawn', async ({
+		page,
+		api
+	}) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		const big = brainPerfGraph();
+		api.override(`GET ${GRAPH_PATH}`, () => big);
+		await gotoApp(page, '/brain');
+		const note = page.getByTestId('brain-settling');
+		// 1,000 notes take a second or more to settle out of sight.
+		await expect(note).toBeVisible();
+		await expect(note).toHaveText('Mapping your notes…');
+		await expect(note).toBeHidden({ timeout: 15_000 });
+		await expect(page.getByTestId('brain-canvas')).not.toHaveAttribute('data-settling');
 	});
 
 	test('a refetch shows a thin progress bar and keeps the graph', async ({ page }) => {

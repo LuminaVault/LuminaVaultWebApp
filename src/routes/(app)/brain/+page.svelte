@@ -561,6 +561,8 @@
 		{/if}
 
 		<div class="brain-canvas" bind:this={host} data-testid="brain-canvas"></div>
+		<!-- Shown by the canvas's `data-settling`: reduced motion lays a fresh graph out of sight. -->
+		<p class="settling" aria-hidden="true" data-testid="brain-settling">Mapping your notes…</p>
 
 		<p class="sr-only" role="status" data-testid="brain-status">{statusText}</p>
 
@@ -692,6 +694,23 @@
 	.brain-canvas {
 		position: absolute;
 		inset: 0;
+	}
+
+	/* Where the first load's "Mapping your notes…" stood, so the two read as one wait. */
+	.settling {
+		position: absolute;
+		inset: 0;
+		z-index: 10;
+		display: none;
+		place-items: center;
+		margin: 0;
+		padding: 1.5rem;
+		font-size: 0.875rem;
+		color: var(--muted-foreground);
+		pointer-events: none;
+	}
+	.brain-canvas:global([data-settling]) + .settling {
+		display: grid;
 	}
 
 	.toolbar-slot {
