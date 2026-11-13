@@ -154,7 +154,7 @@
 						{#each legend.keys as entry (entry.key)}
 							<li>
 								<span class="dot" style:background={entry.colour} aria-hidden="true"></span>
-								{entry.label}
+								<span class="legend-label" title={entry.label}>{entry.label}</span>
 							</li>
 						{/each}
 						{#if legend.more > 0}
@@ -224,6 +224,11 @@
 		min-height: 0;
 		overflow-y: auto;
 		padding: 1.25rem;
+	}
+	/* A full-width bottom sheet on a tablet: keep each switch within reach of its label. */
+	.panel-body > * {
+		width: 100%;
+		max-width: 30rem;
 	}
 	section,
 	fieldset {
@@ -333,6 +338,10 @@
 		min-width: 0;
 		align-items: center;
 		gap: 0.5rem;
+	}
+	/* On the text itself: a flex row's bare text cannot take an ellipsis. */
+	.legend-label {
+		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
 		text-overflow: ellipsis;
@@ -346,6 +355,10 @@
 		outline: 2px solid transparent;
 		outline-offset: 2px;
 		box-shadow: 0 0 0 2px color-mix(in oklab, var(--ring) 60%, transparent);
+	}
+	/* Holds the hidden input, so focusing it scrolls the panel to its chip, not to the sheet's corner. */
+	.radio {
+		position: relative;
 	}
 	.radio input {
 		position: absolute;

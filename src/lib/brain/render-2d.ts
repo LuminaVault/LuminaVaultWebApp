@@ -213,6 +213,8 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 	let draws = 0;
 	/** The draw count last written to `data-draws`. */
 	let published = 0;
+	/** The canvas holds a picture of the graph, not just the background. */
+	let pictured = false;
 	let pendingHover: { x: number; y: number } | null = null;
 	let hoverID: string | null = null;
 
@@ -249,6 +251,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		// While the layout settles out of sight the last picture stays up.
 		if (dirty && !quiet) draw();
 		publishDraws();
+		publishSettling();
 		inFrame = false;
 		if (running || quiet || centring || fitting || dirty || pendingHover) schedule();
 	}
@@ -267,6 +270,18 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		if (draws === published) return;
 		published = draws;
 		host.dataset.draws = String(draws);
+	}
+
+	/**
+	 * `data-settling` while a layout settles out of sight over an empty canvas
+	 * (reduced motion, a fresh graph): the page shows a quiet "mapping" note
+	 * instead of a bare background. Over a picture already up, nothing is said.
+	 */
+	function publishSettling(): void {
+		const settling = quiet && !pictured;
+		if (settling === 'settling' in host.dataset) return;
+		if (settling) host.dataset.settling = '';
+		else delete host.dataset.settling;
 	}
 
 	// ── Layout ───────────────────────────────────────────────────────
@@ -518,6 +533,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		drawPoints(k, lit, onScreen);
 		drawLabels(k, lit, tx, ty);
 		draws++;
+		pictured = points.length > 0;
 	}
 
 	function drawEdges(
@@ -943,6 +959,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		// sight is not drawn half way: the background shows until it settles.
 		if (quiet) {
 			paintBackground();
+			pictured = false;
 			dirty = true;
 		} else if (!document.hidden && !inFrame) {
 			draw();
@@ -1012,6 +1029,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			canvas.remove();
 			host.style.position = restorePosition;
 			delete host.dataset.draws;
+			delete host.dataset.settling;
 		}
 	};
 	return renderer;
