@@ -823,6 +823,14 @@ export const vaultFileMoved = {
 
 export const vaultFileBody = SKILL_OUTPUT_MARKDOWN;
 
+/** `GET /v1/vault/links/:id` — no links, so the panel shows its empty state by default. */
+export const vaultLinks = {
+	vaultFileID: 'file-1',
+	path: 'notes/migration.md',
+	outgoing: [],
+	incoming: []
+};
+
 export const ingestionBatches = { batches: [] };
 
 /** `GET /v1/memos` — Lumina's notebook. */

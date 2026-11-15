@@ -60,6 +60,10 @@ export const parityEndpoints = {
 		file(path: string) {
 			return `/v1/vault/files/${path.split('/').map(encodePathSegment).join('/')}`;
 		},
+		/** A note's wikilinks: what it links to, and which notes link to it. */
+		links(vaultFileID: string) {
+			return `/v1/vault/links/${encodePathSegment(vaultFileID)}`;
+		},
 		/**
 		 * Raw upload. `path` is a query param rather than a path segment here —
 		 * the body is the file's bytes, so the destination cannot also be in the
