@@ -89,7 +89,7 @@ export const PRIVACY: LegalDocument = {
 			paragraphs: [
 				'To answer a question, your agent sends the relevant excerpts of your vault together with your prompt to a large language model. Which provider depends on you:',
 				'With your own keys, requests go straight to the provider you configured — Anthropic, OpenAI, Google Gemini, xAI, NVIDIA, Nous, OpenRouter, or a local Ollama model that never leaves your machine. Their terms and privacy policies apply to what they receive.',
-				'On the hosted service, requests go to Anthropic (Claude) first. If Anthropic is unavailable, a request can fall back to one of: Google Gemini, OpenAI, OpenRouter, xAI, Groq, Together AI, Fireworks AI, DeepInfra or DeepSeek. Images you capture can be sent to Cohere so they become searchable. Each provider receives only what that request needs, and its own terms apply.',
+				'On the hosted service, depending on the feature, requests go to Anthropic (Claude) or, for chat, through our agent service to models reached via OpenRouter. If those are unavailable, a request can fall back to one of: Google Gemini, OpenAI, xAI, Groq, Together AI, Fireworks AI, DeepInfra or DeepSeek. Images you capture can be sent to Cohere so they become searchable. Each provider receives only what that request needs, and its own terms apply.',
 				'The iOS app asks for your permission before it sends anything to an AI provider. We do not use your vault to train models.'
 			]
 		},
