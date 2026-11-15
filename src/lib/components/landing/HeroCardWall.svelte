@@ -116,12 +116,6 @@
 				{#each card.items as item (item)}<li>{item}</li>{/each}
 			</ul>
 		</div>
-	{:else if card.kind === 'gateway'}
-		<div class="pad">
-			<p class="eyebrow">Gateway · {card.via}</p>
-			<p class="bubble" class:mine={card.from === 'You'}>{card.text}</p>
-			<p class="meta">{card.from}</p>
-		</div>
 	{:else if card.kind === 'image'}
 		<img src={card.src} alt="" loading="lazy" decoding="async" class="shot" />
 	{/if}
@@ -360,20 +354,6 @@
 	.score {
 		font-family: var(--lv-font-mono);
 		color: var(--lv-primary);
-	}
-
-	.bubble {
-		align-self: flex-start;
-		max-width: 92%;
-		padding: 0.55em 0.75em;
-		border-radius: 1em 1em 1em 0.25em;
-		background: var(--lv-surface);
-		border: 1px solid var(--lv-surface-stroke);
-	}
-	.bubble.mine {
-		align-self: flex-end;
-		border-radius: 1em 1em 0.25em 1em;
-		background: rgb(var(--lv-primary-rgb) / 0.16);
 	}
 
 	.shot {

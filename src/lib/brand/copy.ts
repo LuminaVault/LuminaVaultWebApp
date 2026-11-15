@@ -8,7 +8,6 @@
  * - Lumen: one captured memory fragment / graph node ("1,204 lumens")
  * - Recall: retrieval/search ("Recall anything")
  * - Constellation: the brain graph / connected knowledge
- * - Gateway: a messaging bridge (WhatsApp, Telegram, Matrix, ...)
  * - Keys: BYOK provider credentials ("Your keys, your models")
  */
 
@@ -23,10 +22,9 @@ export const BRAND = {
 export const KICKERS = {
 	hero: 'Infra brain / for AI agents',
 	pipeline: 'Capture / Recall / Act',
-	gateways: 'Gateways / Everywhere you talk',
 	constellation: 'Constellation / Live',
 	skills: 'Skills / Teach your brain',
-	byo: 'Your keys / Your infra',
+	byo: 'Your keys / Your tools',
 	connections: 'Vault / Connections',
 	cta: 'The vault is open'
 } as const;
@@ -96,23 +94,22 @@ export const LANDING = {
 	pipeline: [
 		{
 			title: 'Capture',
-			body: 'Text, links, photos, voice — from the app, the share sheet, or any chat gateway. Every fragment is sealed into your vault as a lumen.'
+			body: 'Text, links, photos, voice — from the app, the share sheet, or an import. Every fragment is sealed into your vault as a lumen.'
 		},
 		{
 			title: 'Recall',
-			body: 'Lumens are embedded and linked into your constellation. Ask in plain language; your brain answers with sources.'
+			body: 'Lumens are indexed and linked into your constellation. Ask in plain language; your brain answers with sources.'
 		},
 		{
 			title: 'Act',
-			body: 'Hermes agents work on top of your vault — reminders, jobs, insights, and skills that run on schedule or on demand.'
+			body: 'Agents work on top of your vault — reminders, insights, and skills that run on a schedule or when you ask.'
 		}
-	],
-	gateways: ['WhatsApp', 'Telegram', 'Matrix', 'Slack', 'Discord', 'ntfy', 'Mattermost', 'Email'],
-	providers: ['Anthropic', 'OpenAI', 'Gemini', 'xAI', 'NVIDIA', 'Nous', 'OpenRouter', 'Ollama']
+	]
 } as const;
 
 export const EMPTY_STATES = {
 	chat: 'Your brain is listening. Ask anything you have ever captured.',
 	vault: 'Seal your first lumen — capture a note, a link, or a photo.',
-	connections: 'Nothing linked yet. Open a gateway and your agents follow you everywhere.'
+	connections:
+		'Nothing linked yet. Connect Claude Code or another MCP client and your agents share one memory.'
 } as const;

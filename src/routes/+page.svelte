@@ -9,7 +9,6 @@
 	import LandingNav from '#lib/components/landing/LandingNav.svelte';
 	import LandingHero from '#lib/components/landing/LandingHero.svelte';
 	import CapturePipeline from '#lib/components/landing/CapturePipeline.svelte';
-	import GatewayWall from '#lib/components/landing/GatewayWall.svelte';
 	import BrainShowcase from '#lib/components/landing/BrainShowcase.svelte';
 	import ByoSection from '#lib/components/landing/ByoSection.svelte';
 	import LandingFooter from '#lib/components/landing/LandingFooter.svelte';
@@ -40,7 +39,6 @@
 	<main>
 		<LandingHero />
 		<CapturePipeline />
-		<GatewayWall />
 		<BrainShowcase />
 		<ByoSection />
 	</main>

@@ -22,9 +22,9 @@
 				Every lumen becomes a node you can fly through.
 			</h2>
 			<p class="mt-5 max-w-xl leading-relaxed text-muted-foreground">
-				The constellation is your vault made visible: memories, notes, and links arranged by what
-				they mean, not where you filed them. Open a node to read its source, follow an edge to see
-				why two thoughts touch.
+				The constellation is your vault made visible: memories, notes, and the links between them,
+				not the folders you filed them in. Open a node to read its source, follow an edge to see why
+				two thoughts touch.
 			</p>
 			<p class="mt-4 max-w-xl leading-relaxed text-muted-foreground">
 				On iPhone it renders in RealityKit; on the web it is a live 3D graph. Same brain, every
