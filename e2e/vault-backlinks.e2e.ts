@@ -26,37 +26,30 @@ const link = { sourceLine: 3, resolutionState: 'resolved' };
 test.describe('vault backlinks panel', () => {
 	test.beforeEach(({ api }) => {
 		api.override('GET /v1/vault/files', { files: [MIGRATION, CUTOVER] });
-		api.override('GET /v1/vault/links/:id', ({ params }) =>
-			params.id === 'file-1'
-				? {
-						vaultFileID: 'file-1',
-						path: MIGRATION.path,
-						incoming: [
-							{ ...link, sourcePath: CUTOVER.path, rawTarget: 'migration', targetSlug: 'migration' }
-						],
-						outgoing: [
-							{
-								...link,
-								rawTarget: 'rollback plan',
-								targetSlug: 'rollback-plan',
-								resolutionState: 'unresolved'
-							}
-						]
-					}
-				: {
-						vaultFileID: 'file-2',
-						path: CUTOVER.path,
-						incoming: [],
-						outgoing: [
-							{
-								...link,
-								rawTarget: 'migration',
-								targetSlug: 'migration',
-								targetPath: MIGRATION.path
-							}
-						]
-					}
-		);
+		// Overrides match the literal path, so each note gets its own.
+		api.override('GET /v1/vault/links/file-1', {
+			vaultFileID: 'file-1',
+			path: MIGRATION.path,
+			incoming: [
+				{ ...link, sourcePath: CUTOVER.path, rawTarget: 'migration', targetSlug: 'migration' }
+			],
+			outgoing: [
+				{
+					...link,
+					rawTarget: 'rollback plan',
+					targetSlug: 'rollback-plan',
+					resolutionState: 'unresolved'
+				}
+			]
+		});
+		api.override('GET /v1/vault/links/file-2', {
+			vaultFileID: 'file-2',
+			path: CUTOVER.path,
+			incoming: [],
+			outgoing: [
+				{ ...link, rawTarget: 'migration', targetSlug: 'migration', targetPath: MIGRATION.path }
+			]
+		});
 	});
 
 	test('lists linking notes and opens one on click', async ({ page }) => {
