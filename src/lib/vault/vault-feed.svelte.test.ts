@@ -243,7 +243,7 @@ describe('remove', () => {
 			feed.remove('inbox/a.md', { delayMs: 5_000 });
 			await vi.advanceTimersByTimeAsync(5_000);
 
-			expect(request).toHaveBeenLastCalledWith('/v1/vault/files/inbox%2Fa.md', {
+			expect(request).toHaveBeenLastCalledWith('/v1/vault/files/inbox/a.md', {
 				method: 'DELETE'
 			});
 			expect(feed.files).toHaveLength(0);
@@ -305,7 +305,7 @@ describe('remove', () => {
 		feed.remove('inbox/a.md', { delayMs: 60_000 });
 		await feed.flushRemovals();
 
-		expect(request).toHaveBeenLastCalledWith('/v1/vault/files/inbox%2Fa.md', { method: 'DELETE' });
+		expect(request).toHaveBeenLastCalledWith('/v1/vault/files/inbox/a.md', { method: 'DELETE' });
 	});
 });
 
