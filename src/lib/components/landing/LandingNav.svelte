@@ -13,9 +13,8 @@
 	// `#` literally, which is both clearer and what static analysis can see.
 	const links = [
 		{ hash: 'pipeline', label: 'How it works' },
-		{ hash: 'gateways', label: 'Gateways' },
 		{ hash: 'brain', label: 'Constellation' },
-		{ hash: 'byo', label: 'Self-host' }
+		{ hash: 'byo', label: 'Your keys' }
 	];
 </script>
 

@@ -3,18 +3,18 @@
 
 	const cards = [
 		{
-			title: 'Self-host Hermes',
-			body: 'Point LuminaVault at your own Hermes server — a VPS, a homelab box, a Tailscale node. Remote stays the source of truth.',
-			label: 'BYO server'
+			title: 'Connect your agents',
+			body: 'Give Claude Code, Codex or any MCP client a revocable token. They search and read your vault, and save what they learn back to it.',
+			label: 'MCP'
 		},
 		{
 			title: 'Bring your own keys',
-			body: 'Anthropic, OpenAI, Gemini, xAI, NVIDIA, Nous, OpenRouter, Ollama — your keys route straight to the provider. Pool them, whitelist them, swap them.',
+			body: 'Anthropic, OpenAI, Gemini, xAI, OpenRouter and more — your keys route straight to the provider. Pick a primary model and a fallback.',
 			label: 'BYO models'
 		},
 		{
 			title: 'Teach it skills',
-			body: 'Install skills from the marketplace or write your own — recurring jobs, capture hooks, and agents that act on your vault.',
+			body: 'Use the built-in skills or write your own, and run them on a schedule or when you ask.',
 			label: 'Skills'
 		}
 	];
@@ -24,7 +24,7 @@
 	<div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
 		<p class="lv-kicker">{KICKERS.byo}</p>
 		<h2 class="lv-display mt-4 max-w-2xl text-3xl! font-semibold text-balance sm:text-4xl!">
-			Infrastructure you own, intelligence you choose.
+			Your vault, your models, your agents.
 		</h2>
 		<div class="mt-12 grid gap-6 md:grid-cols-3">
 			{#each cards as card (card.title)}

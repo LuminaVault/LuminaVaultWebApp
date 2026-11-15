@@ -167,7 +167,7 @@
 {:else if data.step === 'social-proof'}
 	<FunnelShell
 		step={data.step}
-		title="Researchers, founders, and writers are already moving in."
+		title="Built on your notes, not a model's guess."
 		subtitle="Real corpus. Real continuity. Real voice."
 		actionLabel="Continue"
 		onAction={advance}

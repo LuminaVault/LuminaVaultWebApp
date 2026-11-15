@@ -12,7 +12,6 @@ export type HeroCard =
 	| { kind: 'capture'; source: string; title: string; seconds: string }
 	| { kind: 'recall'; query: string; hits: { title: string; score: string }[] }
 	| { kind: 'brief'; day: string; items: string[] }
-	| { kind: 'gateway'; via: string; from: string; text: string }
 	| { kind: 'image'; src: string };
 
 const note = (title: string, body: string, links: string[], tags: string[]): HeroCard => ({
@@ -34,7 +33,7 @@ export const frontRow: HeroCard[] = [
 	),
 	{ kind: 'image', src: '/brand/mascot.webp' },
 	{ kind: 'capture', source: 'Voice memo', title: 'Idea on the walk home', seconds: '0:42' },
-	{ kind: 'gateway', via: 'Telegram', from: 'You', text: 'Save this thread and remind me Friday' },
+	{ kind: 'capture', source: 'Share sheet', title: 'Thread on launch pricing', seconds: 'x.com' },
 	{
 		kind: 'recall',
 		query: 'what did Ana say about the launch?',
@@ -54,8 +53,8 @@ export const frontRow: HeroCard[] = [
 	{
 		kind: 'agent',
 		agent: 'Hermes',
-		actions: ['Filed 3 notes into Research', 'Linked [[Pricing call]]', 'Drafted a reply to Ana'],
-		when: 'while you slept'
+		actions: ['Learned 3 memories from today', 'Proposed a reminder for Friday'],
+		when: 'this morning'
 	},
 	{ kind: 'graph', label: 'Constellation', count: '1,204 lumens' },
 	note(
@@ -67,7 +66,7 @@ export const frontRow: HeroCard[] = [
 	{
 		kind: 'brief',
 		day: 'Tuesday brief',
-		items: ['2 commitments due', 'Ana replied on launch', '5 new lumens from Telegram']
+		items: ['2 commitments due', 'Ana replied on launch', '5 new lumens this week']
 	},
 	{
 		kind: 'capture',
@@ -76,12 +75,7 @@ export const frontRow: HeroCard[] = [
 		seconds: 'arxiv.org'
 	},
 	{ kind: 'image', src: '/brand/splash-hero.webp' },
-	{
-		kind: 'gateway',
-		via: 'WhatsApp',
-		from: 'Hermes',
-		text: 'Your Lisbon notes are in one place now.'
-	},
+	{ kind: 'capture', source: 'Import', title: 'Obsidian vault · 312 notes', seconds: 'zip' },
 	note(
 		'Weekly review',
 		'Three things shipped. One thing to drop.',
@@ -100,11 +94,16 @@ export const backRow: HeroCard[] = [
 	{
 		kind: 'agent',
 		agent: 'Hermes',
-		actions: ['Summarised 12 links', 'Tagged #research'],
+		actions: ['Answered from 2 notes', 'Cited [[Whiteboard — sync architecture]]'],
 		when: '2 min ago'
 	},
 	note('Recipe — shakshuka', 'Less cumin next time. Feta at the end.', ['Cooking'], ['#home']),
-	{ kind: 'gateway', via: 'Matrix', from: 'You', text: 'remember: Ana prefers async' },
+	note(
+		'Ana — 1:1',
+		'Prefers async. Send the doc before the call.',
+		['Launch checklist'],
+		['#people']
+	),
 	{
 		kind: 'recall',
 		query: 'my notes on sync conflicts',
