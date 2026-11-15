@@ -178,7 +178,7 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 		offsite: true
 	},
 	{
-		href: 'mailto:support@luminavault.fyi',
+		href: 'mailto:fernando@facorreia.com',
 		title: 'Email support',
 		heading: '',
 		group: 'Help',
