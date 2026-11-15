@@ -64,6 +64,18 @@ export const parityEndpoints = {
 		links(vaultFileID: string) {
 			return `/v1/vault/links/${encodePathSegment(vaultFileID)}`;
 		},
+		/** Deleted files that can still be restored, newest first. */
+		trash() {
+			return '/v1/vault/trash';
+		},
+		/** Puts a trashed file back; answers with the restored file. */
+		trashRestore(id: string) {
+			return `/v1/vault/trash/${encodePathSegment(id)}/restore`;
+		},
+		/** DELETE removes a trashed file for good. */
+		trashItem(id: string) {
+			return `/v1/vault/trash/${encodePathSegment(id)}`;
+		},
 		/**
 		 * Raw upload. `path` is a query param rather than a path segment here —
 		 * the body is the file's bytes, so the destination cannot also be in the

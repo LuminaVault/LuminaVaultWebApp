@@ -14,11 +14,14 @@
 	import { shouldReduceMotion } from '#lib/motion.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatBytes, formatDateTime, truncateMiddle } from '#lib/parity/format.js';
-	import type { VaultFile, VaultLinks } from '#lib/parity/types.js';
+	import type { VaultFile, VaultLinks, VaultTrashList } from '#lib/parity/types.js';
+	import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
+	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
+	import { toast } from 'svelte-sonner';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
 	import { groupNoteLinks, type NoteLinkGroups } from '#lib/vault/note-links.js';
-	import { RefreshCw, Search } from '@lucide/svelte';
+	import { RefreshCw, Search, Trash2 } from '@lucide/svelte';
 
 	// The listing is shared with the capture home; this page owns only the
 	// reader half. `limit: 100` keeps the previous page size.
@@ -30,6 +33,7 @@
 	let query = $state('');
 	let reading = $state(false);
 	let readError = $state<string | null>(null);
+	let trashing = $state(false);
 
 	let linkGroups = $state<NoteLinkGroups | null>(null);
 	let linksLoading = $state(false);
@@ -186,6 +190,54 @@
 		await openFromQuery();
 	}
 
+	function errorText(err: unknown, fallback: string): string {
+		if (isAPIError(err)) return apiErrorMessage(err);
+		return err instanceof Error ? err.message : fallback;
+	}
+
+	/**
+	 * A delete moves the file to the Trash (backlog E3), so it needs no
+	 * confirmation: the toast offers Undo, and the Trash keeps it 30 days.
+	 */
+	async function moveToTrash(file: VaultFile) {
+		trashing = true;
+		try {
+			await session.api.request<void>(parityEndpoints.vault.file(file.path), { method: 'DELETE' });
+			if (selected?.path === file.path) {
+				selected = null;
+				body = '';
+				linkGroups = null;
+			}
+			await loadFiles({ silent: true });
+			toast.success(`Moved ${file.path} to Trash`, {
+				action: { label: 'Undo', onClick: () => void undoTrash(file.path) }
+			});
+		} catch (err) {
+			toast.error(errorText(err, 'Could not move the file to Trash.'));
+		} finally {
+			trashing = false;
+		}
+	}
+
+	async function undoTrash(path: string) {
+		try {
+			const list = await session.api.request<VaultTrashList>(parityEndpoints.vault.trash());
+			const item = newestForPath(list.items, path);
+			if (!item) {
+				toast.error('Could not find that file in the Trash.');
+				return;
+			}
+			const restored = await session.api.request<VaultFile>(
+				parityEndpoints.vault.trashRestore(item.id),
+				{ method: 'POST' }
+			);
+			await loadFiles({ silent: true });
+			toast.success(restoredMessage(item, restored.path));
+		} catch (err) {
+			toast.error(errorText(err, 'Could not restore the file.'));
+		}
+	}
+
 	$effect(() => {
 		const space = spaceFilter;
 		if (space === loadedSpace) return;
@@ -204,6 +256,10 @@
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
 	<PageHeader title="Vault" description="Browse, read, and export every note in your vault.">
 		<ExportVaultButton label="Export vault" />
+		<Button variant="outline" size="sm" class="gap-1" href={resolve('vault/trash')}>
+			<Trash2 class="size-3.5" />
+			Trash
+		</Button>
 		<Button
 			variant="outline"
 			size="sm"
@@ -290,28 +346,43 @@
 									· cited at line {focusLine}{/if}
 							</p>
 						</div>
-						{#if isMarkdown}
-							<div class="border-border/70 flex shrink-0 overflow-hidden rounded-md border text-xs">
-								<button
-									type="button"
-									class="px-2 py-1 transition-colors {viewMode === 'rendered'
-										? 'bg-primary/15 text-primary'
-										: 'hover:bg-muted/40'}"
-									onclick={() => (viewMode = 'rendered')}>Rendered</button
+						<div class="flex shrink-0 items-center gap-2">
+							<Button
+								variant="ghost"
+								size="sm"
+								class="gap-1"
+								aria-label="Move {selected.path} to Trash"
+								disabled={trashing}
+								onclick={() => selected && void moveToTrash(selected)}
+							>
+								<Trash2 class="size-3.5" />
+								Move to Trash
+							</Button>
+							{#if isMarkdown}
+								<div
+									class="border-border/70 flex shrink-0 overflow-hidden rounded-md border text-xs"
 								>
+									<button
+										type="button"
+										class="px-2 py-1 transition-colors {viewMode === 'rendered'
+											? 'bg-primary/15 text-primary'
+											: 'hover:bg-muted/40'}"
+										onclick={() => (viewMode = 'rendered')}>Rendered</button
+									>
 
-								<button
-									type="button"
-									class="px-2 py-1 transition-colors {viewMode === 'source'
-										? 'bg-primary/15 text-primary'
-										: 'hover:bg-muted/40'}"
-									onclick={() => {
-										viewMode = 'source';
-										if (focusLine) void revealFocusLine();
-									}}>Source</button
-								>
-							</div>
-						{/if}
+									<button
+										type="button"
+										class="px-2 py-1 transition-colors {viewMode === 'source'
+											? 'bg-primary/15 text-primary'
+											: 'hover:bg-muted/40'}"
+										onclick={() => {
+											viewMode = 'source';
+											if (focusLine) void revealFocusLine();
+										}}>Source</button
+									>
+								</div>
+							{/if}
+						</div>
 					</div>
 					<div class="max-h-[40rem] overflow-auto p-4">
 						{#if reading}

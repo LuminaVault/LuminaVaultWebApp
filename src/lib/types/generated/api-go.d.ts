@@ -5253,6 +5253,67 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/vault/trash': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Deleted files that can still be restored
+		 * @description Every file a delete moved to the trash, newest first. Entries are
+		 *     removed for good after the retention period (30 days by default).
+		 *     Files deleted before the trash existed are not listed.
+		 */
+		get: operations['vaultTrashList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/trash/{id}/restore': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Restore a deleted file
+		 * @description Moves the file back to its original path, or to "name-restored.ext"
+		 *     beside it when that path is taken, and recreates its index row and,
+		 *     for a note, its recall memory. The Space follows the path's folder.
+		 */
+		post: operations['vaultTrashRestore'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/trash/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Delete a trashed file for good */
+		delete: operations['vaultTrashDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/vault/status': {
 		parameters: {
 			query?: never;
@@ -12796,6 +12857,23 @@ export interface components {
 		};
 		SuggestionsResponse: {
 			suggestions: string[];
+		};
+		VaultTrashItem: {
+			/** Format: uuid */
+			id: string;
+			/** @description Where the file was before it was deleted. */
+			path: string;
+			contentType: string;
+			/** Format: int64 */
+			sizeBytes: number;
+			/** Format: uuid */
+			spaceId?: string;
+			title?: string;
+			/** Format: date-time */
+			deletedAt: string;
+		};
+		VaultTrashListResponse: {
+			items: components['schemas']['VaultTrashItem'][];
 		};
 		VaultFileDTO: {
 			/** Format: uuid */
@@ -22902,6 +22980,109 @@ export interface operations {
 				};
 			};
 			/** @description Malformed vaultFileID. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultTrashList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The trash. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultTrashListResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	vaultTrashRestore: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The restored file. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+			/** @description Malformed id. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+			/** @description No free name to restore to. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description The file is no longer on disk; the entry is removed. */
+			410: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	vaultTrashDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Malformed id. */
 			400: {
 				headers: {
 					[name: string]: unknown;

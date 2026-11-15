@@ -4604,6 +4604,26 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/brain/graph': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * One knowledge graph across all of the caller's readable vaults.
+		 * @description Notes and memories as item nodes, with tag, author, entity and Space hubs. `X-Vault-ID` is ignored on this route.
+		 */
+		get: operations['brainGraph'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/knowledge/reason': {
 		parameters: {
 			query?: never;
@@ -5228,6 +5248,67 @@ export interface paths {
 		put?: never;
 		post?: never;
 		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/trash': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Deleted files that can still be restored
+		 * @description Every file a delete moved to the trash, newest first. Entries are
+		 *     removed for good after the retention period (30 days by default).
+		 *     Files deleted before the trash existed are not listed.
+		 */
+		get: operations['vaultTrashList'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/trash/{id}/restore': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Restore a deleted file
+		 * @description Moves the file back to its original path, or to "name-restored.ext"
+		 *     beside it when that path is taken, and recreates its index row and,
+		 *     for a note, its recall memory. The Space follows the path's folder.
+		 */
+		post: operations['vaultTrashRestore'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/trash/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		/** Delete a trashed file for good */
+		delete: operations['vaultTrashDelete'];
 		options?: never;
 		head?: never;
 		patch?: never;
@@ -12045,6 +12126,60 @@ export interface components {
 			/** Format: date-time */
 			generatedAt: string;
 		};
+		BrainGraphResponse: {
+			/** Format: date-time */
+			generatedAt: string;
+			truncated: boolean;
+			vaults: components['schemas']['BrainGraphVault'][];
+			nodes: components['schemas']['BrainGraphNode'][];
+			edges: components['schemas']['BrainGraphEdge'][];
+		};
+		BrainGraphVault: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			personal: boolean;
+		};
+		BrainGraphNode: {
+			/** @description Notes and memories use their uuid. Hubs use `tag:<normalised tag>`, `author:user:<uuid>`, `author:model:<provider>/<model>`, `entity:<canonical key>` and `space:<uuid>`. Every uuid is UPPERCASE, as in `vaultID` and `spaceID`; the prefixes are lowercase and tag text, model names and canonical keys are as stored. */
+			id: string;
+			/** @enum {string} */
+			kind: 'note' | 'memory' | 'tag' | 'author' | 'entity' | 'space';
+			label: string;
+			/**
+			 * Format: uuid
+			 * @description Set on notes, memories and Space hubs.
+			 */
+			vaultID?: string;
+			/** Format: uuid */
+			spaceID?: string;
+			/** @description The node's edge count in the returned graph. */
+			weight: number;
+			/** Format: date-time */
+			createdAt?: string;
+			pos?: components['schemas']['BrainGraphPosition'];
+			/** @description Entity hubs only: the knowledge_nodes id per vault. */
+			refs?: components['schemas']['BrainGraphRef'][];
+		};
+		BrainGraphPosition: {
+			x: number;
+			y: number;
+			z: number;
+		};
+		BrainGraphRef: {
+			/** Format: uuid */
+			vaultID: string;
+			/** Format: uuid */
+			id: string;
+		};
+		BrainGraphEdge: {
+			from: string;
+			to: string;
+			/** @enum {string} */
+			kind: 'link' | 'source' | 'tag' | 'author' | 'entity' | 'space' | 'similar';
+			/** @description Set only on similar: the cosine similarity. */
+			weight?: number;
+		};
 		KnowledgePathDTO: {
 			/** Format: uuid */
 			id: string;
@@ -12722,6 +12857,23 @@ export interface components {
 		};
 		SuggestionsResponse: {
 			suggestions: string[];
+		};
+		VaultTrashItem: {
+			/** Format: uuid */
+			id: string;
+			/** @description Where the file was before it was deleted. */
+			path: string;
+			contentType: string;
+			/** Format: int64 */
+			sizeBytes: number;
+			/** Format: uuid */
+			spaceId?: string;
+			title?: string;
+			/** Format: date-time */
+			deletedAt: string;
+		};
+		VaultTrashListResponse: {
+			items: components['schemas']['VaultTrashItem'][];
 		};
 		VaultFileDTO: {
 			/** Format: uuid */
@@ -21845,6 +21997,44 @@ export interface operations {
 			};
 		};
 	};
+	brainGraph: {
+		parameters: {
+			query?: {
+				/** @description CSV of vault ids. Default: every vault the caller can read. */
+				vaults?: string;
+				/** @description CSV of edge kinds from link, source, tag, author, entity, space, similar. Unknown values are ignored. Default: all except similar. Similarity considers the 400 most recently updated memories in the result and is dropped if it cannot be computed in time. */
+				links?: string;
+				/** @description Item nodes (notes plus memories) across all vaults, most recently updated first. */
+				limit?: number;
+				/** @description A node id. Returns only nodes within `depth` hops of it. A uuid, whole or after `space:` or `author:user:`, matches in either case; any other value is matched exactly. */
+				focus?: string;
+				/** @description Used with `focus`. */
+				depth?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The caller's brain graph. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['BrainGraphResponse'];
+				};
+			};
+			/** @description Not modified. */
+			304: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
 	knowledgeReason: {
 		parameters: {
 			query?: never;
@@ -22790,6 +22980,109 @@ export interface operations {
 				};
 			};
 			/** @description Malformed vaultFileID. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultTrashList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The trash. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultTrashListResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	vaultTrashRestore: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The restored file. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+			/** @description Malformed id. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+			/** @description No free name to restore to. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description The file is no longer on disk; the entry is removed. */
+			410: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	vaultTrashDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Malformed id. */
 			400: {
 				headers: {
 					[name: string]: unknown;
