@@ -8,6 +8,7 @@
 	import { shouldReduceMotion, springPresets } from '#lib/motion.js';
 	import { Spring } from 'svelte/motion';
 	import { Square } from '@lucide/svelte';
+	import { SHIPPED } from '#lib/shipped-features.js';
 
 	let { vm }: { vm: ChatViewModel } = $props();
 
@@ -135,33 +136,35 @@
 			</ul>
 		{/if}
 
-		<div class="flex flex-wrap items-center gap-3 text-xs">
-			<label class="flex items-center gap-2 font-medium">
-				<input
-					type="checkbox"
-					class="accent-primary size-4"
-					bind:checked={vm.multiModelEnabled}
-					disabled={vm.isStreaming}
-				/>
-				Multi-Model
-			</label>
-			{#if vm.multiModelEnabled}
-				<label class="text-muted-foreground flex items-center gap-2">
-					Strategy
-					<select
-						class="border-input bg-background/60 rounded-lg border px-2 py-1 text-foreground backdrop-blur-sm"
-						bind:value={vm.multiModelStrategy}
+		{#if SHIPPED.multiModelAnswers}
+			<div class="flex flex-wrap items-center gap-3 text-xs">
+				<label class="flex items-center gap-2 font-medium">
+					<input
+						type="checkbox"
+						class="accent-primary size-4"
+						bind:checked={vm.multiModelEnabled}
 						disabled={vm.isStreaming}
-					>
-						<option value="auto">Auto</option>
-						<option value="bestOfN">Best of N</option>
-						<option value="debate">Debate</option>
-						<option value="consensus">Consensus</option>
-						<option value="specialist">Specialists</option>
-					</select>
+					/>
+					Multi-Model
 				</label>
-			{/if}
-		</div>
+				{#if vm.multiModelEnabled}
+					<label class="text-muted-foreground flex items-center gap-2">
+						Strategy
+						<select
+							class="border-input bg-background/60 rounded-lg border px-2 py-1 text-foreground backdrop-blur-sm"
+							bind:value={vm.multiModelStrategy}
+							disabled={vm.isStreaming}
+						>
+							<option value="auto">Auto</option>
+							<option value="bestOfN">Best of N</option>
+							<option value="debate">Debate</option>
+							<option value="consensus">Consensus</option>
+							<option value="specialist">Specialists</option>
+						</select>
+					</label>
+				{/if}
+			</div>
+		{/if}
 		<textarea
 			bind:this={textarea}
 			class="bg-muse-pill text-muse-text placeholder:text-muse-text-secondary focus-visible:ring-ring/50 min-h-[4.5rem] w-full resize-y rounded-3xl px-4 py-3 text-[15px] leading-normal outline-none focus-visible:ring-2"

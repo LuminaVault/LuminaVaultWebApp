@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHIPPED } from '#lib/shipped-features.js';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -134,7 +135,7 @@
 					{/if}
 				</article>
 			{/each}
-			{#if !hasByo}
+			{#if !hasByo && SHIPPED.bringYourOwnHermes}
 				<article
 					class="border-border/60 flex flex-col justify-center gap-2 rounded-lg border border-dashed p-4"
 				>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SHIPPED } from '#lib/shipped-features.js';
 	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
@@ -100,9 +101,9 @@
 			case 'configure_provider':
 				return 'settings/intelligence';
 			case 'configure_hermes':
-				return 'settings/hermes';
+				return SHIPPED.bringYourOwnHermes ? 'settings/hermes' : null;
 			case 'configure_gateway':
-				return 'settings/gateways';
+				return SHIPPED.messagingGateways ? 'settings/gateways' : null;
 			case 'open_server_settings':
 				return 'settings/server';
 			case 'view_diagnostics':
