@@ -18,6 +18,14 @@ export interface RequestOptions {
 	method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	body?: unknown;
 	rawBody?: BodyInit;
+	/**
+	 * How `body` is serialised. Defaults to `'json'`: keys go out exactly as
+	 * written. The Go server's decoder (`wire.Bind`) matches keys exactly and
+	 * its request structs are camelCase, so snake-casing a body turns required
+	 * fields into 400 "Coding key … not found" and optional ones into silent
+	 * no-ops. `'hvJson'` snake_cases every key, for the few routes whose
+	 * structs are tagged snake_case.
+	 */
 	bodyEncoding?: 'hvJson' | 'json';
 	requiresAuth?: boolean;
 	skipsAuthRefresh?: boolean;
@@ -287,9 +295,9 @@ export class ApiClient {
 		if (options.body !== undefined) {
 			try {
 				body =
-					options.bodyEncoding === 'json'
-						? JSON.stringify(options.body)
-						: encodeHvJson(options.body);
+					options.bodyEncoding === 'hvJson'
+						? encodeHvJson(options.body)
+						: JSON.stringify(options.body);
 			} catch (cause) {
 				throw APIError.encodingFailed(cause);
 			}

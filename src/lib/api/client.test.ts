@@ -146,7 +146,7 @@ function makeCapturingFetch(captured: { init?: RequestInit }): typeof fetch {
 }
 
 describe('ApiClient request body encoding', () => {
-	it('snake-cases request bodies by default', async () => {
+	it('snake-cases request bodies when hvJson is requested', async () => {
 		const captured: { init?: RequestInit } = {};
 		const client = new ApiClient({
 			baseUrl: 'https://api.example.test',
@@ -155,6 +155,7 @@ describe('ApiClient request body encoding', () => {
 
 		await client.request('/v1/example', {
 			method: 'PUT',
+			bodyEncoding: 'hvJson',
 			body: { baseUrl: 'https://hermes.example.test', authHeader: 'Bearer token' }
 		});
 
@@ -178,6 +179,25 @@ describe('ApiClient request body encoding', () => {
 
 		expect(captured.init?.body).toBe(
 			'{"baseUrl":"https://hermes.example.test","authHeader":"Bearer token"}'
+		);
+	});
+});
+
+describe('ApiClient default body encoding', () => {
+	it('sends camelCase keys as written, which is what the Go decoder matches', async () => {
+		const captured: { init?: RequestInit } = {};
+		const client = new ApiClient({
+			baseUrl: 'https://api.example.test',
+			fetchImpl: makeCapturingFetch(captured)
+		});
+
+		await client.request('/v1/me/preferences/llm', {
+			method: 'PUT',
+			body: { primaryProvider: 'openai', primaryModel: 'gpt', fallbackChain: [{ spaceID: 'x' }] }
+		});
+
+		expect(captured.init?.body).toBe(
+			'{"primaryProvider":"openai","primaryModel":"gpt","fallbackChain":[{"spaceID":"x"}]}'
 		);
 	});
 });
