@@ -38,8 +38,8 @@ export const COMMUNITY_GUIDELINES_ANCHOR = 'community';
 
 export const LEGAL = {
 	/** ISO date; rendered as prose on the page. */
-	effectiveDate: '2026-09-02',
-	supportEmail: 'support@luminavault.fyi',
+	effectiveDate: '2026-11-15',
+	supportEmail: 'fernando@facorreia.com',
 	/** Operator of the service. Not named anywhere in the repo — see file comment. */
 	entity: '{{LEGAL_ENTITY}}',
 	product: 'LuminaVault'
@@ -79,7 +79,7 @@ export const PRIVACY: LegalDocument = {
 			bullets: [
 				'The hosted API, database, vault files and managed Hermes agents run on Hetzner servers in the European Union (Falkenstein, Germany).',
 				'The web app is served by Cloudflare. It talks to the API directly from your browser; Cloudflare does not proxy your vault traffic.',
-				'Each account is its own tenant. Vault content and keys are encrypted at rest with a per-tenant key (AES-GCM), and all traffic is over TLS.',
+				'Each account is its own tenant, kept apart by the server. LLM keys and other credentials you give us are encrypted at rest with a per-account key (AES-GCM), and all traffic is over TLS.',
 				'Backups are encrypted before they leave the server and stored off-site. They rotate on a 7 daily / 4 weekly / 6 monthly schedule, so deleted data can persist in an encrypted backup for up to six months.',
 				'Bring-your-own installations keep the data on your infrastructure. We only see what your clients send to the parts we host.'
 			]
@@ -89,7 +89,8 @@ export const PRIVACY: LegalDocument = {
 			paragraphs: [
 				'To answer a question, your agent sends the relevant excerpts of your vault together with your prompt to a large language model. Which provider depends on you:',
 				'With your own keys, requests go straight to the provider you configured — Anthropic, OpenAI, Google Gemini, xAI, NVIDIA, Nous, OpenRouter, or a local Ollama model that never leaves your machine. Their terms and privacy policies apply to what they receive.',
-				'On the managed tier we route requests through the providers we have contracted; we do not use your vault to train models, and we choose providers that commit to the same.'
+				'On the hosted service, requests go to Anthropic (Claude) first. If Anthropic is unavailable, a request can fall back to one of: Google Gemini, OpenAI, OpenRouter, xAI, Groq, Together AI, Fireworks AI, DeepInfra or DeepSeek. Images you capture can be sent to Cohere so they become searchable. Each provider receives only what that request needs, and its own terms apply.',
+				'The iOS app asks for your permission before it sends anything to an AI provider. We do not use your vault to train models.'
 			]
 		},
 		{
@@ -127,7 +128,7 @@ export const PRIVACY: LegalDocument = {
 		{
 			heading: 'Security',
 			paragraphs: [
-				'Per-tenant encryption at rest, TLS in transit, short-lived signed tokens, optional two-factor authentication, rate limiting on every sign-in path and outbound request filtering on the server. No system is perfect: if we learn of a breach that affects you, we tell you without undue delay.'
+				'Credentials encrypted at rest, TLS in transit, short-lived signed tokens, optional two-factor authentication, rate limiting on every sign-in path and outbound request filtering on the server. No system is perfect: if we learn of a breach that affects you, we tell you without undue delay.'
 			]
 		},
 		{
@@ -140,6 +141,45 @@ export const PRIVACY: LegalDocument = {
 			heading: 'Changes',
 			paragraphs: [
 				'When this policy changes we update the effective date at the top of this page. For a change that affects what we collect or share, we also tell you by email or in the app before it takes effect.'
+			]
+		}
+	]
+};
+
+export const SUPPORT: LegalDocument = {
+	title: 'Support',
+	summary: 'How to get help with LuminaVault, and how to export or delete your data.',
+	sections: [
+		{
+			heading: 'Contact',
+			paragraphs: [
+				`Write to ${LEGAL.supportEmail}. Say which app you use (web or iPhone) and what you expected to happen. We answer within two working days.`
+			]
+		},
+		{
+			heading: 'Account and sign-in',
+			bullets: [
+				'Forgot your password: use “Forgot password” on the sign-in screen; a code goes to your email.',
+				'No code arrived: check spam, then write to us from the address on the account.',
+				'Two-factor codes go to the same email address.'
+			]
+		},
+		{
+			heading: 'Export your data',
+			paragraphs: [
+				'Settings > Account > “Download my vault” gives you a ZIP of your notes as plain markdown, plus your SOUL.md. It opens in any text editor.'
+			]
+		},
+		{
+			heading: 'Delete your account',
+			paragraphs: [
+				`On iPhone: Settings > Privacy & Data > Delete account. You can also write to ${LEGAL.supportEmail}. Deletion is described in the Privacy Policy.`
+			]
+		},
+		{
+			heading: 'AI answers',
+			paragraphs: [
+				'Answers come from a language model and can be wrong. Each answer shows the notes it used, so you can check them. Which providers receive your data is listed in the Privacy Policy.'
 			]
 		}
 	]
@@ -178,8 +218,8 @@ export const TERMS: LegalDocument = {
 		{
 			heading: 'Trial, plans and payment',
 			bullets: [
-				'New accounts start on a free trial of 14 days. When it ends, features above the free tier need a subscription.',
-				'Subscriptions are bought and managed through the App Store on iOS. Apple’s terms govern billing, renewal, refunds and cancellation; cancel at least 24 hours before renewal to avoid the next charge.',
+				'Paid plans are not on sale yet: every feature is available without a subscription. Before any feature needs one, we tell you by email or in the app.',
+				'When subscriptions start, they are bought and managed through the App Store on iOS. Apple’s terms govern billing, renewal, refunds and cancellation; cancel at least 24 hours before renewal to avoid the next charge.',
 				'We may change prices or what a plan includes. Changes apply from your next renewal, and we tell you first.',
 				'Bring-your-own LLM keys are billed to you by that provider, not by us.'
 			]
