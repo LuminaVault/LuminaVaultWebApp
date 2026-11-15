@@ -9,6 +9,7 @@
 import type { Path } from '$app/types';
 import { SOCIAL } from '#lib/brand/copy.js';
 import { LEGAL } from '#lib/brand/legal.js';
+import { SHIPPED } from '#lib/shipped-features.js';
 import { telemetry } from '#lib/telemetry/posthog.js';
 
 /** An address on another origin. Opened as-is, never through `resolve()`. */
@@ -92,21 +93,29 @@ export const settingsGroups: SettingsGroup[] = [
 				title: 'Connections',
 				description: 'Live status for every provider, gateway, account, and server.'
 			},
-			{
-				href: 'settings/hermes',
-				title: 'Hermes server',
-				description: 'Connect your own Hermes, or stay on the managed one.'
-			},
+			...(SHIPPED.bringYourOwnHermes
+				? [
+						{
+							href: 'settings/hermes',
+							title: 'Hermes server',
+							description: 'Connect your own Hermes, or stay on the managed one.'
+						} satisfies SettingsSection
+					]
+				: []),
 			{
 				href: 'settings/agent-connections',
 				title: 'Agent connections',
 				description: 'Keys so Claude Code, Codex, or Hermes can search this vault.'
 			},
-			{
-				href: 'settings/gateways',
-				title: 'Messaging gateways',
-				description: 'Telegram, Discord, Slack, WhatsApp, and more.'
-			},
+			...(SHIPPED.messagingGateways
+				? [
+						{
+							href: 'settings/gateways',
+							title: 'Messaging gateways',
+							description: 'Telegram, Discord, Slack, WhatsApp, and more.'
+						} satisfies SettingsSection
+					]
+				: []),
 			{
 				href: 'settings/server',
 				title: 'Server connection',

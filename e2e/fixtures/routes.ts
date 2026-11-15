@@ -127,21 +127,9 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 		group: 'Connections'
 	},
 	{
-		href: '/settings/hermes',
-		title: 'Hermes server',
-		heading: 'Hermes server',
-		group: 'Connections'
-	},
-	{
 		href: '/settings/agent-connections',
 		title: 'Agent connections',
 		heading: 'Agent connections',
-		group: 'Connections'
-	},
-	{
-		href: '/settings/gateways',
-		title: 'Messaging gateways',
-		heading: 'Messaging gateways',
 		group: 'Connections'
 	},
 	{

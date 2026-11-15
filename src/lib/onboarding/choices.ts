@@ -8,6 +8,8 @@
  * wording names something that does not exist on the web.
  */
 
+import { SHIPPED } from '#lib/shipped-features.js';
+
 export type FunnelGoalId =
 	| 'rememberReading'
 	| 'captureIdeas'
@@ -80,7 +82,9 @@ export const FUNNEL_CAPTURE_SOURCES: Choice<FunnelCaptureSourceId>[] = [
 	{ id: 'photos', emoji: '📸', label: 'Photos + screenshots' },
 	{ id: 'voiceMemos', emoji: '🎤', label: 'Voice memos' },
 	{ id: 'healthData', emoji: '❤️', label: 'Health data (workouts, sleep)' },
-	{ id: 'hermesGateways', emoji: '💬', label: 'Telegram / Slack (via Hermes)' },
+	...(SHIPPED.messagingGateways
+		? [{ id: 'hermesGateways', emoji: '💬', label: 'Telegram / Slack (via Hermes)' } as const]
+		: []),
 	{ id: 'manualNotes', emoji: '📝', label: 'Manual notes + memos' }
 ];
 
