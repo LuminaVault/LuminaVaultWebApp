@@ -114,7 +114,7 @@ describe('ApiClient.requestText', () => {
 			fetchImpl
 		});
 
-		await expect(client.requestText('/v1/vault/files/notes%2Ftoday.md')).resolves.toBe(
+		await expect(client.requestText('/v1/vault/files/notes/today.md')).resolves.toBe(
 			'# Today\n\nRaw markdown'
 		);
 		expect(fetchImpl).toHaveBeenCalledOnce();

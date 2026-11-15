@@ -218,12 +218,12 @@ const ROUTES: Record<string, Entry> = {
 
 	/* /vault */
 	'GET /v1/vault/files': json(p.vaultFiles),
-	'GET /v1/vault/files/:path': json({ content: p.vaultFileBody }),
+	'GET /v1/vault/files/:path*': json({ content: p.vaultFileBody }),
 	// Quick capture writes a note straight here, raw-body.
 	'POST /v1/vault/files': json(p.vaultUpload),
 	// Rename is a move; the server answers with the row at its new path.
 	'POST /v1/vault/files/move': json(p.vaultFileMoved),
-	'DELETE /v1/vault/files/:path': json({}),
+	'DELETE /v1/vault/files/:path*': json({}),
 	// 202, like the real thing: the path is allocated, the page is not fetched yet.
 	'POST /v1/capture/safari': withStatus(202, p.captureSafari),
 
@@ -372,13 +372,20 @@ function resolveRoute(
 
 	for (const route of COMPILED) {
 		if (route.method !== method) continue;
-		if (route.segments.length !== parts.length) continue;
+		// A trailing `:name*` is a catch-all, as the server's vault file path is:
+		// it takes every remaining segment, "/" included.
+		const last = route.segments.at(-1) ?? '';
+		const catchAll = last.startsWith(':') && last.endsWith('*');
+		if (catchAll ? parts.length < route.segments.length : route.segments.length !== parts.length)
+			continue;
 
 		const params: Record<string, string> = {};
 		let ok = true;
-		for (let i = 0; i < parts.length; i++) {
+		for (let i = 0; i < route.segments.length; i++) {
 			const seg = route.segments[i];
-			if (seg.startsWith(':')) params[seg.slice(1)] = decodeURIComponent(parts[i]);
+			if (catchAll && i === route.segments.length - 1) {
+				params[seg.slice(1, -1)] = parts.slice(i).map(decodeURIComponent).join('/');
+			} else if (seg.startsWith(':')) params[seg.slice(1)] = decodeURIComponent(parts[i]);
 			else if (seg !== parts[i]) {
 				ok = false;
 				break;
