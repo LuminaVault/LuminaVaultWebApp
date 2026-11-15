@@ -10,12 +10,14 @@
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import ExportVaultButton from '#lib/components/vault/ExportVaultButton.svelte';
+	import NoteLinksPanel from '#lib/components/vault/NoteLinksPanel.svelte';
 	import { shouldReduceMotion } from '#lib/motion.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatBytes, formatDateTime, truncateMiddle } from '#lib/parity/format.js';
-	import type { VaultFile } from '#lib/parity/types.js';
+	import type { VaultFile, VaultLinks } from '#lib/parity/types.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
+	import { groupNoteLinks, type NoteLinkGroups } from '#lib/vault/note-links.js';
 	import { RefreshCw, Search } from '@lucide/svelte';
 
 	// The listing is shared with the capture home; this page owns only the
@@ -28,6 +30,12 @@
 	let query = $state('');
 	let reading = $state(false);
 	let readError = $state<string | null>(null);
+
+	let linkGroups = $state<NoteLinkGroups | null>(null);
+	let linksLoading = $state(false);
+	let linksError = $state<string | null>(null);
+	/** Bumped per open, so a slow reply for the previous note can't land on this one. */
+	let linksRequest = 0;
 
 	/**
 	 * Following a citation lands here. Rendered markdown has no line numbers, so
@@ -73,11 +81,49 @@
 		}
 	}
 
+	async function loadLinks(file: VaultFile) {
+		const request = ++linksRequest;
+		linkGroups = null;
+		linksError = null;
+		linksLoading = true;
+		try {
+			const links = await session.api.request<VaultLinks>(parityEndpoints.vault.links(file.id));
+			if (request === linksRequest) linkGroups = groupNoteLinks(links);
+		} catch {
+			if (request === linksRequest) linksError = 'Links are unavailable for this note.';
+		} finally {
+			if (request === linksRequest) linksLoading = false;
+		}
+	}
+
+	/**
+	 * Follow a link from the panel. A path search can hide the target, so clear
+	 * it once and reload. A Space filter is the page's own scope, so a note
+	 * outside it is reported rather than silently unfiltering the listing.
+	 */
+	async function openLinkedNote(path: string) {
+		let target = files.find((file) => file.path === path);
+		if (!target && query.trim()) {
+			query = '';
+			await loadFiles();
+			target = feed.files.find((file) => file.path === path);
+		}
+		if (!target) {
+			readError = spaceFilter
+				? `“${path}” is not in this Space. Show all notes to open it.`
+				: `No vault file at “${path}” — it may have been moved or deleted.`;
+			return;
+		}
+		focusLine = null;
+		await readFile(target);
+	}
+
 	async function readFile(file: VaultFile) {
 		selected = file;
 		body = '';
 		readError = null;
 		reading = true;
+		void loadLinks(file);
 		try {
 			body = await session.api.requestText(parityEndpoints.vault.file(file.path));
 		} catch (err) {
@@ -301,6 +347,14 @@
 					>
 						Select a file to preview it.
 					</div>
+				{/if}
+				{#if selected && isMarkdown}
+					<NoteLinksPanel
+						groups={linkGroups}
+						loading={linksLoading}
+						error={linksError}
+						onOpen={(path) => void openLinkedNote(path)}
+					/>
 				{/if}
 			</div>
 		</div>

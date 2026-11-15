@@ -219,6 +219,8 @@ const ROUTES: Record<string, Entry> = {
 	/* /vault */
 	'GET /v1/vault/files': json(p.vaultFiles),
 	'GET /v1/vault/files/:path*': json({ content: p.vaultFileBody }),
+	// The reader's "Linked from / Links to" panel.
+	'GET /v1/vault/links/:id': json(p.vaultLinks),
 	// Quick capture writes a note straight here, raw-body.
 	'POST /v1/vault/files': json(p.vaultUpload),
 	// Rename is a move; the server answers with the row at its new path.
