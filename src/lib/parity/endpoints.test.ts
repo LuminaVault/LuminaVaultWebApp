@@ -18,7 +18,7 @@ describe('parityEndpoints', () => {
 			parityEndpoints.vault.files({ space: 'work notes', q: 'meeting notes', limit: 50 })
 		).toBe('/v1/vault/files?space=work+notes&q=meeting+notes&limit=50');
 		expect(parityEndpoints.vault.file('notes/today + tomorrow.md')).toBe(
-			'/v1/vault/files/notes%2Ftoday%20%2B%20tomorrow.md'
+			'/v1/vault/files/notes/today%20%2B%20tomorrow.md'
 		);
 	});
 

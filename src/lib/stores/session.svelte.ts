@@ -325,6 +325,8 @@ class SessionStore {
 			{
 				method: 'POST',
 				body: { email, code, newPassword },
+				// The server's decoder is camelCase; `hvJson` would send `new_password`.
+				bodyEncoding: 'json',
 				requiresAuth: false,
 				skipsAuthRefresh: true
 			}
@@ -371,6 +373,7 @@ class SessionStore {
 		const response = await this.unauthenticatedApi().request<AuthResponse>('/v1/auth/mfa/verify', {
 			method: 'POST',
 			body: { challengeId, code },
+			bodyEncoding: 'json',
 			requiresAuth: false,
 			skipsAuthRefresh: true
 		});
@@ -400,6 +403,9 @@ class SessionStore {
 		const response = await this.unauthenticatedApi().request<AuthResponse>('/v1/auth/refresh', {
 			method: 'POST',
 			body: { refreshToken: token },
+			// `hvJson` sent `refresh_token`, the server answered 400 "Coding key
+			// `refreshToken` not found.", and every reload signed the user out.
+			bodyEncoding: 'json',
 			requiresAuth: false,
 			skipsAuthRefresh: true
 		});
@@ -445,7 +451,8 @@ class SessionStore {
 			try {
 				await this.api.request<void>('/v1/auth/logout', {
 					method: 'POST',
-					body: { refreshToken: refresh }
+					body: { refreshToken: refresh },
+					bodyEncoding: 'json'
 				});
 			} catch {
 				// Best-effort logout; always clear local session.

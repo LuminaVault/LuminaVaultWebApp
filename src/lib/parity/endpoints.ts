@@ -52,8 +52,13 @@ export const parityEndpoints = {
 		) {
 			return withQuery('/v1/vault/files', options);
 		},
+		/**
+		 * The path is a catch-all the server reads raw, so "/" stays a separator:
+		 * `%2F` is an illegal character there and every file in a folder 400'd.
+		 * Each segment is still escaped.
+		 */
 		file(path: string) {
-			return `/v1/vault/files/${encodePathSegment(path)}`;
+			return `/v1/vault/files/${path.split('/').map(encodePathSegment).join('/')}`;
 		},
 		/**
 		 * Raw upload. `path` is a query param rather than a path segment here —

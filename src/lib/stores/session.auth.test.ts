@@ -180,6 +180,11 @@ describe('session auth flows', () => {
 		expect(session.accessToken).toBe('restored-access');
 		expect(session.isAuthenticated).toBe(true);
 		expect(fetchMock).toHaveBeenCalled();
+		// The server decodes camelCase; snake_case here signed every reload out.
+		const refreshCall = fetchMock.mock.calls.find(([input]) =>
+			String(input).includes('/v1/auth/refresh')
+		) as unknown as [RequestInfo | URL, RequestInit] | undefined;
+		expect(JSON.parse(String(refreshCall?.[1]?.body))).toEqual({ refreshToken: 'stored-refresh' });
 	});
 
 	it('refreshCurrentUserIfNeeded debounces within 5 minutes', async () => {
