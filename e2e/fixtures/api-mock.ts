@@ -226,6 +226,9 @@ const ROUTES: Record<string, Entry> = {
 	// Rename is a move; the server answers with the row at its new path.
 	'POST /v1/vault/files/move': json(p.vaultFileMoved),
 	'DELETE /v1/vault/files/:path*': json({}),
+	'GET /v1/vault/trash': json(p.vaultTrash),
+	'POST /v1/vault/trash/:id/restore': json(p.vaultTrashRestored),
+	'DELETE /v1/vault/trash/:id': withStatus(204),
 	// 202, like the real thing: the path is allocated, the page is not fetched yet.
 	'POST /v1/capture/safari': withStatus(202, p.captureSafari),
 
