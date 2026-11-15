@@ -112,3 +112,62 @@ describe('parseStreamEvent errors with recovery actions', () => {
 		});
 	});
 });
+
+describe('assistant_action', () => {
+	function frame(obj: unknown): Uint8Array {
+		return new TextEncoder().encode(JSON.stringify(obj));
+	}
+
+	it('parses a change the assistant made, with what it changed', () => {
+		const parsed = parseStreamEvent(
+			frame({
+				type: 'assistant_action',
+				payload: {
+					id: 'b3f1c2d4-0000-4000-8000-000000000002',
+					kind: 'done',
+					summary: 'Created the space Health',
+					resource: {
+						kind: 'space',
+						id: 'b3f1c2d4-0000-4000-8000-000000000003',
+						change: 'created'
+					}
+				}
+			})
+		);
+		expect(parsed.kind).toBe('assistantAction');
+		if (parsed.kind !== 'assistantAction') return;
+		expect(parsed.action.kind).toBe('done');
+		expect(parsed.action.summary).toBe('Created the space Health');
+		expect(parsed.action.resource).toEqual({
+			kind: 'space',
+			id: 'b3f1c2d4-0000-4000-8000-000000000003',
+			change: 'created'
+		});
+	});
+
+	it('keeps the ids of a space to open', () => {
+		const parsed = parseStreamEvent(
+			frame({
+				type: 'assistant_action',
+				payload: {
+					id: 'a',
+					kind: 'openScreen',
+					summary: 'Opening Health',
+					screen: 'space',
+					spaceID: 'b3f1c2d4-0000-4000-8000-000000000003'
+				}
+			})
+		);
+		if (parsed.kind !== 'assistantAction') throw new Error('expected an action');
+		expect(parsed.action.spaceID).toBe('b3f1c2d4-0000-4000-8000-000000000003');
+	});
+
+	it('skips a payload it cannot draw instead of failing the turn', () => {
+		expect(parseStreamEvent(frame({ type: 'assistant_action', payload: null })).kind).toBe(
+			'unknown'
+		);
+		expect(parseStreamEvent(frame({ type: 'assistant_action', payload: { id: 'a' } })).kind).toBe(
+			'unknown'
+		);
+	});
+});

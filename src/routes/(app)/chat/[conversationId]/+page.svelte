@@ -23,7 +23,7 @@
 	let suggestions = $state<string[]>([]);
 
 	function buildViewModel(id: string): ChatViewModel {
-		return createChatViewModel({
+		const built = createChatViewModel({
 			conversationId: id,
 			onConversationCreated: async (createdId) => {
 				await conversationsListVm.load();
@@ -32,6 +32,9 @@
 				}
 			}
 		});
+		// A page the assistant was asked to open ("open the Health space").
+		built.onOpenPath = (path) => void goto(resolve(path));
+		return built;
 	}
 
 	// One view model per open conversation, kept by `openChats`, so switching

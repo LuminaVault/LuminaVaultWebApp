@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { SPACE_ICON_CHOICES } from '#lib/spaces/constants.js';
+	import { SPACE_ICON_CHOICES, SPACE_ICON_LABELS } from '#lib/spaces/constants.js';
+	import { resolveSpaceIcon } from '#lib/spaces/icons.js';
 	import { slugifyName } from '#lib/spaces/slug.js';
 	import type { SpaceEditorPayload, SpaceDTO } from '#lib/spaces/spaces-view-model.svelte.js';
 
@@ -83,16 +84,30 @@
 	{/if}
 
 	<div class="flex flex-col gap-2">
-		<label class="text-sm font-medium" for="space-icon">Icon</label>
-		<select
-			id="space-icon"
-			class="border-input bg-background rounded-lg border px-3 py-2 text-sm"
-			bind:value={icon}
-		>
+		<span class="text-sm font-medium" id="space-icon-label">Icon</span>
+		<div class="flex flex-wrap gap-2" role="radiogroup" aria-labelledby="space-icon-label">
 			{#each SPACE_ICON_CHOICES as choice (choice)}
-				<option value={choice}>{choice}</option>
+				{@const Icon = resolveSpaceIcon(choice)}
+				<button
+					type="button"
+					role="radio"
+					aria-checked={icon === choice}
+					aria-label={SPACE_ICON_LABELS[choice]}
+					title={SPACE_ICON_LABELS[choice]}
+					class={[
+						'flex size-11 items-center justify-center rounded-xl border transition-colors',
+						icon === choice
+							? 'border-primary bg-primary/15 text-primary'
+							: 'border-input bg-background text-muted-foreground hover:text-foreground'
+					]}
+					onclick={() => {
+						icon = choice;
+					}}
+				>
+					<Icon class="size-5" aria-hidden="true" />
+				</button>
 			{/each}
-		</select>
+		</div>
 	</div>
 
 	<div class="flex flex-col gap-2">

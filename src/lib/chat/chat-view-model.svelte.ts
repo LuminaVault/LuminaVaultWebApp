@@ -25,6 +25,8 @@ import type { ToolTrailItem } from '#lib/chat/tool-trail.js';
 import { MUSE_CELEBRATE_MS, museState, type MuseView } from '#lib/chat/muse-state.js';
 import { messageOrigin } from '#lib/chat/proactive.js';
 import { StandingTaskOffer } from '#lib/chat/standing-task-offer.svelte.js';
+import { AssistantActions, type AssistantPath } from '#lib/chat/assistant-actions.svelte.js';
+import { spacesVm } from '#lib/spaces/spaces-view-model.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
 
 export type ChatAgentMode = components['schemas']['ChatAgentModeDTO'];
@@ -73,6 +75,18 @@ export class ChatViewModel {
 		() => session.api,
 		() => this.conversationId
 	);
+	/** What the assistant did in the app on the newest turn. */
+	readonly assistantActions = new AssistantActions(
+		() => session.api,
+		(resource) => {
+			// The spaces list is shared state: reload it so a space made or
+			// removed by asking shows without a page refresh. Notes and
+			// memories are read by their pages when those open.
+			if (resource.kind === 'space') void spacesVm.load();
+		}
+	);
+	/** Set by the page: takes the user to a page the assistant opened. */
+	onOpenPath?: (path: AssistantPath) => void;
 	composer = $state('');
 	pendingAssistant = $state('');
 	pendingSources = $state<QueryHitDTO[]>([]);
@@ -207,6 +221,7 @@ export class ChatViewModel {
 			}>(`/v1/conversations/${id}`);
 			this.conversationId = detail.conversation.id;
 			this.standingTask.clear();
+			this.assistantActions.clear();
 			this.messages = detail.messages.map((m) => ({
 				id: m.id,
 				role: m.role,
@@ -240,6 +255,7 @@ export class ChatViewModel {
 		this.cancelStream();
 		this.clearCelebration();
 		this.standingTask.clear();
+		this.assistantActions.clear();
 		this.messages = [];
 		this.composer = '';
 		this.pendingAssistant = '';
@@ -300,6 +316,7 @@ export class ChatViewModel {
 		this.messages = [...this.messages, { id: newMessageId(), role: 'user', content }];
 		this.composer = '';
 		this.standingTask.clear();
+		this.assistantActions.clear();
 		this.phase = 'starting';
 		this.pendingAssistant = '';
 		this.pendingSources = [];
@@ -351,7 +368,11 @@ export class ChatViewModel {
 				// not know. The server withholds the run pointer from anyone
 				// who has not said so, because an intolerant client aborts the
 				// whole stream on one unfamiliar frame.
-				headers: { 'X-LV-Client-Caps': 'chat.hermes_run' },
+				//
+				// `chat.app_actions` says this build draws `assistant_action`
+				// frames and reloads what they changed, so the server may run
+				// the space, note and memory tools on a plain chat turn.
+				headers: { 'X-LV-Client-Caps': 'chat.hermes_run, chat.app_actions' },
 				body: {
 					content,
 					multiModel: this.multiModelEnabled
@@ -656,6 +677,9 @@ export class ChatViewModel {
 			case 'parallel':
 				this.reduceParallelEvent(event.progress);
 				break;
+			case 'assistantAction':
+				this.assistantActions.receive(event.action);
+				break;
 			case 'hermesRun':
 				// The turn escalated. The chat stream is about to close; the
 				// answer and the tool trail arrive on the run's own feed.
@@ -670,6 +694,7 @@ export class ChatViewModel {
 				this.finalizeAssistantTurn();
 				this.phase = 'idle';
 				this.celebrate();
+				this.openAssistantPath();
 				break;
 			case 'error':
 				this.pendingAssistant = '';
@@ -782,6 +807,12 @@ export class ChatViewModel {
 			// stop watching, and that has happened.
 		}
 		this.commitRunAnswer(follower);
+	}
+
+	/** Opens the page the turn's `openScreen` named, now that its reply is in. */
+	private openAssistantPath(): void {
+		const path = this.assistantActions.takePath();
+		if (path) this.onOpenPath?.(path);
 	}
 
 	private finalizeAssistantTurn(): void {
