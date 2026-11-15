@@ -5,7 +5,8 @@
 	import LandingNav from '#lib/components/landing/LandingNav.svelte';
 	import LandingFooter from '#lib/components/landing/LandingFooter.svelte';
 
-	let { document, path }: { document: LegalDocument; path: '/privacy' | '/terms' } = $props();
+	let { document, path }: { document: LegalDocument; path: '/privacy' | '/terms' | '/support' } =
+		$props();
 
 	const effective = new Date(`${LEGAL.effectiveDate}T00:00:00Z`).toLocaleDateString('en-GB', {
 		day: 'numeric',
@@ -13,7 +14,8 @@
 		year: 'numeric',
 		timeZone: 'UTC'
 	});
-	const sibling = LEGAL_LINKS.find((link) => link.href !== path);
+	// Support links to the Privacy Policy; Privacy and Terms link to each other.
+	const sibling = LEGAL_LINKS.find((link) => link.href !== path && link.href !== '/support');
 </script>
 
 <svelte:head>

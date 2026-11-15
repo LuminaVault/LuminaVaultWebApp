@@ -88,7 +88,8 @@ export const SOCIAL = {
 
 export const LEGAL_LINKS = [
 	{ label: 'Privacy', href: '/privacy' },
-	{ label: 'Terms', href: '/terms' }
+	{ label: 'Terms', href: '/terms' },
+	{ label: 'Support', href: '/support' }
 ] as const;
 
 export const LANDING = {
