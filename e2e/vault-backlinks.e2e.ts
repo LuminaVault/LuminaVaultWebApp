@@ -39,7 +39,7 @@ test.describe('vault backlinks panel', () => {
 								...link,
 								rawTarget: 'rollback plan',
 								targetSlug: 'rollback-plan',
-								resolutionState: 'missing'
+								resolutionState: 'unresolved'
 							}
 						]
 					}

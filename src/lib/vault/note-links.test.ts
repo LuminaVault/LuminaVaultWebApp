@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { groupNoteLinks } from './note-links';
 import type { VaultLinks } from '#lib/parity/types.js';
 
-const base = { sourceLine: 1, resolutionState: 'resolved' };
+const base = { sourceLine: 1, resolutionState: 'resolved' as const };
 
 function links(partial: Partial<VaultLinks>): VaultLinks {
 	return {
@@ -50,13 +50,13 @@ describe('groupNoteLinks', () => {
 						...base,
 						rawTarget: 'Floss routine',
 						targetSlug: 'floss-routine',
-						resolutionState: 'missing'
+						resolutionState: 'unresolved' as const
 					},
 					{
 						...base,
 						rawTarget: 'floss routine',
 						targetSlug: 'floss-routine',
-						resolutionState: 'missing'
+						resolutionState: 'unresolved' as const
 					}
 				]
 			})
