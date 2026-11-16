@@ -74,6 +74,20 @@ function isStatusPayload(value: unknown): value is StatusPayload {
 	return typeof value === 'object' && value !== null && STATUS in value;
 }
 
+const TEXT = Symbol('text');
+interface TextPayload {
+	[TEXT]: string;
+}
+
+/** A plain-text body (a note's raw bytes) instead of JSON. */
+export function withText(text: string): TextPayload {
+	return { [TEXT]: text };
+}
+
+function isTextPayload(value: unknown): value is TextPayload {
+	return typeof value === 'object' && value !== null && TEXT in value;
+}
+
 /**
  * `METHOD /path` → payload. `:name` matches exactly one path segment.
  * Query strings never take part in matching — pages append `?limit=…` and
@@ -619,6 +633,14 @@ export class ApiMock {
 						mock: this
 					})
 				: resolved.entry;
+		if (isTextPayload(payload)) {
+			await route.fulfill({
+				status: 200,
+				headers: { ...CORS_HEADERS, 'content-type': 'text/plain; charset=utf-8' },
+				body: payload[TEXT]
+			});
+			return;
+		}
 		const { status, body } = isStatusPayload(payload)
 			? { status: payload[STATUS], body: payload.body }
 			: { status: 200, body: payload };

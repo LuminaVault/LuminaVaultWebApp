@@ -12,7 +12,8 @@
 	import MarkdownEditor from './MarkdownEditor.svelte';
 	import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
-	import type { VaultFile } from '#lib/parity/types.js';
+	import type { VaultFile, VaultListResponse } from '#lib/parity/types.js';
+	import type { WikilinkSource } from '#lib/vault/wikilink-extension.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import {
 		AUTOSAVE_DELAY_MS,
@@ -47,6 +48,17 @@
 	let timer: ReturnType<typeof setTimeout> | null = null;
 	let inFlight: Promise<void> | null = null;
 	let name = $state(untrack(() => editableName(file.path)));
+
+	/** Backlog E5.3: notes for `[[` suggestions. `q` matches anywhere in the path. */
+	const links: WikilinkSource = {
+		searchPaths: async (query) =>
+			(
+				await session.api.request<VaultListResponse>(
+					parityEndpoints.vault.files({ q: query || undefined, limit: 50 })
+				)
+			).files.map((f) => f.path),
+		readNote: (path) => session.api.requestText(parityEndpoints.vault.file(path))
+	};
 	let renaming = $state(false);
 
 	onMount(() => {
@@ -223,6 +235,7 @@
 			label="Edit {file.path}"
 			onChange={changed}
 			onSave={() => void save()}
+			{links}
 		/>
 	{/key}
 </div>

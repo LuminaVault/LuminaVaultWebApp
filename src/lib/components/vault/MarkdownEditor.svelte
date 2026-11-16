@@ -6,6 +6,7 @@
 	 */
 	import { onMount } from 'svelte';
 	import type { EditorView } from '@codemirror/view';
+	import type { WikilinkSource } from '#lib/vault/wikilink-extension.js';
 
 	interface Props {
 		value: string;
@@ -13,9 +14,11 @@
 		onChange: (text: string) => void;
 		/** Cmd/Ctrl+S. */
 		onSave: () => void;
+		/** Backlog E5.3: `[[` suggestions. Off when absent. */
+		links?: WikilinkSource;
 	}
 
-	let { value, label, onChange, onSave }: Props = $props();
+	let { value, label, onChange, onSave, links }: Props = $props();
 
 	let host: HTMLDivElement;
 	let loading = $state(true);
@@ -33,13 +36,15 @@
 				{ EditorState, Prec },
 				{ defaultKeymap, history, historyKeymap, indentWithTab },
 				{ Language, defineLanguageFacet, syntaxHighlighting, defaultHighlightStyle },
-				{ parser, GFM }
+				{ parser, GFM },
+				linkSuggestions
 			] = await Promise.all([
 				import('@codemirror/view'),
 				import('@codemirror/state'),
 				import('@codemirror/commands'),
 				import('@codemirror/language'),
-				import('@lezer/markdown')
+				import('@lezer/markdown'),
+				links ? import('#lib/vault/wikilink-extension.js') : Promise.resolve(null)
 			]);
 			if (cancelled) return;
 			const theme = EditorView.theme({
@@ -73,6 +78,7 @@
 								}
 							])
 						),
+						links && linkSuggestions ? linkSuggestions.wikilinks(links) : [],
 						history(),
 						drawSelection(),
 						highlightActiveLine(),
