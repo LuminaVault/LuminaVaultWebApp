@@ -12,6 +12,7 @@
 	import ExportVaultButton from '#lib/components/vault/ExportVaultButton.svelte';
 	import NoteLinksPanel from '#lib/components/vault/NoteLinksPanel.svelte';
 	import NewFromTemplateDialog from '#lib/components/vault/NewFromTemplateDialog.svelte';
+	import NoteEditorPanel from '#lib/components/vault/NoteEditorPanel.svelte';
 	import { shouldReduceMotion } from '#lib/motion.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatBytes, formatDateTime, truncateMiddle } from '#lib/parity/format.js';
@@ -19,11 +20,12 @@
 	import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
 	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
 	import { openDailyNote } from '#lib/vault/templates.js';
+	import { canEditOnWeb, saveNote } from '#lib/vault/editor.js';
 	import { toast } from 'svelte-sonner';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
 	import { groupNoteLinks, type NoteLinkGroups } from '#lib/vault/note-links.js';
-	import { CalendarDays, FilePlus2, RefreshCw, Search, Trash2 } from '@lucide/svelte';
+	import { CalendarDays, FilePlus2, Pencil, Plus, RefreshCw, Search, Trash2 } from '@lucide/svelte';
 
 	// The listing is shared with the capture home; this page owns only the
 	// reader half. `limit: 100` keeps the previous page size.
@@ -37,6 +39,9 @@
 	let readError = $state<string | null>(null);
 	let trashing = $state(false);
 	let openingDaily = $state(false);
+	/** Backlog E5.2: the reader is showing the editor for `selected`. */
+	let editing = $state(false);
+	let creatingNote = $state(false);
 	let templateDialogOpen = $state(false);
 	/**
 	 * A note this page just created or opened by path (daily note, template).
@@ -137,6 +142,7 @@
 
 	async function readFile(file: VaultFile) {
 		if (file.path !== pinnedPath) pinnedPath = null;
+		editing = false;
 		selected = file;
 		body = '';
 		readError = null;
@@ -209,6 +215,35 @@
 		pinnedPath = file.path;
 		await loadFiles({ silent: true });
 		await readFile(feed.files.find((row) => row.path === file.path) ?? file);
+	}
+
+	/** Backlog E5.2: a blank note in the inbox, opened in the editor. */
+	async function newNote() {
+		creatingNote = true;
+		try {
+			const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
+			const path = `inbox/Untitled-${stamp}.md`;
+			const text = '# Untitled\n\n';
+			await saveNote(session.api, { path, spaceId: null }, text, null);
+			await showNote({
+				id: '',
+				path,
+				contentType: 'text/markdown',
+				sizeBytes: text.length
+			} as VaultFile);
+			editing = true;
+		} catch (err) {
+			toast.error(errorText(err, 'Could not create a note.'));
+		} finally {
+			creatingNote = false;
+		}
+	}
+
+	/** The editor renamed the note: follow it to its new path. */
+	async function noteRenamed(file: VaultFile) {
+		pinnedPath = file.path;
+		selected = file;
+		await loadFiles({ silent: true });
 	}
 
 	/** Backlog E6.3: today's note, created from the daily template if needed. */
@@ -297,6 +332,16 @@
 		>
 			<CalendarDays class="size-3.5" />
 			Today's note
+		</Button>
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void newNote()}
+			disabled={creatingNote}
+		>
+			<Plus class="size-3.5" />
+			New note
 		</Button>
 		<Button variant="outline" size="sm" class="gap-1" onclick={() => (templateDialogOpen = true)}>
 			<FilePlus2 class="size-3.5" />
@@ -405,7 +450,20 @@
 								<Trash2 class="size-3.5" />
 								Move to Trash
 							</Button>
-							{#if isMarkdown}
+							{#if !editing && canEditOnWeb(selected)}
+								<Button
+									variant="outline"
+									size="sm"
+									class="gap-1"
+									aria-label="Edit {selected.path}"
+									disabled={reading || readError !== null}
+									onclick={() => (editing = true)}
+								>
+									<Pencil class="size-3.5" />
+									Edit
+								</Button>
+							{/if}
+							{#if isMarkdown && !editing}
 								<div
 									class="border-border/70 flex shrink-0 overflow-hidden rounded-md border text-xs"
 								>
@@ -434,6 +492,19 @@
 					<div class="max-h-[40rem] overflow-auto p-4">
 						{#if reading}
 							<p class="text-muted-foreground text-sm">Loading file…</p>
+						{:else if editing && selected}
+							{#key selected.path}
+								<NoteEditorPanel
+									file={selected}
+									initialText={body}
+									onSaved={(text) => (body = text)}
+									onRenamed={(file) => void noteRenamed(file)}
+									onClose={() => {
+										editing = false;
+										if (selected) void loadLinks(selected);
+									}}
+								/>
+							{/key}
 						{:else if readError}
 							<p class="text-destructive text-sm">{readError}</p>
 						{:else if isMarkdown && viewMode === 'rendered'}

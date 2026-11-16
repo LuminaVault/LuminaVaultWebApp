@@ -103,8 +103,19 @@ const LANDING_BUDGET_KB = 5.0;
  * on `/today` only; nothing was added to `/home`.
  */
 const HOME_BUDGET_KB = 8.5;
-/** Everything the client could ever download. A ratchet, not a per-page rule. Measured: 1.05 MB gz (2026-09-18). */
-const TOTAL_BUDGET_MB = 1.25;
+/**
+ * Everything the client could ever download. A ratchet, not a per-page rule.
+ * Measured: 1.05 MB gz (2026-09-18).
+ *
+ * Raised from 1.25 to 1.35 on 2026-11-16 for the note editor (backlog E5.2).
+ * Before: ~1.23 MB gz on main. The first cut used CodeMirror's `basicSetup`
+ * and `lang-markdown` and measured 1.41 MB; trimmed to view/state/commands/
+ * language plus the bare `@lezer/markdown` parser, it is **1.32 MB**, about
+ * 95 KB gz of editor. All of it is behind dynamic imports in
+ * `MarkdownEditor.svelte`, fetched only when someone clicks Edit, so no page's
+ * first load grew.
+ */
+const TOTAL_BUDGET_MB = 1.35;
 
 function walk(dir: string): string[] {
 	return readdirSync(dir).flatMap((entry) => {
