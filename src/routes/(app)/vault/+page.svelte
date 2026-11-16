@@ -13,6 +13,7 @@
 	import NoteLinksPanel from '#lib/components/vault/NoteLinksPanel.svelte';
 	import NewFromTemplateDialog from '#lib/components/vault/NewFromTemplateDialog.svelte';
 	import NoteEditorPanel from '#lib/components/vault/NoteEditorPanel.svelte';
+	import NoteHistoryDrawer from '#lib/components/vault/NoteHistoryDrawer.svelte';
 	import { shouldReduceMotion } from '#lib/motion.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatBytes, formatDateTime, truncateMiddle } from '#lib/parity/format.js';
@@ -25,7 +26,16 @@
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
 	import { groupNoteLinks, type NoteLinkGroups } from '#lib/vault/note-links.js';
-	import { CalendarDays, FilePlus2, Pencil, Plus, RefreshCw, Search, Trash2 } from '@lucide/svelte';
+	import {
+		CalendarDays,
+		FilePlus2,
+		History,
+		Pencil,
+		Plus,
+		RefreshCw,
+		Search,
+		Trash2
+	} from '@lucide/svelte';
 
 	// The listing is shared with the capture home; this page owns only the
 	// reader half. `limit: 100` keeps the previous page size.
@@ -43,6 +53,8 @@
 	let editing = $state(false);
 	let creatingNote = $state(false);
 	let templateDialogOpen = $state(false);
+	/** Backlog E4.4: the history drawer for `selected`. */
+	let historyOpen = $state(false);
 	/**
 	 * A note this page just created or opened by path (daily note, template).
 	 * It stays open even when the current filter or page size hides it.
@@ -224,7 +236,7 @@
 			const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
 			const path = `inbox/Untitled-${stamp}.md`;
 			const text = '# Untitled\n\n';
-			await saveNote(session.api, { path, spaceId: null }, text, null);
+			await saveNote(session.api, { path, spaceId: undefined }, text, null);
 			await showNote({
 				id: '',
 				path,
@@ -439,6 +451,18 @@
 							</p>
 						</div>
 						<div class="flex shrink-0 items-center gap-2">
+							{#if !editing}
+								<Button
+									variant="ghost"
+									size="sm"
+									class="gap-1"
+									aria-label="History of {selected.path}"
+									onclick={() => (historyOpen = true)}
+								>
+									<History class="size-3.5" />
+									History
+								</Button>
+							{/if}
 							<Button
 								variant="ghost"
 								size="sm"
@@ -551,3 +575,12 @@
 </div>
 
 <NewFromTemplateDialog bind:open={templateDialogOpen} onCreated={(file) => void showNote(file)} />
+{#if selected}
+	<NoteHistoryDrawer
+		bind:open={historyOpen}
+		file={selected}
+		currentText={readError ? null : body}
+		isText={isMarkdown || selected.contentType.startsWith('text/')}
+		onRestored={(file) => void readFile(file)}
+	/>
+{/if}

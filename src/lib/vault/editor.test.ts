@@ -19,15 +19,15 @@ describe('note editor helpers', () => {
 	});
 
 	it('edits only notes an upload would write back to the same path', () => {
-		expect(canEditOnWeb({ ...md, path: 'inbox/a.md', spaceId: null })).toBe(true);
+		expect(canEditOnWeb({ ...md, path: 'inbox/a.md', spaceId: undefined })).toBe(true);
 		expect(canEditOnWeb({ ...md, path: 'work/a.md', spaceId: 's1' })).toBe(true);
 		// Unfiled outside the inbox, or filed in the inbox: a save would land elsewhere.
-		expect(canEditOnWeb({ ...md, path: 'notes/a.md', spaceId: null })).toBe(false);
+		expect(canEditOnWeb({ ...md, path: 'notes/a.md', spaceId: undefined })).toBe(false);
 		expect(canEditOnWeb({ ...md, path: 'inbox/a.md', spaceId: 's1' })).toBe(false);
 		expect(canEditOnWeb({ ...md, path: 'work/deep/a.md', spaceId: 's1' })).toBe(false);
-		expect(canEditOnWeb({ contentType: 'image/png', path: 'inbox/a.png', spaceId: null })).toBe(
-			false
-		);
+		expect(
+			canEditOnWeb({ contentType: 'image/png', path: 'inbox/a.png', spaceId: undefined })
+		).toBe(false);
 	});
 
 	it('renames within the folder', () => {
@@ -65,7 +65,7 @@ describe('note editor helpers', () => {
 	it('skips If-Match when overwriting, and turns 412 into a conflict', async () => {
 		type Options = { headers: Record<string, string> };
 		const ok = vi.fn<(path: string, options: Options) => Promise<undefined>>(async () => undefined);
-		await saveNote({ request: ok } as never, { path: 'inbox/a.md', spaceId: null }, 'x', null);
+		await saveNote({ request: ok } as never, { path: 'inbox/a.md', spaceId: undefined }, 'x', null);
 		const headers = ok.mock.calls[0][1].headers;
 		expect(headers['Content-Type']).toBe('text/markdown');
 		expect(headers['If-Match']).toBeUndefined();
@@ -74,7 +74,12 @@ describe('note editor helpers', () => {
 			throw APIError.httpError(412, new Uint8Array());
 		});
 		await expect(
-			saveNote({ request: conflict } as never, { path: 'inbox/a.md', spaceId: null }, 'x', 'old')
+			saveNote(
+				{ request: conflict } as never,
+				{ path: 'inbox/a.md', spaceId: undefined },
+				'x',
+				'old'
+			)
 		).rejects.toBeInstanceOf(NoteConflictError);
 	});
 });

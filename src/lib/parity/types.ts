@@ -4,19 +4,14 @@ export type MemoryGraphResponse = components['schemas']['MemoryGraphResponse'];
 export type MemoryGraphNode = components['schemas']['MemoryGraphNodeDTO'];
 export type MemoryGraphEdge = components['schemas']['MemoryGraphEdgeDTO'];
 export type MemoryEdgeKind = components['schemas']['MemoryEdgeKindDTO'];
-/**
- * The spec's VaultFileDTO is stale: the Go server also sends `spaceId` and
- * `updatedAt` (see `fileDTO` in the Go vault module), and the editor (E5.2)
- * needs `spaceId` to save a note back to its own folder.
- */
-export type VaultFile = components['schemas']['VaultFileDTO'] & {
-	spaceId?: string | null;
-	updatedAt?: string | null;
-};
+/** The Go server's `fileDTO`; `spaceId` is absent for an unfiled file. */
+export type VaultFile = components['schemas']['VaultFileDTO'];
 export type VaultUploadResponse = components['schemas']['VaultUploadResponse'];
 export type VaultLinks = components['schemas']['VaultLinksResponse'];
 export type VaultTrashItem = components['schemas']['VaultTrashItem'];
 export type VaultTrashList = components['schemas']['VaultTrashListResponse'];
+export type VaultHistory = components['schemas']['VaultHistoryResponse'];
+export type VaultHistoryVersion = components['schemas']['VaultHistoryVersion'];
 export type VaultTemplatesSeed = components['schemas']['VaultTemplatesSeedResponse'];
 export type VaultFromTemplateRequest = components['schemas']['VaultFromTemplateRequest'];
 export type VaultListResponse = components['schemas']['VaultListResponse'];

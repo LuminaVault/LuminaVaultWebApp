@@ -74,6 +74,20 @@ function isStatusPayload(value: unknown): value is StatusPayload {
 	return typeof value === 'object' && value !== null && STATUS in value;
 }
 
+const TEXT = Symbol('text');
+interface TextPayload {
+	[TEXT]: string;
+}
+
+/** A plain-text body (a note's raw bytes) instead of JSON. */
+export function withText(text: string): TextPayload {
+	return { [TEXT]: text };
+}
+
+function isTextPayload(value: unknown): value is TextPayload {
+	return typeof value === 'object' && value !== null && TEXT in value;
+}
+
 /**
  * `METHOD /path` → payload. `:name` matches exactly one path segment.
  * Query strings never take part in matching — pages append `?limit=…` and
@@ -229,6 +243,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vault/trash': json(p.vaultTrash),
 	'POST /v1/vault/trash/:id/restore': json(p.vaultTrashRestored),
 	'DELETE /v1/vault/trash/:id': withStatus(204),
+	// Backlog E4.3/E4.4: no history until a spec overrides it.
+	'GET /v1/vault/history': json({ versions: [] }),
 	// Backlog E6.3: daily note, starter templates, note from a template.
 	'POST /v1/vault/daily': withStatus(201, {
 		id: 'daily-1',
@@ -619,6 +635,14 @@ export class ApiMock {
 						mock: this
 					})
 				: resolved.entry;
+		if (isTextPayload(payload)) {
+			await route.fulfill({
+				status: 200,
+				headers: { ...CORS_HEADERS, 'content-type': 'text/plain; charset=utf-8' },
+				body: payload[TEXT]
+			});
+			return;
+		}
 		const { status, body } = isStatusPayload(payload)
 			? { status: payload[STATUS], body: payload.body }
 			: { status: 200, body: payload };

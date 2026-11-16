@@ -5388,6 +5388,70 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/vault/history': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A file's saved versions
+		 * @description Backlog E4.3. The commits that changed `path`, newest first, from the
+		 *     tenant's vault repository. Empty when history is off or the path never
+		 *     changed. A version with `deleted` true is the commit that removed it.
+		 */
+		get: operations['vaultHistory'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/versions/{sha}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A file's bytes at one version
+		 * @description Backlog E4.3. The raw bytes of `path` at commit `sha`.
+		 */
+		get: operations['vaultVersion'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/versions/{sha}/restore': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Restore a file to one version
+		 * @description Backlog E4.3. Writes `path` as it was at `sha` through the normal save
+		 *     path (row, recall memory, history). History is never rewritten: the
+		 *     restore becomes a new version. Accepts `If-Match` like an upload.
+		 */
+		post: operations['vaultVersionRestore'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/vault/trash/{id}/restore': {
 		parameters: {
 			query?: never;
@@ -13058,6 +13122,27 @@ export interface components {
 			/** Format: date-time */
 			deletedAt: string;
 		};
+		VaultHistoryVersion: {
+			sha: string;
+			/** Format: date-time */
+			committedAt: string;
+			/** @description The commit subject. */
+			message: string;
+			/** @description upload, move, delete, restore, import, sweep, … */
+			reason: string;
+			/**
+			 * Format: uuid
+			 * @description The user who saved it
+			 */
+			actorId?: string;
+			/** Format: int64 */
+			sizeBytes: number;
+			/** @description This version removed the file. */
+			deleted: boolean;
+		};
+		VaultHistoryResponse: {
+			versions: components['schemas']['VaultHistoryVersion'][];
+		};
 		VaultTrashListResponse: {
 			items: components['schemas']['VaultTrashItem'][];
 		};
@@ -13087,6 +13172,17 @@ export interface components {
 			processedAt?: string;
 			/** Format: date-time */
 			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+			/**
+			 * Format: uuid
+			 * @description The Space the file is filed in; absent when unfiled (in `inbox/`).
+			 */
+			spaceId?: string;
+			/** Format: uuid */
+			createdByUserId?: string;
+			/** Format: uuid */
+			updatedByUserId?: string;
 			metadata?: components['schemas']['VaultNoteMetadataDTO'];
 		};
 		VaultNoteMetadataDTO: {
@@ -23404,6 +23500,123 @@ export interface operations {
 				};
 			};
 			401: components['responses']['Unauthorized'];
+		};
+	};
+	vaultHistory: {
+		parameters: {
+			query: {
+				path: string;
+				limit?: number;
+				/** @description A version sha from the previous page; the list starts after it. */
+				before?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The versions, newest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultHistoryResponse'];
+				};
+			};
+			/** @description Missing or invalid path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	vaultVersion: {
+		parameters: {
+			query: {
+				path: string;
+			};
+			header?: never;
+			path: {
+				sha: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The file as it was. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/octet-stream': string;
+				};
+			};
+			/** @description Missing or invalid path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultVersionRestore: {
+		parameters: {
+			query: {
+				path: string;
+			};
+			header?: {
+				/** @description The sha256 of the version the client last saw (E5.1). */
+				'If-Match'?: string;
+			};
+			path: {
+				sha: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The restored file. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+			/** @description Missing or invalid path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+			/** @description The file changed since the version in If-Match; nothing was written. */
+			412: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
 		};
 	};
 	vaultTrashRestore: {

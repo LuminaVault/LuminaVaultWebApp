@@ -76,6 +76,18 @@ export const parityEndpoints = {
 		trashItem(id: string) {
 			return `/v1/vault/trash/${encodePathSegment(id)}`;
 		},
+		/** Backlog E4.3: the saved versions of one file, newest first. */
+		history(path: string, options: { limit?: number; before?: string } = {}) {
+			return withQuery('/v1/vault/history', { path, ...options });
+		},
+		/** The raw bytes of `path` at version `sha`. */
+		version(sha: string, path: string) {
+			return withQuery(`/v1/vault/versions/${encodePathSegment(sha)}`, { path });
+		},
+		/** POST: writes `path` back as it was at `sha`; answers with the file. */
+		versionRestore(sha: string, path: string) {
+			return withQuery(`/v1/vault/versions/${encodePathSegment(sha)}/restore`, { path });
+		},
 		/** POST: the daily note for `date` (default today in `tz`); 201 new, 200 existing. */
 		daily(options: { date?: string; tz?: string } = {}) {
 			return withQuery('/v1/vault/daily', options);
