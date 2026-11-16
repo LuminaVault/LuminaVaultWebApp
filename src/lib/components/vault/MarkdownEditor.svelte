@@ -24,13 +24,23 @@
 		let view: EditorView | null = null;
 		let cancelled = false;
 		void (async () => {
-			const [{ EditorView, keymap }, { EditorState, Prec }, { markdown }, { basicSetup }] =
-				await Promise.all([
-					import('@codemirror/view'),
-					import('@codemirror/state'),
-					import('@codemirror/lang-markdown'),
-					import('codemirror')
-				]);
+			// The smallest useful set: CodeMirror's full `basicSetup` and
+			// `lang-markdown` (which bundles the HTML, CSS and JS parsers for code
+			// fences) cost ~200 KB gz against the bundle ratchet. The bare lezer
+			// markdown parser (with GFM) is wrapped in a Language here instead.
+			const [
+				{ EditorView, keymap, drawSelection, highlightActiveLine },
+				{ EditorState, Prec },
+				{ defaultKeymap, history, historyKeymap, indentWithTab },
+				{ Language, defineLanguageFacet, syntaxHighlighting, defaultHighlightStyle },
+				{ parser, GFM }
+			] = await Promise.all([
+				import('@codemirror/view'),
+				import('@codemirror/state'),
+				import('@codemirror/commands'),
+				import('@codemirror/language'),
+				import('@lezer/markdown')
+			]);
 			if (cancelled) return;
 			const theme = EditorView.theme({
 				'&': { backgroundColor: 'transparent', color: 'inherit', fontSize: '0.875rem' },
@@ -38,12 +48,7 @@
 					fontFamily: 'var(--font-mono, ui-monospace, monospace)',
 					caretColor: 'currentColor'
 				},
-				'.cm-gutters': {
-					backgroundColor: 'transparent',
-					border: 'none',
-					color: 'var(--muted-foreground)'
-				},
-				'.cm-activeLine, .cm-activeLineGutter': {
+				'.cm-activeLine': {
 					backgroundColor: 'color-mix(in oklab, currentColor 6%, transparent)'
 				},
 				'&.cm-focused': { outline: 'none' },
@@ -68,8 +73,12 @@
 								}
 							])
 						),
-						basicSetup,
-						markdown(),
+						history(),
+						drawSelection(),
+						highlightActiveLine(),
+						keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+						new Language(defineLanguageFacet(), parser.configure([GFM]), [], 'markdown'),
+						syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
 						EditorView.lineWrapping,
 						theme,
 						EditorView.contentAttributes.of({ 'aria-label': label }),
