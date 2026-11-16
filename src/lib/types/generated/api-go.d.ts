@@ -5275,6 +5275,74 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/vault/templates/seed': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Create the Templates Space and its starter templates
+		 * @description Backlog E6.1. Ensures the Templates Space (slug `templates`, folder
+		 *     `templates/`) and writes the starter templates (`daily.md`,
+		 *     `meeting.md`, `project.md`) that don't exist yet. Never overwrites a
+		 *     template. List templates with `GET /v1/vault/files?space=templates`.
+		 */
+		post: operations['vaultTemplatesSeed'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/notes/from-template': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Create a note from a template
+		 * @description Backlog E6.1. Renders `templates/<template>` and writes it to
+		 *     `<space folder or inbox>/<name from title>.md`. Variables:
+		 *     `{{date}}` (YYYY-MM-DD) and `{{time}}` (HH:mm) in `tz`, `{{title}}`,
+		 *     `{{space}}` (Space name). Unknown `{{...}}` stays as written.
+		 */
+		post: operations['vaultNoteFromTemplate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/daily': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Get or create the daily note
+		 * @description Backlog E6.2. Returns `daily/<date>.md`, creating it from
+		 *     `templates/daily.md` (or a built-in starter) when missing. Two
+		 *     devices asking at once get the same note.
+		 */
+		post: operations['vaultDailyNote'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/vault/trash/{id}/restore': {
 		parameters: {
 			query?: never;
@@ -12874,6 +12942,21 @@ export interface components {
 		};
 		VaultTrashListResponse: {
 			items: components['schemas']['VaultTrashItem'][];
+		};
+		VaultTemplatesSeedResponse: {
+			/** Format: uuid */
+			spaceId: string;
+			/** @description File names written by this call; empty when all existed. */
+			created: string[];
+		};
+		VaultFromTemplateRequest: {
+			/** @description File name in `templates/`, e.g. `meeting.md`. */
+			template: string;
+			title: string;
+			/** Format: uuid */
+			spaceId?: string;
+			/** @description IANA time zone. Defaults to UTC. */
+			tz?: string;
 		};
 		VaultFileDTO: {
 			/** Format: uuid */
@@ -22675,6 +22758,15 @@ export interface operations {
 			header?: {
 				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
 				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+				/**
+				 * @description Conflict-safe save (backlog E5.1). The sha256 of the version the
+				 *     client edited, quoted or bare; several may be listed, comma
+				 *     separated. The file is replaced only when the bytes on disk still
+				 *     hash to one of them; otherwise the response is 412 and nothing is
+				 *     written. `*` means "the file must exist". Weak tags never match.
+				 *     Omit the header to overwrite unconditionally.
+				 */
+				'If-Match'?: string;
 			};
 			path?: never;
 			cookie?: never;
@@ -22696,6 +22788,13 @@ export interface operations {
 			};
 			/** @description Malformed `path`, malformed `space_id`, cross-tenant space, empty body, or content-type mismatch. */
 			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `If-Match` was sent and the file changed since that version, or no longer exists. Nothing was written; reload the file and save again. */
+			412: {
 				headers: {
 					[name: string]: unknown;
 				};
@@ -23008,6 +23107,124 @@ export interface operations {
 				};
 				content: {
 					'application/json': components['schemas']['VaultTrashListResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	vaultTemplatesSeed: {
+		parameters: {
+			query?: never;
+			header?: {
+				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The Templates Space and the templates this call wrote. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultTemplatesSeedResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	vaultNoteFromTemplate: {
+		parameters: {
+			query?: never;
+			header?: {
+				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultFromTemplateRequest'];
+			};
+		};
+		responses: {
+			/** @description The new note. */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+			/** @description Missing title, bad `tz`, malformed or foreign `spaceId`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+			/** @description A note with that name already exists. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	vaultDailyNote: {
+		parameters: {
+			query?: {
+				/** @description YYYY-MM-DD. Defaults to today in `tz`. */
+				date?: string;
+				/** @description IANA time zone, e.g. `Europe/Lisbon`. Defaults to UTC. */
+				tz?: string;
+			};
+			header?: {
+				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The daily note already existed. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+			/** @description The daily note was created. */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+			/** @description Malformed `date` or `tz`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
 				};
 			};
 			401: components['responses']['Unauthorized'];

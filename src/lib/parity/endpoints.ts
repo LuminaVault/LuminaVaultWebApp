@@ -76,6 +76,18 @@ export const parityEndpoints = {
 		trashItem(id: string) {
 			return `/v1/vault/trash/${encodePathSegment(id)}`;
 		},
+		/** POST: the daily note for `date` (default today in `tz`); 201 new, 200 existing. */
+		daily(options: { date?: string; tz?: string } = {}) {
+			return withQuery('/v1/vault/daily', options);
+		},
+		/** POST: writes the starter templates that are missing; never overwrites. */
+		templatesSeed() {
+			return '/v1/vault/templates/seed';
+		},
+		/** POST (JSON): a new note rendered from `templates/<template>`. */
+		noteFromTemplate() {
+			return '/v1/vault/notes/from-template';
+		},
 		/**
 		 * Raw upload. `path` is a query param rather than a path segment here —
 		 * the body is the file's bytes, so the destination cannot also be in the

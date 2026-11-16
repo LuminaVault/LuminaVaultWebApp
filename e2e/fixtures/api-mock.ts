@@ -229,6 +229,22 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vault/trash': json(p.vaultTrash),
 	'POST /v1/vault/trash/:id/restore': json(p.vaultTrashRestored),
 	'DELETE /v1/vault/trash/:id': withStatus(204),
+	// Backlog E6.3: daily note, starter templates, note from a template.
+	'POST /v1/vault/daily': withStatus(201, {
+		id: 'daily-1',
+		path: 'daily/2026-11-16.md',
+		contentType: 'text/markdown',
+		sizeBytes: 32,
+		createdAt: '2026-11-16T08:00:00Z'
+	}),
+	'POST /v1/vault/templates/seed': json({ spaceId: 'space-templates', created: [] }),
+	'POST /v1/vault/notes/from-template': withStatus(201, {
+		id: 'note-from-template',
+		path: 'inbox/Weekly-sync.md',
+		contentType: 'text/markdown',
+		sizeBytes: 64,
+		createdAt: '2026-11-16T08:00:00Z'
+	}),
 	// 202, like the real thing: the path is allocated, the page is not fetched yet.
 	'POST /v1/capture/safari': withStatus(202, p.captureSafari),
 

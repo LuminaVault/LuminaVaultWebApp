@@ -11,17 +11,19 @@
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import ExportVaultButton from '#lib/components/vault/ExportVaultButton.svelte';
 	import NoteLinksPanel from '#lib/components/vault/NoteLinksPanel.svelte';
+	import NewFromTemplateDialog from '#lib/components/vault/NewFromTemplateDialog.svelte';
 	import { shouldReduceMotion } from '#lib/motion.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatBytes, formatDateTime, truncateMiddle } from '#lib/parity/format.js';
 	import type { VaultFile, VaultLinks, VaultTrashList } from '#lib/parity/types.js';
 	import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
 	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
+	import { openDailyNote } from '#lib/vault/templates.js';
 	import { toast } from 'svelte-sonner';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
 	import { groupNoteLinks, type NoteLinkGroups } from '#lib/vault/note-links.js';
-	import { RefreshCw, Search, Trash2 } from '@lucide/svelte';
+	import { CalendarDays, FilePlus2, RefreshCw, Search, Trash2 } from '@lucide/svelte';
 
 	// The listing is shared with the capture home; this page owns only the
 	// reader half. `limit: 100` keeps the previous page size.
@@ -34,6 +36,13 @@
 	let reading = $state(false);
 	let readError = $state<string | null>(null);
 	let trashing = $state(false);
+	let openingDaily = $state(false);
+	let templateDialogOpen = $state(false);
+	/**
+	 * A note this page just created or opened by path (daily note, template).
+	 * It stays open even when the current filter or page size hides it.
+	 */
+	let pinnedPath: string | null = null;
 
 	let linkGroups = $state<NoteLinkGroups | null>(null);
 	let linksLoading = $state(false);
@@ -79,7 +88,11 @@
 		feed.space = spaceFilter;
 		feed.query = query.trim() || null;
 		await feed.load({ silent });
-		if (selected && !feed.files.some((file) => file.path === selected?.path)) {
+		if (
+			selected &&
+			selected.path !== pinnedPath &&
+			!feed.files.some((file) => file.path === selected?.path)
+		) {
 			selected = null;
 			body = '';
 		}
@@ -123,6 +136,7 @@
 	}
 
 	async function readFile(file: VaultFile) {
+		if (file.path !== pinnedPath) pinnedPath = null;
 		selected = file;
 		body = '';
 		readError = null;
@@ -190,6 +204,25 @@
 		await openFromQuery();
 	}
 
+	/** Open a note the server just handed back, listed or not. */
+	async function showNote(file: VaultFile) {
+		pinnedPath = file.path;
+		await loadFiles({ silent: true });
+		await readFile(feed.files.find((row) => row.path === file.path) ?? file);
+	}
+
+	/** Backlog E6.3: today's note, created from the daily template if needed. */
+	async function openToday() {
+		openingDaily = true;
+		try {
+			await showNote(await openDailyNote(session.api));
+		} catch (err) {
+			toast.error(errorText(err, "Could not open today's note."));
+		} finally {
+			openingDaily = false;
+		}
+	}
+
 	function errorText(err: unknown, fallback: string): string {
 		if (isAPIError(err)) return apiErrorMessage(err);
 		return err instanceof Error ? err.message : fallback;
@@ -255,6 +288,20 @@
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
 	<PageHeader title="Vault" description="Browse, read, and export every note in your vault.">
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-1"
+			onclick={() => void openToday()}
+			disabled={openingDaily}
+		>
+			<CalendarDays class="size-3.5" />
+			Today's note
+		</Button>
+		<Button variant="outline" size="sm" class="gap-1" onclick={() => (templateDialogOpen = true)}>
+			<FilePlus2 class="size-3.5" />
+			New from template
+		</Button>
 		<ExportVaultButton label="Export vault" />
 		<Button variant="outline" size="sm" class="gap-1" href={resolve('vault/trash')}>
 			<Trash2 class="size-3.5" />
@@ -431,3 +478,5 @@
 		</div>
 	</StatePanel>
 </div>
+
+<NewFromTemplateDialog bind:open={templateDialogOpen} onCreated={(file) => void showNote(file)} />
