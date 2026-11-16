@@ -16,6 +16,8 @@ import {
 	detectSoleUrl,
 	fileExtension,
 	filePath,
+	importNoteName,
+	isTextNoteFile,
 	isPlaceholderPath,
 	isProbablyUrl,
 	notePath,
@@ -163,6 +165,41 @@ describe('captureFile', () => {
 		expect(CAPTURE_CONTENT_TYPES.heic).toBe('image/heic');
 		expect(CAPTURE_CONTENT_TYPES.m4a).toBe('audio/mp4');
 		expect(CAPTURE_CONTENT_TYPES.md).toBe('text/markdown');
+	});
+});
+
+describe('importNoteName', () => {
+	it('keeps a name the server already accepts unchanged', () => {
+		expect(importNoteName('The_Last_Light_Universe_Bible_v0.1.md')).toBe(
+			'The_Last_Light_Universe_Bible_v0.1.md'
+		);
+		expect(importNoteName('café.md')).toBe('café.md');
+	});
+
+	it('replaces what SanitizePath would refuse instead of dropping the file', () => {
+		expect(importNoteName('My Note [draft].md')).toBe('My-Note-draft.md');
+		expect(importNoteName('Plans 🚀 2027.markdown')).toBe('Plans-2027.markdown');
+		expect(importNoteName('a/b\\c.md')).toBe('a-b-c.md');
+	});
+
+	it('lowercases the extension and never leaves a hidden or empty name', () => {
+		expect(importNoteName('README.MD')).toBe('README.md');
+		expect(importNoteName('.hidden.md')).toBe('hidden.md');
+		expect(importNoteName('🚀.md')).toBe('note.md');
+	});
+
+	it('adds a numbered suffix on later attempts', () => {
+		expect(importNoteName('Lore.md', 2)).toBe('Lore-2.md');
+	});
+});
+
+describe('isTextNoteFile', () => {
+	it('is markdown and plain text only', () => {
+		expect(isTextNoteFile('a.md')).toBe(true);
+		expect(isTextNoteFile('a.MARKDOWN')).toBe(true);
+		expect(isTextNoteFile('a.txt')).toBe(true);
+		expect(isTextNoteFile('a.pdf')).toBe(false);
+		expect(isTextNoteFile('md')).toBe(false);
 	});
 });
 

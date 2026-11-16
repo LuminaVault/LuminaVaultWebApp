@@ -294,6 +294,17 @@ export async function captureFile(file: File, spaceID?: string | null): Promise<
 		throw new Error(`The vault does not take ${ext ? `.${ext}` : 'that'} files.`);
 	}
 
+	// Markdown and plain text are already text: Hermes ingestion refuses them
+	// (`blocked_capability`), and they read best as notes the editor can open.
+	if (isTextNoteFile(file.name)) {
+		const note = await importTextNote(file, spaceID);
+		return {
+			enriched: false,
+			path: note.path,
+			...(note.memoryId ? { memoryId: note.memoryId } : {})
+		};
+	}
+
 	try {
 		await ingestFile(session.api, file, spaceID);
 		return { enriched: true };
@@ -332,6 +343,87 @@ async function uploadFileRaw(
 		}
 	);
 	return { path, response };
+}
+
+/** Extensions imported as notes rather than ingested. */
+export const TEXT_NOTE_EXTENSIONS: readonly string[] = ['md', 'markdown', 'txt'];
+
+export function isTextNoteFile(name: string): boolean {
+	const ext = fileExtension(name);
+	return ext !== null && TEXT_NOTE_EXTENSIONS.includes(ext);
+}
+
+/**
+ * The vault name for an imported text file: the original name, made legal for
+ * the server's `SanitizePath` (letters, marks, numbers, `.`, `_`, `-` per
+ * segment; anything else is a 400, not a rewrite). Unlike `filePath` there is
+ * no timestamp: an import keeps the name the user chose. `attempt` > 1 adds a
+ * `-N` suffix for when the name is already taken.
+ */
+export function importNoteName(name: string, attempt = 1): string {
+	const ext = fileExtension(name) ?? 'md';
+	const base = name.slice(0, name.length - (fileExtension(name) ? ext.length + 1 : 0));
+	let stem = base
+		.normalize('NFC')
+		.replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '-')
+		.replace(/-{2,}/g, '-')
+		.replace(/^[-.]+|[-.]+$/g, '')
+		.slice(0, 120)
+		.replace(/[-.]+$/g, '');
+	if (!stem) stem = 'note';
+	return attempt > 1 ? `${stem}-${attempt}.${ext}` : `${stem}.${ext}`;
+}
+
+/** What an imported text file became. */
+export interface ImportedNote {
+	/** The vault path the server wrote, e.g. `inbox/Lore.md` or `<space>/Lore.md`. */
+	path: string;
+	/** True when the stored name differs from the file's own name. */
+	renamed: boolean;
+	memoryId?: string;
+}
+
+const MAX_NAME_ATTEMPTS = 20;
+
+/**
+ * A `.md`/`.markdown`/`.txt` file into the vault as a note: `note=true`, so the
+ * server writes its memory, embedding, chunks and wikilinks in the same call,
+ * and chat can answer from it without waiting for Sync & Learn. The server
+ * keeps only the basename and puts it in the Space's folder (or `inbox`).
+ *
+ * `If-None-Match: *` makes the write create-only; a 412 means a note already
+ * has that name, so the next suffix is tried instead of overwriting it.
+ */
+export async function importTextNote(file: File, spaceID?: string | null): Promise<ImportedNote> {
+	const ext = fileExtension(file.name);
+	const contentType = ext ? CAPTURE_CONTENT_TYPES[ext] : undefined;
+	if (!ext || !contentType || !isTextNoteFile(file.name)) {
+		throw new Error(`${file.name} is not a markdown or text file.`);
+	}
+	const processed = markNoteProcessed(peekGuidedStartSnapshot(session.activeVaultId));
+	for (let attempt = 1; attempt <= MAX_NAME_ATTEMPTS; attempt++) {
+		const name = importNoteName(file.name, attempt);
+		try {
+			const response = await session.api.request<VaultUploadResponse | undefined>(
+				parityEndpoints.vault.upload(`inbox/${name}`, spaceID || undefined, {
+					note: true,
+					processed
+				}),
+				{
+					method: 'POST',
+					rawBody: file,
+					headers: { 'Content-Type': contentType, 'If-None-Match': '*' },
+					idempotencyKey: crypto.randomUUID()
+				}
+			);
+			const path = response?.path ?? `inbox/${name}`;
+			return withMemoryId({ path, renamed: name !== file.name }, response);
+		} catch (cause) {
+			if (isAPIError(cause) && cause.kind === 'httpError' && cause.statusCode === 412) continue;
+			throw cause;
+		}
+	}
+	throw new Error(`${file.name}: every name up to -${MAX_NAME_ATTEMPTS} is taken.`);
 }
 
 /** What a completed capture tells the feed, so it can show the row at once. */

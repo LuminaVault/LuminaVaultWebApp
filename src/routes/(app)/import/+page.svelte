@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { resolve as resolveRoute } from '$app/paths';
+	import { isAPIError } from '#lib/api/errors.js';
+	import { importTextNote, isTextNoteFile, type ImportedNote } from '#lib/capture/capture.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import { completeItem, contentSHA256, uploadChunks } from '#lib/ingest/ingest.js';
@@ -27,6 +30,11 @@
 	type SpaceDTO = components['schemas']['SpaceDTO'];
 
 	let files = $state<File[]>([]);
+	// Markdown and text skip Hermes ingestion (it refuses them) and are written
+	// as notes, one upload each.
+	let noteFiles = $state<File[]>([]);
+	type NoteResult = { name: string; note?: ImportedNote; error?: string };
+	let noteResults = $state<NoteResult[]>([]);
 	let urlsText = $state('');
 	let batches = $state<IngestionBatch[]>([]);
 	let working = $state(false);
@@ -44,7 +52,8 @@
 			.map((value) => value.trim())
 			.filter(Boolean)
 	);
-	const totalItems = $derived(files.length + urls.length);
+	const totalItems = $derived(files.length + urls.length + noteFiles.length);
+	const MAX_NOTE_FILES = 200;
 	const captureBlocked = $derived(
 		capabilities?.isUserOverride === true && capabilities.multimodalIngestion === 'unsupported'
 	);
@@ -65,7 +74,13 @@
 	function addFiles(list: FileList | null) {
 		if (!list) return;
 		const next = [...files];
+		const nextNotes = [...noteFiles];
 		for (const file of Array.from(list)) {
+			if (isTextNoteFile(file.name)) {
+				if (!nextNotes.some((c) => c.name === file.name && c.size === file.size))
+					nextNotes.push(file);
+				continue;
+			}
 			if (!supports(file)) {
 				error = `${file.name} is not supported by the connected Hermes.`;
 				continue;
@@ -81,6 +96,41 @@
 				next.push(file);
 		}
 		files = next.slice(0, 50);
+		if (nextNotes.length > MAX_NOTE_FILES)
+			error = `Up to ${MAX_NOTE_FILES} markdown files at a time; the rest were left out.`;
+		noteFiles = nextNotes.slice(0, MAX_NOTE_FILES);
+	}
+
+	/**
+	 * One upload per note, in order. The upload route allows 30 a minute, so a
+	 * rate-limit answer waits and tries the same file again rather than failing
+	 * the rest of a large drop.
+	 */
+	async function importNotes(list: File[]) {
+		const results: NoteResult[] = [];
+		noteResults = [];
+		for (const file of list) {
+			let result: NoteResult | undefined;
+			for (let attempt = 0; !result; attempt++) {
+				try {
+					result = { name: file.name, note: await importTextNote(file, selectedSpaceID) };
+				} catch (cause) {
+					if (isAPIError(cause) && cause.kind === 'rateLimited' && attempt < 10) {
+						await new Promise((resolve) =>
+							setTimeout(resolve, Math.max(cause.retryAfter ?? 0, 5) * 1_000)
+						);
+						continue;
+					}
+					result = {
+						name: file.name,
+						error: cause instanceof Error ? cause.message : 'Could not import this file.'
+					};
+				}
+			}
+			results.push(result);
+			noteResults = [...results];
+		}
+		return results;
 	}
 
 	function supports(file: File) {
@@ -148,10 +198,21 @@
 	}
 
 	async function start() {
-		if (totalItems === 0 || captureBlocked) return;
+		if (totalItems === 0) return;
 		working = true;
 		error = null;
 		try {
+			if (noteFiles.length) {
+				const imported = await importNotes(noteFiles);
+				noteFiles = [];
+				const failed = imported.filter((r) => r.error).length;
+				if (failed) toast.error(`${failed} of ${imported.length} notes could not be imported.`);
+				else
+					toast.success(
+						`${imported.length} ${imported.length === 1 ? 'note' : 'notes'} imported. Chat can use them now.`
+					);
+			}
+			if ((files.length === 0 && urls.length === 0) || captureBlocked) return;
 			const fileInputs = await Promise.all(
 				files.map(async (file) => ({
 					kind: 'file',
@@ -273,6 +334,18 @@
 		title="Capture anything"
 		description="Save documents, images, audio, video, and web pages. They become searchable memories in your vault."
 	/>
+	<a
+		href={resolveRoute('import/vault')}
+		class="flex items-center justify-between gap-4 rounded-xl border border-border/70 bg-card/40 p-4 text-sm transition-colors hover:border-primary"
+	>
+		<span>
+			<span class="font-medium">Moving from Obsidian?</span>
+			<span class="text-muted-foreground block"
+				>Import a whole vault: folders become Spaces and links keep working.</span
+			>
+		</span>
+		<span aria-hidden="true">→</span>
+	</a>
 	{#if captureBlocked}
 		<p
 			class="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-4 text-sm"
@@ -303,14 +376,28 @@
 				<span class="text-muted-foreground mt-1 text-sm"
 					>PDF, image, audio, or video · resumable uploads</span
 				>
+				<span class="text-muted-foreground mt-1 text-sm"
+					>Markdown (.md) and text files become editable notes</span
+				>
 				<input
 					class="sr-only"
 					type="file"
 					multiple
-					accept="application/pdf,image/*,audio/*,video/*"
+					accept="application/pdf,image/*,audio/*,video/*,.md,.markdown,.txt,text/markdown,text/plain"
 					onchange={(event) => addFiles(event.currentTarget.files)}
 				/>
 			</label>
+			{#if noteFiles.length}
+				<div class="mt-4 grid gap-2" data-testid="note-files">
+					{#each noteFiles as file (file.name + file.size)}
+						<div class="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-sm">
+							<span class="truncate">{file.name}</span><span class="text-muted-foreground"
+								>note · {(file.size / 1_024).toFixed(0)} KB</span
+							>
+						</div>
+					{/each}
+				</div>
+			{/if}
 			{#if files.length}
 				<div class="mt-4 grid gap-2">
 					{#each files as file (file.name + file.size)}
@@ -344,7 +431,7 @@
 				placeholder="Paste one or more URLs"></textarea>
 			<Button
 				class="mt-4"
-				disabled={working || totalItems === 0 || captureBlocked}
+				disabled={working || totalItems === 0 || (captureBlocked && noteFiles.length === 0)}
 				onclick={() => void start()}
 			>
 				{working
@@ -354,6 +441,31 @@
 			{#if error}<p class="text-destructive mt-3 text-sm" role="alert">{error}</p>{/if}
 		</div>
 	</section>
+
+	{#if noteResults.length}
+		<section class="flex flex-col gap-3" aria-labelledby="imported-notes">
+			<h2 id="imported-notes" class="text-lg font-semibold">Imported notes</h2>
+			<div class="grid gap-2">
+				{#each noteResults as result, index (index)}
+					<article class="rounded-lg border border-border/60 p-3 text-sm">
+						<p class="truncate font-medium">{result.name}</p>
+						{#if result.note}
+							<p class="text-muted-foreground text-xs">
+								Saved as
+								<a class="underline" href={`/vault?path=${encodeURIComponent(result.note.path)}`}
+									>{result.note.path}</a
+								>{#if result.note.renamed}
+									· renamed, a note with that name already existed or the name had characters the
+									vault does not allow{/if}
+							</p>
+						{:else}
+							<p class="text-destructive mt-1" role="alert">{result.error}</p>
+						{/if}
+					</article>
+				{/each}
+			</div>
+		</section>
+	{/if}
 
 	<section class="flex flex-col gap-3">
 		<div class="flex items-center justify-between">

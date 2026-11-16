@@ -1,0 +1,105 @@
+import { describe, expect, it, vi } from 'vitest';
+import { planImport, type SourceFile } from './plan';
+import { runImport, type BulkRequest, type BulkResponse } from './run';
+
+function file(path: string): SourceFile {
+	return { path, size: 5, read: async () => `# ${path}` };
+}
+
+/** Answers like the server: every file imported at its slugged path. */
+function server(
+	statusFor: (path: string) => BulkResponse['files'][number]['status'] = () => 'imported'
+) {
+	return vi.fn(async (body: BulkRequest): Promise<BulkResponse> => {
+		const slug = body.space.toLowerCase();
+		const files = body.files.map((f) => ({
+			path: f.path,
+			savedPath: `${slug}/${f.path.toLowerCase()}`,
+			status: statusFor(f.path)
+		}));
+		return {
+			spaceID: `id-${slug}`,
+			spaceSlug: slug,
+			imported: files.filter((f) => f.status === 'imported').length,
+			skipped: 0,
+			failed: 0,
+			files
+		};
+	});
+}
+
+describe('runImport', () => {
+	const plan = planImport('Vault', [file('Lore/a.md'), file('Lore/b.md'), file('Root.md')]);
+
+	it('sends one request per Space batch with the conflict choice and the file contents', async () => {
+		const post = server();
+		const report = await runImport(plan, { onConflict: 'skip', post });
+
+		expect(post).toHaveBeenCalledTimes(2);
+		expect(post.mock.calls[0][0]).toEqual({
+			space: 'Lore',
+			onConflict: 'skip',
+			files: [
+				{ path: 'a.md', content: '# Lore/a.md' },
+				{ path: 'b.md', content: '# Lore/b.md' }
+			]
+		});
+		expect(post.mock.calls[1][0].space).toBe('Vault');
+		expect(report.stopped).toBeUndefined();
+		expect(report.spaces).toEqual([
+			{ name: 'Lore', slug: 'lore', spaceID: 'id-lore', counts: { imported: 2 } },
+			{ name: 'Vault', slug: 'vault', spaceID: 'id-vault', counts: { imported: 1 } }
+		]);
+		expect(report.files.map((f) => f.path)).toEqual(['Lore/a.md', 'Lore/b.md', 'Root.md']);
+	});
+
+	it('counts each status the server reports', async () => {
+		const post = server((p) => (p === 'a.md' ? 'exists' : 'unchanged'));
+		const report = await runImport(plan, { onConflict: 'skip', post });
+		expect(report.spaces[0].counts).toEqual({ exists: 1, unchanged: 1 });
+	});
+
+	it('reports progress before each batch and at the end', async () => {
+		const seen: number[] = [];
+		await runImport(plan, {
+			onConflict: 'skip',
+			post: server(),
+			onProgress: (p) => seen.push(p.done)
+		});
+		expect(seen).toEqual([0, 2, 3]);
+	});
+
+	it('stops between batches when cancelled, keeping what already landed', async () => {
+		const controller = new AbortController();
+		const post = server();
+		post.mockImplementationOnce(async (body) => {
+			controller.abort();
+			return server()(body);
+		});
+		const report = await runImport(plan, { onConflict: 'skip', post, signal: controller.signal });
+
+		expect(post).toHaveBeenCalledTimes(1);
+		expect(report.stopped).toEqual({ reason: 'cancelled' });
+		expect(report.files).toHaveLength(2);
+	});
+
+	it('waits out a rate limit and retries the same batch', async () => {
+		const post = server();
+		post.mockRejectedValueOnce({ kind: 'rateLimited', retryAfter: 7 });
+		const sleep = vi.fn(async () => {});
+		const report = await runImport(plan, { onConflict: 'skip', post, sleep });
+
+		expect(sleep).toHaveBeenCalledWith(7_000);
+		expect(post).toHaveBeenCalledTimes(3);
+		expect(report.stopped).toBeUndefined();
+	});
+
+	it('stops with a readable reason on any other failure', async () => {
+		const post = server();
+		post.mockRejectedValueOnce({ kind: 'httpError', statusCode: 507, data: new Uint8Array() });
+		const report = await runImport(plan, { onConflict: 'skip', post });
+
+		expect(report.stopped).toEqual({ reason: 'error', message: 'The vault is out of storage.' });
+		expect(report.files).toHaveLength(0);
+	});
+});
