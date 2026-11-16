@@ -26,6 +26,8 @@
 			await goto(resolve(`chat/${id}`), { replace: true });
 		}
 	});
+	// A page the assistant was asked to open ("open the Health space").
+	vm.onOpenPath = (path) => void goto(resolve(path));
 
 	let suggestions = $state<string[]>([]);
 

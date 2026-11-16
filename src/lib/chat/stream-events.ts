@@ -1,6 +1,7 @@
 import { decodeHvJson } from '#lib/api/json-keys.js';
 import type { StructuredAPIErrorCta } from '#lib/api/structured-error.js';
 import type { components } from '#lib/types/generated/api.js';
+import { parseAssistantAction, type AssistantAction } from '#lib/chat/assistant-actions.svelte.js';
 import type {
 	ProviderFallbackNoticeDTO,
 	ParallelStreamEventDTO,
@@ -29,6 +30,9 @@ export type ParsedStreamEvent =
 	 *  and does NOT mean the turn finished — the answer and the tool trail
 	 *  arrive on the run's own event feed. */
 	| { kind: 'hermesRun'; ref: ChatHermesRunRef }
+	/** The assistant changed something in the app, or asks to. Sent only to a
+	 *  client that declared `chat.app_actions`. */
+	| { kind: 'assistantAction'; action: AssistantAction }
 	| { kind: 'unknown' };
 
 export type ChatHermesRunRef = components['schemas']['ChatHermesRunRefDTO'];
@@ -36,7 +40,8 @@ export type ChatHermesRunRef = components['schemas']['ChatHermesRunRefDTO'];
 export function parseStreamEvent(data: Uint8Array): ParsedStreamEvent {
 	const event = decodeHvJson<QueryStreamEvent>(new TextDecoder().decode(data));
 
-	switch (event.type) {
+	// Read as a string: the server may send a type the generated enum lacks.
+	switch (event.type as string) {
 		case 'source':
 			return { kind: 'source', hit: event.payload as QueryHitDTO };
 		case 'token':
@@ -61,6 +66,11 @@ export function parseStreamEvent(data: Uint8Array): ParsedStreamEvent {
 			return { kind: 'linkSaved' };
 		case 'hermes_run':
 			return { kind: 'hermesRun', ref: event.payload as ChatHermesRunRef };
+		case 'assistant_action': {
+			// A payload this build cannot draw is skipped, not an error.
+			const action = parseAssistantAction(event.payload);
+			return action ? { kind: 'assistantAction', action } : { kind: 'unknown' };
+		}
 		default:
 			return { kind: 'unknown' };
 	}

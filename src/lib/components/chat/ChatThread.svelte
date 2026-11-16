@@ -9,6 +9,7 @@
 	import ArtifactStrip from '#lib/components/chat/ArtifactStrip.svelte';
 	import ContextMeter from '#lib/components/chat/ContextMeter.svelte';
 	import JobProposalCard from '#lib/components/chat/JobProposalCard.svelte';
+	import AssistantActionCard from '#lib/components/chat/AssistantActionCard.svelte';
 	import type { ChatViewModel } from '#lib/chat/chat-view-model.svelte.js';
 	// `flyUp`, not `svelte/transition`'s `fly`: the built-in consults nothing,
 	// and a JS transition has no stylesheet behind it to catch it.
@@ -162,6 +163,10 @@
 						pending={vm.phase === 'delegated'}
 					/>
 				{/if}
+
+				<!-- What the assistant did in the app on the newest turn: chips for
+				     changes made, cards for the ones it asks about first. -->
+				<AssistantActionCard store={vm.assistantActions} streaming={vm.isStreaming} />
 
 				<!-- The standing-task offer belongs to the newest turn, so it sits
 				     after that turn's answer; a new send clears it. -->
