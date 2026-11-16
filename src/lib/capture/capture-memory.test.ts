@@ -20,7 +20,13 @@ vi.mock('#lib/stores/session.svelte.js', () => ({
 vi.mock('#lib/ingest/ingest.js', () => ({ ingestFile }));
 vi.mock('#lib/onboarding/guided-start.svelte.js', () => ({ peekGuidedStartSnapshot }));
 
-import { captureFile, captureNote, markNoteProcessed, relatedCount } from './capture';
+import {
+	captureFile,
+	captureNote,
+	importTextNote,
+	markNoteProcessed,
+	relatedCount
+} from './capture';
 
 afterEach(() => {
 	request.mockReset();
@@ -123,23 +129,82 @@ describe('captureFile', () => {
 	it('passes a memoryId through from a raw upload, when there is one', async () => {
 		ingestFile.mockRejectedValue({ kind: 'httpError', statusCode: 501, data: new Uint8Array() });
 		request.mockResolvedValue({
-			path: 'inbox/x.md',
+			path: 'inbox/x.png',
 			size: 1,
-			contentType: 'text/markdown',
+			contentType: 'image/png',
 			sha256: 'a',
 			memoryId: 'mem-2'
 		});
 
-		const result = await captureFile(new File(['# hi'], 'notes.md'));
+		const result = await captureFile(new File(['x'], 'photo.png'));
 
 		expect(result).toMatchObject({ enriched: false, memoryId: 'mem-2' });
 		expect(request.mock.calls[0][0]).not.toContain('note=true');
+	});
+
+	it('imports markdown as a note without trying ingestion, which refuses it', async () => {
+		request.mockResolvedValue({ ...UPLOADED, path: 'inbox/notes.md', memoryId: 'mem-3' });
+
+		const result = await captureFile(new File(['# hi'], 'notes.md'));
+
+		expect(ingestFile).not.toHaveBeenCalled();
+		expect(result).toEqual({ enriched: false, path: 'inbox/notes.md', memoryId: 'mem-3' });
+		expect(request.mock.calls[0][0]).toContain('note=true');
 	});
 
 	it('has no memoryId for an ingested file', async () => {
 		ingestFile.mockResolvedValue(undefined);
 		const result = await captureFile(new File(['x'], 'photo.png'));
 		expect(result).toEqual({ enriched: true });
+	});
+});
+
+describe('importTextNote', () => {
+	const taken = { kind: 'httpError', statusCode: 412, data: new Uint8Array() };
+
+	it('keeps the file name, writes a note, and never overwrites', async () => {
+		request.mockResolvedValue({ ...UPLOADED, path: 'lore/The_Last_Light_Universe_Bible_v0.1.md' });
+
+		const result = await importTextNote(
+			new File(['# The Last Light'], 'The_Last_Light_Universe_Bible_v0.1.md'),
+			'space-1'
+		);
+
+		expect(result).toEqual({ path: 'lore/The_Last_Light_Universe_Bible_v0.1.md', renamed: false });
+		const [url, options] = request.mock.calls[0];
+		expect(url).toContain('path=inbox%2FThe_Last_Light_Universe_Bible_v0.1.md');
+		expect(url).toContain('space_id=space-1');
+		expect(url).toContain('note=true');
+		expect(options.headers).toEqual({ 'Content-Type': 'text/markdown', 'If-None-Match': '*' });
+	});
+
+	it('tries the next suffix when the name is taken', async () => {
+		request
+			.mockRejectedValueOnce(taken)
+			.mockRejectedValueOnce(taken)
+			.mockResolvedValue({ ...UPLOADED, path: 'inbox/Lore-3.md' });
+
+		const result = await importTextNote(new File(['x'], 'Lore.md'));
+
+		expect(result).toEqual({ path: 'inbox/Lore-3.md', renamed: true });
+		expect(request.mock.calls.map(([url]) => decodeURIComponent(url))).toEqual([
+			expect.stringContaining('inbox/Lore.md'),
+			expect.stringContaining('inbox/Lore-2.md'),
+			expect.stringContaining('inbox/Lore-3.md')
+		]);
+	});
+
+	it('surfaces any other failure instead of renaming', async () => {
+		request.mockRejectedValue({ kind: 'httpError', statusCode: 400, data: new Uint8Array() });
+		await expect(importTextNote(new File(['x'], 'Lore.md'))).rejects.toMatchObject({
+			statusCode: 400
+		});
+		expect(request).toHaveBeenCalledTimes(1);
+	});
+
+	it('refuses a file that is not text', async () => {
+		await expect(importTextNote(new File(['x'], 'photo.png'))).rejects.toThrow(/photo\.png/);
+		expect(request).not.toHaveBeenCalled();
 	});
 });
 
