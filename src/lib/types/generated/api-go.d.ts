@@ -4981,6 +4981,51 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/assistant/actions/{id}/confirm': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Confirm an action the assistant asked the user about.
+		 * @description Carries out the action behind an `assistant_action` frame of kind
+		 *     `needsConfirm` (a delete, or an overwrite with no undo). The action
+		 *     expires at its `expiresAt`. Only the user who was asked can confirm.
+		 *     The outcome is always `200`: read `status`. The same line is appended
+		 *     to the conversation.
+		 */
+		post: operations['assistantActionConfirm'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/assistant/actions/{id}/cancel': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Dismiss an action the assistant asked the user about. */
+		post: operations['assistantActionCancel'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/memos': {
 		parameters: {
 			query?: never;
@@ -12434,6 +12479,8 @@ export interface components {
 		 *     - `parallel` — `ParallelStreamEventDTO` (multi-model candidate progress)
 		 *     - `link_saved` — `LinkSavedDTO` (HER-274 auto-saved chat link)
 		 *     - `hermes_run` — `ChatHermesRunRefDTO` (this turn escalated to an agent run)
+		 *     - `assistant_action` — `AssistantActionDTO` (the assistant did, or
+		 *       asks to do, something in the app)
 		 *
 		 *     **`done` does not always mean the turn finished.** When `hermes_run`
 		 *     is emitted, the stream sends it and then `done` and closes; the
@@ -12445,6 +12492,13 @@ export interface components {
 		 *     in `X-LV-Client-Caps`. Clients predating that capability abort the
 		 *     whole stream on an event type they do not know, so everyone else
 		 *     keeps the classic token stream.
+		 *
+		 *     `assistant_action` reaches a plain chat turn only for clients that
+		 *     declared `chat.app_actions` in `X-LV-Client-Caps`, and only when the
+		 *     message asks for an app change (a space, a note's place, a memory).
+		 *     Such a turn is answered in one piece: its `token` frames arrive
+		 *     together after the actions, there is no `follow_ups` frame, and it
+		 *     never becomes a `hermes_run`.
 		 */
 		QueryStreamEvent: {
 			/** @enum {string} */
@@ -12460,7 +12514,8 @@ export interface components {
 				| 'usage'
 				| 'parallel'
 				| 'link_saved'
-				| 'hermes_run';
+				| 'hermes_run'
+				| 'assistant_action';
 			/** @description Case-specific payload; absent for `done`. */
 			payload?: unknown;
 			/**
@@ -12557,6 +12612,69 @@ export interface components {
 			afterSeq: number;
 			/** Format: date-time */
 			startedAt: string;
+		};
+		/**
+		 * @description Payload of the `assistant_action` event: one thing the assistant did
+		 *     or wants to do in the app.
+		 *
+		 *     - `done` — it happened. `resource` says what changed, so the client
+		 *       can reload the screen that shows it.
+		 *     - `needsConfirm` — nothing happened yet. Show `summary` with confirm
+		 *       and cancel, and call `POST /v1/assistant/actions/{id}/confirm` or
+		 *       `/cancel` before `expiresAt`. `resource` says what a confirm will
+		 *       change.
+		 *     - `needsPermission` — the app must ask for a device permission first.
+		 *     - `openScreen` — navigate to `screen` (`memoryID` for `memory`,
+		 *       `spaceID` for `space`).
+		 *
+		 *     Treat a `kind`, `screen` or resource value this client does not know
+		 *     as nothing to do.
+		 */
+		AssistantActionDTO: {
+			/** Format: uuid */
+			id: string;
+			/** @enum {string} */
+			kind: 'done' | 'needsConfirm' | 'needsPermission' | 'openScreen';
+			/** @description One line to show the user. */
+			summary: string;
+			/** @enum {string} */
+			screen?:
+				| 'home'
+				| 'spaces'
+				| 'ai'
+				| 'brain'
+				| 'insights'
+				| 'settings'
+				| 'dataAccess'
+				| 'brief'
+				| 'learned'
+				| 'memory'
+				| 'space';
+			/** Format: uuid */
+			memoryID?: string;
+			/** Format: uuid */
+			spaceID?: string;
+			/** Format: date-time */
+			expiresAt?: string;
+			resource?: components['schemas']['AssistantResourceDTO'];
+		};
+		/** @description What an assistant action changes. */
+		AssistantResourceDTO: {
+			/** @enum {string} */
+			kind: 'space' | 'vaultFile' | 'memory';
+			/**
+			 * Format: uuid
+			 * @description The space, file or memory, when it has one to name.
+			 */
+			id?: string;
+			/** @enum {string} */
+			change: 'created' | 'updated' | 'deleted' | 'moved';
+		};
+		AssistantActionResolutionDTO: {
+			/** @enum {string} */
+			status: 'confirmed' | 'cancelled' | 'failed' | 'expired' | 'alreadyResolved';
+			/** @description One line to show the user. */
+			message: string;
 		};
 		/**
 		 * @description Whether a turn may escalate to a Hermes agent run. Absent means
@@ -22579,6 +22697,64 @@ export interface operations {
 				content: {
 					'application/json': components['schemas']['LocalMemorySyncResponse'];
 				};
+			};
+		};
+	};
+	assistantActionConfirm: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description What happened to the action. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AssistantActionResolutionDTO'];
+				};
+			};
+			/** @description No such action for this user. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	assistantActionCancel: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description What happened to the action. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['AssistantActionResolutionDTO'];
+				};
+			};
+			/** @description No such action for this user. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
 			};
 		};
 	};
