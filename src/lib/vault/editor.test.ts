@@ -63,12 +63,12 @@ describe('note editor helpers', () => {
 	});
 
 	it('skips If-Match when overwriting, and turns 412 into a conflict', async () => {
-		const ok = vi.fn(async () => undefined);
+		type Options = { headers: Record<string, string> };
+		const ok = vi.fn<(path: string, options: Options) => Promise<undefined>>(async () => undefined);
 		await saveNote({ request: ok } as never, { path: 'inbox/a.md', spaceId: null }, 'x', null);
-		expect(ok.mock.calls[0][1]).toMatchObject({ headers: { 'Content-Type': 'text/markdown' } });
-		expect(
-			(ok.mock.calls[0][1] as { headers: Record<string, string> }).headers['If-Match']
-		).toBeUndefined();
+		const headers = ok.mock.calls[0][1].headers;
+		expect(headers['Content-Type']).toBe('text/markdown');
+		expect(headers['If-Match']).toBeUndefined();
 
 		const conflict = vi.fn(async () => {
 			throw APIError.httpError(412, new Uint8Array());
