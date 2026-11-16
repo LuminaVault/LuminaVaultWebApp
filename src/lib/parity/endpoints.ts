@@ -378,6 +378,10 @@ export const parityEndpoints = {
 		bookmarks() {
 			return '/v1/import/bookmarks';
 		},
+		/** Markdown into one Space per request (Obsidian vault import). */
+		vaultBulk() {
+			return '/v1/import/vault-bulk';
+		},
 		status(id: string) {
 			return `/v1/import/${encodePathSegment(id)}`;
 		},

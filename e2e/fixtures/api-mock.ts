@@ -237,6 +237,30 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vault/links/:id': json(p.vaultLinks),
 	// Quick capture writes a note straight here, raw-body.
 	'POST /v1/vault/files': json(p.vaultUpload),
+	// Echoes every file as imported at a lowercased path, one Space per request,
+	// the shape the Obsidian importer reads. `vault-import.e2e.ts` overrides it
+	// to report conflicts.
+	'POST /v1/import/vault-bulk': ({ body }) => {
+		const slug = String(body.space)
+			.toLowerCase()
+			.replace(/[^a-z0-9]+/g, '-');
+		const files = (body.files as { path: string }[]).map((file) => ({
+			path: file.path,
+			savedPath: `${slug}/${file.path.toLowerCase().replace(/[^a-z0-9./]+/g, '-')}`,
+			status: 'imported'
+		}));
+		return {
+			spaceID: `00000000-0000-4000-8000-${slug
+				.padEnd(12, '0')
+				.slice(0, 12)
+				.replace(/[^0-9a-f]/g, 'a')}`,
+			spaceSlug: slug,
+			imported: files.length,
+			skipped: 0,
+			failed: 0,
+			files
+		};
+	},
 	// Rename is a move; the server answers with the row at its new path.
 	'POST /v1/vault/files/move': json(p.vaultFileMoved),
 	'DELETE /v1/vault/files/:path*': json({}),

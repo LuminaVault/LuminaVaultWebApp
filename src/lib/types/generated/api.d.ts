@@ -5656,6 +5656,16 @@ export interface paths {
 		 *     (created if missing), deduplicated. At most 2000 files per request and
 		 *     a 96 MB body; large vaults import in batches. Also drivable directly,
 		 *     e.g. by a VPS push-sync script.
+		 *
+		 *     Paths keep their folders under the Space's slug, each segment
+		 *     lowercased and slugified, always ending `.md`. Files under a
+		 *     dot-folder (`.obsidian/`, `.trash/`) and files that are not `.md`,
+		 *     `.markdown` or `.txt` are skipped. Two inputs that slugify to the same
+		 *     path keep the first. `files` in the response says what happened to
+		 *     each input. After the writes, unresolved `[[wikilinks]]` across the
+		 *     vault are re-resolved, so links between files of different batches
+		 *     connect; links also match the slugified names (`[[The Last Light]]`
+		 *     finds `the-last-light.md`).
 		 */
 		post: operations['importVaultBulk'];
 		delete?: never;
@@ -8412,14 +8422,57 @@ export interface components {
 			/** @description Target Space name (created if missing); must not be blank. */
 			space: string;
 			files: components['schemas']['VaultBulkImportFile'][];
+			/**
+			 * @description What a file does to a different one already at its vault path.
+			 *     `overwrite` (the default, for re-syncing a vault) replaces it;
+			 *     `skip` leaves it and reports `exists`, so a first import never
+			 *     replaces a note the user already has.
+			 * @default overwrite
+			 * @enum {string}
+			 */
+			onConflict: 'overwrite' | 'skip';
 		};
 		VaultBulkImportResponse: {
 			/** Format: uuid */
 			spaceID: string;
 			spaceSlug: string;
+			/** @description Files written (`imported` + `updated`). */
 			imported: number;
+			/** @description Every status but `imported`, `updated` and `failed`. */
 			skipped: number;
 			failed: number;
+			/** @description One entry per input file, in request order. */
+			files: components['schemas']['VaultBulkImportFileResult'][];
+		};
+		VaultBulkImportFileResult: {
+			/** @description The input's path, as sent. */
+			path: string;
+			/**
+			 * @description The vault path the input maps to: where it was written, or for
+			 *     `collision`, `exists` and `unchanged` the path already holding a
+			 *     file. Absent for `hidden` and `unsupported`.
+			 */
+			savedPath?: string;
+			/**
+			 * @description `imported` new file; `updated` replaced a different file
+			 *     (`onConflict: overwrite`); `unchanged` same bytes already there;
+			 *     `empty` whitespace only; `hidden` under a dot-folder or a
+			 *     dotfile; `unsupported` not .md/.markdown/.txt; `collision`
+			 *     slugifies to the path of an earlier input of this request;
+			 *     `exists` a different file is there (`onConflict: skip`); `failed`
+			 *     could not be written.
+			 * @enum {string}
+			 */
+			status:
+				| 'imported'
+				| 'updated'
+				| 'unchanged'
+				| 'empty'
+				| 'hidden'
+				| 'unsupported'
+				| 'collision'
+				| 'exists'
+				| 'failed';
 		};
 		CardPromoteRequest: {
 			cron?: string;
@@ -23039,6 +23092,13 @@ export interface operations {
 				 *     Omit the header to overwrite unconditionally.
 				 */
 				'If-Match'?: string;
+				/**
+				 * @description Create-only write: `*` refuses to replace a file that already
+				 *     exists at the resolved path (412, nothing written). Used by
+				 *     markdown import so an imported file never overwrites a note with
+				 *     the same name. Any other value is ignored.
+				 */
+				'If-None-Match'?: string;
 			};
 			path?: never;
 			cookie?: never;
@@ -23065,7 +23125,7 @@ export interface operations {
 				};
 				content?: never;
 			};
-			/** @description `If-Match` was sent and the file changed since that version, or no longer exists. Nothing was written; reload the file and save again. */
+			/** @description `If-Match` was sent and the file changed since that version, or no longer exists; or `If-None-Match: *` was sent and the file already exists. Nothing was written. */
 			412: {
 				headers: {
 					[name: string]: unknown;

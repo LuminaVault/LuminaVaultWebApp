@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve as resolveRoute } from '$app/paths';
 	import { isAPIError } from '#lib/api/errors.js';
 	import { importTextNote, isTextNoteFile, type ImportedNote } from '#lib/capture/capture.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -333,6 +334,18 @@
 		title="Capture anything"
 		description="Save documents, images, audio, video, and web pages. They become searchable memories in your vault."
 	/>
+	<a
+		href={resolveRoute('import/vault')}
+		class="flex items-center justify-between gap-4 rounded-xl border border-border/70 bg-card/40 p-4 text-sm transition-colors hover:border-primary"
+	>
+		<span>
+			<span class="font-medium">Moving from Obsidian?</span>
+			<span class="text-muted-foreground block"
+				>Import a whole vault: folders become Spaces and links keep working.</span
+			>
+		</span>
+		<span aria-hidden="true">→</span>
+	</a>
 	{#if captureBlocked}
 		<p
 			class="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-4 text-sm"
