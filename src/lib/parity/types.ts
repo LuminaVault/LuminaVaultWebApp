@@ -4,7 +4,16 @@ export type MemoryGraphResponse = components['schemas']['MemoryGraphResponse'];
 export type MemoryGraphNode = components['schemas']['MemoryGraphNodeDTO'];
 export type MemoryGraphEdge = components['schemas']['MemoryGraphEdgeDTO'];
 export type MemoryEdgeKind = components['schemas']['MemoryEdgeKindDTO'];
-export type VaultFile = components['schemas']['VaultFileDTO'];
+/**
+ * The spec's VaultFileDTO is stale: the Go server also sends `spaceId` and
+ * `updatedAt` (see `fileDTO` in the Go vault module), and the editor (E5.2)
+ * needs `spaceId` to save a note back to its own folder.
+ */
+export type VaultFile = components['schemas']['VaultFileDTO'] & {
+	spaceId?: string | null;
+	updatedAt?: string | null;
+};
+export type VaultUploadResponse = components['schemas']['VaultUploadResponse'];
 export type VaultLinks = components['schemas']['VaultLinksResponse'];
 export type VaultTrashItem = components['schemas']['VaultTrashItem'];
 export type VaultTrashList = components['schemas']['VaultTrashListResponse'];
