@@ -119,7 +119,7 @@
 		"vitest/no-conditional-expect": "warn", // 12
 		"promise/always-return": "warn", // 11
 		"unicorn/prefer-add-event-listener": "warn", // 10
-		"no-shadow": "warn", // 8
+		"no-shadow": "error",
 		"typescript/require-array-sort-compare": "error",
 		"typescript/no-redundant-type-constituents": "warn", // 6
 		// A stylesheet is imported for its side effect; nothing else may be.

@@ -362,7 +362,7 @@ test.describe('/brain', () => {
 
 		const canvas = page.getByTestId('brain-canvas').locator('canvas');
 		const snapshot = () => canvas.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
-		const draws = () => page.getByTestId('brain-canvas').getAttribute('data-draws');
+		const drawCount = () => page.getByTestId('brain-canvas').getAttribute('data-draws');
 
 		// Wait for a still picture.
 		await expect
@@ -373,7 +373,7 @@ test.describe('/brain', () => {
 			})
 			.toBe(true);
 		const dark = await snapshot();
-		const drawsBefore = Number(await draws());
+		const drawsBefore = Number(await drawCount());
 		await page.waitForTimeout(500);
 		expect(await snapshot(), 'the canvas changed with nothing changing').toBe(dark);
 
@@ -386,7 +386,7 @@ test.describe('/brain', () => {
 		await other.getByRole('button', { name: 'Light', exact: true }).click();
 		await expectRootIsDark(page, false);
 
-		await expect.poll(async () => Number(await draws())).toBeGreaterThan(drawsBefore);
+		await expect.poll(async () => Number(await drawCount())).toBeGreaterThan(drawsBefore);
 		await expect.poll(snapshot).not.toBe(dark);
 		await expect(page).toHaveURL(/\/brain$/);
 		await other.close();

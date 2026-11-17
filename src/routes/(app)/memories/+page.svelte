@@ -295,16 +295,16 @@
 		}
 	}
 
-	async function review(reviewState: 'approved' | 'rejected') {
+	async function review(verdict: 'approved' | 'rejected') {
 		if (!selected || saving) return;
 		saving = true;
 		try {
 			const updated = await session.api.request<Memory>(
 				parityEndpoints.memories.detail(selected.id),
-				{ method: 'PATCH', body: { reviewState } }
+				{ method: 'PATCH', body: { reviewState: verdict } }
 			);
 			applyLocally(updated);
-			toast.success(reviewState === 'approved' ? 'Kept.' : 'Rejected.');
+			toast.success(verdict === 'approved' ? 'Kept.' : 'Rejected.');
 		} catch (cause) {
 			toast.error(cause instanceof Error ? cause.message : 'Could not record that.');
 		} finally {

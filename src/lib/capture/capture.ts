@@ -51,8 +51,8 @@ export type CaptureResult = { path: string; memoryId?: string };
  */
 export function notePath(text: string, now: Date = new Date()): string {
 	const stamp = now.toISOString().slice(0, 19).replace(/[:T]/g, '-');
-	const firstLine = text.trim().split('\n', 1)[0] ?? '';
-	const slug = firstLine
+	const opening = text.trim().split('\n', 1)[0] ?? '';
+	const slug = opening
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, '-')
 		.replace(/^-+|-+$/g, '')
