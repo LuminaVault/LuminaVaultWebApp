@@ -319,7 +319,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			return;
 		}
 		fitting = null;
-		view.call(zoomer.transform, to);
+		zoomer.transform(view, to);
 	}
 
 	/** The layout has settled: refit if a fit was owed and the view is still automatic. */
@@ -336,8 +336,8 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 		if (t >= 1) fitting = null;
 		const k = from.k + (to.k - from.k) * e;
-		view.call(
-			zoomer.transform,
+		zoomer.transform(
+			view,
 			zoomIdentity.translate(from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e).scale(k)
 		);
 	}
@@ -909,7 +909,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		const x = from.x + (to.x - from.x) * e;
 		const y = from.y + (to.y - from.y) * e;
 		if (t >= 1) centring = null;
-		view.call(zoomer.transform, zoomIdentity.translate(x, y).scale(from.k));
+		zoomer.transform(view, zoomIdentity.translate(x, y).scale(from.k));
 	}
 
 	function centreOn(id: string): void {
@@ -920,7 +920,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 		fitting = null;
 		if (reducedMotion()) {
 			centring = null;
-			view.call(zoomer.transform, centredOn(p, transform.k));
+			zoomer.transform(view, centredOn(p, transform.k));
 			return;
 		}
 		centring = { id, from: transform, start: performance.now() };
@@ -951,7 +951,7 @@ export const create2DRenderer: RendererFactory = (host, initialTheme, events) =>
 			applyFit(false);
 		} else {
 			fitting = null;
-			view.call(zoomer.transform, zoomIdentity.translate(next.x, next.y).scale(next.k));
+			zoomer.transform(view, zoomIdentity.translate(next.x, next.y).scale(next.k));
 		}
 		// Setting canvas.width cleared the bitmap. A ResizeObserver callback runs
 		// after this frame's rAF callbacks and before paint, so draw now or the

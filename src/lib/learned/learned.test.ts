@@ -173,7 +173,9 @@ describe('LearnedDigestState', () => {
 		let resolvePatch!: () => void;
 		const { api, request } = stubApi(async (path) => {
 			if (path === '/v1/me/learned') return digest;
-			return new Promise<void>((resolve) => (resolvePatch = resolve));
+			return new Promise<void>((resolve) => {
+				resolvePatch = resolve;
+			});
 		});
 		const notify = notifier();
 		const state = createLearnedDigest({ api, notify });

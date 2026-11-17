@@ -155,7 +155,9 @@ describe('captureFile', () => {
 	});
 
 	it('refuses a name with no extension at all', async () => {
-		await expect(captureFile(new File(['x'], 'README'))).rejects.toThrow();
+		await expect(captureFile(new File(['x'], 'README'))).rejects.toThrow(
+			'The vault does not take that files.'
+		);
 	});
 
 	it('agrees with the server allowlist on the types browsers get wrong', () => {

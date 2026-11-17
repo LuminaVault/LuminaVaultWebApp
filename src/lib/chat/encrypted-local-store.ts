@@ -4,7 +4,7 @@ const VERSION = 1;
 export class EncryptedLocalStore {
 	private dbPromise = openDatabase();
 
-	async put<T>(key: string, value: T): Promise<void> {
+	async put(key: string, value: unknown): Promise<void> {
 		const db = await this.dbPromise;
 		const cryptoKey = await this.key(db);
 		const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -53,20 +53,24 @@ export class EncryptedLocalStore {
 function openDatabase(): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
 		const pending = indexedDB.open(DATABASE, VERSION);
-		pending.onupgradeneeded = () => {
+		pending.addEventListener('upgradeneeded', () => {
 			const db = pending.result;
 			if (!db.objectStoreNames.contains('records'))
 				db.createObjectStore('records', { keyPath: 'key' });
 			if (!db.objectStoreNames.contains('keys')) db.createObjectStore('keys');
-		};
-		pending.onsuccess = () => resolve(pending.result);
-		pending.onerror = () => reject(pending.error);
+		});
+		pending.addEventListener('success', () => resolve(pending.result));
+		pending.addEventListener('error', () =>
+			reject(pending.error ?? new Error('The private store request failed.'))
+		);
 	});
 }
 
 function request<T = unknown>(pending: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
-		pending.onsuccess = () => resolve(pending.result);
-		pending.onerror = () => reject(pending.error);
+		pending.addEventListener('success', () => resolve(pending.result));
+		pending.addEventListener('error', () =>
+			reject(pending.error ?? new Error('The private store request failed.'))
+		);
 	});
 }

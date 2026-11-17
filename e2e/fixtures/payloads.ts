@@ -653,8 +653,8 @@ export const brainItemID = brainItem;
 export function brainGraphFor(url: URL) {
 	const links = new Set((url.searchParams.get('links') ?? '').split(',').filter(Boolean));
 	const vaultParam = url.searchParams.get('vaults');
-	const vaults = vaultParam ? new Set(vaultParam.toUpperCase().split(',')) : null;
-	const inVault = (n: { vaultID?: string }) => !vaults || !n.vaultID || vaults.has(n.vaultID);
+	const wanted = vaultParam ? new Set(vaultParam.toUpperCase().split(',')) : null;
+	const inVault = (n: { vaultID?: string }) => !wanted || !n.vaultID || wanted.has(n.vaultID);
 	let nodes = [...brainItems, ...brainHubs].filter(inVault).map((n) => ({ ...n }));
 	const ids = new Set(nodes.map((n) => n.id));
 	let edges = [...brainEdges, ...brainSimilar].filter(
@@ -686,7 +686,7 @@ export function brainGraphFor(url: URL) {
 	return {
 		generatedAt: NOW,
 		truncated: false,
-		vaults: brainVaults.filter((v) => !vaults || vaults.has(v.id)),
+		vaults: brainVaults.filter((v) => !wanted || wanted.has(v.id)),
 		nodes,
 		edges
 	};
@@ -2168,7 +2168,7 @@ export function upcomingCalendarEvents() {
 	};
 }
 
-export function meetingBrief(memories = meetingBriefMemories) {
+export function meetingBrief(related = meetingBriefMemories) {
 	return {
 		event: {
 			id: MEETING_ID,
@@ -2178,9 +2178,9 @@ export function meetingBrief(memories = meetingBriefMemories) {
 			location: 'Room 4',
 			attendees: [{ name: 'Ana Ruiz', email: 'ana@example.com' }, { email: 'ben@example.com' }]
 		},
-		memories,
+		memories: related,
 		why:
-			memories.length > 0
+			related.length > 0
 				? 'You mentioned Ana in 2 notes'
 				: 'Nothing in your notes matches this meeting yet'
 	};

@@ -22,6 +22,7 @@
 
 import { gzipSync } from 'node:zlib';
 import type { Page, TestInfo } from '@playwright/test';
+import type { ApiMock } from './fixtures/api-mock';
 import { brainPerfGraph } from './fixtures/brain-perf-graph';
 import { expect, gotoApp, test } from './fixtures/app';
 
@@ -67,12 +68,12 @@ function canvasKind(page: Page): Promise<'2d' | 'webgl' | null> {
 	});
 }
 
-async function open(page: Page, api: { override: (k: string, v: unknown) => void }, path: string) {
+async function open(page: Page, api: Pick<ApiMock, 'override'>, path: string) {
 	api.override(`GET ${GRAPH_PATH}`, () => graph);
 	const t0 = Date.now();
 	await gotoApp(page, path);
 	await expect(host(page)).toBeVisible();
-	await expect(page.getByTestId('brain-counts')).toContainText(`${1000} notes`);
+	await expect(page.getByTestId('brain-counts')).toContainText(`1000 notes`);
 	return t0;
 }
 
@@ -92,7 +93,12 @@ async function settle(page: Page, t0: number, quietMs = 1_000) {
 }
 
 const frame = (page: Page) =>
-	page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+	page.evaluate(
+		() =>
+			new Promise<void>((r) => {
+				requestAnimationFrame(() => r());
+			})
+	);
 
 async function startCollector(page: Page) {
 	await page.evaluate(() => {
@@ -202,7 +208,9 @@ async function snapshot(page: Page) {
 	return page.evaluate(async () => {
 		const w = window as unknown as { gc?: () => void };
 		w.gc?.();
-		await new Promise((r) => setTimeout(r, 150));
+		await new Promise((r) => {
+			setTimeout(r, 150);
+		});
 		w.gc?.();
 		const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
 		return {
@@ -223,6 +231,7 @@ async function glRenderer(page: Page): Promise<string> {
 
 async function report(testInfo: TestInfo, name: string, data: Record<string, unknown>) {
 	const body = JSON.stringify({ test: name, ...data });
+	// oxlint-disable-next-line no-console -- the measurements are read from the CI log
 	console.log('[brain-perf]', body);
 	await testInfo.attach(`brain-perf-${name}`, { body, contentType: 'application/json' });
 }
@@ -316,7 +325,7 @@ test.describe('2D DPR 2 with the ratio capped to 1', () => {
 				configurable: true,
 				get() {
 					const cap = (window as unknown as { __dprCap?: number }).__dprCap;
-					return cap ?? (real?.get ? real.get.call(window) : 1);
+					return cap ?? (real?.get ? Number(real.get.call(window)) : 1);
 				}
 			});
 		});
@@ -465,7 +474,9 @@ async function timedToggle(page: Page, label: string) {
 			let last = start;
 			let lastChange = t0;
 			while (performance.now() - lastChange < 400) {
-				await new Promise((r) => requestAnimationFrame(() => r(0)));
+				await new Promise((r) => {
+					requestAnimationFrame(() => r(0));
+				});
 				const now = read();
 				if (now !== last) {
 					last = now;

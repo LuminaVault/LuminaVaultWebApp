@@ -29,7 +29,7 @@ export function renderChatMarkdown(
 	const cached = finalMarkdownCache.get(source);
 	if (cached !== undefined) return cached;
 
-	const parsed = marked.parse(source, { async: false }) as string;
+	const parsed = marked.parse(source, { async: false });
 	const sanitized = sanitizeHtml(parsed, {
 		allowedTags: [
 			...sanitizeHtml.defaults.allowedTags,

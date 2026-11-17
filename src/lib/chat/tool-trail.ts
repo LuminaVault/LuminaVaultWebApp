@@ -41,11 +41,12 @@ export interface ToolTrailItem {
  */
 export function field(payload: unknown, ...names: string[]): unknown {
 	if (payload === null || typeof payload !== 'object') return undefined;
-	const object = payload as Record<string, unknown>;
 	for (const name of names) {
-		if (object[name] !== undefined) return object[name];
+		const value: unknown = Reflect.get(payload, name);
+		if (value !== undefined) return value;
 		const camel = name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
-		if (object[camel] !== undefined) return object[camel];
+		const camelValue: unknown = Reflect.get(payload, camel);
+		if (camelValue !== undefined) return camelValue;
 	}
 	return undefined;
 }

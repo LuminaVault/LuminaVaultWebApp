@@ -159,9 +159,7 @@ export class GuidedStartStore {
 		this.onboarding = options.onboarding ?? createOnboardingState({ api: options.api });
 		this.#telemetry = options.telemetry ?? lazyTelemetry;
 		this.#now = options.now ?? (() => Date.now());
-		this.#schedule =
-			options.schedule ??
-			((fn, ms) => setTimeout(fn, ms) as unknown as ReturnType<typeof setTimeout>);
+		this.#schedule = options.schedule ?? ((fn, ms) => setTimeout(fn, ms));
 		this.#cancel =
 			options.cancel ?? ((handle) => clearTimeout(handle as ReturnType<typeof setTimeout>));
 	}

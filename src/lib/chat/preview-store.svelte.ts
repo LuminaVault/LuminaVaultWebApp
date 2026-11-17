@@ -36,6 +36,10 @@ const WIDTH_KEY = 'lv.chat.preview.width';
 export const PREVIEW_WIDTHS = ['narrow', 'medium', 'wide'] as const;
 export type PreviewWidth = (typeof PREVIEW_WIDTHS)[number];
 
+function isPreviewWidth(value: string): value is PreviewWidth {
+	return (PREVIEW_WIDTHS as readonly string[]).includes(value);
+}
+
 function readStored(key: string): string | null {
 	// Storage is unavailable in private windows and can throw rather than
 	// return null, so every access is guarded and the rail works without it.
@@ -72,9 +76,7 @@ export class PreviewStore {
 
 	constructor() {
 		const storedWidth = readStored(WIDTH_KEY);
-		if (storedWidth && (PREVIEW_WIDTHS as readonly string[]).includes(storedWidth)) {
-			this.width = storedWidth as PreviewWidth;
-		}
+		if (storedWidth && isPreviewWidth(storedWidth)) this.width = storedWidth;
 		// The open flag is restored, but only as a preference — it opens the
 		// rail empty, not onto whatever was last shown, because a stale target
 		// from a previous conversation is worse than no target.

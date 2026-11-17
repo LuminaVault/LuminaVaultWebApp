@@ -29,9 +29,7 @@ describe('parseStreamEvent', () => {
 			})
 		);
 		expect(event.kind).toBe('source');
-		if (event.kind === 'source') {
-			expect(event.hit.content).toBe('memo');
-		}
+		expect(event).toHaveProperty('hit.content', 'memo');
 	});
 
 	it('parses error and done', () => {

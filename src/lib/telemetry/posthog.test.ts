@@ -14,7 +14,7 @@ function fakeSdk() {
 	let distinctId = 'anon';
 	const sdk = {
 		init: vi.fn((token: string, config: Record<string, unknown>) => {
-			calls.push(`init:${token}:${config.api_host}`);
+			calls.push(`init:${token}:${String(config.api_host)}`);
 		}),
 		capture: vi.fn((event: string) => {
 			calls.push(`capture:${event}`);
@@ -89,7 +89,10 @@ describe('Telemetry', () => {
 
 	it('initialises with the host and replays queued calls in order once loaded', async () => {
 		let release!: (sdk: typeof loaded.sdk) => void;
-		const loader = () => new Promise<typeof loaded.sdk>((resolve) => (release = resolve));
+		const loader = () =>
+			new Promise<typeof loaded.sdk>((resolve) => {
+				release = resolve;
+			});
 		const telemetry = new Telemetry({ key: 'phc', host: 'https://eu.i.posthog.com' }, { loader });
 
 		telemetry.identify('user-1');

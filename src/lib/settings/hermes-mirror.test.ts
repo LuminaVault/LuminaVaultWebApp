@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequestOptions } from '#lib/api/client.js';
-import { APIError } from '#lib/api/errors.js';
+import { APIError, isAPIError } from '#lib/api/errors.js';
 import type { HermesMirrorApi, HermesMirrorStatus } from '#lib/api/hermes-mirror.js';
 import type { TelemetryEvent, TelemetryProperties } from '#lib/telemetry/posthog.js';
 import {
@@ -15,7 +15,8 @@ type Responder = (options?: RequestOptions) => unknown;
 class ScriptedApi implements HermesMirrorApi {
 	calls: { path: string; options?: RequestOptions }[] = [];
 
-	constructor(private readonly table: Record<string, unknown | Responder>) {}
+	/** Each entry is a fixed answer, or a `Responder` that works one out. */
+	constructor(private readonly table: Record<string, unknown>) {}
 
 	async request<T>(path: string, options?: RequestOptions): Promise<T> {
 		this.calls.push({ path, options });
@@ -23,9 +24,8 @@ class ScriptedApi implements HermesMirrorApi {
 		if (!(key in this.table)) throw new Error(`unscripted ${key}`);
 		const entry = this.table[key];
 		const value = typeof entry === 'function' ? (entry as Responder)(options) : entry;
-		if (value instanceof Error || (typeof value === 'object' && value && 'kind' in value)) {
-			throw value;
-		}
+		if (value instanceof Error) throw value;
+		if (isAPIError(value)) throw value;
 		return value as T;
 	}
 }
@@ -246,7 +246,9 @@ describe('HermesMirrorViewModel actions', () => {
 		const api = new ScriptedApi({
 			[STATUS]: bearer,
 			'POST /v1/hermes/mirror/sync': () =>
-				new Promise<HermesMirrorStatus>((resolve) => (release = resolve))
+				new Promise<HermesMirrorStatus>((resolve) => {
+					release = resolve;
+				})
 		});
 		const vm = new HermesMirrorViewModel(api, new RecordingAnalytics());
 		await vm.load();

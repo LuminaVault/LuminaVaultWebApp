@@ -44,7 +44,7 @@ export const test = base.extend<Options & Fixtures>({
 		async ({ page, baseURL, themeMode, pageErrors }, use) => {
 			void pageErrors; // force the listener to attach before any navigation
 
-			const origin = new URL(baseURL ?? 'http://localhost:4173').origin;
+			const appOrigin = new URL(baseURL ?? 'http://localhost:4173').origin;
 
 			await page.addInitScript(
 				({ origin, refreshToken, userId, vaultId, mode }) => {
@@ -71,7 +71,7 @@ export const test = base.extend<Options & Fixtures>({
 					}
 				},
 				{
-					origin,
+					origin: appOrigin,
 					refreshToken: REFRESH_TOKEN,
 					userId: USER_ID,
 					vaultId: PERSONAL_VAULT_ID,
@@ -79,7 +79,7 @@ export const test = base.extend<Options & Fixtures>({
 				}
 			);
 
-			const mock = new ApiMock(origin);
+			const mock = new ApiMock(appOrigin);
 			await mock.install(page);
 
 			await use(mock);
@@ -226,12 +226,12 @@ export async function readColors(
 
 /** WCAG relative-luminance contrast ratio between two rgb triples. */
 export function contrastRatio(a: [number, number, number], b: [number, number, number]): number {
-	const luminance = ([r, g, b]: [number, number, number]) => {
+	const luminance = ([red, green, blue]: [number, number, number]) => {
 		const channel = (value: number) => {
 			const c = value / 255;
 			return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
 		};
-		return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+		return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue);
 	};
 	const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
 	return (light + 0.05) / (dark + 0.05);

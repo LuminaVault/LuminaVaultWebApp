@@ -21,7 +21,12 @@ export class PeriodRecapViewModel {
 	readonly #wait: (ms: number) => Promise<void>;
 	#generation = 0;
 
-	constructor(wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))) {
+	constructor(
+		wait: (ms: number) => Promise<void> = (ms) =>
+			new Promise((r) => {
+				setTimeout(r, ms);
+			})
+	) {
 		this.#wait = wait;
 	}
 

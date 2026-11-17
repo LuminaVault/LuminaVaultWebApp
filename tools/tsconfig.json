@@ -1,0 +1,17 @@
+{
+	// The CI scripts run under Bun, outside the SvelteKit program. This gives
+	// the type-aware lint (oxlint --type-aware) the settings they are written
+	// for; without it they are read with no ES2023 lib and nothing strict.
+	"compilerOptions": {
+		"target": "ES2023",
+		"lib": ["ES2023"],
+		"module": "preserve",
+		"moduleResolution": "bundler",
+		"allowImportingTsExtensions": true,
+		"strict": true,
+		"skipLibCheck": true,
+		"noEmit": true,
+		"types": ["node"]
+	},
+	"include": ["**/*.ts"]
+}

@@ -88,7 +88,7 @@ export function visibleGraph(graph: BrainGraph, filters: GraphFilters): VisibleG
 			linked.add(e.from);
 			linked.add(e.to);
 		}
-		for (const n of [...alive.values()]) {
+		for (const n of alive.values()) {
 			if (!isHub(n) && !linked.has(n.id)) alive.delete(n.id);
 		}
 	}

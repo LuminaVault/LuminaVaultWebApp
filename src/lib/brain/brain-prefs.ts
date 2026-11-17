@@ -14,7 +14,11 @@ export const PREFS_KEY = 'lv_brain_prefs_v1';
 export type BrainPrefs = { filters: GraphFilters; view: BrainView | null };
 export type PrefsStorage = Pick<Storage, 'getItem' | 'setItem'>;
 
-const COLOUR_BY: ColourBy[] = ['vault', 'space', 'author', 'kind'];
+const COLOUR_BY: ReadonlySet<unknown> = new Set<ColourBy>(['vault', 'space', 'author', 'kind']);
+
+function isColourBy(value: unknown): value is ColourBy {
+	return COLOUR_BY.has(value);
+}
 
 /** `localStorage`, or null where reading it throws (private mode, blocked site data, SSR). */
 function browserStorage(): PrefsStorage | null {
@@ -49,9 +53,7 @@ export function loadPrefs(storage: PrefsStorage | null = browserStorage()): Brai
 		if (typeof value === 'boolean') prefs.filters.links[kind] = value;
 	}
 	if (typeof stored.showOrphans === 'boolean') prefs.filters.showOrphans = stored.showOrphans;
-	if (COLOUR_BY.includes(stored.colourBy as ColourBy)) {
-		prefs.filters.colourBy = stored.colourBy as ColourBy;
-	}
+	if (isColourBy(stored.colourBy)) prefs.filters.colourBy = stored.colourBy;
 	if (raw.view === '2d' || raw.view === '3d') prefs.view = raw.view;
 	return prefs;
 }

@@ -362,12 +362,18 @@ test.describe('/brain', () => {
 
 		const canvas = page.getByTestId('brain-canvas').locator('canvas');
 		const snapshot = () => canvas.evaluate((c) => (c as HTMLCanvasElement).toDataURL());
-		const draws = () => page.getByTestId('brain-canvas').getAttribute('data-draws');
+		const drawCount = () => page.getByTestId('brain-canvas').getAttribute('data-draws');
 
 		// Wait for a still picture.
-		await expect.poll(async () => (await snapshot()) === (await snapshot())).toBe(true);
+		await expect
+			.poll(async () => {
+				const first = await snapshot();
+				const second = await snapshot();
+				return first === second;
+			})
+			.toBe(true);
 		const dark = await snapshot();
-		const drawsBefore = Number(await draws());
+		const drawsBefore = Number(await drawCount());
 		await page.waitForTimeout(500);
 		expect(await snapshot(), 'the canvas changed with nothing changing').toBe(dark);
 
@@ -380,14 +386,16 @@ test.describe('/brain', () => {
 		await other.getByRole('button', { name: 'Light', exact: true }).click();
 		await expectRootIsDark(page, false);
 
-		await expect.poll(async () => Number(await draws())).toBeGreaterThan(drawsBefore);
+		await expect.poll(async () => Number(await drawCount())).toBeGreaterThan(drawsBefore);
 		await expect.poll(snapshot).not.toBe(dark);
 		await expect(page).toHaveURL(/\/brain$/);
 		await other.close();
 	});
 	test('the first load says it is mapping, then shows the graph', async ({ page }) => {
 		let release!: () => void;
-		const gate = new Promise<void>((r) => (release = r));
+		const gate = new Promise<void>((r) => {
+			release = r;
+		});
 		await page.route(`**${GRAPH_PATH}*`, async (route) => {
 			await gate;
 			await route.fallback();
@@ -422,7 +430,9 @@ test.describe('/brain', () => {
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
 
 		let release!: () => void;
-		const gate = new Promise<void>((r) => (release = r));
+		const gate = new Promise<void>((r) => {
+			release = r;
+		});
 		await page.route(`**${GRAPH_PATH}*`, async (route) => {
 			await gate;
 			await route.fallback();
@@ -563,7 +573,7 @@ test.describe('/brain', () => {
 		const notes = await counts(page).textContent();
 		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
 		const before = seen.urls.length;
-		const history = await page.evaluate(() => history.length);
+		const entries = await page.evaluate(() => history.length);
 
 		await switchView(page, '3D');
 		await expect.poll(() => canvasKind(page)).toBe('webgl');
@@ -578,7 +588,7 @@ test.describe('/brain', () => {
 
 		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
 		expect(seen.urls.length).toBe(before);
-		expect(await page.evaluate(() => history.length)).toBe(history);
+		expect(await page.evaluate(() => history.length)).toBe(entries);
 	});
 
 	test('the 2D view downloads no three.js until 3D is picked', async ({ page }) => {
@@ -639,7 +649,9 @@ test.describe('/brain', () => {
 	test('2D stays while 3D loads, and going back to 2D drops the late 3D', async ({ page }) => {
 		await needsWebGL2(page);
 		let release!: () => void;
-		const gate = new Promise<void>((r) => (release = r));
+		const gate = new Promise<void>((r) => {
+			release = r;
+		});
 		await page.route('**/_app/immutable/**/*.js', async (route) => {
 			const response = await route.fetch();
 			const body = await response.text();
@@ -674,6 +686,7 @@ test.describe('/brain', () => {
 		await page.addInitScript(() => {
 			const w = window as unknown as { __webglProbes: number };
 			w.__webglProbes = 0;
+			// oxlint-disable-next-line typescript/unbound-method -- kept to be called with the canvas as `this` by the wrapper below
 			const original = HTMLCanvasElement.prototype.getContext;
 			HTMLCanvasElement.prototype.getContext = function (
 				this: HTMLCanvasElement,
@@ -684,7 +697,9 @@ test.describe('/brain', () => {
 			} as typeof original;
 		});
 		let release!: () => void;
-		const gate = new Promise<void>((r) => (release = r));
+		const gate = new Promise<void>((r) => {
+			release = r;
+		});
 		let chunkRequests = 0;
 		await page.route('**/_app/immutable/**/*.js', async (route) => {
 			const response = await route.fetch();
@@ -722,6 +737,7 @@ test.describe('/brain', () => {
 		page
 	}) => {
 		await page.addInitScript(() => {
+			// oxlint-disable-next-line typescript/unbound-method -- kept to be called with the canvas as `this` by the wrapper below
 			const original = HTMLCanvasElement.prototype.getContext;
 			HTMLCanvasElement.prototype.getContext = function (
 				this: HTMLCanvasElement,

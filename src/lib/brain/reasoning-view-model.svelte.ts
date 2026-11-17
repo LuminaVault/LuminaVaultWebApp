@@ -198,6 +198,11 @@ export class ReasoningViewModel {
 				break;
 			case 'error':
 				throw new Error(event.message ?? 'Reasoning stream failed');
+			case 'result':
+			case 'done':
+				// Nothing to apply: the answer arrived with `suggestions`, and the
+				// stream closing is what ends the request.
+				break;
 		}
 	}
 }

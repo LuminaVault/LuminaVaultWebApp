@@ -17,8 +17,12 @@ const V1 = 'AAAAAAAA-0000-0000-0000-000000000001';
 const V2 = 'BBBBBBBB-0000-0000-0000-000000000002';
 const S1 = 'CCCCCCCC-0000-0000-0000-000000000003';
 
-const node = (id: string, kind: BrainNode['kind'], label: string, rest: Partial<BrainNode> = {}) =>
-	({ id, kind, label, weight: 0, ...rest }) as BrainNode;
+const node = (
+	id: string,
+	kind: BrainNode['kind'],
+	label: string,
+	rest: Partial<BrainNode> = {}
+) => ({ id, kind, label, weight: 0, ...rest });
 
 const graph: BrainGraph = {
 	generatedAt: '2026-11-11T00:00:00Z',

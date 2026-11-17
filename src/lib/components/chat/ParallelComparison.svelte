@@ -18,10 +18,10 @@
 
 	const perspectives = $derived(outputs.filter((output) => output.stage !== 'synthesis'));
 
-	function icon(status: ParallelExecutionStatusDTO) {
-		if (status === 'completed') return CheckCircle2;
-		if (status === 'failed' || status === 'cancelled') return XCircle;
-		if (status === 'degraded') return TriangleAlert;
+	function icon(outcome: ParallelExecutionStatusDTO) {
+		if (outcome === 'completed') return CheckCircle2;
+		if (outcome === 'failed' || outcome === 'cancelled') return XCircle;
+		if (outcome === 'degraded') return TriangleAlert;
 		return CircleDashed;
 	}
 </script>

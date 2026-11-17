@@ -23,7 +23,10 @@ const request = vi.fn();
 const api = { request } as unknown as ApiClient;
 
 /** Lets microtasks (and therefore an in-flight `refresh`) settle. */
-const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+const flush = () =>
+	new Promise<void>((resolve) => {
+		setTimeout(resolve, 0);
+	});
 
 /**
  * A clock the store is handed instead of `setTimeout`, so the 5-minute cap is
@@ -36,12 +39,12 @@ function fakeClock() {
 
 	return {
 		now: () => now,
-		schedule(fn: () => void, ms: number): number {
+		schedule: (fn: () => void, ms: number): number => {
 			const id = ++seq;
 			timers.set(id, { at: now + ms, fn });
 			return id;
 		},
-		cancel(handle: unknown) {
+		cancel: (handle: unknown) => {
 			timers.delete(handle as number);
 		},
 		get pending() {
@@ -70,7 +73,7 @@ function fakeTelemetry() {
 	return {
 		events,
 		names: () => events.map((entry) => entry.event),
-		last: (name: string) => events.filter((entry) => entry.event === name).at(-1),
+		last: (name: string) => events.findLast((entry) => entry.event === name),
 		capture(event: string, props?: Record<string, unknown>) {
 			events.push({ event, props });
 		}

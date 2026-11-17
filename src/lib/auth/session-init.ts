@@ -9,9 +9,7 @@ let bootstrapPromise: Promise<void> | null = null;
 
 /** Restore refresh token once per tab load before route guards run. */
 export function ensureSessionBootstrapped(): Promise<void> {
-	if (!bootstrapPromise) {
-		bootstrapPromise = session.bootstrap();
-	}
+	bootstrapPromise ??= session.bootstrap();
 	return bootstrapPromise;
 }
 

@@ -15,14 +15,14 @@
 	// Signed-in users are bounced off these to the app. `/verify` is absent on
 	// purpose: it is reachable both straight after registering (signed in) and
 	// from a mailed link (signed out).
-	const publicPaths = [
+	const publicPaths = new Set([
 		'/login',
 		'/login/mfa',
 		'/login/pair',
 		'/register',
 		'/forgot-password',
 		'/reset-password'
-	];
+	]);
 
 	onMount(() => {
 		void (async () => {
@@ -36,7 +36,7 @@
 						await goto(resolve('home'));
 						return;
 					}
-				} else if (publicPaths.includes(path)) {
+				} else if (publicPaths.has(path)) {
 					await goto(resolve(postAuthPath(session.vaultInitialized, hasCompletedFunnel())));
 					return;
 				} else if (!session.vaultInitialized && path !== '/verify') {

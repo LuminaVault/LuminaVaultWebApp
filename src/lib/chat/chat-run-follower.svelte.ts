@@ -101,7 +101,11 @@ export class ChatRunFollower {
 		this.api = api;
 		this.retryDelaysMs = options.retryDelaysMs ?? DEFAULT_RETRY_DELAYS;
 		this.sleep =
-			options.sleep ?? ((ms: number) => new Promise((resolve) => setTimeout(resolve, ms)));
+			options.sleep ??
+			((ms: number) =>
+				new Promise((resolve) => {
+					setTimeout(resolve, ms);
+				}));
 	}
 
 	/** Follow until the run reaches a terminal state, or `stop()` is called. */

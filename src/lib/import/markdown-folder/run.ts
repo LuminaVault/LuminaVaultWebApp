@@ -51,13 +51,18 @@ export interface RunOptions {
 	/** Checked between batches: a batch in flight always finishes. */
 	signal?: AbortSignal;
 	/** Waits out a rate limit; injectable so tests do not sleep. */
-	sleep?(ms: number): Promise<void>;
+	sleep?: (ms: number) => Promise<void>;
 }
 
 const MAX_RATE_LIMIT_RETRIES = 5;
 
 export async function runImport(plan: ImportPlan, options: RunOptions): Promise<ImportReport> {
-	const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+	const sleep =
+		options.sleep ??
+		((ms: number) =>
+			new Promise((r) => {
+				setTimeout(r, ms);
+			}));
 	const report: ImportReport = { spaces: [], files: [] };
 	const total = plan.noteCount;
 	let done = 0;
@@ -132,6 +137,12 @@ function describe(cause: unknown): string {
 				return 'The server is busy. Try again in a minute.';
 			case 'unauthorized':
 				return 'Your session expired. Sign in and run the import again.';
+			case 'decodingFailed':
+			case 'encodingFailed':
+			case 'invalidURL':
+			case 'paymentRequired':
+				// No wording of their own: the generic line below covers them.
+				break;
 		}
 	}
 	return cause instanceof Error ? cause.message : 'The import stopped.';

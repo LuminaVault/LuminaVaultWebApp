@@ -84,6 +84,7 @@ test.describe('voice input', () => {
 				}
 			});
 			// @ts-expect-error - replacing a browser API for the test
+			// oxlint-disable-next-line typescript/no-extraneous-class -- stands in for the MediaRecorder constructor, which the app only asks isTypeSupported of
 			window.MediaRecorder = class {
 				static isTypeSupported() {
 					return true;

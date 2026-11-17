@@ -29,7 +29,12 @@ describe('PeriodRecapViewModel', () => {
 	it('asks once more for a pending themes card and replaces only the themes', async () => {
 		request.mockResolvedValueOnce(pending).mockResolvedValueOnce(periodRecap);
 		let release!: () => void;
-		const vm = new PeriodRecapViewModel(() => new Promise<void>((r) => (release = r)));
+		const vm = new PeriodRecapViewModel(
+			() =>
+				new Promise<void>((r) => {
+					release = r;
+				})
+		);
 		await vm.load({ period: 'month', year: 2026, month: 3 });
 		expect(vm.recap?.themes?.status).toBe('pending');
 		release();
@@ -40,7 +45,12 @@ describe('PeriodRecapViewModel', () => {
 	it('drops a late answer for a period no longer chosen', async () => {
 		let answerFirst!: (value: unknown) => void;
 		request
-			.mockImplementationOnce(() => new Promise((r) => (answerFirst = r)))
+			.mockImplementationOnce(
+				() =>
+					new Promise((r) => {
+						answerFirst = r;
+					})
+			)
 			.mockResolvedValueOnce({ ...periodRecap, year: 2025 });
 		const vm = new PeriodRecapViewModel(async () => {});
 		const first = vm.load({ period: 'year', year: 2026 });

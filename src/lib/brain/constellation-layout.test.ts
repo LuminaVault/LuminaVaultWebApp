@@ -13,8 +13,13 @@ import {
 } from './constellation-layout';
 import { defaultFilters, visibleGraph, type GraphFilters, type VisibleGraph } from './graph-model';
 
-const node = (id: string, kind: BrainNode['kind'], rest: Partial<BrainNode> = {}) =>
-	({ id, kind, label: id, weight: 0, ...rest }) as BrainNode;
+const node = (id: string, kind: BrainNode['kind'], rest: Partial<BrainNode> = {}) => ({
+	id,
+	kind,
+	label: id,
+	weight: 0,
+	...rest
+});
 
 function raw(nodes: BrainNode[], edges: BrainEdge[]): BrainGraph {
 	return { generatedAt: '2026-11-11T00:00:00Z', truncated: false, vaults: [], nodes, edges };
@@ -25,6 +30,9 @@ function build(nodes: BrainNode[], edges: BrainEdge[], f?: GraphFilters): Visibl
 }
 
 const length = (v: Vec) => Math.hypot(v[0], v[1], v[2]);
+/** Map entries in id order, so two layouts compare whatever order they were built in. */
+const byId = (entries: Iterable<[string, Vec]>): [string, Vec][] =>
+	[...entries].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
 const distance = (a: Vec, b: Vec) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 
 const sample = () =>
@@ -241,7 +249,7 @@ describe('ConstellationMemory', () => {
 		expect(noTags.has('tag:go')).toBe(false);
 		for (const [id, p] of noTags) expect(p).toEqual(before.get(id));
 		const back = memory.layout(build(nodes, edges));
-		expect([...back.entries()].sort()).toEqual([...before.entries()].sort());
+		expect(byId(back.entries())).toEqual(byId(before.entries()));
 	});
 
 	it('places a newcomer near its placed neighbour and moves nobody else', () => {
@@ -259,7 +267,8 @@ describe('ConstellationMemory', () => {
 		for (const [id, p] of before) expect(after.get(id)).toEqual(p);
 		const late = after.get('late') as Vec;
 		const toM3 = distance(late, before.get('m3') as Vec);
-		for (const [id, p] of before) if (id !== 'm3') expect(toM3).toBeLessThan(distance(late, p));
+		const others = [...before].filter(([id]) => id !== 'm3');
+		for (const [, p] of others) expect(toM3).toBeLessThan(distance(late, p));
 		expect(length(after.get('alone') as Vec)).toBeLessThan(CLOUD_RADIUS * 1.5);
 	});
 
@@ -366,7 +375,7 @@ describe('ConstellationMemory when most of the sky is new', () => {
 		for (const [id, p] of hidden) expect(p).toEqual(before.get(id));
 		const back = memory.layout(build(nodes, edges));
 		expect(memory.fresh).toBe(false);
-		expect([...back.entries()].sort()).toEqual([...before.entries()].sort());
+		expect(byId(back.entries())).toEqual(byId(before.entries()));
 	});
 
 	it('moves no known id when 10% newcomers arrive', () => {
@@ -542,12 +551,12 @@ describe('determinism on crowded graphs', () => {
 		};
 		const a = layoutConstellation(g);
 		const b = layoutConstellation(reversed);
-		expect([...b.positions].sort()).toEqual([...a.positions].sort());
+		expect(byId(b.positions)).toEqual(byId(a.positions));
 		const prior = new Map(a.positions);
 		for (let i = 0; i < 400; i += 37) prior.delete(`n${i}`);
 		const c = layoutConstellation(g, prior, a.scale, a.spacing);
 		const d = layoutConstellation(reversed, prior, a.scale, a.spacing);
-		expect([...d.positions].sort()).toEqual([...c.positions].sort());
+		expect(byId(d.positions)).toEqual(byId(c.positions));
 		for (const [id, p] of prior) expect(c.positions.get(id)).toEqual(p);
 		for (const p of c.positions.values()) expect(p.every(Number.isFinite)).toBe(true);
 	});

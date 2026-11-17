@@ -186,7 +186,9 @@ describe('requests', () => {
 
 	it('reads a 404 as no brief and rethrows anything else', async () => {
 		const { api } = stubApi([], { ok: brief('ok'), boom: httpError(500) });
-		await expect(fetchMeetingBrief(api, 'ok')).resolves.toMatchObject({ why: expect.any(String) });
+		await expect(fetchMeetingBrief(api, 'ok')).resolves.toMatchObject({
+			why: expect.any(String) as unknown
+		});
 		await expect(fetchMeetingBrief(api, 'gone')).resolves.toBeNull();
 		await expect(fetchMeetingBrief(api, 'boom')).rejects.toMatchObject({ statusCode: 500 });
 		expect(isNotFound(httpError(404))).toBe(true);
@@ -272,7 +274,7 @@ describe('NextMeetingState', () => {
 		await next.load();
 		expect(next.status).toBe('shown');
 		expect(briefCalls(request)).toEqual(['/v1/calendar/events/a/brief']);
-		expect(request.mock.calls.filter(([path]) => String(path).includes('?limit='))).toHaveLength(3);
+		expect(request.mock.calls.filter(([path]) => path.includes('?limit='))).toHaveLength(3);
 	});
 
 	it('keeps a showing card through a failed background refresh', async () => {
@@ -344,7 +346,9 @@ describe('LinkedMeetingState', () => {
 		let release: (value: MeetingBrief) => void = () => {};
 		const request = vi.fn((path: string) =>
 			path.includes('/slow/')
-				? new Promise<MeetingBrief>((resolve) => (release = resolve))
+				? new Promise<MeetingBrief>((resolve) => {
+						release = resolve;
+					})
 				: Promise.resolve(brief('fast'))
 		);
 		const { linked } = createMeetingBriefs({ api: { request } as never });

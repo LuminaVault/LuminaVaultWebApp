@@ -136,7 +136,11 @@ describe('BrainGraphViewModel', () => {
 		const vm = new BrainGraphViewModel();
 		await vm.load(all);
 		let release!: (g: BrainGraph) => void;
-		request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (release = r)));
+		request.mockReturnValueOnce(
+			new Promise<BrainGraph>((r) => {
+				release = r;
+			})
+		);
 		const pending = vm.load(focused);
 		expect(vm.refreshing).toBe(true);
 		expect(vm.state.status).toBe('loaded');
@@ -194,7 +198,11 @@ describe('BrainGraphViewModel', () => {
 
 	it('ignores a response that arrives after a newer request started', async () => {
 		let releaseFirst!: (g: BrainGraph) => void;
-		request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (releaseFirst = r)));
+		request.mockReturnValueOnce(
+			new Promise<BrainGraph>((r) => {
+				releaseFirst = r;
+			})
+		);
 		request.mockResolvedValueOnce(other);
 		const vm = new BrainGraphViewModel();
 		const first = vm.load(all);
@@ -260,8 +268,16 @@ describe('BrainGraphViewModel', () => {
 		await vm.load(all);
 		let releaseB!: (g: BrainGraph) => void;
 		let releaseC!: (g: BrainGraph) => void;
-		request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (releaseB = r)));
-		request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (releaseC = r)));
+		request.mockReturnValueOnce(
+			new Promise<BrainGraph>((r) => {
+				releaseB = r;
+			})
+		);
+		request.mockReturnValueOnce(
+			new Promise<BrainGraph>((r) => {
+				releaseC = r;
+			})
+		);
 		const b = vm.load(focused);
 		const c = vm.load({ ...all, similar: true });
 		releaseB(other);
@@ -276,7 +292,11 @@ describe('BrainGraphViewModel', () => {
 
 	it('dispose drops a response that is in flight', async () => {
 		let release!: (g: BrainGraph) => void;
-		request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (release = r)));
+		request.mockReturnValueOnce(
+			new Promise<BrainGraph>((r) => {
+				release = r;
+			})
+		);
 		const vm = new BrainGraphViewModel();
 		const pending = vm.load(all);
 		vm.dispose();
@@ -362,7 +382,11 @@ describe('BrainGraphViewModel', () => {
 		it('does not send the first request again while it is still loading', async () => {
 			vi.useFakeTimers();
 			let resolve: (g: BrainGraph) => void = () => {};
-			request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (resolve = r)));
+			request.mockReturnValueOnce(
+				new Promise<BrainGraph>((r) => {
+					resolve = r;
+				})
+			);
 			const vm = new BrainGraphViewModel();
 			vm.sync(all);
 			vm.sync({ ...all });
@@ -381,7 +405,11 @@ describe('BrainGraphViewModel', () => {
 			vm.sync(all);
 			await vi.advanceTimersByTimeAsync(0);
 			let resolve: (g: BrainGraph) => void = () => {};
-			request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (resolve = r)));
+			request.mockReturnValueOnce(
+				new Promise<BrainGraph>((r) => {
+					resolve = r;
+				})
+			);
 			vm.sync(focused);
 			await vi.advanceTimersByTimeAsync(400);
 			expect(request).toHaveBeenCalledTimes(2);
@@ -402,7 +430,11 @@ describe('BrainGraphViewModel', () => {
 			vm.sync(all);
 			await vi.advanceTimersByTimeAsync(0);
 			let resolve: (g: BrainGraph) => void = () => {};
-			request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (resolve = r)));
+			request.mockReturnValueOnce(
+				new Promise<BrainGraph>((r) => {
+					resolve = r;
+				})
+			);
 			vm.sync(focused);
 			await vi.advanceTimersByTimeAsync(400);
 			vm.sync({ ...all, similar: true });
@@ -431,7 +463,11 @@ describe('BrainGraphViewModel', () => {
 			const vm = await shown();
 			expect(vm.stale).toBe(false);
 			let release!: (g: BrainGraph) => void;
-			request.mockReturnValueOnce(new Promise<BrainGraph>((r) => (release = r)));
+			request.mockReturnValueOnce(
+				new Promise<BrainGraph>((r) => {
+					release = r;
+				})
+			);
 			vm.sync(focused);
 			expect(vm.stale).toBe(false);
 			await vi.advanceTimersByTimeAsync(400);

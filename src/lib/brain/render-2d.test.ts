@@ -406,7 +406,7 @@ describe('truncateLabel', () => {
 	it('cuts long labels to 28 characters with an ellipsis', () => {
 		const out = truncateLabel('A rather long title for a note about graphs');
 		expect(out).toBe('A rather long title for a no…');
-		expect([...out].length).toBe(29);
+		expect(Array.from(out)).toHaveLength(29);
 	});
 });
 
@@ -522,6 +522,7 @@ describe('create2DRenderer destroy', () => {
 				disconnect() {}
 			}
 		);
+		// oxlint-disable-next-line typescript/no-extraneous-class -- a constructible stand-in: the renderer only does `new Path2D()`
 		vi.stubGlobal('Path2D', class {});
 		vi.stubGlobal('requestAnimationFrame', () => 1);
 		vi.stubGlobal('cancelAnimationFrame', () => {});

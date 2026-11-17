@@ -28,7 +28,7 @@ describe('SpacesViewModel.delete', () => {
 
 		request.mockRejectedValueOnce(new Error('server error'));
 
-		await expect(vm.delete(sampleSpace.id)).rejects.toThrow();
+		await expect(vm.delete(sampleSpace.id)).rejects.toThrow('server error');
 		expect(vm.spaces).toEqual([sampleSpace]);
 		expect(vm.error).toBeTruthy();
 	});

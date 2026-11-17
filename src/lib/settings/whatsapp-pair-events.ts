@@ -1,4 +1,4 @@
-import { decodeHvJson } from '#lib/api/json-keys.js';
+import { decodeHvJson, payloadText } from '#lib/api/json-keys.js';
 import type { components } from '#lib/types/generated/api.js';
 
 export type HermesWhatsAppPairStatus = components['schemas']['HermesWhatsAppPairStatus'];
@@ -14,13 +14,13 @@ export function parseWhatsAppPairEvent(data: Uint8Array): ParsedWhatsAppPairEven
 	const raw = decodeHvJson<{ type?: string; payload?: unknown }>(new TextDecoder().decode(data));
 	switch (raw.type) {
 		case 'qr':
-			return { kind: 'qr', art: String(raw.payload ?? '') };
+			return { kind: 'qr', art: payloadText(raw.payload) };
 		case 'status':
 			return { kind: 'status', status: raw.payload as HermesWhatsAppPairStatus };
 		case 'linked':
 			return { kind: 'linked' };
 		case 'error':
-			return { kind: 'error', message: String(raw.payload ?? 'Pairing failed.') };
+			return { kind: 'error', message: payloadText(raw.payload, 'Pairing failed.') };
 		default:
 			return { kind: 'unknown' };
 	}

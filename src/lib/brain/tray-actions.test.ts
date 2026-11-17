@@ -38,7 +38,7 @@ const graph: BrainGraph = {
 		{ from: item(3), to: 'tag:migration', kind: 'tag' },
 		{ from: item(1), to: item(2), kind: 'link' }
 	] satisfies BrainEdge[]
-} as BrainGraph;
+};
 
 const visible = visibleGraph(graph, defaultFilters());
 
@@ -101,10 +101,9 @@ describe('trayActions', () => {
 
 	it('gives every disabled action a reason and no enabled one', () => {
 		for (const nodes of [[note(1)], [tag], [note(1), note(2)], [note(1), note(2), note(3)]]) {
-			for (const a of trayActions(nodes, visible.index)) {
-				if (a.enabled) expect(a.reason).toBeNull();
-				else expect(a.reason).toMatch(/\w/);
-			}
+			const actions = trayActions(nodes, visible.index);
+			for (const a of actions.filter((each) => each.enabled)) expect(a.reason).toBeNull();
+			for (const a of actions.filter((each) => !each.enabled)) expect(a.reason).toMatch(/\w/);
 		}
 		expect(action([note(1)], 'explain').reason).toBe('Select exactly two to explain a connection');
 	});

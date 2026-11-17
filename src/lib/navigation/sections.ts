@@ -169,7 +169,7 @@ export function routeChrome(pathname: string): { eyebrow: string; title: string 
 
 	// Routes that are reachable but deliberately not in the nav — an invitation
 	// link, the auth-adjacent pages — still get a sensible name.
-	const segment = pathname.split('/').filter(Boolean)[0] ?? 'app';
+	const segment = pathname.split('/').find(Boolean) ?? 'app';
 	return {
 		eyebrow: 'LuminaVault',
 		title: segment.charAt(0).toUpperCase() + segment.slice(1)

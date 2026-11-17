@@ -130,7 +130,10 @@ describe('AssistantActions', () => {
 		const actions = new AssistantActions(
 			() =>
 				({
-					request: () => new Promise<AssistantResolution>((resolve) => (release = resolve))
+					request: () =>
+						new Promise<AssistantResolution>((resolve) => {
+							release = resolve;
+						})
 				}) as never,
 			(resource) => changes.push(resource)
 		);

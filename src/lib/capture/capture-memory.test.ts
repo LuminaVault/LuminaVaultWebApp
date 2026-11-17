@@ -7,9 +7,10 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { RequestOptions } from '#lib/api/client.js';
 
 const { request, ingestFile, peekGuidedStartSnapshot } = vi.hoisted(() => ({
-	request: vi.fn(),
+	request: vi.fn<(url: string, options: RequestOptions) => Promise<unknown>>(),
 	ingestFile: vi.fn(),
 	peekGuidedStartSnapshot: vi.fn()
 }));
@@ -53,7 +54,7 @@ describe('processed follows the Sync & Learn latch', () => {
 		await captureNote('After onboarding');
 
 		expect(peekGuidedStartSnapshot).toHaveBeenCalledWith('vault-1');
-		const url = request.mock.calls[0][0] as string;
+		const url = request.mock.calls[0][0];
 		expect(url).toContain('processed=true');
 		expect(url).toContain('note=true');
 	});
@@ -68,7 +69,7 @@ describe('processed follows the Sync & Learn latch', () => {
 
 		await captureNote('Mid onboarding');
 
-		const url = request.mock.calls[0][0] as string;
+		const url = request.mock.calls[0][0];
 		expect(url).not.toContain('processed');
 		expect(url).toContain('note=true');
 	});

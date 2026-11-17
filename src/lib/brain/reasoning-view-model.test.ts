@@ -74,7 +74,7 @@ describe('ReasoningViewModel', () => {
 		expect(request).toHaveBeenCalledWith('/v1/knowledge/connections/explain', {
 			method: 'POST',
 			body: { fromNodeID: firstNode.id, toNodeID: secondNode.id, maxDepth: 4 },
-			signal: expect.any(AbortSignal)
+			signal: expect.any(AbortSignal) as unknown
 		});
 		expect(vm.explanation).toEqual(explanation);
 		expect(vm.loading).toBe(false);
@@ -154,7 +154,9 @@ describe('ReasoningViewModel', () => {
 			(_path: string, options: { onEvent: (d: Uint8Array) => void; signal: AbortSignal }) => {
 				push = options.onEvent;
 				signal = options.signal;
-				return new Promise<void>((resolve) => (finish = resolve));
+				return new Promise<void>((resolve) => {
+					finish = resolve;
+				});
 			}
 		);
 		const vm = new ReasoningViewModel();
@@ -197,7 +199,12 @@ describe('ReasoningViewModel', () => {
 
 	it('drops an older explanation when a newer request starts', async () => {
 		let first!: (v: ConnectionExplanation) => void;
-		request.mockImplementationOnce(() => new Promise((resolve) => (first = resolve)));
+		request.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					first = resolve;
+				})
+		);
 		const newer = { ...explanation, explanation: 'Newer.' };
 		request.mockResolvedValueOnce(newer);
 		const vm = new ReasoningViewModel();
@@ -228,9 +235,11 @@ describe('ReasoningViewModel errors and prefill', () => {
 	});
 
 	it('a prefilled question that differs from the answered one clears the answer', async () => {
-		requestStream.mockImplementationOnce(async (_path, options) => {
-			options.onEvent(encode({ type: 'context', response: { ...result, answer: 'Yes.' } }));
-		});
+		requestStream.mockImplementationOnce(
+			async (_path: string, options: { onEvent: (data: Uint8Array) => void }) => {
+				options.onEvent(encode({ type: 'context', response: { ...result, answer: 'Yes.' } }));
+			}
+		);
 		const vm = new ReasoningViewModel();
 		vm.query = 'What connects A, B?';
 		await vm.reason();

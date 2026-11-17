@@ -65,7 +65,8 @@ const CACHEABLE_DESTINATIONS = new Set(['document', 'style', 'script', 'image', 
 
 sw.addEventListener('install', (event) => {
 	event.waitUntil(
-		caches.open(CACHE).then(async (cache) => {
+		(async () => {
+			const cache = await caches.open(CACHE);
 			// `cache.addAll` is all-or-nothing: one failed request (a flaky
 			// network blip, a CDN hiccup) aborts the whole install silently and
 			// the worker never activates, with nothing reporting why. Add each
@@ -78,7 +79,7 @@ sw.addEventListener('install', (event) => {
 				}
 			}
 			await sw.skipWaiting();
-		})
+		})()
 	);
 });
 
@@ -132,5 +133,3 @@ sw.addEventListener('fetch', (event) => {
 			})
 	);
 });
-
-export {};

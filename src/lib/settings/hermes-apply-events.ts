@@ -1,4 +1,4 @@
-import { decodeHvJson } from '#lib/api/json-keys.js';
+import { decodeHvJson, payloadText } from '#lib/api/json-keys.js';
 import type { components } from '#lib/types/generated/api.js';
 import type { HermesGatewayApplyJobStatus, HermesGatewayApplyStep } from './types';
 
@@ -21,7 +21,7 @@ export function parseHermesApplyEvent(data: Uint8Array): ParsedApplyEvent {
 		case 'done':
 			return { kind: 'done', snapshot: raw.payload as HermesGatewayApplyJobStatus };
 		case 'error':
-			return { kind: 'error', message: String(raw.payload ?? 'Apply failed.') };
+			return { kind: 'error', message: payloadText(raw.payload, 'Apply failed.') };
 		default:
 			return { kind: 'unknown' };
 	}

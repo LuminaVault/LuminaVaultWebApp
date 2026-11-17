@@ -303,7 +303,7 @@ export const TERMS: LegalDocument = {
 		},
 		{
 			heading: 'Contact',
-			paragraphs: [`${LEGAL.supportEmail}`]
+			paragraphs: [LEGAL.supportEmail]
 		}
 	]
 };

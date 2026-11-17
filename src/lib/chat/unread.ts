@@ -45,9 +45,11 @@ function time(iso: string | null | undefined): number | null {
 export function laterOf(a: string | null | undefined, b: string | null | undefined): string | null {
 	const ta = time(a);
 	const tb = time(b);
-	if (ta === null) return tb === null ? null : (b as string);
-	if (tb === null) return a as string;
-	return tb > ta ? (b as string) : (a as string);
+	// A timestamp that parsed is a string, so `?? null` below never fires; it
+	// is there for the type, which cannot see that through `time()`.
+	if (ta === null) return tb === null ? null : (b ?? null);
+	if (tb === null) return a ?? null;
+	return tb > ta ? (b ?? null) : (a ?? null);
 }
 
 /** Whether proactive messages can land in this conversation. */

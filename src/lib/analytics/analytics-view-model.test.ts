@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AnalyticsOverview, Recommendation } from './analytics-view-model.svelte';
+import type { AnalyticsOverview } from './analytics-view-model.svelte';
 
 const request = vi.fn();
 
@@ -84,7 +84,7 @@ describe('AnalyticsViewModel', () => {
 		const vm = new AnalyticsViewModel();
 		vm.overview = overview;
 
-		await vm.setRecommendation(overview.recommendations[0] as Recommendation, 'snooze7');
+		await vm.setRecommendation(overview.recommendations[0], 'snooze7');
 
 		expect(vm.overview?.recommendations).toHaveLength(0);
 		expect(request).toHaveBeenCalledWith(

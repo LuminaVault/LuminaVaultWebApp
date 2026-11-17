@@ -9,7 +9,7 @@ import type { HermesRunEvent } from './tool-trail';
 let seq = 0;
 function ev(event: string, payload: Record<string, unknown>): HermesRunEvent {
 	seq += 1;
-	return { runID: 'run', seq, event, payload, at: new Date(0).toISOString() } as HermesRunEvent;
+	return { runID: 'run', seq, event, payload, at: new Date(0).toISOString() };
 }
 
 describe('terminal transcript', () => {

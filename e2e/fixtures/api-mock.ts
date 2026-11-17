@@ -55,9 +55,15 @@ type Responder = (ctx: {
 	vaultId: string | null;
 	mock: ApiMock;
 }) => unknown;
-type Entry = unknown | Responder;
+/**
+ * A fixed answer, or a `Responder` that works one out from the request.
+ * Spelled as a union, not `unknown`, so a function written in the table is
+ * read as a `Responder` and its `url`, `params` and `body` are typed.
+ */
+type Fixed = object | string | number | boolean | null;
+type Entry = Responder | Fixed;
 
-const json = (value: unknown): Entry => value;
+const json = (value: Fixed): Entry => value;
 
 const STATUS = Symbol('status');
 interface StatusPayload {

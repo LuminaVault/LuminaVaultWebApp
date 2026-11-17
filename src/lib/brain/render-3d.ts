@@ -750,7 +750,7 @@ function makeConstellation(
 		ensureCapacity(n);
 		const sizeBoost = smallGraphBoost(n);
 		const nextIndex = new Map<string, number>();
-		ids = new Array(n);
+		ids = Array.from<string>({ length: n });
 		texts.length = n;
 		for (let i = 0; i < n; i++) {
 			const node = graph.nodes[i];
@@ -791,7 +791,7 @@ function makeConstellation(
 		rest = restingEdges(edgeEligible.subarray(0, edgeCount), edgeScore.subarray(0, edgeCount));
 
 		for (const name of ['position', 'aColour', 'aSize', 'aBright', 'aHub'])
-			(starGeometry.getAttribute(name) as BufferAttribute).needsUpdate = true;
+			starGeometry.getAttribute(name).needsUpdate = true;
 		const index = starGeometry.getIndex();
 		if (index) index.needsUpdate = true;
 		starGeometry.setDrawRange(0, count);
@@ -843,7 +843,9 @@ function makeConstellation(
 						? TIER_LIT
 						: TIER_HIDDEN;
 		}
-		const dimAttr = starGeometry.getAttribute('aDim') as BufferAttribute | undefined;
+		// Typed as always present; it is absent until the first graph is shown.
+		const dimAttr: ReturnType<typeof starGeometry.getAttribute> | undefined =
+			starGeometry.getAttribute('aDim');
 		if (dimAttr) dimAttr.needsUpdate = true;
 		writeLines();
 		writeRings();
@@ -890,8 +892,8 @@ function makeConstellation(
 				lineColours[c + v * 4 + 3] = alpha;
 			}
 		}
-		(lineGeometry.getAttribute('position') as BufferAttribute).needsUpdate = true;
-		(lineGeometry.getAttribute('aColour') as BufferAttribute).needsUpdate = true;
+		lineGeometry.getAttribute('position').needsUpdate = true;
+		lineGeometry.getAttribute('aColour').needsUpdate = true;
 		lineGeometry.setDrawRange(0, n * 2);
 	}
 
@@ -906,7 +908,7 @@ function makeConstellation(
 			ringPositions[n * 3 + 2] = positions[i * 3 + 2];
 			n++;
 		}
-		(ringGeometry.getAttribute('position') as BufferAttribute).needsUpdate = true;
+		ringGeometry.getAttribute('position').needsUpdate = true;
 		ringGeometry.setDrawRange(0, n);
 	}
 
@@ -1114,8 +1116,7 @@ function makeConstellation(
 		// three re-creates its GL state on restore; mark every buffer and
 		// program for upload so the next frame rebuilds them.
 		for (const g of [starGeometry, lineGeometry, ringGeometry, backdropGeometry]) {
-			for (const name of Object.keys(g.attributes))
-				(g.getAttribute(name) as BufferAttribute).needsUpdate = true;
+			for (const name of Object.keys(g.attributes)) g.getAttribute(name).needsUpdate = true;
 		}
 		for (const m of [starMaterial, lineMaterial, ringMaterial, backdropMaterial])
 			m.needsUpdate = true;

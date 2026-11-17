@@ -275,8 +275,8 @@ export class VaultFeed {
 		}
 	}
 
-	async #fetch(before?: string): Promise<VaultListResponse> {
-		return await this.#options.api.request<VaultListResponse>(
+	#fetch(before?: string): Promise<VaultListResponse> {
+		return this.#options.api.request<VaultListResponse>(
 			parityEndpoints.vault.files({
 				space: this.space ?? undefined,
 				q: this.query?.trim() || undefined,

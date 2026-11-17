@@ -106,8 +106,8 @@ export async function rasterizeSvg(svg: string, scale = 2): Promise<Blob> {
 	const image = new Image();
 	image.decoding = 'async';
 	await new Promise<void>((resolve, reject) => {
-		image.onload = () => resolve();
-		image.onerror = () => reject(new Error('Could not draw the recap card.'));
+		image.addEventListener('load', () => resolve());
+		image.addEventListener('error', () => reject(new Error('Could not draw the recap card.')));
 		image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 	});
 	const canvas = document.createElement('canvas');
@@ -116,7 +116,7 @@ export async function rasterizeSvg(svg: string, scale = 2): Promise<Blob> {
 	const context = canvas.getContext('2d');
 	if (!context) throw new Error('Could not draw the recap card.');
 	context.drawImage(image, 0, 0, canvas.width, canvas.height);
-	return await new Promise<Blob>((resolve, reject) => {
+	return new Promise<Blob>((resolve, reject) => {
 		canvas.toBlob(
 			(blob) => (blob ? resolve(blob) : reject(new Error('Could not draw the recap card.'))),
 			'image/png'

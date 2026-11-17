@@ -9,7 +9,7 @@ const { toastError, toastSuccess } = vi.hoisted(() => ({
 }));
 vi.mock('svelte-sonner', () => ({ toast: { error: toastError, success: toastSuccess } }));
 
-function api(get: unknown, remove: unknown = undefined) {
+function api(get: unknown, remove?: unknown) {
 	const calls: { path: string; options?: RequestOptions }[] = [];
 	return {
 		calls,

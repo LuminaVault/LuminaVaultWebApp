@@ -104,19 +104,21 @@ const RECORDER = () => {
 			if (kind === 'CSSAnimation' || kind === 'CSSTransition') continue;
 			let frames: Keyframe[];
 			try {
-				frames = animation.effect?.getKeyframes?.() ?? [];
+				const { effect } = animation;
+				frames = effect instanceof KeyframeEffect ? effect.getKeyframes() : [];
 			} catch {
 				// A cross-origin or detached effect refuses to describe itself.
 				continue;
 			}
 			for (const frame of frames) {
-				const transform = String((frame as { transform?: unknown }).transform ?? '');
+				const transform = String(frame.transform ?? '');
 				const hit = translate.exec(transform);
 				// A transition that was gated off still resolves to translate(0px);
 				// only actual displacement counts.
 				if (hit && Number(hit[1]) !== 0) {
-					const target = animation.effect as KeyframeEffect | null;
-					moved.push(`${target?.target?.tagName ?? '?'}: ${transform}`);
+					const { effect } = animation;
+					const tagName = effect instanceof KeyframeEffect ? effect.target?.tagName : undefined;
+					moved.push(`${tagName ?? '?'}: ${transform}`);
 					break;
 				}
 			}
