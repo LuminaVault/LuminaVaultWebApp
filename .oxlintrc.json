@@ -102,7 +102,9 @@
 		"no-await-in-loop": "warn", // 87
 		"unicorn/consistent-function-scoping": "warn", // 60
 		"unicorn/no-array-sort": "warn", // 58
-		"vitest/valid-expect": "warn", // 20
+		// `expect(value, message)` is vitest's own way to label an assertion
+		// inside a loop, so the second argument is allowed.
+		"vitest/valid-expect": ["error", { "maxArgs": 2 }],
 		"no-underscore-dangle": "warn", // 19
 		"typescript/no-unnecessary-type-assertion": "warn", // 17
 		"typescript/unbound-method": "warn", // 14
@@ -114,7 +116,8 @@
 		"no-shadow": "warn", // 8
 		"typescript/require-array-sort-compare": "error",
 		"typescript/no-redundant-type-constituents": "warn", // 6
-		"import/no-unassigned-import": "warn", // 5
+		// A stylesheet is imported for its side effect; nothing else may be.
+		"import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
 		"unicorn/no-array-reverse": "warn", // 5
 		"oxc/no-map-spread": "warn", // 5
 		"vitest/no-conditional-tests": "warn", // 5
