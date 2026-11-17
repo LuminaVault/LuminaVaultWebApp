@@ -76,7 +76,10 @@ function setup() {
 	return { s, made, loader, onUnavailable, onSwap, host };
 }
 
-const flush = () => new Promise((r) => setTimeout(r, 0));
+const flush = () =>
+	new Promise((r) => {
+		setTimeout(r, 0);
+	});
 
 describe('RendererSwitch', () => {
 	it('does nothing before it has a host', async () => {

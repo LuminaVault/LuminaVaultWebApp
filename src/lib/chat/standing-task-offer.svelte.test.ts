@@ -30,7 +30,9 @@ class ScriptedApi implements JobsApi {
 
 function deferred<T>() {
 	let resolve!: (value: T) => void;
-	const promise = new Promise<T>((res) => (resolve = res));
+	const promise = new Promise<T>((res) => {
+		resolve = res;
+	});
 	return { promise, resolve };
 }
 

@@ -89,7 +89,10 @@ describe('Telemetry', () => {
 
 	it('initialises with the host and replays queued calls in order once loaded', async () => {
 		let release!: (sdk: typeof loaded.sdk) => void;
-		const loader = () => new Promise<typeof loaded.sdk>((resolve) => (release = resolve));
+		const loader = () =>
+			new Promise<typeof loaded.sdk>((resolve) => {
+				release = resolve;
+			});
 		const telemetry = new Telemetry({ key: 'phc', host: 'https://eu.i.posthog.com' }, { loader });
 
 		telemetry.identify('user-1');

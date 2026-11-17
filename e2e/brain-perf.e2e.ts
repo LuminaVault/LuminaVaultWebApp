@@ -92,7 +92,12 @@ async function settle(page: Page, t0: number, quietMs = 1_000) {
 }
 
 const frame = (page: Page) =>
-	page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+	page.evaluate(
+		() =>
+			new Promise<void>((r) => {
+				requestAnimationFrame(() => r());
+			})
+	);
 
 async function startCollector(page: Page) {
 	await page.evaluate(() => {
@@ -202,7 +207,9 @@ async function snapshot(page: Page) {
 	return page.evaluate(async () => {
 		const w = window as unknown as { gc?: () => void };
 		w.gc?.();
-		await new Promise((r) => setTimeout(r, 150));
+		await new Promise((r) => {
+			setTimeout(r, 150);
+		});
 		w.gc?.();
 		const mem = (performance as unknown as { memory?: { usedJSHeapSize: number } }).memory;
 		return {
@@ -465,7 +472,9 @@ async function timedToggle(page: Page, label: string) {
 			let last = start;
 			let lastChange = t0;
 			while (performance.now() - lastChange < 400) {
-				await new Promise((r) => requestAnimationFrame(() => r(0)));
+				await new Promise((r) => {
+					requestAnimationFrame(() => r(0));
+				});
 				const now = read();
 				if (now !== last) {
 					last = now;

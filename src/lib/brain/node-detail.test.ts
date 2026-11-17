@@ -43,7 +43,12 @@ describe('NodeDetail', () => {
 
 	it('drops a memory that lands after another point was opened', async () => {
 		let late!: (v: unknown) => void;
-		request.mockImplementationOnce(() => new Promise((resolve) => (late = resolve)));
+		request.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					late = resolve;
+				})
+		);
 		const detail = new NodeDetail();
 		const first = detail.show(memory);
 		await detail.show(note);

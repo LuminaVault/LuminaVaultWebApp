@@ -211,7 +211,12 @@ describe('BriefState', () => {
 	it('marks a reaction at once and keeps it on success, without a toast', async () => {
 		const notify = notifier();
 		let resolveSend: (value: unknown) => void = () => {};
-		const { api, request } = stubApi(() => new Promise((resolve) => (resolveSend = resolve)));
+		const { api, request } = stubApi(
+			() =>
+				new Promise((resolve) => {
+					resolveSend = resolve;
+				})
+		);
 		const state = new BriefState({ api, notify });
 		await state.load();
 
@@ -338,7 +343,12 @@ describe('CommitmentList', () => {
 
 	it('keeps only the latest tab when answers arrive out of order', async () => {
 		const answers: Record<string, (value: unknown) => void> = {};
-		const request = vi.fn((path: string) => new Promise((resolve) => (answers[path] = resolve)));
+		const request = vi.fn(
+			(path: string) =>
+				new Promise((resolve) => {
+					answers[path] = resolve;
+				})
+		);
 		const list = new CommitmentList({ api: { request } as never, notify: notifier() });
 		const first = list.show('open');
 		const second = list.show('done');

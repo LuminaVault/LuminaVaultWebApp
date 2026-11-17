@@ -71,7 +71,7 @@
 		// enforced. To retire one: fix its hits, then change "warn" to "error".
 		// Never add a rule here.
 		"typescript/require-await": "warn", // 130
-		"no-promise-executor-return": "warn", // 38
+		"no-promise-executor-return": "error",
 		"typescript/no-unsafe-member-access": "warn", // 33
 		// APIError is a discriminated union of plain objects (it mirrors the
 		// Swift client's enum), and callers tell it from an Error by shape, so

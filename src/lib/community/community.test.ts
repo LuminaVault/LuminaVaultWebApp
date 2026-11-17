@@ -104,7 +104,12 @@ describe('CommunityPager', () => {
 describe('blockAuthor', () => {
 	it("removes the author's posts from every list before the server answers", async () => {
 		let release!: () => void;
-		const request = vi.fn(() => new Promise<void>((resolve) => (release = resolve)));
+		const request = vi.fn(
+			() =>
+				new Promise<void>((resolve) => {
+					release = resolve;
+				})
+		);
 		const threads = new CommunityPager('/x', () => ({ request }) as never);
 		const replies = new CommunityPager('/y', () => ({ request }) as never);
 		const other = { kind: 'user' as const, profileId: 'p-2', handle: 'bo', displayName: 'Bo' };

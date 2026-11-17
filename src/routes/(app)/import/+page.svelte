@@ -116,9 +116,9 @@
 					result = { name: file.name, note: await importTextNote(file, selectedSpaceID) };
 				} catch (cause) {
 					if (isAPIError(cause) && cause.kind === 'rateLimited' && attempt < 10) {
-						await new Promise((resolve) =>
-							setTimeout(resolve, Math.max(cause.retryAfter ?? 0, 5) * 1_000)
-						);
+						await new Promise((resolve) => {
+							setTimeout(resolve, Math.max(cause.retryAfter ?? 0, 5) * 1_000);
+						});
 						continue;
 					}
 					result = {

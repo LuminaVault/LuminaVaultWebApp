@@ -245,7 +245,9 @@ describe('HermesMirrorViewModel actions', () => {
 		const api = new ScriptedApi({
 			[STATUS]: bearer,
 			'POST /v1/hermes/mirror/sync': () =>
-				new Promise<HermesMirrorStatus>((resolve) => (release = resolve))
+				new Promise<HermesMirrorStatus>((resolve) => {
+					release = resolve;
+				})
 		});
 		const vm = new HermesMirrorViewModel(api, new RecordingAnalytics());
 		await vm.load();

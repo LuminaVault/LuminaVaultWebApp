@@ -393,7 +393,9 @@ test.describe('/brain', () => {
 	});
 	test('the first load says it is mapping, then shows the graph', async ({ page }) => {
 		let release!: () => void;
-		const gate = new Promise<void>((r) => (release = r));
+		const gate = new Promise<void>((r) => {
+			release = r;
+		});
 		await page.route(`**${GRAPH_PATH}*`, async (route) => {
 			await gate;
 			await route.fallback();
@@ -428,7 +430,9 @@ test.describe('/brain', () => {
 		await expect(counts(page)).toHaveText(countsText(brainCounts.notes, brainCounts.links));
 
 		let release!: () => void;
-		const gate = new Promise<void>((r) => (release = r));
+		const gate = new Promise<void>((r) => {
+			release = r;
+		});
 		await page.route(`**${GRAPH_PATH}*`, async (route) => {
 			await gate;
 			await route.fallback();
@@ -645,7 +649,9 @@ test.describe('/brain', () => {
 	test('2D stays while 3D loads, and going back to 2D drops the late 3D', async ({ page }) => {
 		await needsWebGL2(page);
 		let release!: () => void;
-		const gate = new Promise<void>((r) => (release = r));
+		const gate = new Promise<void>((r) => {
+			release = r;
+		});
 		await page.route('**/_app/immutable/**/*.js', async (route) => {
 			const response = await route.fetch();
 			const body = await response.text();
@@ -690,7 +696,9 @@ test.describe('/brain', () => {
 			} as typeof original;
 		});
 		let release!: () => void;
-		const gate = new Promise<void>((r) => (release = r));
+		const gate = new Promise<void>((r) => {
+			release = r;
+		});
 		let chunkRequests = 0;
 		await page.route('**/_app/immutable/**/*.js', async (route) => {
 			const response = await route.fetch();

@@ -23,7 +23,10 @@ const request = vi.fn();
 const api = { request } as unknown as ApiClient;
 
 /** Lets microtasks (and therefore an in-flight `refresh`) settle. */
-const flush = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
+const flush = () =>
+	new Promise<void>((resolve) => {
+		setTimeout(resolve, 0);
+	});
 
 /**
  * A clock the store is handed instead of `setTimeout`, so the 5-minute cap is

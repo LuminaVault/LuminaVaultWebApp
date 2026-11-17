@@ -37,7 +37,9 @@ export async function contentSHA256(file: File): Promise<string> {
 	const chunkSize = 4 * 1024 * 1024;
 	for (let offset = 0; offset < file.size; offset += chunkSize) {
 		digest.update(new Uint8Array(await file.slice(offset, offset + chunkSize).arrayBuffer()));
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await new Promise((resolve) => {
+			setTimeout(resolve, 0);
+		});
 	}
 	return digest.hex();
 }

@@ -57,7 +57,12 @@ export interface RunOptions {
 const MAX_RATE_LIMIT_RETRIES = 5;
 
 export async function runImport(plan: ImportPlan, options: RunOptions): Promise<ImportReport> {
-	const sleep = options.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+	const sleep =
+		options.sleep ??
+		((ms: number) =>
+			new Promise((r) => {
+				setTimeout(r, ms);
+			}));
 	const report: ImportReport = { spaces: [], files: [] };
 	const total = plan.noteCount;
 	let done = 0;

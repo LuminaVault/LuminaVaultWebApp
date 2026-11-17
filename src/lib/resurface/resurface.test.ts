@@ -137,7 +137,10 @@ describe('ResurfaceQueue', () => {
 		let answer: (value: unknown) => void = () => {};
 		const request = serve(
 			[item('a'), item('b')],
-			() => new Promise((resolve) => (answer = resolve))
+			() =>
+				new Promise((resolve) => {
+					answer = resolve;
+				})
 		);
 		const notify = notifier();
 		const queue = createResurfaceQueue({ api: { request } as never, limit: 3, notify });

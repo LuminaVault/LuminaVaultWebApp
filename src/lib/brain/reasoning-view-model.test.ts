@@ -154,7 +154,9 @@ describe('ReasoningViewModel', () => {
 			(_path: string, options: { onEvent: (d: Uint8Array) => void; signal: AbortSignal }) => {
 				push = options.onEvent;
 				signal = options.signal;
-				return new Promise<void>((resolve) => (finish = resolve));
+				return new Promise<void>((resolve) => {
+					finish = resolve;
+				});
 			}
 		);
 		const vm = new ReasoningViewModel();
@@ -197,7 +199,12 @@ describe('ReasoningViewModel', () => {
 
 	it('drops an older explanation when a newer request starts', async () => {
 		let first!: (v: ConnectionExplanation) => void;
-		request.mockImplementationOnce(() => new Promise((resolve) => (first = resolve)));
+		request.mockImplementationOnce(
+			() =>
+				new Promise((resolve) => {
+					first = resolve;
+				})
+		);
 		const newer = { ...explanation, explanation: 'Newer.' };
 		request.mockResolvedValueOnce(newer);
 		const vm = new ReasoningViewModel();

@@ -344,7 +344,9 @@ describe('LinkedMeetingState', () => {
 		let release: (value: MeetingBrief) => void = () => {};
 		const request = vi.fn((path: string) =>
 			path.includes('/slow/')
-				? new Promise<MeetingBrief>((resolve) => (release = resolve))
+				? new Promise<MeetingBrief>((resolve) => {
+						release = resolve;
+					})
 				: Promise.resolve(brief('fast'))
 		);
 		const { linked } = createMeetingBriefs({ api: { request } as never });
