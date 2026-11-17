@@ -36,6 +36,19 @@
 		{ "files": ["src/lib/index.ts"], "rules": { "unicorn/no-empty-file": "off" } },
 		// Build and CI scripts report progress on stdout.
 		{ "files": ["scripts/**", "tools/**"], "rules": { "no-console": "off" } },
+		// e2e specs are Playwright, not vitest: its `test` and `expect` only
+		// share the names, so the vitest rules do not apply to them.
+		{
+			"files": ["e2e/**"],
+			"plugins": ["typescript", "unicorn", "oxc", "import", "promise", "node"]
+		},
+		// A test double for an async API is `async` whether or not it awaits:
+		// that is what makes its return a promise and its throw a rejection,
+		// like the real thing. All 130 hits were these; app code is enforced.
+		{
+			"files": ["**/*.test.ts", "e2e/**"],
+			"rules": { "typescript/require-await": "off" }
+		},
 		// Nothing here has types to check against: the .mjs scripts are plain
 		// JavaScript, and `bun:test` ships no declarations this repo installs,
 		// so every `describe` and `expect` in the planner's tests is untyped.
@@ -88,7 +101,7 @@
 		// report as warnings so CI stays green while every clean rule is already
 		// enforced. To retire one: fix its hits, then change "warn" to "error".
 		// Never add a rule here.
-		"typescript/require-await": "warn", // 130
+		"typescript/require-await": "error",
 		"no-promise-executor-return": "error",
 		"typescript/no-unsafe-member-access": "error",
 		// APIError is a discriminated union of plain objects (it mirrors the
