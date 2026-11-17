@@ -126,7 +126,10 @@
 		// counted. A mock whose `any` reaches an assertion is already an error
 		// under the no-unsafe-* rules above.
 		"vitest/require-mock-type-parameters": "off",
-		"no-await-in-loop": "warn", // 87
+		// Off: every loop here that awaits is sequential by design (reading a
+		// stream, retrying with a delay, uploading chunks in order, the steps
+		// of an e2e spec), so the rule would be a disable comment on each.
+		"no-await-in-loop": "off",
 		// Off: taste. A helper kept beside its only use, inside a describe or a
 		// function, is a locality choice; the rule also flags `let resolve =
 		// () => {}` placeholders and functions in Svelte component scripts.
