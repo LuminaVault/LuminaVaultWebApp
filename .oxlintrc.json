@@ -78,7 +78,13 @@
 		// it is the one non-Error value that may be thrown or rejected with.
 		"typescript/only-throw-error": ["error", { "allow": [{ "from": "file", "name": "APIError" }] }],
 		"typescript/prefer-nullish-coalescing": "warn", // 24
-		"typescript/switch-exhaustiveness-check": "warn", // 19
+		// A `default:` branch is an answer for every other member, which is how
+		// this codebase writes "anything else gets the generic copy". A switch
+		// with no default must name every member.
+		"typescript/switch-exhaustiveness-check": [
+			"error",
+			{ "considerDefaultExhaustiveForUnions": true }
+		],
 		"typescript/no-unsafe-assignment": "warn", // 16
 		"typescript/no-unsafe-call": "warn", // 11
 		"typescript/no-unsafe-argument": "warn", // 10

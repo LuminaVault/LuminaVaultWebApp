@@ -137,6 +137,12 @@ function describe(cause: unknown): string {
 				return 'The server is busy. Try again in a minute.';
 			case 'unauthorized':
 				return 'Your session expired. Sign in and run the import again.';
+			case 'decodingFailed':
+			case 'encodingFailed':
+			case 'invalidURL':
+			case 'paymentRequired':
+				// No wording of their own: the generic line below covers them.
+				break;
 		}
 	}
 	return cause instanceof Error ? cause.message : 'The import stopped.';
