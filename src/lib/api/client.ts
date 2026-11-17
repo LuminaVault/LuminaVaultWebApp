@@ -86,7 +86,7 @@ export class ApiClient {
 				this.shouldRetryAfterRefresh(options)
 			) {
 				await this.performRefreshOrSignOut();
-				return await this.requestOnce<T>(path, options);
+				return this.requestOnce<T>(path, options);
 			}
 			throw error;
 		}
@@ -102,7 +102,7 @@ export class ApiClient {
 				this.shouldRetryAfterRefresh(options)
 			) {
 				await this.performRefreshOrSignOut();
-				return await this.requestTextOnce(path, options);
+				return this.requestTextOnce(path, options);
 			}
 			throw error;
 		}
@@ -123,7 +123,7 @@ export class ApiClient {
 				this.shouldRetryAfterRefresh(options)
 			) {
 				await this.performRefreshOrSignOut();
-				return await this.requestBlobOnce(path, options);
+				return this.requestBlobOnce(path, options);
 			}
 			throw error;
 		}

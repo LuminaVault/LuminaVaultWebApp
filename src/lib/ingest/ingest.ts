@@ -64,7 +64,7 @@ export async function createBatch(
 		}))
 	);
 
-	return await api.request<IngestionBatch>(parityEndpoints.ingestions.create(), {
+	return api.request<IngestionBatch>(parityEndpoints.ingestions.create(), {
 		method: 'POST',
 		body: {
 			spaceID: spaceID || undefined,
@@ -99,12 +99,12 @@ export async function uploadChunks(
 	}
 }
 
-export async function completeItem(
+export function completeItem(
 	api: ApiClient,
 	batchID: string,
 	itemID: string
 ): Promise<IngestionBatch> {
-	return await api.request<IngestionBatch>(parityEndpoints.ingestions.complete(batchID, itemID), {
+	return api.request<IngestionBatch>(parityEndpoints.ingestions.complete(batchID, itemID), {
 		method: 'POST'
 	});
 }

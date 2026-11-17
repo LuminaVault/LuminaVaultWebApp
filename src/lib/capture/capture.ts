@@ -145,7 +145,7 @@ export async function captureSafariLink(
 	const trimmed = url.trim();
 	if (!isProbablyUrl(trimmed)) throw new Error('That does not look like a link.');
 
-	return await session.api.request<CapturedLink>(parityEndpoints.capture.safari(), {
+	return session.api.request<CapturedLink>(parityEndpoints.capture.safari(), {
 		method: 'POST',
 		body: {
 			url: trimmed,

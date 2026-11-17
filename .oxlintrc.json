@@ -88,7 +88,7 @@
 		"typescript/no-unsafe-assignment": "warn", // 16
 		"typescript/no-unsafe-call": "warn", // 11
 		"typescript/no-unsafe-argument": "warn", // 10
-		"typescript/return-await": "warn", // 8
+		"typescript/return-await": "error",
 		"typescript/prefer-promise-reject-errors": [
 			"error",
 			{ "allow": [{ "from": "file", "name": "APIError" }] }
