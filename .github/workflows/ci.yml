@@ -1,88 +1,174 @@
-# PR checks for the SvelteKit → Cloudflare Workers web app.
-# Typecheck + build + unit tests, then (if a CF token is configured) upload a
-# preview version and comment its URL on the PR.
+# Checks for the SvelteKit → Cloudflare Workers web app, on every PR and on
+# every push to main.
+#
+# Lint, typecheck, build, unit tests and each e2e shard are independent jobs,
+# so they run at the same time and the slowest one sets the wall time. As one
+# serial job this took 13 to 14 minutes, nine of them the e2e suite.
+#
+# The run on main is also what records how long each e2e file takes: PRs can
+# read a cache written on main, but not one written by another PR.
 name: CI
 
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
   pull-requests: write
 
+env:
+  # svelte-check and the build resolve `$env/static/public` from the
+  # environment, which on CI has no .env to read; without these every import
+  # of PUBLIC_API_BASE_URL is reported as a missing export. ApiClient also
+  # falls back to PUBLIC_API_BASE_URL in its constructor, so the unit tests
+  # need it too. Staging, so a PR preview talks to a safe API.
+  PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
+  PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
+  # Keep in step with the e2e matrix below.
+  E2E_SHARDS: 6
+
 jobs:
-  check:
+  # It is here because it was not, and `main` reached a state where
+  # `npm run lint` failed: CI gated on check, build and test only, so a file
+  # that prettier would reformat merged without anything objecting.
+  lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      # oxlint runs everything except the Svelte template rules, type-aware
+      # rules included. Its backlog rules report as warnings; only errors fail.
+      - run: bun run lint:ox
+      # ESLint: Svelte and Storybook rules only (eslint.config.js).
+      - run: bun run lint:svelte
+      - run: bun run format:check
 
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: latest
-
-      - run: bun install --frozen-lockfile
-
-      # Lint runs before the slow jobs: prettier and eslint take seconds, and a
-      # formatting failure should not cost a Chromium download and a 2-minute
-      # e2e run to discover.
-      #
-      # It is here because it was not, and `main` reached a state where
-      # `npm run lint` failed — CI gated on check, build and test only, so a
-      # file that prettier would reformat merged without anything objecting.
-      - name: Lint
-        run: bun run lint
-
-      # svelte-check resolves `$env/static/public` from the environment, which
-      # on CI has no .env to read — so the same public API base the build uses
-      # has to be present here too, or every import of PUBLIC_API_BASE_URL is
-      # reported as a missing export.
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
       - run: bun run check
-        env:
-          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
-          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
 
-      - name: Build
-        run: bun run build
-        env:
-          # Preview builds point at staging so the PR app talks to a safe API.
-          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
-          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
+  unit-node:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # --changed needs the base branch to diff against.
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # On a PR, run only the tests whose import graph reaches a changed file.
+      # A change to package.json or the vite config reruns everything.
+      - if: github.event_name == 'pull_request'
+        run: bunx vitest run --project server --changed "origin/${{ github.base_ref }}" --passWithNoTests
+      - if: github.event_name != 'pull_request'
+        run: bunx vitest run --project server
+      # The shard planner's own tests.
+      - run: bun test tools/ci
 
-      # Part of the vitest workspace runs in browser mode, which needs a real
-      # Chromium on the runner.
-      - name: Install Playwright Chromium
-        run: bunx playwright install --with-deps chromium
+  # The client and storybook projects run in browser mode, which needs a real
+  # Chromium on the runner.
+  unit-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/chromium
+      - if: github.event_name == 'pull_request'
+        run: bunx vitest run --project client --project storybook --changed "origin/${{ github.base_ref }}" --passWithNoTests
+      - if: github.event_name != 'pull_request'
+        run: bunx vitest run --project client --project storybook
 
-      # ApiClient falls back to PUBLIC_API_BASE_URL in its constructor, so
-      # without this every suite that touches the client throws
-      # "Cannot read properties of undefined (reading 'replace')".
-      - run: bun run test:unit
+  # Every e2e spec runs on every PR: the suite drives the built app, so there
+  # is no source change it can be shown not to reach. What makes it fast is
+  # the split: each shard gets the specs that add up to the same recorded
+  # time (tools/ci/e2e-shard.ts), not the same number of specs.
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/chromium
+      # Timings of the last run on main. Absent on the very first run, in
+      # which case the planner spreads the specs evenly.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .ci/e2e-timings.json
+          key: e2e-timings-${{ github.run_id }}
+          restore-keys: e2e-timings-
+      # Each shard builds for itself: waiting for a shared build artifact
+      # would put the build in front of every shard instead of beside it.
+      # PW_NO_BUILD then stops Playwright's web server building a second time.
+      - run: bun run build
+      - name: E2E shard ${{ matrix.shard }}
+        run: |
+          files="$(bun tools/ci/e2e-shard.ts ${{ matrix.shard }} "$E2E_SHARDS")"
+          bunx playwright test $files
         env:
-          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
-          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
-
-      # The e2e suite has never run in CI, so the stranger path, the settings
-      # redirects and the bundle-hygiene assertions could all break on main
-      # without anything going red. Chromium is already installed above for
-      # the browser-mode unit tests; PW_NO_BUILD reuses the Build step's
-      # output instead of paying for a second ~280s build.
-      - name: E2E
-        run: bun run test:e2e
-        env:
-          PUBLIC_API_BASE_URL: https://api-staging.luminavault.fyi
-          PUBLIC_SITE_URL: https://app-staging.luminavault.fyi
           PW_NO_BUILD: '1'
-
+          E2E_TIMINGS_OUT: e2e-timings/shard-${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: e2e-timings-${{ matrix.shard }}
+          path: e2e-timings/
+          retention-days: 1
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: playwright-report-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7
 
+  # Merge what the shards measured and keep it for the next runs to plan with.
+  e2e-timings:
+    needs: e2e
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.2
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: e2e-timings-*
+          path: e2e-timings
+          merge-multiple: true
+      - run: bun tools/ci/merge-timings.ts e2e-timings .ci/e2e-timings.json
+      - uses: actions/cache/save@v4
+        with:
+          path: .ci/e2e-timings.json
+          key: e2e-timings-${{ github.run_id }}
+
+  # Builds, then (on a PR, if a CF token is configured) uploads a preview
+  # version and comments its URL.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - name: Build
+        run: bun run build
+
       - name: Upload preview version
+        if: github.event_name == 'pull_request'
         id: preview
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -108,7 +194,7 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
 
       - name: Comment preview URL
-        if: steps.preview.outputs.url != ''
+        if: github.event_name == 'pull_request' && steps.preview.outputs.url != ''
         uses: actions/github-script@v7
         with:
           script: |

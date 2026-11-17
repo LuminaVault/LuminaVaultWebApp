@@ -28,7 +28,7 @@ Useful commands:
 | ---------------------------- | ---------------------------------------------------------- |
 | `npm run check`              | Wrangler types + `svelte-check`                            |
 | `npm run test:unit -- --run` | Vitest (SSE parser, format helpers, etc.)                  |
-| `npm run test:e2e`           | Playwright e2e suite (also runs in CI)                     |
+| `npm run test:e2e`           | Playwright e2e suite (CI runs it in time-balanced shards)  |
 | `npm run gen:api`            | Regenerate `src/lib/types/generated/api.d.ts` from OpenAPI |
 | `npm run build`              | Production build for Cloudflare Workers/Pages              |
 | `npm run preview`            | Preview production worker locally                          |

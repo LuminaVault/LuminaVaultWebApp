@@ -50,7 +50,11 @@ export default defineConfig({
 	// because the API is mocked and the assertions are all web-first.
 	retries: 0,
 	workers: process.env.CI ? 2 : undefined,
-	reporter: process.env.CI ? [['github'], ['list']] : 'list',
+	// The timings reporter writes nothing unless E2E_TIMINGS_OUT is set; CI
+	// sets it so the next run can fill its shards by time (tools/ci).
+	reporter: process.env.CI
+		? [['github'], ['list'], ['./tools/ci/e2e-timings-reporter.ts']]
+		: [['list'], ['./tools/ci/e2e-timings-reporter.ts']],
 
 	expect: { timeout: 10_000 },
 
