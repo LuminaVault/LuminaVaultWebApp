@@ -32,7 +32,7 @@ const NUMBER = /^\p{N}$/u;
 /** `swiftstr.IsLetterOrNumber`, on one grapheme. */
 function isLetterOrNumber(grapheme: string): boolean {
 	if (ALPHABETIC.test(grapheme)) return true;
-	return [...grapheme].length === 1 && NUMBER.test(grapheme);
+	return Array.from(grapheme).length === 1 && NUMBER.test(grapheme);
 }
 
 function slugCharacters(s: string, keep: (g: string) => boolean): string[] {

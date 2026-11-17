@@ -49,6 +49,7 @@ describe('downloadVaultExport', () => {
 		// DOM attachment are genuine), but capture the one this call makes and
 		// stop it from actually navigating the test page.
 		const createdAnchors: HTMLAnchorElement[] = [];
+		// oxlint-disable-next-line typescript/no-deprecated -- binding the method names all its overloads, the deprecated-tag one included; none is called with such a tag
 		const realCreateElement = document.createElement.bind(document);
 		vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
 			const element = realCreateElement(tagName);
@@ -84,6 +85,7 @@ describe('downloadVaultExport', () => {
 		vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:lv/2');
 
 		const createdAnchors: HTMLAnchorElement[] = [];
+		// oxlint-disable-next-line typescript/no-deprecated -- binding the method names all its overloads, the deprecated-tag one included; none is called with such a tag
 		const realCreateElement = document.createElement.bind(document);
 		vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
 			const element = realCreateElement(tagName);

@@ -15,7 +15,8 @@ type Responder = (options?: RequestOptions) => unknown;
 class ScriptedApi implements HermesMirrorApi {
 	calls: { path: string; options?: RequestOptions }[] = [];
 
-	constructor(private readonly table: Record<string, unknown | Responder>) {}
+	/** Each entry is a fixed answer, or a `Responder` that works one out. */
+	constructor(private readonly table: Record<string, unknown>) {}
 
 	async request<T>(path: string, options?: RequestOptions): Promise<T> {
 		this.calls.push({ path, options });

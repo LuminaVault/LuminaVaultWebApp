@@ -132,5 +132,3 @@ sw.addEventListener('fetch', (event) => {
 			})
 	);
 });
-
-export {};

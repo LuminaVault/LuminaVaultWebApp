@@ -30,7 +30,12 @@
 		{ "files": ["**/*.d.ts"], "rules": { "unicorn/require-module-specifiers": "off" } },
 		// The one module allowed to reach for the motion primitives: it is what
 		// wraps them in the reduced-motion gate everything else depends on.
-		{ "files": ["src/lib/motion.ts"], "rules": { "no-restricted-imports": "off" } }
+		{ "files": ["src/lib/motion.ts"], "rules": { "no-restricted-imports": "off" } },
+		// Comment-only on purpose: it is the file the `#lib` import alias in
+		// package.json resolves to, and `export {}` is banned everywhere else.
+		{ "files": ["src/lib/index.ts"], "rules": { "unicorn/no-empty-file": "off" } },
+		// Build and CI scripts report progress on stdout.
+		{ "files": ["scripts/**", "tools/**"], "rules": { "no-console": "off" } }
 	],
 	"rules": {
 		// Motion goes through `$lib/motion`, and nothing else. The reasoning is
@@ -94,8 +99,8 @@
 			{ "allow": [{ "from": "file", "name": "APIError" }] }
 		],
 		"typescript/no-unsafe-return": "warn", // 6
-		"no-console": ["warn", { "allow": ["warn", "error"] }], // 3
-		"typescript/no-deprecated": "warn", // 2
+		"no-console": ["error", { "allow": ["warn", "error"] }],
+		"typescript/no-deprecated": "error",
 		"no-self-compare": "error",
 		"typescript/no-unsafe-type-assertion": "warn", // 269
 		"vitest/require-mock-type-parameters": "warn", // 156
@@ -121,35 +126,35 @@
 		"unicorn/prefer-add-event-listener": "warn", // 10
 		"no-shadow": "error",
 		"typescript/require-array-sort-compare": "error",
-		"typescript/no-redundant-type-constituents": "warn", // 6
+		"typescript/no-redundant-type-constituents": "error",
 		// A stylesheet is imported for its side effect; nothing else may be.
 		"import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
 		// Off: `items.map((item) => ({ ...item, changed }))` is the immutable
 		// update Svelte state wants; the rule's fix is to mutate in place.
 		"oxc/no-map-spread": "off",
-		"vitest/no-conditional-tests": "warn", // 5
+		"vitest/no-conditional-tests": "error",
 		"typescript/no-unnecessary-boolean-literal-compare": "error",
 		"unicorn/no-useless-spread": "error",
 		// Off: not type-aware, so it reads `ctx.fill(path)` on a canvas and
 		// `grid.fill(...)` as Array#fill. All four hits were those.
 		"unicorn/no-array-fill-with-reference-type": "off",
 		"unicorn/prefer-array-find": "error",
-		"typescript/no-misused-spread": "warn", // 3
+		"typescript/no-misused-spread": "error",
 		"typescript/no-unnecessary-template-expression": "error",
 		"typescript/await-thenable": "error",
-		"vitest/require-to-throw-message": "warn", // 2
+		"vitest/require-to-throw-message": "error",
 		"unicorn/prefer-set-has": "error",
-		"typescript/no-extraneous-class": "warn", // 2
-		"typescript/no-unnecessary-type-parameters": "warn", // 2
+		"typescript/no-extraneous-class": "error",
+		"typescript/no-unnecessary-type-parameters": "error",
 		"no-unsafe-optional-chaining": "error",
 		"unicorn/prefer-array-flat-map": "error",
-		"typescript/no-useless-empty-export": "warn", // 1
-		"unicorn/require-module-specifiers": "warn", // 1
-		"unicorn/no-empty-file": "warn", // 1
-		"import/no-named-as-default-member": "warn", // 1
+		"typescript/no-useless-empty-export": "error",
+		"unicorn/require-module-specifiers": "error",
+		"unicorn/no-empty-file": "error",
+		"import/no-named-as-default-member": "error",
 		"unicorn/no-new-array": "error",
 		"typescript/no-useless-default-assignment": "error",
 		"typescript/no-unnecessary-type-conversion": "error",
-		"typescript/restrict-template-expressions": "warn" // 1
+		"typescript/restrict-template-expressions": "error"
 	}
 }

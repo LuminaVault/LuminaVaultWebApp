@@ -4,7 +4,7 @@ const VERSION = 1;
 export class EncryptedLocalStore {
 	private dbPromise = openDatabase();
 
-	async put<T>(key: string, value: T): Promise<void> {
+	async put(key: string, value: unknown): Promise<void> {
 		const db = await this.dbPromise;
 		const cryptoKey = await this.key(db);
 		const iv = crypto.getRandomValues(new Uint8Array(12));

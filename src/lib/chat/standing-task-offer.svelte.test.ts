@@ -18,7 +18,7 @@ const proposal = {
 /** Answers each path with the next scripted value; a function is awaited. */
 class ScriptedApi implements JobsApi {
 	calls: { path: string; options?: RequestOptions }[] = [];
-	constructor(private readonly script: Record<string, Array<unknown | (() => Promise<unknown>)>>) {}
+	constructor(private readonly script: Record<string, unknown[]>) {}
 	async request<T>(path: string, options?: RequestOptions): Promise<T> {
 		this.calls.push({ path, options });
 		const next = this.script[path]?.shift();

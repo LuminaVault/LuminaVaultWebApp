@@ -14,7 +14,8 @@ const { toastError, toastSuccess } = vi.hoisted(() => ({
 }));
 vi.mock('svelte-sonner', () => ({ toast: { error: toastError, success: toastSuccess } }));
 
-type Reply = unknown | Error;
+/** A value to answer with, or an `Error` to throw. */
+type Reply = unknown;
 
 function api(script: Record<string, Reply[]>) {
 	const calls: { path: string; options?: RequestOptions }[] = [];

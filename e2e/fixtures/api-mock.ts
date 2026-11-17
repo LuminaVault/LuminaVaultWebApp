@@ -55,7 +55,8 @@ type Responder = (ctx: {
 	vaultId: string | null;
 	mock: ApiMock;
 }) => unknown;
-type Entry = unknown | Responder;
+/** A fixed answer, or a `Responder` that works one out from the request. */
+type Entry = unknown;
 
 const json = (value: unknown): Entry => value;
 

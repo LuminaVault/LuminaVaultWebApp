@@ -36,6 +36,7 @@ export function camelCaseKeys(value: unknown): unknown {
 	return value;
 }
 
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- the decode boundary: the caller names the wire type it expects
 export function decodeHvJson<T>(text: string): T {
 	return camelCaseKeys(JSON.parse(text)) as T;
 }

@@ -230,6 +230,7 @@ async function glRenderer(page: Page): Promise<string> {
 
 async function report(testInfo: TestInfo, name: string, data: Record<string, unknown>) {
 	const body = JSON.stringify({ test: name, ...data });
+	// oxlint-disable-next-line no-console -- the measurements are read from the CI log
 	console.log('[brain-perf]', body);
 	await testInfo.attach(`brain-perf-${name}`, { body, contentType: 'application/json' });
 }

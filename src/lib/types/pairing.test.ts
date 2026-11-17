@@ -21,7 +21,7 @@ describe('pairingQrPayload', () => {
 		expect(payload).toContain('id=a+b%26c%3Dd');
 	});
 
-	if (PAIRING_QR_USES_UNIVERSAL_LINK) {
+	describe.runIf(PAIRING_QR_USES_UNIVERSAL_LINK)('as a universal link', () => {
 		it('encodes a universal link on the given origin', () => {
 			expect(pairingQrPayload(id, code, 'https://app-staging.luminavault.fyi')).toBe(
 				`https://app-staging.luminavault.fyi/pair?id=${id}`
@@ -42,7 +42,9 @@ describe('pairingQrPayload', () => {
 			expect(payload).not.toContain(code);
 			expect(payload).not.toContain('code=');
 		});
-	} else {
+	});
+
+	describe.skipIf(PAIRING_QR_USES_UNIVERSAL_LINK)('as the custom scheme', () => {
 		it('still encodes the custom scheme the shipped app parses', () => {
 			// Flipping the switch before an app build that understands universal
 			// links would break scanning for everyone on the current TestFlight.
@@ -55,5 +57,5 @@ describe('pairingQrPayload', () => {
 			// with the switch.
 			expect(pairingQrPayload(id, code)).toContain(`code=${code}`);
 		});
-	}
+	});
 });

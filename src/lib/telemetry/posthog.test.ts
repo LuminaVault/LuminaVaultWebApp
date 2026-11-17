@@ -14,7 +14,7 @@ function fakeSdk() {
 	let distinctId = 'anon';
 	const sdk = {
 		init: vi.fn((token: string, config: Record<string, unknown>) => {
-			calls.push(`init:${token}:${config.api_host}`);
+			calls.push(`init:${token}:${String(config.api_host)}`);
 		}),
 		capture: vi.fn((event: string) => {
 			calls.push(`capture:${event}`);

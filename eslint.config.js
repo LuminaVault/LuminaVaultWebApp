@@ -4,7 +4,7 @@
 // that oxlint already covers, so the two never report the same thing twice.
 // For more info on the Storybook rules, see
 // https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
-import storybook from 'eslint-plugin-storybook';
+import { configs as storybookConfigs } from 'eslint-plugin-storybook';
 
 import prettier from 'eslint-config-prettier';
 import path from 'node:path';
@@ -25,7 +25,7 @@ export default defineConfig(
 	svelte.configs.recommended.map((config) => ({ ...config, files: svelteFiles })),
 	// `eslint-plugin-storybook` was imported but never applied, so none of its
 	// rules ran on the stories in `src/stories` and `src/lib/**/*.stories.*`.
-	storybook.configs['flat/recommended'],
+	storybookConfigs['flat/recommended'],
 	prettier,
 	svelte.configs.prettier.map((config) => ({ ...config, files: svelteFiles })),
 	{

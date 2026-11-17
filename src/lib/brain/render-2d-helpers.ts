@@ -441,6 +441,7 @@ export function placeLabel(
 }
 
 export function truncateLabel(label: string, max = LABEL_MAX_CHARS): string {
-	const chars = [...label];
+	// By code point, so a surrogate pair is never cut in half.
+	const chars = Array.from(label);
 	return chars.length <= max ? label : chars.slice(0, max).join('').trimEnd() + '…';
 }
