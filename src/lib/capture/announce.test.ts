@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+/** What `toast.success` is given beside the title. */
+interface ToastOptions {
+	description?: string;
+	action?: { label: string; onClick: () => void };
+}
+
 const { goto, success, relatedCount } = vi.hoisted(() => ({
 	goto: vi.fn(),
-	success: vi.fn(),
+	success: vi.fn<(title: string, options?: ToastOptions) => void>(),
 	relatedCount: vi.fn()
 }));
 
@@ -28,9 +34,9 @@ describe('announceSave', () => {
 		expect(relatedCount).toHaveBeenCalledWith('mem-1');
 		const [title, options] = success.mock.calls[0];
 		expect(title).toBe('Saved');
-		expect(options.description).toBe('Saved to your vault.');
-		expect(options.action.label).toBe('Connects to 3');
-		options.action.onClick();
+		expect(options?.description).toBe('Saved to your vault.');
+		expect(options?.action?.label).toBe('Connects to 3');
+		options?.action?.onClick();
 		expect(goto).toHaveBeenCalledWith('/memories?memory=mem-1&related=1');
 	});
 

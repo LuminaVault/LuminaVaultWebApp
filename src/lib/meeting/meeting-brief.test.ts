@@ -186,7 +186,9 @@ describe('requests', () => {
 
 	it('reads a 404 as no brief and rethrows anything else', async () => {
 		const { api } = stubApi([], { ok: brief('ok'), boom: httpError(500) });
-		await expect(fetchMeetingBrief(api, 'ok')).resolves.toMatchObject({ why: expect.any(String) });
+		await expect(fetchMeetingBrief(api, 'ok')).resolves.toMatchObject({
+			why: expect.any(String) as unknown
+		});
 		await expect(fetchMeetingBrief(api, 'gone')).resolves.toBeNull();
 		await expect(fetchMeetingBrief(api, 'boom')).rejects.toMatchObject({ statusCode: 500 });
 		expect(isNotFound(httpError(404))).toBe(true);

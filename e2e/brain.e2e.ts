@@ -573,7 +573,7 @@ test.describe('/brain', () => {
 		const notes = await counts(page).textContent();
 		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
 		const before = seen.urls.length;
-		const history = await page.evaluate(() => history.length);
+		const entries = await page.evaluate(() => history.length);
 
 		await switchView(page, '3D');
 		await expect.poll(() => canvasKind(page)).toBe('webgl');
@@ -588,7 +588,7 @@ test.describe('/brain', () => {
 
 		await page.waitForTimeout(AFTER_DEBOUNCE_MS);
 		expect(seen.urls.length).toBe(before);
-		expect(await page.evaluate(() => history.length)).toBe(history);
+		expect(await page.evaluate(() => history.length)).toBe(entries);
 	});
 
 	test('the 2D view downloads no three.js until 3D is picked', async ({ page }) => {

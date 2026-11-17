@@ -35,7 +35,20 @@
 		// package.json resolves to, and `export {}` is banned everywhere else.
 		{ "files": ["src/lib/index.ts"], "rules": { "unicorn/no-empty-file": "off" } },
 		// Build and CI scripts report progress on stdout.
-		{ "files": ["scripts/**", "tools/**"], "rules": { "no-console": "off" } }
+		{ "files": ["scripts/**", "tools/**"], "rules": { "no-console": "off" } },
+		// Nothing here has types to check against: the .mjs scripts are plain
+		// JavaScript, and `bun:test` ships no declarations this repo installs,
+		// so every `describe` and `expect` in the planner's tests is untyped.
+		{
+			"files": ["scripts/**/*.mjs", "tools/ci/**/*.test.ts"],
+			"rules": {
+				"typescript/no-unsafe-assignment": "off",
+				"typescript/no-unsafe-member-access": "off",
+				"typescript/no-unsafe-call": "off",
+				"typescript/no-unsafe-argument": "off",
+				"typescript/no-unsafe-return": "off"
+			}
+		}
 	],
 	"rules": {
 		// Motion goes through `$lib/motion`, and nothing else. The reasoning is
@@ -77,7 +90,7 @@
 		// Never add a rule here.
 		"typescript/require-await": "warn", // 130
 		"no-promise-executor-return": "error",
-		"typescript/no-unsafe-member-access": "warn", // 33
+		"typescript/no-unsafe-member-access": "error",
 		// APIError is a discriminated union of plain objects (it mirrors the
 		// Swift client's enum), and callers tell it from an Error by shape, so
 		// it is the one non-Error value that may be thrown or rejected with.
@@ -95,15 +108,15 @@
 			"error",
 			{ "considerDefaultExhaustiveForUnions": true }
 		],
-		"typescript/no-unsafe-assignment": "warn", // 16
-		"typescript/no-unsafe-call": "warn", // 11
-		"typescript/no-unsafe-argument": "warn", // 10
+		"typescript/no-unsafe-assignment": "error",
+		"typescript/no-unsafe-call": "error",
+		"typescript/no-unsafe-argument": "error",
 		"typescript/return-await": "error",
 		"typescript/prefer-promise-reject-errors": [
 			"error",
 			{ "allow": [{ "from": "file", "name": "APIError" }] }
 		],
-		"typescript/no-unsafe-return": "warn", // 6
+		"typescript/no-unsafe-return": "error",
 		"no-console": ["error", { "allow": ["warn", "error"] }],
 		"typescript/no-deprecated": "error",
 		"no-self-compare": "error",

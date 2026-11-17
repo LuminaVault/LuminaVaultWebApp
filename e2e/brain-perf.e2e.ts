@@ -22,6 +22,7 @@
 
 import { gzipSync } from 'node:zlib';
 import type { Page, TestInfo } from '@playwright/test';
+import type { ApiMock } from './fixtures/api-mock';
 import { brainPerfGraph } from './fixtures/brain-perf-graph';
 import { expect, gotoApp, test } from './fixtures/app';
 
@@ -67,7 +68,7 @@ function canvasKind(page: Page): Promise<'2d' | 'webgl' | null> {
 	});
 }
 
-async function open(page: Page, api: { override: (k: string, v: unknown) => void }, path: string) {
+async function open(page: Page, api: Pick<ApiMock, 'override'>, path: string) {
 	api.override(`GET ${GRAPH_PATH}`, () => graph);
 	const t0 = Date.now();
 	await gotoApp(page, path);
@@ -324,7 +325,7 @@ test.describe('2D DPR 2 with the ratio capped to 1', () => {
 				configurable: true,
 				get() {
 					const cap = (window as unknown as { __dprCap?: number }).__dprCap;
-					return cap ?? (real?.get ? real.get.call(window) : 1);
+					return cap ?? (real?.get ? Number(real.get.call(window)) : 1);
 				}
 			});
 		});

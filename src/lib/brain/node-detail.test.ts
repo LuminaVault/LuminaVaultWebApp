@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { RequestOptions } from '#lib/api/client.js';
 import type { BrainNode } from './brain-api';
 
-const request = vi.fn();
+const request = vi.fn<(path: string, options: RequestOptions) => Promise<unknown>>();
 
 vi.mock('#lib/stores/session.svelte.js', () => ({
 	session: { api: { request } }

@@ -227,7 +227,8 @@ export class ApiClient {
 			const reader = response.body.getReader();
 
 			while (true) {
-				const { done, value } = await reader.read();
+				// oxlint-disable-next-line typescript/no-unsafe-assignment -- the Workers types leave a response body's chunks as `any`; a fetch body only ever yields bytes
+				const { done, value }: ReadableStreamReadResult<Uint8Array> = await reader.read();
 				if (value) {
 					resetIdleTimeout();
 					await this.dispatchOutcomes(parser.feedBytes(value), options);
