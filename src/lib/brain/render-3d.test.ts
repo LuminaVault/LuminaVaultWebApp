@@ -107,9 +107,9 @@ describe('projectPoints', () => {
 		const positions = new Float32Array([0, 0, 0, 1, 1, 0, -1, -1, 0]);
 		const out = new Float32Array(9);
 		projectPoints(out, positions, 3, IDENTITY, 200, 100);
-		expect([...out.slice(0, 3)]).toEqual([100, 50, 1]);
-		expect([...out.slice(3, 6)]).toEqual([200, 0, 1]);
-		expect([...out.slice(6, 9)]).toEqual([0, 100, 1]);
+		expect(Array.from(out.slice(0, 3))).toEqual([100, 50, 1]);
+		expect(Array.from(out.slice(3, 6))).toEqual([200, 0, 1]);
+		expect(Array.from(out.slice(6, 9))).toEqual([0, 100, 1]);
 
 		// w = -z: a point at z = +1 is behind the camera.
 		const perspective = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -1, 0, 0, 0, 0];

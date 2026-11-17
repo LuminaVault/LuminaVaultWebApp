@@ -94,14 +94,14 @@ describe('checkDashboardUrl', () => {
 	it('rejects an empty field', () => {
 		const result = checkDashboardUrl('   ');
 		expect(result.ok).toBe(false);
-		expect(result.ok === false && result.reason).toBe('empty');
+		expect(!result.ok && result.reason).toBe('empty');
 	});
 
 	it('rejects junk that is not a URL at all', () => {
 		const result = checkDashboardUrl('hermes dashboard pls');
 		expect(result.ok).toBe(false);
-		expect(result.ok === false && result.reason).toBe('unparseable');
-		expect(result.ok === false && result.message).toContain('https://');
+		expect(!result.ok && result.reason).toBe('unparseable');
+		expect(!result.ok && result.message).toContain('https://');
 	});
 
 	it('rejects a bare host with no scheme', () => {
@@ -113,7 +113,7 @@ describe('checkDashboardUrl', () => {
 		(raw) => {
 			const result = checkDashboardUrl(raw);
 			expect(result.ok).toBe(false);
-			expect(result.ok === false && result.reason).not.toBe('empty');
+			expect(!result.ok && result.reason).not.toBe('empty');
 		}
 	);
 

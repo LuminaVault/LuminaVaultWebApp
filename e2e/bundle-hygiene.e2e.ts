@@ -80,7 +80,7 @@ test.describe('production bundle hygiene', () => {
 		const matches = source.match(ENDPOINT_STRING) ?? [];
 		expect(matches.length).toBeGreaterThan(10);
 
-		const verbs = new Set(matches.map((m) => m.trim().split(/\s+/)[0].split('/')).flat());
+		const verbs = new Set(matches.flatMap((m) => m.trim().split(/\s+/)[0].split('/')));
 		// The map documents more than POST; the old manual grep only caught POST.
 		expect(verbs.size).toBeGreaterThan(1);
 	});

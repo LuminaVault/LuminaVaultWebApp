@@ -72,7 +72,7 @@ async function open(page: Page, api: { override: (k: string, v: unknown) => void
 	const t0 = Date.now();
 	await gotoApp(page, path);
 	await expect(host(page)).toBeVisible();
-	await expect(page.getByTestId('brain-counts')).toContainText(`${1000} notes`);
+	await expect(page.getByTestId('brain-counts')).toContainText(`1000 notes`);
 	return t0;
 }
 

@@ -118,26 +118,26 @@
 		"unicorn/no-array-reverse": "warn", // 5
 		"oxc/no-map-spread": "warn", // 5
 		"vitest/no-conditional-tests": "warn", // 5
-		"typescript/no-unnecessary-boolean-literal-compare": "warn", // 5
-		"unicorn/no-useless-spread": "warn", // 4
+		"typescript/no-unnecessary-boolean-literal-compare": "error",
+		"unicorn/no-useless-spread": "error",
 		"unicorn/no-array-fill-with-reference-type": "warn", // 4
-		"unicorn/prefer-array-find": "warn", // 3
+		"unicorn/prefer-array-find": "error",
 		"typescript/no-misused-spread": "warn", // 3
-		"typescript/no-unnecessary-template-expression": "warn", // 3
+		"typescript/no-unnecessary-template-expression": "error",
 		"typescript/await-thenable": "error",
 		"vitest/require-to-throw-message": "warn", // 2
-		"unicorn/prefer-set-has": "warn", // 2
+		"unicorn/prefer-set-has": "error",
 		"typescript/no-extraneous-class": "warn", // 2
 		"typescript/no-unnecessary-type-parameters": "warn", // 2
 		"no-unsafe-optional-chaining": "error",
-		"unicorn/prefer-array-flat-map": "warn", // 1
+		"unicorn/prefer-array-flat-map": "error",
 		"typescript/no-useless-empty-export": "warn", // 1
 		"unicorn/require-module-specifiers": "warn", // 1
 		"unicorn/no-empty-file": "warn", // 1
 		"import/no-named-as-default-member": "warn", // 1
-		"unicorn/no-new-array": "warn", // 1
-		"typescript/no-useless-default-assignment": "warn", // 1
-		"typescript/no-unnecessary-type-conversion": "warn", // 1
+		"unicorn/no-new-array": "error",
+		"typescript/no-useless-default-assignment": "error",
+		"typescript/no-unnecessary-type-conversion": "error",
 		"typescript/restrict-template-expressions": "warn" // 1
 	}
 }

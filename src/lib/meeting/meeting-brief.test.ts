@@ -272,7 +272,7 @@ describe('NextMeetingState', () => {
 		await next.load();
 		expect(next.status).toBe('shown');
 		expect(briefCalls(request)).toEqual(['/v1/calendar/events/a/brief']);
-		expect(request.mock.calls.filter(([path]) => String(path).includes('?limit='))).toHaveLength(3);
+		expect(request.mock.calls.filter(([path]) => path.includes('?limit='))).toHaveLength(3);
 	});
 
 	it('keeps a showing card through a failed background refresh', async () => {

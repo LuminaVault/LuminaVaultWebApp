@@ -165,6 +165,7 @@ export function isStepComplete(
 	snapshot: GuidedStartSnapshot | null,
 	stepId: GuidedStepId
 ): boolean {
+	// oxlint-disable-next-line typescript/no-unnecessary-boolean-literal-compare -- the snapshot is a server payload: a latch that is absent must read as not done
 	return snapshot ? snapshot[LATCH_OF[stepId]] === true : false;
 }
 

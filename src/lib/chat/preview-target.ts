@@ -93,7 +93,7 @@ export function previewLabel(target: PreviewTarget): string {
 		case 'artifact':
 			return 'Artifact';
 		case 'vaultFile':
-			return target.path.split('/').filter(Boolean).pop() ?? target.path;
+			return target.path.split('/').findLast(Boolean) ?? target.path;
 		case 'toolOutput':
 			return 'Tool output';
 		case 'url':

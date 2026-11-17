@@ -750,7 +750,7 @@ function makeConstellation(
 		ensureCapacity(n);
 		const sizeBoost = smallGraphBoost(n);
 		const nextIndex = new Map<string, number>();
-		ids = new Array(n);
+		ids = Array.from<string>({ length: n });
 		texts.length = n;
 		for (let i = 0; i < n; i++) {
 			const node = graph.nodes[i];

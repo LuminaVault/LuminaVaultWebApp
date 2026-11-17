@@ -37,7 +37,7 @@ function block(selector: string): string | null {
 }
 
 function declaration(source: string, property: string): string | null {
-	const match = new RegExp(`\\${''}${property}:\\s*([^;]+);`).exec(source);
+	const match = new RegExp(`\\${property}:\\s*([^;]+);`).exec(source);
 	return match ? match[1].trim() : null;
 }
 

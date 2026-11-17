@@ -73,7 +73,7 @@ function fakeTelemetry() {
 	return {
 		events,
 		names: () => events.map((entry) => entry.event),
-		last: (name: string) => events.filter((entry) => entry.event === name).at(-1),
+		last: (name: string) => events.findLast((entry) => entry.event === name),
 		capture(event: string, props?: Record<string, unknown>) {
 			events.push({ event, props });
 		}
