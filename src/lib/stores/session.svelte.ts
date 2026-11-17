@@ -128,21 +128,19 @@ class SessionStore {
 	}
 
 	get api(): ApiClient {
-		if (!this.client) {
-			this.client = createApiClient({
-				baseUrl: getEffectiveApiBaseUrl(),
-				tokenProvider: () => this.accessToken,
-				vaultProvider: () => this.activeVaultId,
-				refreshHandler: () => this.refreshIfNeeded(),
-				onAuthFailure: () => {
-					void this.signOut();
-				},
-				onPaymentRequired: () => {
-					// Phase 1A stub — paywall UI arrives in a later phase.
-				},
-				refreshCoordinator: sharedRefreshCoordinator
-			});
-		}
+		this.client ??= createApiClient({
+			baseUrl: getEffectiveApiBaseUrl(),
+			tokenProvider: () => this.accessToken,
+			vaultProvider: () => this.activeVaultId,
+			refreshHandler: () => this.refreshIfNeeded(),
+			onAuthFailure: () => {
+				void this.signOut();
+			},
+			onPaymentRequired: () => {
+				// Phase 1A stub — paywall UI arrives in a later phase.
+			},
+			refreshCoordinator: sharedRefreshCoordinator
+		});
 		return this.client;
 	}
 

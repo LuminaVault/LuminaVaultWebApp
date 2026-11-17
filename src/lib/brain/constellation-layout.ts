@@ -870,7 +870,7 @@ export class ConstellationMemory {
 			for (const [id, p] of result.positions) this.known.set(id, p);
 			return copy(result.positions);
 		}
-		if (this.scale === null) this.scale = memoryScale(graph.nodes);
+		this.scale ??= memoryScale(graph.nodes);
 		const result = layoutConstellation(graph, this.known, this.scale, this.spacing);
 		for (const [id, p] of result.positions) this.known.set(id, p);
 		return copy(result.positions);

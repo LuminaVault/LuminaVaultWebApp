@@ -16,20 +16,18 @@ export function createLazyLoader<T>(load: () => Promise<T>): () => Promise<T> {
 
 	return function loadOnce(): Promise<T> {
 		if (hasValue) return Promise.resolve(value as T);
-		if (!pending) {
-			pending = load().then(
-				(result) => {
-					value = result;
-					hasValue = true;
-					pending = null;
-					return result;
-				},
-				(error) => {
-					pending = null;
-					throw error;
-				}
-			);
-		}
+		pending ??= load().then(
+			(result) => {
+				value = result;
+				hasValue = true;
+				pending = null;
+				return result;
+			},
+			(error) => {
+				pending = null;
+				throw error;
+			}
+		);
 		return pending;
 	};
 }

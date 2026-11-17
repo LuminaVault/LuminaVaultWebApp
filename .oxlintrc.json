@@ -82,7 +82,12 @@
 		// Swift client's enum), and callers tell it from an Error by shape, so
 		// it is the one non-Error value that may be thrown or rejected with.
 		"typescript/only-throw-error": ["error", { "allow": [{ "from": "file", "name": "APIError" }] }],
-		"typescript/prefer-nullish-coalescing": "warn", // 24
+		// `value || undefined` on a string or boolean is how an empty field is
+		// left out of a request, and `??` would send it; those are not flagged.
+		"typescript/prefer-nullish-coalescing": [
+			"error",
+			{ "ignorePrimitives": { "string": true, "boolean": true } }
+		],
 		// A `default:` branch is an answer for every other member, which is how
 		// this codebase writes "anything else gets the generic copy". A switch
 		// with no default must name every member.
