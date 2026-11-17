@@ -262,7 +262,8 @@ describe('ConstellationMemory', () => {
 		for (const [id, p] of before) expect(after.get(id)).toEqual(p);
 		const late = after.get('late') as Vec;
 		const toM3 = distance(late, before.get('m3') as Vec);
-		for (const [id, p] of before) if (id !== 'm3') expect(toM3).toBeLessThan(distance(late, p));
+		const others = [...before].filter(([id]) => id !== 'm3');
+		for (const [, p] of others) expect(toM3).toBeLessThan(distance(late, p));
 		expect(length(after.get('alone') as Vec)).toBeLessThan(CLOUD_RADIUS * 1.5);
 	});
 

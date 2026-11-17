@@ -129,7 +129,7 @@
 		// (TS2366), and the fix, a default branch, would hide a missing case.
 		"typescript/consistent-return": "off",
 		"typescript/no-base-to-string": "error",
-		"vitest/no-conditional-expect": "warn", // 12
+		"vitest/no-conditional-expect": "error",
 		// A `.then()` that ends a chain is there for its side effect.
 		"promise/always-return": ["error", { "ignoreLastCallback": true }],
 		"unicorn/prefer-add-event-listener": "error",

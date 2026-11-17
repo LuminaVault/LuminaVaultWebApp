@@ -182,23 +182,17 @@ describe('every input', () => {
 			const state: HermieState = hermieState(context);
 			const label = JSON.stringify(context);
 
-			if (context.celebrating) {
-				expect(state, label).toBe('celebrating');
-			} else if (context.saveFailed) {
-				expect(state, label).toBe('sad');
-			} else if (context.justCompleted) {
-				expect(state, label).toBe('happy');
-			} else if (context.blocked) {
-				expect(state, label).toBe('sad');
-			} else if (context.activeStepId === 'sync_learn') {
-				expect(state, label).toBe('learning');
-			} else if (context.activeStepId) {
-				expect(state, label).toBe('thinking');
-			} else if (context.allDone) {
-				expect(state, label).toBe('happy');
-			} else {
-				expect(state, label).toBe('idle');
-			}
+			let expected: HermieState;
+			if (context.celebrating) expected = 'celebrating';
+			else if (context.saveFailed) expected = 'sad';
+			else if (context.justCompleted) expected = 'happy';
+			else if (context.blocked) expected = 'sad';
+			else if (context.activeStepId === 'sync_learn') expected = 'learning';
+			else if (context.activeStepId) expected = 'thinking';
+			else if (context.allDone) expected = 'happy';
+			else expected = 'idle';
+
+			expect(state, label).toBe(expected);
 		}
 	});
 });
