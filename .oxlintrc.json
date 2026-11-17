@@ -121,7 +121,11 @@
 		"typescript/no-deprecated": "error",
 		"no-self-compare": "error",
 		"typescript/no-unsafe-type-assertion": "warn", // 269
-		"vitest/require-mock-type-parameters": "warn", // 156
+		// Off: it wants a type argument on every `vi.fn()`, including
+		// `vi.fn(impl)` whose signature is inferred and spies that are only
+		// counted. A mock whose `any` reaches an assertion is already an error
+		// under the no-unsafe-* rules above.
+		"vitest/require-mock-type-parameters": "off",
 		"no-await-in-loop": "warn", // 87
 		"unicorn/consistent-function-scoping": "warn", // 60
 		// Off: toSorted/toReversed are ES2023, the browser bundle ships neither
