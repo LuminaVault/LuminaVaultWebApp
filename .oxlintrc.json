@@ -49,6 +49,13 @@
 			"files": ["**/*.test.ts", "e2e/**"],
 			"rules": { "typescript/require-await": "off" }
 		},
+		// A test hands the code under test a partial double (`{ request } as
+		// never`) and reads DOM nodes and window probes through an assertion.
+		// That is what a test double is; the rule is for application code.
+		{
+			"files": ["**/*.test.ts", "e2e/**"],
+			"rules": { "typescript/no-unsafe-type-assertion": "off" }
+		},
 		// Nothing here has types to check against: the .mjs scripts are plain
 		// JavaScript, and `bun:test` ships no declarations this repo installs,
 		// so every `describe` and `expect` in the planner's tests is untyped.

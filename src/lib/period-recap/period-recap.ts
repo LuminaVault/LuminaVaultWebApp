@@ -95,8 +95,12 @@ export const personaCopy: Record<RecapPersona, { title: string; line: string }> 
 	balanced: { title: 'All-day thinker', line: 'You showed up whenever an idea did.' }
 };
 
+function isPersona(persona: string | undefined): persona is RecapPersona {
+	return persona !== undefined && Object.hasOwn(personaCopy, persona);
+}
+
 export function personaFor(persona: string | undefined) {
-	return personaCopy[persona as RecapPersona] ?? personaCopy.balanced;
+	return isPersona(persona) ? personaCopy[persona] : personaCopy.balanced;
 }
 
 /** `+40%`, `−12%`, or null when there is nothing to compare with. */

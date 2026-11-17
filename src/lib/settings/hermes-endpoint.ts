@@ -25,7 +25,8 @@ function parseIPv4(host: string): [number, number, number, number] | null {
 	if (parts.length !== 4) return null;
 	const octets = parts.map((p) => (/^\d{1,3}$/.test(p) ? Number(p) : NaN));
 	if (octets.some((o) => Number.isNaN(o) || o > 255)) return null;
-	return octets as [number, number, number, number];
+	const [a, b, c, d] = octets;
+	return [a, b, c, d];
 }
 
 /// `true` when the host is a Tailscale address or a MagicDNS name.

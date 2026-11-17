@@ -67,9 +67,13 @@ const KNOWN_KINDS: ReadonlySet<string> = new Set<BriefCardKind>([
 	'other'
 ]);
 
+function isKnownKind(kind: string): kind is BriefCardKind {
+	return KNOWN_KINDS.has(kind);
+}
+
 /** The server may add kinds; anything this client doesn't know renders as `other`. */
 export function cardKind(kind: string): BriefCardKind {
-	return KNOWN_KINDS.has(kind) ? (kind as BriefCardKind) : 'other';
+	return isKnownKind(kind) ? kind : 'other';
 }
 
 /** "1 card" / "4 cards". */

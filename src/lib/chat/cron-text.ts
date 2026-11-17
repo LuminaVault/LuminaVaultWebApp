@@ -60,8 +60,9 @@ function list(
 			if (alias && raw === '7') return 0;
 			return integer(raw, min, max);
 		});
-		if (parsed.some((value) => value === null)) return null;
-		const [from, to = from] = parsed as number[];
+		const bounds = parsed.filter((value) => value !== null);
+		if (bounds.length !== parsed.length) return null;
+		const [from, to = from] = bounds;
 		if (to < from) return null;
 		for (let value = from; value <= to; value++) out.add(value);
 	}

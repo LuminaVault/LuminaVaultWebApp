@@ -89,7 +89,7 @@ export function guidedStartStep(id: GuidedStepId): GuidedStartStep {
 }
 
 export function isGuidedStepId(value: string): value is GuidedStepId {
-	return GUIDED_START_STEP_IDS.includes(value as GuidedStepId);
+	return (GUIDED_START_STEP_IDS as readonly string[]).includes(value);
 }
 
 /** Zero-based position, for the `n of 3` row index. */

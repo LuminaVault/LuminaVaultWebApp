@@ -72,7 +72,9 @@ function unit(id: string, axis: number): number {
 
 const byID = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 
-function hasPosition(n: BrainNode): boolean {
+type Positioned = BrainNode & { pos: { x: number; y: number; z: number } };
+
+function hasPosition(n: BrainNode): n is Positioned {
 	const p = n.pos;
 	return (
 		n.kind === 'memory' &&
@@ -93,7 +95,7 @@ export function memoryScale(nodes: readonly BrainNode[]): number | null {
 	const extents: number[] = [];
 	for (const n of nodes) {
 		if (!hasPosition(n)) continue;
-		const p = n.pos as { x: number; y: number; z: number };
+		const p = n.pos;
 		const d = Math.hypot(p.x, p.y, p.z);
 		if (Number.isFinite(d)) extents.push(d);
 	}
@@ -228,11 +230,7 @@ export function layoutConstellation(
 		at.set(node.id, i);
 		let p = prior?.get(node.id);
 		if (p) anchored = true;
-		else if (hasPosition(node))
-			p =
-				memScale === null
-					? [0, 0, 0]
-					: placeMemory(node.pos as { x: number; y: number; z: number }, memScale);
+		else if (hasPosition(node)) p = memScale === null ? [0, 0, 0] : placeMemory(node.pos, memScale);
 		if (p) {
 			bodies.x[i] = p[0];
 			bodies.y[i] = p[1];

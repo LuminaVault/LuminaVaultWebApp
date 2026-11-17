@@ -53,7 +53,8 @@ export function isAuthorFocus(focus: string | null): boolean {
  * focused one is bounded by `depth` instead.
  */
 export function graphQuery(req: GraphRequest): string {
-	const focused = req.focus !== null && req.focus !== '';
+	const focus = req.focus ?? '';
+	const focused = focus !== '';
 	const author = focused && isAuthorFocus(req.focus);
 	const links = LINK_KINDS.filter((kind) => {
 		if (kind === 'similar') return req.similar;
@@ -61,7 +62,7 @@ export function graphQuery(req: GraphRequest): string {
 	});
 	const params = new URLSearchParams({ links: links.join(',') });
 	if (focused) {
-		params.set('focus', req.focus as string);
+		params.set('focus', focus);
 		params.set('depth', String(author ? 1 : clampDepth(req.depth)));
 	}
 	if (!focused || author) params.set('limit', String(UNFOCUSED_LIMIT));

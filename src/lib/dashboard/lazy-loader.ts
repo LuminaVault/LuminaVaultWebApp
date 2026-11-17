@@ -10,16 +10,14 @@
  * it for the life of the caller that created this loader.
  */
 export function createLazyLoader<T>(load: () => Promise<T>): () => Promise<T> {
-	let value: T | undefined;
-	let hasValue = false;
+	let loaded: { value: T } | null = null;
 	let pending: Promise<T> | null = null;
 
 	return function loadOnce(): Promise<T> {
-		if (hasValue) return Promise.resolve(value as T);
+		if (loaded) return Promise.resolve(loaded.value);
 		pending ??= load().then(
 			(result) => {
-				value = result;
-				hasValue = true;
+				loaded = { value: result };
 				pending = null;
 				return result;
 			},

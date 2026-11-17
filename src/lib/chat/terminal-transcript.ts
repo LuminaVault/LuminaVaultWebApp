@@ -86,8 +86,8 @@ export function applyTerminalEvent(
 		// Hermes runs tools one at a time per run, so a completion closes the
 		// oldest command still open.
 		const index = entries.findIndex((entry) => entry.kind === 'command' && entry.output === null);
-		if (index === -1) return entries;
-		const open = entries[index] as TerminalCommand;
+		const open = entries[index];
+		if (open?.kind !== 'command') return entries;
 		const exit = field(payload, 'exit_code');
 		const closed: TerminalCommand = {
 			...open,
@@ -114,7 +114,9 @@ export function applyTerminalEvent(
 			if (!chunk && !truncated) return entries;
 			return [...entries, { kind: 'process', id: event.seq, processId, output: chunk, truncated }];
 		}
-		const current = entries[index] as TerminalProcess;
+		const current = entries[index];
+		// `findIndex` above only matches a process entry; this tells the compiler.
+		if (current.kind !== 'process') return entries;
 		let output = current.output + chunk;
 		if (output.length > MAX_PROCESS_CHARS) output = output.slice(-MAX_PROCESS_CHARS);
 		const next: TerminalProcess = { ...current, output, truncated: current.truncated || truncated };

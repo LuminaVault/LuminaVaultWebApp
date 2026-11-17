@@ -13,7 +13,7 @@ export function snakeCaseKeys(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(snakeCaseKeys);
 	if (typeof value === 'object') {
 		return Object.fromEntries(
-			Object.entries(value as Record<string, unknown>).map(([key, val]) => [
+			Object.entries(value).map(([key, val]: [string, unknown]) => [
 				toSnakeCase(key),
 				snakeCaseKeys(val)
 			])
@@ -27,7 +27,7 @@ export function camelCaseKeys(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(camelCaseKeys);
 	if (typeof value === 'object') {
 		return Object.fromEntries(
-			Object.entries(value as Record<string, unknown>).map(([key, val]) => [
+			Object.entries(value).map(([key, val]: [string, unknown]) => [
 				toCamelCase(key),
 				camelCaseKeys(val)
 			])

@@ -26,7 +26,11 @@ export class SpacesViewModel {
 	get categories(): string[] {
 		const unique = [
 			// eslint-disable-next-line svelte/prefer-svelte-reactivity -- Deduplicates into the array on the next line; the Set itself never escapes.
-			...new Set(this.spaces.map((s) => s.category).filter(Boolean) as string[])
+			...new Set(
+				this.spaces
+					.map((s) => s.category)
+					.filter((category): category is string => Boolean(category))
+			)
 		].sort();
 		return [ALL_CATEGORIES_SLUG, ...unique];
 	}

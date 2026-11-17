@@ -29,10 +29,7 @@ export interface PaymentRequiredBody {
 
 export function isAPIError(value: unknown): value is APIError {
 	return (
-		typeof value === 'object' &&
-		value !== null &&
-		'kind' in value &&
-		typeof (value as APIError).kind === 'string'
+		typeof value === 'object' && value !== null && 'kind' in value && typeof value.kind === 'string'
 	);
 }
 
