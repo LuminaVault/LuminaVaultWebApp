@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { RequestOptions } from '#lib/api/client.js';
-import { APIError } from '#lib/api/errors.js';
+import { APIError, isAPIError } from '#lib/api/errors.js';
 import type { HermesCronListResponse, HermesDashboardApi } from '#lib/api/hermes-dashboard.js';
 import type { TelemetryEvent, TelemetryProperties } from '#lib/telemetry/posthog.js';
 import { HermesDashboardViewModel, type HermesDashboardAnalytics } from './hermes-dashboard.svelte';
@@ -19,9 +19,8 @@ class ScriptedApi implements HermesDashboardApi {
 		if (!(key in this.table)) throw new Error(`unscripted ${key}`);
 		const entry = this.table[key];
 		const value = typeof entry === 'function' ? (entry as Responder)(options) : entry;
-		if (value instanceof Error || (typeof value === 'object' && value && 'kind' in value)) {
-			throw value;
-		}
+		if (value instanceof Error) throw value;
+		if (isAPIError(value)) throw value;
 		return value as T;
 	}
 }

@@ -73,14 +73,20 @@
 		"typescript/require-await": "warn", // 130
 		"no-promise-executor-return": "warn", // 38
 		"typescript/no-unsafe-member-access": "warn", // 33
-		"typescript/only-throw-error": "warn", // 28
+		// APIError is a discriminated union of plain objects (it mirrors the
+		// Swift client's enum), and callers tell it from an Error by shape, so
+		// it is the one non-Error value that may be thrown or rejected with.
+		"typescript/only-throw-error": ["error", { "allow": [{ "from": "file", "name": "APIError" }] }],
 		"typescript/prefer-nullish-coalescing": "warn", // 24
 		"typescript/switch-exhaustiveness-check": "warn", // 19
 		"typescript/no-unsafe-assignment": "warn", // 16
 		"typescript/no-unsafe-call": "warn", // 11
 		"typescript/no-unsafe-argument": "warn", // 10
 		"typescript/return-await": "warn", // 8
-		"typescript/prefer-promise-reject-errors": "warn", // 8
+		"typescript/prefer-promise-reject-errors": [
+			"error",
+			{ "allow": [{ "from": "file", "name": "APIError" }] }
+		],
 		"typescript/no-unsafe-return": "warn", // 6
 		"no-console": ["warn", { "allow": ["warn", "error"] }], // 3
 		"typescript/no-deprecated": "warn", // 2

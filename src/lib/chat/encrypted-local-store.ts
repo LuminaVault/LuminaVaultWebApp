@@ -60,13 +60,13 @@ function openDatabase(): Promise<IDBDatabase> {
 			if (!db.objectStoreNames.contains('keys')) db.createObjectStore('keys');
 		};
 		pending.onsuccess = () => resolve(pending.result);
-		pending.onerror = () => reject(pending.error);
+		pending.onerror = () => reject(pending.error ?? new Error('The private store request failed.'));
 	});
 }
 
 function request<T = unknown>(pending: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
 		pending.onsuccess = () => resolve(pending.result);
-		pending.onerror = () => reject(pending.error);
+		pending.onerror = () => reject(pending.error ?? new Error('The private store request failed.'));
 	});
 }
