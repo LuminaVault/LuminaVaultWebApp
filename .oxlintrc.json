@@ -122,7 +122,8 @@
 		"typescript/consistent-return": "warn", // 13
 		"typescript/no-base-to-string": "error",
 		"vitest/no-conditional-expect": "warn", // 12
-		"promise/always-return": "warn", // 11
+		// A `.then()` that ends a chain is there for its side effect.
+		"promise/always-return": ["error", { "ignoreLastCallback": true }],
 		"unicorn/prefer-add-event-listener": "error",
 		"no-shadow": "error",
 		"typescript/require-array-sort-compare": "error",

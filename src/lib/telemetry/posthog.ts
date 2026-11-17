@@ -171,6 +171,7 @@ export class Telemetry {
 		if (!this.enabled) return Promise.resolve();
 		if (this.loading) return this.loading;
 		this.loading = this.loader()
+			// oxlint-disable-next-line promise/always-return -- the chain is a Promise<void>: the catch below is its last step, not a consumer of a value
 			.then((sdk) => {
 				sdk.init(this.config.key, {
 					api_host: this.config.host,
