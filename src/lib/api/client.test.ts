@@ -139,10 +139,10 @@ describe('ApiClient.requestBlob', () => {
 });
 
 function makeCapturingFetch(captured: { init?: RequestInit }): typeof fetch {
-	return (async (_input: RequestInfo | URL, init?: RequestInit) => {
+	return async (_input: RequestInfo | URL, init?: RequestInit) => {
 		captured.init = init;
 		return new Response('{}', { status: 200 });
-	}) as typeof fetch;
+	};
 }
 
 describe('ApiClient request body encoding', () => {

@@ -13,8 +13,13 @@ import {
 } from './constellation-layout';
 import { defaultFilters, visibleGraph, type GraphFilters, type VisibleGraph } from './graph-model';
 
-const node = (id: string, kind: BrainNode['kind'], rest: Partial<BrainNode> = {}) =>
-	({ id, kind, label: id, weight: 0, ...rest }) as BrainNode;
+const node = (id: string, kind: BrainNode['kind'], rest: Partial<BrainNode> = {}) => ({
+	id,
+	kind,
+	label: id,
+	weight: 0,
+	...rest
+});
 
 function raw(nodes: BrainNode[], edges: BrainEdge[]): BrainGraph {
 	return { generatedAt: '2026-11-11T00:00:00Z', truncated: false, vaults: [], nodes, edges };

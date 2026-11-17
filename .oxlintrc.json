@@ -122,7 +122,7 @@
 		// a DOM node (test probes, the scroll stamp in motion.ts), and the rest
 		// are third-party names (`_destructor`, `__sveltekit_dev`).
 		"no-underscore-dangle": "off",
-		"typescript/no-unnecessary-type-assertion": "warn", // 17
+		"typescript/no-unnecessary-type-assertion": "error",
 		"typescript/unbound-method": "error",
 		// Off: every hit was an exhaustive switch that returns in each case.
 		// TypeScript already rejects falling off the end of a non-void function

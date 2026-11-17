@@ -20,10 +20,7 @@ function serve(state: OnboardingSnapshot) {
 		async (path: string, options?: { method?: string; body?: Record<string, unknown> }) => {
 			if (path === '/v1/onboarding' && (options?.method ?? 'GET') === 'GET') return current;
 			if (path === '/v1/onboarding' && options?.method === 'PATCH') {
-				const { guidedStartDismissed, ...latches } = (options.body ?? {}) as Record<
-					string,
-					unknown
-				>;
+				const { guidedStartDismissed, ...latches } = options.body ?? {};
 				current = { ...current, ...latches };
 				if (guidedStartDismissed !== undefined) {
 					current = {

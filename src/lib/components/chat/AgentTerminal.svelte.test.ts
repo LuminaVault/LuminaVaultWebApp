@@ -31,7 +31,7 @@ describe('AgentTerminal', () => {
 
 	it('says when a command failed, with its exit code', async () => {
 		const screen = render(AgentTerminal, {
-			entries: [command({ output: 'boom', exitCode: 2, failed: true } as Partial<TerminalEntry>)],
+			entries: [command({ output: 'boom', exitCode: 2, failed: true })],
 			running: false
 		});
 		await expect.element(screen.getByText('exit 2')).toBeInTheDocument();
@@ -39,7 +39,7 @@ describe('AgentTerminal', () => {
 
 	it('shows a running command as pending, not as empty output', async () => {
 		const screen = render(AgentTerminal, {
-			entries: [command({ output: null, exitCode: null } as Partial<TerminalEntry>)],
+			entries: [command({ output: null, exitCode: null })],
 			running: true
 		});
 		await expect.element(screen.getByText('…')).toBeInTheDocument();

@@ -13,7 +13,7 @@ function routing(over: Partial<RouterRoutingEventDTO> = {}): RouterRoutingEventD
 		strategy: 'sequential',
 		activeRoutes: [],
 		...over
-	} as RouterRoutingEventDTO;
+	};
 }
 
 describe('ContextMeter', () => {

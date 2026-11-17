@@ -265,7 +265,7 @@ export class Telemetry {
 
 async function defaultLoader(): Promise<PostHogLike> {
 	const mod = await import('posthog-js');
-	return mod.default as unknown as PostHogLike;
+	return mod.default;
 }
 
 function safeLocalStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {

@@ -39,10 +39,10 @@ export async function localEndpointAvailable(
 			signal: AbortSignal.timeout(3000)
 		});
 		if (!response.ok) return false;
-		const payload = (await response.json()) as {
+		const payload = await response.json<{
 			models?: Array<{ name?: string; model?: string }>;
 			data?: Array<{ id?: string }>;
-		};
+		}>();
 		const models =
 			configuration.kind === 'ollama'
 				? (payload.models ?? []).flatMap((item) => [item.name, item.model]).filter(Boolean)

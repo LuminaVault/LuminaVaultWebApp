@@ -135,7 +135,7 @@ describe('blockAuthor', () => {
 		const threads = new CommunityPager('/x', () => ({ request }) as never);
 		threads.restore([post('a'), post('b')]);
 
-		await expect(blockAuthor('p-1', [threads], { request } as never)).rejects.toBeTruthy();
+		await expect(blockAuthor('p-1', [threads], { request })).rejects.toBeTruthy();
 		expect(threads.items.map((item) => item.id)).toEqual(['a', 'b']);
 	});
 });
@@ -195,13 +195,13 @@ describe('fetchTodayDaily', () => {
 	it('returns null for the 204 the server sends before publishing', async () => {
 		// The client decodes an empty body as `{}`.
 		const request = vi.fn().mockResolvedValue({});
-		expect(await fetchTodayDaily({ request } as never)).toBeNull();
+		expect(await fetchTodayDaily({ request })).toBeNull();
 	});
 
 	it('returns the post once it is out', async () => {
 		const daily = post('d', { author: { kind: 'ai' }, isDailyPost: true, aiLabel: 'AI · Daily' });
 		const request = vi.fn().mockResolvedValue(daily);
-		expect(await fetchTodayDaily({ request } as never)).toEqual(daily);
+		expect(await fetchTodayDaily({ request })).toEqual(daily);
 	});
 });
 

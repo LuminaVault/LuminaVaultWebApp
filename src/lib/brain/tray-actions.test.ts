@@ -38,7 +38,7 @@ const graph: BrainGraph = {
 		{ from: item(3), to: 'tag:migration', kind: 'tag' },
 		{ from: item(1), to: item(2), kind: 'link' }
 	] satisfies BrainEdge[]
-} as BrainGraph;
+};
 
 const visible = visibleGraph(graph, defaultFilters());
 
