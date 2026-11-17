@@ -101,11 +101,17 @@
 		"vitest/require-mock-type-parameters": "warn", // 156
 		"no-await-in-loop": "warn", // 87
 		"unicorn/consistent-function-scoping": "warn", // 60
-		"unicorn/no-array-sort": "warn", // 58
+		// Off: toSorted/toReversed are ES2023, the browser bundle ships neither
+		// today and nothing polyfills them. Every hit already sorted a copy.
+		"unicorn/no-array-sort": "off",
+		"unicorn/no-array-reverse": "off",
 		// `expect(value, message)` is vitest's own way to label an assertion
 		// inside a loop, so the second argument is allowed.
 		"vitest/valid-expect": ["error", { "maxArgs": 2 }],
-		"no-underscore-dangle": "warn", // 19
+		// Off: `__name` is how this codebase marks an expando hook on window or
+		// a DOM node (test probes, the scroll stamp in motion.ts), and the rest
+		// are third-party names (`_destructor`, `__sveltekit_dev`).
+		"no-underscore-dangle": "off",
 		"typescript/no-unnecessary-type-assertion": "warn", // 17
 		"typescript/unbound-method": "warn", // 14
 		"typescript/consistent-return": "warn", // 13
@@ -118,12 +124,15 @@
 		"typescript/no-redundant-type-constituents": "warn", // 6
 		// A stylesheet is imported for its side effect; nothing else may be.
 		"import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
-		"unicorn/no-array-reverse": "warn", // 5
-		"oxc/no-map-spread": "warn", // 5
+		// Off: `items.map((item) => ({ ...item, changed }))` is the immutable
+		// update Svelte state wants; the rule's fix is to mutate in place.
+		"oxc/no-map-spread": "off",
 		"vitest/no-conditional-tests": "warn", // 5
 		"typescript/no-unnecessary-boolean-literal-compare": "error",
 		"unicorn/no-useless-spread": "error",
-		"unicorn/no-array-fill-with-reference-type": "warn", // 4
+		// Off: not type-aware, so it reads `ctx.fill(path)` on a canvas and
+		// `grid.fill(...)` as Array#fill. All four hits were those.
+		"unicorn/no-array-fill-with-reference-type": "off",
 		"unicorn/prefer-array-find": "error",
 		"typescript/no-misused-spread": "warn", // 3
 		"typescript/no-unnecessary-template-expression": "error",
