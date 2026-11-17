@@ -32,6 +32,17 @@ vi.stubGlobal('localStorage', {
 
 const { session } = await import('#lib/stores/session.svelte.js');
 
+/** The URL a `fetch` call was made with, whichever form it was given in. */
+function urlOf(input: RequestInfo | URL): string {
+	if (typeof input === 'string') return input;
+	return input instanceof URL ? input.href : input.url;
+}
+
+/** The request body when it was sent as text, which is all the client sends. */
+function textBody(init: RequestInit | undefined): string {
+	return typeof init?.body === 'string' ? init.body : '';
+}
+
 function jsonResponse(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
 		status,
@@ -106,8 +117,8 @@ describe('session auth flows', () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
-				requestedUrl = String(input);
-				sentBody = String(init?.body ?? '');
+				requestedUrl = urlOf(input);
+				sentBody = textBody(init);
 				return jsonResponse({
 					access_token: 'google-access',
 					refresh_token: 'google-refresh',
@@ -156,7 +167,7 @@ describe('session auth flows', () => {
 		localStorageMap.set('lv_refresh_token', 'stored-refresh');
 
 		const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
-			const url = String(input);
+			const url = urlOf(input);
 			if (url.includes('/v1/auth/refresh')) {
 				return jsonResponse({
 					access_token: 'restored-access',
@@ -182,9 +193,9 @@ describe('session auth flows', () => {
 		expect(fetchMock).toHaveBeenCalled();
 		// The server decodes camelCase; snake_case here signed every reload out.
 		const refreshCall = fetchMock.mock.calls.find(([input]) =>
-			String(input).includes('/v1/auth/refresh')
+			urlOf(input).includes('/v1/auth/refresh')
 		) as unknown as [RequestInfo | URL, RequestInit] | undefined;
-		expect(JSON.parse(String(refreshCall?.[1]?.body))).toEqual({ refreshToken: 'stored-refresh' });
+		expect(JSON.parse(textBody(refreshCall?.[1]))).toEqual({ refreshToken: 'stored-refresh' });
 	});
 
 	it('refreshCurrentUserIfNeeded debounces within 5 minutes', async () => {

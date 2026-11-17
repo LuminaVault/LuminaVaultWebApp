@@ -1,4 +1,4 @@
-import { decodeHvJson } from '#lib/api/json-keys.js';
+import { decodeHvJson, payloadText } from '#lib/api/json-keys.js';
 import type { StructuredAPIErrorCta } from '#lib/api/structured-error.js';
 import type { components } from '#lib/types/generated/api.js';
 import { parseAssistantAction, type AssistantAction } from '#lib/chat/assistant-actions.svelte.js';
@@ -45,9 +45,9 @@ export function parseStreamEvent(data: Uint8Array): ParsedStreamEvent {
 		case 'source':
 			return { kind: 'source', hit: event.payload as QueryHitDTO };
 		case 'token':
-			return { kind: 'token', delta: String(event.payload ?? '') };
+			return { kind: 'token', delta: payloadText(event.payload) };
 		case 'summary':
-			return { kind: 'summary', text: String(event.payload ?? '') };
+			return { kind: 'summary', text: payloadText(event.payload) };
 		case 'follow_ups':
 			return { kind: 'followUps', suggestions: (event.payload as string[]) ?? [] };
 		case 'fallback':
@@ -83,7 +83,7 @@ function isRecoveryAction(token: unknown): token is StructuredAPIErrorCta {
 /** `code` and `cta` ride beside `payload`, so an error frame from an older
  *  server — or a plain one — parses exactly as before. */
 function parseErrorEvent(event: QueryStreamEvent): ParsedStreamEvent {
-	const message = String(event.payload ?? 'Stream failed.');
+	const message = payloadText(event.payload, 'Stream failed.');
 	const detail = event as { code?: unknown; cta?: unknown };
 	if (typeof detail.code !== 'string') return { kind: 'error', message };
 	const cta = Array.isArray(detail.cta) ? detail.cta.filter(isRecoveryAction) : [];

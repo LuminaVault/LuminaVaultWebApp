@@ -39,12 +39,12 @@ function fakeClock() {
 
 	return {
 		now: () => now,
-		schedule(fn: () => void, ms: number): number {
+		schedule: (fn: () => void, ms: number): number => {
 			const id = ++seq;
 			timers.set(id, { at: now + ms, fn });
 			return id;
 		},
-		cancel(handle: unknown) {
+		cancel: (handle: unknown) => {
 			timers.delete(handle as number);
 		},
 		get pending() {

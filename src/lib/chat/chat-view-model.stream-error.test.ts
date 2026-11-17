@@ -4,8 +4,9 @@ import { ChatViewModel } from './chat-view-model.svelte';
 /** The view model's SSE handler is private; the tests drive it the way the
  *  transport does, one encoded frame at a time. */
 function feed(vm: ChatViewModel, frame: unknown): void {
-	const handle = (vm as unknown as { handleStreamEvent(data: Uint8Array): void }).handleStreamEvent;
-	handle.call(vm, new TextEncoder().encode(JSON.stringify(frame)));
+	(vm as unknown as { handleStreamEvent(data: Uint8Array): void }).handleStreamEvent(
+		new TextEncoder().encode(JSON.stringify(frame))
+	);
 }
 
 describe('ChatViewModel stream errors', () => {

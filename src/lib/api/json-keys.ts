@@ -41,6 +41,16 @@ export function decodeHvJson<T>(text: string): T {
 	return camelCaseKeys(JSON.parse(text)) as T;
 }
 
+/**
+ * A stream frame's payload as text; `fallback` when the frame carries none.
+ * A payload that is not a string is a server bug, and is shown as text
+ * rather than dropped.
+ */
+export function payloadText(payload: unknown, fallback = ''): string {
+	// oxlint-disable-next-line typescript/no-base-to-string -- see above: any payload is rendered, whatever its type
+	return String(payload ?? fallback);
+}
+
 export function encodeHvJson(body: unknown): string {
 	return JSON.stringify(snakeCaseKeys(body));
 }

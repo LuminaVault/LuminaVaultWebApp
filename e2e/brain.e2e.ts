@@ -686,6 +686,7 @@ test.describe('/brain', () => {
 		await page.addInitScript(() => {
 			const w = window as unknown as { __webglProbes: number };
 			w.__webglProbes = 0;
+			// oxlint-disable-next-line typescript/unbound-method -- kept to be called with the canvas as `this` by the wrapper below
 			const original = HTMLCanvasElement.prototype.getContext;
 			HTMLCanvasElement.prototype.getContext = function (
 				this: HTMLCanvasElement,
@@ -736,6 +737,7 @@ test.describe('/brain', () => {
 		page
 	}) => {
 		await page.addInitScript(() => {
+			// oxlint-disable-next-line typescript/unbound-method -- kept to be called with the canvas as `this` by the wrapper below
 			const original = HTMLCanvasElement.prototype.getContext;
 			HTMLCanvasElement.prototype.getContext = function (
 				this: HTMLCanvasElement,

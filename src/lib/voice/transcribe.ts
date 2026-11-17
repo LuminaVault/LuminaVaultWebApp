@@ -17,7 +17,7 @@ export type TranscribeResult = { text: string };
 export function canRecord(): boolean {
 	return (
 		typeof navigator !== 'undefined' &&
-		Boolean(navigator.mediaDevices?.getUserMedia) &&
+		typeof navigator.mediaDevices?.getUserMedia === 'function' &&
 		typeof MediaRecorder !== 'undefined'
 	);
 }

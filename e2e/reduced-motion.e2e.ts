@@ -110,7 +110,7 @@ const RECORDER = () => {
 				continue;
 			}
 			for (const frame of frames) {
-				const transform = String((frame as { transform?: unknown }).transform ?? '');
+				const transform = String(frame.transform ?? '');
 				const hit = translate.exec(transform);
 				// A transition that was gated off still resolves to translate(0px);
 				// only actual displacement counts.

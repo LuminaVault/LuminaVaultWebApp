@@ -118,9 +118,9 @@
 		// are third-party names (`_destructor`, `__sveltekit_dev`).
 		"no-underscore-dangle": "off",
 		"typescript/no-unnecessary-type-assertion": "warn", // 17
-		"typescript/unbound-method": "warn", // 14
+		"typescript/unbound-method": "error",
 		"typescript/consistent-return": "warn", // 13
-		"typescript/no-base-to-string": "warn", // 13
+		"typescript/no-base-to-string": "error",
 		"vitest/no-conditional-expect": "warn", // 12
 		"promise/always-return": "warn", // 11
 		"unicorn/prefer-add-event-listener": "error",

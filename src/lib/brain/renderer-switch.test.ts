@@ -13,9 +13,9 @@ const events: RendererEvents = {
 };
 
 /** Enough of a host for the switch: it only ever clears what a failed factory left. */
-function fakeHost(): HTMLElement {
+function fakeHost(replaceChildren = vi.fn<() => void>()): HTMLElement {
 	return {
-		replaceChildren: vi.fn(),
+		replaceChildren,
 		dataset: {} as DOMStringMap,
 		style: { position: '' }
 	} as unknown as HTMLElement;
@@ -65,7 +65,8 @@ function setup() {
 	const loader = deferredLoader();
 	const onUnavailable = vi.fn();
 	const onSwap = vi.fn();
-	const host = fakeHost();
+	const replaceChildren = vi.fn<() => void>();
+	const host = fakeHost(replaceChildren);
 	const s = new RendererSwitch({
 		create2D: fakeFactory('2d', made),
 		load3D: loader.load,
@@ -73,7 +74,7 @@ function setup() {
 		onSwap
 	});
 	s.attach(host, () => theme, events);
-	return { s, made, loader, onUnavailable, onSwap, host };
+	return { s, made, loader, onUnavailable, onSwap, replaceChildren };
 }
 
 const flush = () =>
@@ -140,7 +141,7 @@ describe('RendererSwitch', () => {
 			create2D: (...args) => {
 				order.push('create 2d');
 				const r = fakeFactory('2d', made)(...args);
-				const destroy = r.destroy;
+				const destroy = r.destroy.bind(r);
 				r.destroy = () => {
 					order.push('destroy 2d');
 					destroy();
@@ -218,7 +219,7 @@ describe('RendererSwitch', () => {
 	});
 
 	it('a 3D factory that throws (no WebGL) puts a clean 2D back and reports once', async () => {
-		const { s, made, loader, onUnavailable, onSwap, host } = setup();
+		const { s, made, loader, onUnavailable, onSwap, replaceChildren } = setup();
 		await s.show('2d');
 		const shown = s.show('3d');
 		loader.pending[0].resolve(() => {
@@ -229,7 +230,7 @@ describe('RendererSwitch', () => {
 		expect(made).toHaveLength(2);
 		expect(made[1].view).toBe('2d');
 		expect(s.current).toBe(made[1]);
-		expect(host.replaceChildren).toHaveBeenCalled();
+		expect(replaceChildren).toHaveBeenCalled();
 		expect(onUnavailable).toHaveBeenCalledTimes(1);
 		expect(onSwap).not.toHaveBeenCalled();
 	});

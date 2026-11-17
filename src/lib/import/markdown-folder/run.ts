@@ -51,7 +51,7 @@ export interface RunOptions {
 	/** Checked between batches: a batch in flight always finishes. */
 	signal?: AbortSignal;
 	/** Waits out a rate limit; injectable so tests do not sleep. */
-	sleep?(ms: number): Promise<void>;
+	sleep?: (ms: number) => Promise<void>;
 }
 
 const MAX_RATE_LIMIT_RETRIES = 5;
