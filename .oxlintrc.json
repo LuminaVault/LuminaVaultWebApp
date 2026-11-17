@@ -127,7 +127,10 @@
 		// under the no-unsafe-* rules above.
 		"vitest/require-mock-type-parameters": "off",
 		"no-await-in-loop": "warn", // 87
-		"unicorn/consistent-function-scoping": "warn", // 60
+		// Off: taste. A helper kept beside its only use, inside a describe or a
+		// function, is a locality choice; the rule also flags `let resolve =
+		// () => {}` placeholders and functions in Svelte component scripts.
+		"unicorn/consistent-function-scoping": "off",
 		// Off: toSorted/toReversed are ES2023, the browser bundle ships neither
 		// today and nothing polyfills them. Every hit already sorted a copy.
 		"unicorn/no-array-sort": "off",
