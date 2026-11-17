@@ -112,7 +112,7 @@
 		"promise/always-return": "warn", // 11
 		"unicorn/prefer-add-event-listener": "warn", // 10
 		"no-shadow": "warn", // 8
-		"typescript/require-array-sort-compare": "warn", // 8
+		"typescript/require-array-sort-compare": "error",
 		"typescript/no-redundant-type-constituents": "warn", // 6
 		"import/no-unassigned-import": "warn", // 5
 		"unicorn/no-array-reverse": "warn", // 5
