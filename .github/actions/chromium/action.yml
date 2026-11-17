@@ -1,0 +1,20 @@
+# Chromium for Playwright, for the browser-mode unit tests and the e2e suite.
+# The download is cached; the key follows the lockfile, which pins the
+# Playwright version the browser build has to match.
+name: Chromium
+description: Install Playwright's Chromium, from cache when possible
+runs:
+  using: composite
+  steps:
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+    - if: steps.cache.outputs.cache-hit != 'true'
+      run: bunx playwright install --with-deps chromium
+      shell: bash
+    # The browser came from the cache; only its system libraries are missing.
+    - if: steps.cache.outputs.cache-hit == 'true'
+      run: bunx playwright install-deps chromium
+      shell: bash

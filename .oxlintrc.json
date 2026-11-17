@@ -1,0 +1,131 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	// Profile: "bug-finding". Every rule in the correctness, suspicious and perf
+	// categories, plus the type-aware rules from pedantic that catch real
+	// defects. pedantic/style/restriction as whole categories stay off: they are
+	// mostly taste (no-ternary, no-magic-numbers, sort-keys) or mutually
+	// exclusive (no-named-export vs SvelteKit's required named exports).
+	// Svelte template rules still run in ESLint (eslint.config.js).
+	"plugins": ["typescript", "unicorn", "oxc", "import", "promise", "vitest", "node"],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "error",
+		"perf": "error"
+	},
+	"env": { "browser": true, "node": true, "es2024": true },
+	"ignorePatterns": [
+		"worker-configuration.d.ts",
+		".svelte-kit/**",
+		"build/**",
+		"static/**",
+		"storybook-static/**",
+		"playwright-report/**",
+		"test-results/**",
+		"project.inlang/**",
+		"src/lib/paraglide/**",
+		"src/lib/types/generated/**"
+	],
+	"overrides": [
+		// `export {}` is what makes an ambient declaration file a module.
+		{ "files": ["**/*.d.ts"], "rules": { "unicorn/require-module-specifiers": "off" } },
+		// The one module allowed to reach for the motion primitives: it is what
+		// wraps them in the reduced-motion gate everything else depends on.
+		{ "files": ["src/lib/motion.ts"], "rules": { "no-restricted-imports": "off" } }
+	],
+	"rules": {
+		// Motion goes through `$lib/motion`, and nothing else. The reasoning is
+		// in eslint.config.js, which enforces the same rule inside .svelte files.
+		"no-restricted-imports": [
+			"error",
+			{
+				"paths": [
+					{
+						"name": "svelte/transition",
+						"message": "Use the gated transitions in '$lib/motion' (flyUp, scaleFade, slideInX). svelte/transition ignores prefers-reduced-motion and has no stylesheet fallback."
+					},
+					{
+						"name": "svelte/motion",
+						"importNames": ["prefersReducedMotion"],
+						"message": "Use shouldReduceMotion() from '$lib/motion' so the preference is read in one place."
+					}
+				]
+			}
+		],
+		// Type-aware bug rules that oxlint files under pedantic.
+		"typescript/no-misused-promises": "error",
+		"typescript/restrict-plus-operands": "error",
+		"typescript/no-mixed-enums": "error",
+		// Non-type-aware pedantic rules that catch defects rather than style.
+		"eqeqeq": ["error", "always", { "null": "ignore" }],
+		"array-callback-return": "error",
+		"no-fallthrough": "error",
+		"no-constructor-return": "error",
+		"no-unused-vars": [
+			"error",
+			{ "argsIgnorePattern": "^_", "varsIgnorePattern": "^_", "caughtErrorsIgnorePattern": "^_" }
+		],
+
+		// BACKLOG. Rules of this profile that the existing code still breaks
+		// (hit count as of 2026-11-17, with --type-aware; 1,181 in total). They
+		// report as warnings so CI stays green while every clean rule is already
+		// enforced. To retire one: fix its hits, then change "warn" to "error".
+		// Never add a rule here.
+		"typescript/require-await": "warn", // 130
+		"no-promise-executor-return": "warn", // 38
+		"typescript/no-unsafe-member-access": "warn", // 33
+		"typescript/only-throw-error": "warn", // 28
+		"typescript/prefer-nullish-coalescing": "warn", // 24
+		"typescript/switch-exhaustiveness-check": "warn", // 19
+		"typescript/no-unsafe-assignment": "warn", // 16
+		"typescript/no-unsafe-call": "warn", // 11
+		"typescript/no-unsafe-argument": "warn", // 10
+		"typescript/return-await": "warn", // 8
+		"typescript/prefer-promise-reject-errors": "warn", // 8
+		"typescript/no-unsafe-return": "warn", // 6
+		"no-console": ["warn", { "allow": ["warn", "error"] }], // 3
+		"typescript/no-deprecated": "warn", // 2
+		"no-self-compare": "warn", // 1
+		"typescript/no-unsafe-type-assertion": "warn", // 269
+		"vitest/require-mock-type-parameters": "warn", // 156
+		"no-await-in-loop": "warn", // 87
+		"unicorn/consistent-function-scoping": "warn", // 60
+		"unicorn/no-array-sort": "warn", // 58
+		"vitest/valid-expect": "warn", // 20
+		"no-underscore-dangle": "warn", // 19
+		"typescript/no-unnecessary-type-assertion": "warn", // 17
+		"typescript/unbound-method": "warn", // 14
+		"typescript/consistent-return": "warn", // 13
+		"typescript/no-base-to-string": "warn", // 13
+		"vitest/no-conditional-expect": "warn", // 12
+		"promise/always-return": "warn", // 11
+		"unicorn/prefer-add-event-listener": "warn", // 10
+		"no-shadow": "warn", // 8
+		"typescript/require-array-sort-compare": "warn", // 8
+		"typescript/no-redundant-type-constituents": "warn", // 6
+		"import/no-unassigned-import": "warn", // 5
+		"unicorn/no-array-reverse": "warn", // 5
+		"oxc/no-map-spread": "warn", // 5
+		"vitest/no-conditional-tests": "warn", // 5
+		"typescript/no-unnecessary-boolean-literal-compare": "warn", // 5
+		"unicorn/no-useless-spread": "warn", // 4
+		"unicorn/no-array-fill-with-reference-type": "warn", // 4
+		"unicorn/prefer-array-find": "warn", // 3
+		"typescript/no-misused-spread": "warn", // 3
+		"typescript/no-unnecessary-template-expression": "warn", // 3
+		"typescript/await-thenable": "warn", // 3
+		"vitest/require-to-throw-message": "warn", // 2
+		"unicorn/prefer-set-has": "warn", // 2
+		"typescript/no-extraneous-class": "warn", // 2
+		"typescript/no-unnecessary-type-parameters": "warn", // 2
+		"no-unsafe-optional-chaining": "warn", // 1
+		"unicorn/prefer-array-flat-map": "warn", // 1
+		"typescript/no-useless-empty-export": "warn", // 1
+		"unicorn/require-module-specifiers": "warn", // 1
+		"unicorn/no-empty-file": "warn", // 1
+		"import/no-named-as-default-member": "warn", // 1
+		"unicorn/no-new-array": "warn", // 1
+		"typescript/no-useless-default-assignment": "warn", // 1
+		"typescript/no-unnecessary-type-conversion": "warn", // 1
+		"typescript/restrict-template-expressions": "warn" // 1
+	}
+}

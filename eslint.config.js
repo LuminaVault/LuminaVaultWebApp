@@ -1,42 +1,41 @@
-// For more info, see https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
+// ESLint runs only what oxlint cannot see: the Svelte template and runes rules
+// and the Storybook rules. Everything else, type-aware rules included, is
+// oxlint: see .oxlintrc.json. eslint-plugin-oxlint turns off any ESLint rule
+// that oxlint already covers, so the two never report the same thing twice.
+// For more info on the Storybook rules, see
+// https://github.com/storybookjs/eslint-plugin-storybook#configuration-flat-config-format
 import storybook from 'eslint-plugin-storybook';
 
 import prettier from 'eslint-config-prettier';
 import path from 'node:path';
-import js from '@eslint/js';
+import oxlint from 'eslint-plugin-oxlint';
 import svelte from 'eslint-plugin-svelte';
 import { defineConfig, includeIgnoreFile } from 'eslint/config';
 import globals from 'globals';
 import ts from 'typescript-eslint';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
+const svelteFiles = ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'];
 
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
-	js.configs.recommended,
-	ts.configs.recommended,
-	svelte.configs.recommended,
+	// Plain TypeScript is oxlint's job. Without this, an oxlint override that
+	// names .ts files would pull them into ESLint, which has no parser for them.
+	{ ignores: ['**/*.ts', '!**/*.svelte.ts'] },
+	svelte.configs.recommended.map((config) => ({ ...config, files: svelteFiles })),
 	// `eslint-plugin-storybook` was imported but never applied, so none of its
 	// rules ran on the stories in `src/stories` and `src/lib/**/*.stories.*`.
 	storybook.configs['flat/recommended'],
 	prettier,
-	svelte.configs.prettier,
+	svelte.configs.prettier.map((config) => ({ ...config, files: svelteFiles })),
 	{
-		languageOptions: { globals: { ...globals.browser, ...globals.node } },
-		rules: {
-			// typescript-eslint strongly recommend that you do not use the no-undef lint rule on TypeScript projects.
-			// see: https://typescript-eslint.io/troubleshooting/faqs/eslint/#i-get-errors-from-the-no-undef-rule-about-global-variables-not-being-defined-even-though-there-are-no-typescript-errors
-			'no-undef': 'off'
-		}
-	},
-	{
-		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
+		files: svelteFiles,
 		languageOptions: {
-			parserOptions: {
-				projectService: true,
-				extraFileExtensions: ['.svelte'],
-				parser: ts.parser
-			}
+			globals: { ...globals.browser, ...globals.node },
+			// Parse only: no projectService. No Svelte rule needs type
+			// information, and building the TS program per file was most of the
+			// old lint's two minutes.
+			parserOptions: { parser: ts.parser, extraFileExtensions: ['.svelte'] }
 		}
 	},
 	{
@@ -62,8 +61,13 @@ export default defineConfig(
 		],
 		rules: { 'svelte/no-navigation-without-resolve': ['error', { ignoreLinks: true }] }
 	},
+	...oxlint.buildFromOxlintConfigFile('./.oxlintrc.json'),
 	{
 		/*
+		 * After the oxlint block on purpose: oxlint enforces this same rule in
+		 * plain .ts files, so the plugin above switches it off here, and this
+		 * turns it back on for .svelte files, which oxlint does not fully read.
+		 *
 		 * Motion goes through `$lib/motion`, and nothing else.
 		 *
 		 * `svelte/transition`'s own transitions consult no preference at all:
@@ -87,6 +91,7 @@ export default defineConfig(
 		 * themselves — but both animate whatever they are given, so a caller
 		 * must pass `{ instant: shouldReduceMotion() }` / a zero duration.
 		 */
+		files: svelteFiles,
 		rules: {
 			'no-restricted-imports': [
 				'error',
@@ -108,11 +113,5 @@ export default defineConfig(
 				}
 			]
 		}
-	},
-	{
-		// The one module allowed to reach for the primitives: it is what wraps
-		// them in the gate everything else depends on.
-		files: ['src/lib/motion.ts'],
-		rules: { 'no-restricted-imports': 'off' }
 	}
 );
