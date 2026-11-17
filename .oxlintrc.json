@@ -119,7 +119,10 @@
 		"no-underscore-dangle": "off",
 		"typescript/no-unnecessary-type-assertion": "warn", // 17
 		"typescript/unbound-method": "error",
-		"typescript/consistent-return": "warn", // 13
+		// Off: every hit was an exhaustive switch that returns in each case.
+		// TypeScript already rejects falling off the end of a non-void function
+		// (TS2366), and the fix, a default branch, would hide a missing case.
+		"typescript/consistent-return": "off",
 		"typescript/no-base-to-string": "error",
 		"vitest/no-conditional-expect": "warn", // 12
 		// A `.then()` that ends a chain is there for its side effect.
