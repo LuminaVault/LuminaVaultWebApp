@@ -84,7 +84,7 @@
 		"typescript/no-unsafe-return": "warn", // 6
 		"no-console": ["warn", { "allow": ["warn", "error"] }], // 3
 		"typescript/no-deprecated": "warn", // 2
-		"no-self-compare": "warn", // 1
+		"no-self-compare": "error",
 		"typescript/no-unsafe-type-assertion": "warn", // 269
 		"vitest/require-mock-type-parameters": "warn", // 156
 		"no-await-in-loop": "warn", // 87

@@ -365,7 +365,13 @@ test.describe('/brain', () => {
 		const draws = () => page.getByTestId('brain-canvas').getAttribute('data-draws');
 
 		// Wait for a still picture.
-		await expect.poll(async () => (await snapshot()) === (await snapshot())).toBe(true);
+		await expect
+			.poll(async () => {
+				const first = await snapshot();
+				const second = await snapshot();
+				return first === second;
+			})
+			.toBe(true);
 		const dark = await snapshot();
 		const drawsBefore = Number(await draws());
 		await page.waitForTimeout(500);
