@@ -123,7 +123,7 @@
 		"typescript/no-base-to-string": "warn", // 13
 		"vitest/no-conditional-expect": "warn", // 12
 		"promise/always-return": "warn", // 11
-		"unicorn/prefer-add-event-listener": "warn", // 10
+		"unicorn/prefer-add-event-listener": "error",
 		"no-shadow": "error",
 		"typescript/require-array-sort-compare": "error",
 		"typescript/no-redundant-type-constituents": "error",

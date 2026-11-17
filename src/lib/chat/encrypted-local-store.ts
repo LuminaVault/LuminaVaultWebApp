@@ -53,20 +53,24 @@ export class EncryptedLocalStore {
 function openDatabase(): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
 		const pending = indexedDB.open(DATABASE, VERSION);
-		pending.onupgradeneeded = () => {
+		pending.addEventListener('upgradeneeded', () => {
 			const db = pending.result;
 			if (!db.objectStoreNames.contains('records'))
 				db.createObjectStore('records', { keyPath: 'key' });
 			if (!db.objectStoreNames.contains('keys')) db.createObjectStore('keys');
-		};
-		pending.onsuccess = () => resolve(pending.result);
-		pending.onerror = () => reject(pending.error ?? new Error('The private store request failed.'));
+		});
+		pending.addEventListener('success', () => resolve(pending.result));
+		pending.addEventListener('error', () =>
+			reject(pending.error ?? new Error('The private store request failed.'))
+		);
 	});
 }
 
 function request<T = unknown>(pending: IDBRequest<T>): Promise<T> {
 	return new Promise((resolve, reject) => {
-		pending.onsuccess = () => resolve(pending.result);
-		pending.onerror = () => reject(pending.error ?? new Error('The private store request failed.'));
+		pending.addEventListener('success', () => resolve(pending.result));
+		pending.addEventListener('error', () =>
+			reject(pending.error ?? new Error('The private store request failed.'))
+		);
 	});
 }

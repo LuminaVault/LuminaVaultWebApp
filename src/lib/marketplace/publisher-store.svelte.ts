@@ -70,8 +70,12 @@ export function emptyPackageDraft(): PackageDraft {
 function readBase64(file: File): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
-		reader.onerror = () => reject(reader.error ?? new Error('File read failed'));
-		reader.onload = () => resolve(String(reader.result).split(',', 2)[1] ?? '');
+		reader.addEventListener('error', () => reject(reader.error ?? new Error('File read failed')));
+		reader.addEventListener('load', () => {
+			// `readAsDataURL` only ever yields a string.
+			const dataUrl = typeof reader.result === 'string' ? reader.result : '';
+			resolve(dataUrl.split(',', 2)[1] ?? '');
+		});
 		reader.readAsDataURL(file);
 	});
 }

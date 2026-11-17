@@ -106,8 +106,8 @@ export async function rasterizeSvg(svg: string, scale = 2): Promise<Blob> {
 	const image = new Image();
 	image.decoding = 'async';
 	await new Promise<void>((resolve, reject) => {
-		image.onload = () => resolve();
-		image.onerror = () => reject(new Error('Could not draw the recap card.'));
+		image.addEventListener('load', () => resolve());
+		image.addEventListener('error', () => reject(new Error('Could not draw the recap card.')));
 		image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 	});
 	const canvas = document.createElement('canvas');
