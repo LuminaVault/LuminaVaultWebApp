@@ -117,7 +117,7 @@
 		"unicorn/prefer-set-has": "warn", // 2
 		"typescript/no-extraneous-class": "warn", // 2
 		"typescript/no-unnecessary-type-parameters": "warn", // 2
-		"no-unsafe-optional-chaining": "warn", // 1
+		"no-unsafe-optional-chaining": "error",
 		"unicorn/prefer-array-flat-map": "warn", // 1
 		"typescript/no-useless-empty-export": "warn", // 1
 		"unicorn/require-module-specifiers": "warn", // 1

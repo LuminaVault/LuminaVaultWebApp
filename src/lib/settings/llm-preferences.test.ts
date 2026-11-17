@@ -126,9 +126,7 @@ describe('LlmPreferencesViewModel', () => {
 			await vm.save();
 
 			const put = api.calls.find((c) => c.options?.method === 'PUT');
-			expect((put?.options?.body as { primaryModel: string }).primaryModel).toBe(
-				'openai/gpt-4o-mini'
-			);
+			expect(put?.options?.body).toHaveProperty('primaryModel', 'openai/gpt-4o-mini');
 		});
 	});
 });
