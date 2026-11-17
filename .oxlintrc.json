@@ -112,7 +112,7 @@
 		"unicorn/prefer-array-find": "warn", // 3
 		"typescript/no-misused-spread": "warn", // 3
 		"typescript/no-unnecessary-template-expression": "warn", // 3
-		"typescript/await-thenable": "warn", // 3
+		"typescript/await-thenable": "error",
 		"vitest/require-to-throw-message": "warn", // 2
 		"unicorn/prefer-set-has": "warn", // 2
 		"typescript/no-extraneous-class": "warn", // 2
