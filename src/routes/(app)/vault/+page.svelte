@@ -32,7 +32,7 @@
 	import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
 	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
 	import { openDailyNote } from '#lib/vault/templates.js';
-	import { canEditOnWeb, saveNote } from '#lib/vault/editor.js';
+	import { canEditOnWeb, createNote } from '#lib/vault/editor.js';
 	import { toast } from 'svelte-sonner';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
@@ -284,7 +284,7 @@
 			const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
 			const path = `inbox/Untitled-${stamp}.md`;
 			const text = '# Untitled\n\n';
-			await saveNote(session.api, { path, spaceId: undefined }, text, null);
+			await createNote(session.api, path, text);
 			await showNote({
 				id: '',
 				path,
