@@ -73,10 +73,13 @@
 			.then((types) => (propertyTypes = types))
 			.catch(() => (propertyTypes = null));
 	});
-	/** Rendered view: the frontmatter shows as the properties panel instead. */
-	const renderedBody = $derived(
-		propertyTypes && selected && !selected.propertiesError ? stripFrontmatter(body) : body
-	);
+	/**
+	 * Rendered view: the frontmatter is never body text. With properties on it
+	 * shows as the properties panel; with them off (VAULT_PROPERTIES_ENABLED
+	 * unset) it is simply hidden, and Source still has every line. Invalid YAML
+	 * stays visible so the reader can see what is wrong.
+	 */
+	const renderedBody = $derived(selected?.propertiesError ? body : stripFrontmatter(body));
 	/**
 	 * A note this page just created or opened by path (daily note, template).
 	 * It stays open even when the current filter or page size hides it.
