@@ -113,7 +113,7 @@ export async function patchProperties(
 }
 
 /** The Go server's `{"error":{"message"}}` (no `code`, so the shared parser skips it). */
-function serverReason(data: Uint8Array): string | null {
+export function serverReason(data: Uint8Array): string | null {
 	let body: unknown;
 	try {
 		body = JSON.parse(new TextDecoder().decode(data));
@@ -181,8 +181,9 @@ export function inputValue(value: unknown, type: PropertyType): string {
 export type ParsedInput = { ok: true; value: PropertyValue } | { ok: false; error: string };
 
 /** Turns what was typed into the value to send for a type. Empty is null. */
-export function parseInput(raw: string, type: PropertyType): ParsedInput {
-	const text = raw.trim();
+export function parseInput(raw: string | number, type: PropertyType): ParsedInput {
+	// A bound <input type="number"> hands back a number, not a string.
+	const text = String(raw).trim();
 	if (type === 'multiselect') {
 		const items = text
 			.split(',')

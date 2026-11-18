@@ -37,7 +37,7 @@
 	let { file, types, onUpdated, onConflict }: Props = $props();
 
 	let editing = $state<string | null>(null);
-	let draft = $state('');
+	let draft = $state<string | number>('');
 	let saving = $state(false);
 	let error = $state<string | null>(null);
 	let adding = $state(false);
@@ -97,7 +97,7 @@
 			return;
 		}
 		const before = inputValue(file.properties?.[name], types.typeOf(name));
-		if (draft.trim() === before.trim()) {
+		if (String(draft).trim() === before.trim()) {
 			editing = null;
 			return;
 		}

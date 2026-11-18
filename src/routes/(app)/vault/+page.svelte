@@ -45,7 +45,8 @@
 		Plus,
 		RefreshCw,
 		Search,
-		Trash2
+		Trash2,
+		Table2
 	} from '@lucide/svelte';
 
 	// The listing is shared with the capture home; this page owns only the
@@ -411,6 +412,12 @@
 			New from template
 		</Button>
 		<ExportVaultButton label="Export vault" />
+		{#if propertyTypes}
+			<Button variant="outline" size="sm" class="gap-1" href={resolve('vault/table')}>
+				<Table2 class="size-3.5" />
+				Table
+			</Button>
+		{/if}
 		<Button variant="outline" size="sm" class="gap-1" href={resolve('vault/trash')}>
 			<Trash2 class="size-3.5" />
 			Trash

@@ -127,3 +127,10 @@ describe('values', () => {
 		expect(safeHref(3)).toBeNull();
 	});
 });
+
+describe('parseInput from a number input', () => {
+	it('takes the number a bound <input type="number"> hands back', () => {
+		expect(parseInput(5, 'number')).toEqual({ ok: true, value: 5 });
+		expect(parseInput(0, 'number')).toEqual({ ok: true, value: 0 });
+	});
+});

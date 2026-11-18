@@ -114,8 +114,14 @@ const HOME_BUDGET_KB = 8.5;
  * 95 KB gz of editor. All of it is behind dynamic imports in
  * `MarkdownEditor.svelte`, fetched only when someone clicks Edit, so no page's
  * first load grew.
+ *
+ * Raised from 1.35 to 1.37 on 2026-11-18 for the properties table (backlog
+ * E8.4 part 2). main with in-place editing (#146) measured 1.3526 MB in CI;
+ * the table is one route node, 8.8 KB gz, loaded only on /vault/table, so
+ * again no page's first load grew. 1.37 leaves ~10 KB for the next change
+ * to justify itself.
  */
-const TOTAL_BUDGET_MB = 1.35;
+const TOTAL_BUDGET_MB = 1.37;
 
 function walk(dir: string): string[] {
 	return readdirSync(dir).flatMap((entry) => {
