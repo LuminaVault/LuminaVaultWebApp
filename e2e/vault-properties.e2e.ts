@@ -67,6 +67,24 @@ test.describe('vault properties', () => {
 		expect(patch?.headers['if-match']).toBe(`"${FILE.sha256}"`);
 	});
 
+	test('edits a number', async ({ page, api }) => {
+		api.override('GET /v1/vault/property-types', TYPES);
+		api.override('PATCH /v1/vault/properties', {
+			...FILE,
+			sha256: 'c'.repeat(64),
+			properties: { ...FILE.properties, rating: 5 }
+		});
+		await gotoApp(page, '/vault');
+		await page.getByRole('button', { name: /inbox\/plan\.md/ }).click();
+		const panel = page.getByTestId('properties-panel');
+		await panel.getByRole('button', { name: 'Edit rating' }).click();
+		await panel.getByRole('spinbutton', { name: 'rating' }).fill('5');
+		await panel.getByRole('spinbutton', { name: 'rating' }).press('Enter');
+		await expect(panel.getByRole('button', { name: 'Edit rating' })).toHaveText('5');
+		const patch = api.calls.find((c) => c.method === 'PATCH');
+		expect(patch?.body).toEqual({ set: { rating: 5 } });
+	});
+
 	test('a value of the wrong type is refused before sending', async ({ page, api }) => {
 		api.override('GET /v1/vault/property-types', {
 			types: [...TYPES.types, { name: 'website', type: 'url', options: [] }]
