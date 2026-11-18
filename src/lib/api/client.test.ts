@@ -229,3 +229,20 @@ describe('ApiClient X-Vault-ID', () => {
 		expect(vaultHeader(captured)).toBe('OTHER');
 	});
 });
+
+describe('ApiClient.request responseKeys', () => {
+	it('camelCases by default and keeps keys as sent with asIs', async () => {
+		const payload = JSON.stringify({ files: [{ properties: { date_created: '2026-11-18' } }] });
+		const fetchImpl = vi.fn(
+			async () => new Response(payload, { status: 200 })
+		) as unknown as typeof fetch;
+		const client = new ApiClient({ baseUrl: 'https://api.example.test', fetchImpl });
+
+		await expect(client.request('/v1/vault/files')).resolves.toEqual({
+			files: [{ properties: { dateCreated: '2026-11-18' } }]
+		});
+		await expect(client.request('/v1/vault/files', { responseKeys: 'asIs' })).resolves.toEqual({
+			files: [{ properties: { date_created: '2026-11-18' } }]
+		});
+	});
+});

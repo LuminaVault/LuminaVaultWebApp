@@ -30,6 +30,8 @@ export interface RecordedCall {
 	search: string;
 	/** The JSON body, camelCased like a responder's `body` (empty for none). */
 	body: Record<string, unknown>;
+	/** Request headers, names lowercased (Playwright's form). */
+	headers: Record<string, string>;
 }
 
 /**
@@ -275,6 +277,8 @@ const ROUTES: Record<string, Entry> = {
 	'DELETE /v1/vault/trash/:id': withStatus(204),
 	// Backlog E4.3/E4.4: no history until a spec overrides it.
 	'GET /v1/vault/history': json({ versions: [] }),
+	// Backlog E8.4: properties are off (404) until a spec overrides it.
+	'GET /v1/vault/property-types': withStatus(404, { error: { message: 'Not Found' } }),
 	// Backlog E6.3: daily note, starter templates, note from a template.
 	'POST /v1/vault/daily': withStatus(201, {
 		id: 'daily-1',
@@ -625,7 +629,8 @@ export class ApiMock {
 			method,
 			path: url.pathname,
 			search: url.search,
-			body: requestBody(request)
+			body: requestBody(request),
+			headers: request.headers()
 		};
 		this.calls.push(call);
 
