@@ -39,7 +39,7 @@ describe('load', () => {
 
 		await feed.load();
 
-		expect(request).toHaveBeenCalledWith('/v1/vault/files?limit=30');
+		expect(request).toHaveBeenCalledWith('/v1/vault/files?limit=30', { responseKeys: 'asIs' });
 		expect(feed.files.map((f) => f.path)).toEqual(['inbox/a.md']);
 		expect(feed.loading).toBe(false);
 		expect(feed.hasMore).toBe(false);
@@ -81,7 +81,8 @@ describe('loadMore', () => {
 		await feed.loadMore();
 
 		expect(request).toHaveBeenLastCalledWith(
-			'/v1/vault/files?limit=30&before=2026-09-12T14%3A00%3A00Z'
+			'/v1/vault/files?limit=30&before=2026-09-12T14%3A00%3A00Z',
+			{ responseKeys: 'asIs' }
 		);
 		expect(feed.files.map((f) => f.path)).toEqual(['inbox/a.md', 'inbox/b.md']);
 		expect(feed.hasMore).toBe(false);

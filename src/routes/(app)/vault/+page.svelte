@@ -14,10 +14,21 @@
 	import NewFromTemplateDialog from '#lib/components/vault/NewFromTemplateDialog.svelte';
 	import NoteEditorPanel from '#lib/components/vault/NoteEditorPanel.svelte';
 	import NoteHistoryDrawer from '#lib/components/vault/NoteHistoryDrawer.svelte';
+	import PropertiesPanel from '#lib/components/vault/PropertiesPanel.svelte';
+	import {
+		loadPropertyTypes,
+		stripFrontmatter,
+		type PropertyTypes
+	} from '#lib/vault/properties.js';
 	import { shouldReduceMotion } from '#lib/motion.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatBytes, formatDateTime, truncateMiddle } from '#lib/parity/format.js';
-	import type { VaultFile, VaultLinks, VaultTrashList } from '#lib/parity/types.js';
+	import type {
+		VaultFile,
+		VaultLinks,
+		VaultListResponse,
+		VaultTrashList
+	} from '#lib/parity/types.js';
 	import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
 	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
 	import { openDailyNote } from '#lib/vault/templates.js';
@@ -55,6 +66,17 @@
 	let templateDialogOpen = $state(false);
 	/** Backlog E4.4: the history drawer for `selected`. */
 	let historyOpen = $state(false);
+	/** Backlog E8.4: the vault's property types; null while properties are off. */
+	let propertyTypes = $state<PropertyTypes | null>(null);
+	$effect(() => {
+		void untrack(() => loadPropertyTypes(session.api))
+			.then((types) => (propertyTypes = types))
+			.catch(() => (propertyTypes = null));
+	});
+	/** Rendered view: the frontmatter shows as the properties panel instead. */
+	const renderedBody = $derived(
+		propertyTypes && selected && !selected.propertiesError ? stripFrontmatter(body) : body
+	);
 	/**
 	 * A note this page just created or opened by path (daily note, template).
 	 * It stays open even when the current filter or page size hides it.
@@ -150,6 +172,32 @@
 		}
 		focusLine = null;
 		await readFile(target);
+	}
+
+	/** Backlog E8.4: a properties edit saved; show the new row and text. */
+	async function propertiesSaved(file: VaultFile) {
+		selected = file;
+		try {
+			body = await session.api.requestText(parityEndpoints.vault.file(file.path));
+		} catch (err) {
+			readError = err instanceof Error ? err.message : 'Could not read this file.';
+		}
+	}
+
+	/** Backlog E8.4: the note changed elsewhere; reload its row and text. */
+	async function reloadSelected() {
+		if (!selected) return;
+		const path = selected.path;
+		try {
+			const found = await session.api.request<VaultListResponse>(
+				parityEndpoints.vault.files({ q: path, limit: 50 }),
+				{ responseKeys: 'asIs' }
+			);
+			const fresh = found.files.find((f) => f.path === path);
+			if (fresh) await propertiesSaved(fresh);
+		} catch {
+			// The panel already says the note changed; a later edit retries.
+		}
 	}
 
 	async function readFile(file: VaultFile) {
@@ -532,7 +580,15 @@
 						{:else if readError}
 							<p class="text-destructive text-sm">{readError}</p>
 						{:else if isMarkdown && viewMode === 'rendered'}
-							<MarkdownContent source={body} finalized />
+							{#if propertyTypes && selected}
+								<PropertiesPanel
+									file={selected}
+									types={propertyTypes}
+									onUpdated={(file) => void propertiesSaved(file)}
+									onConflict={() => void reloadSelected()}
+								/>
+							{/if}
+							<MarkdownContent source={renderedBody} finalized />
 						{:else}
 							<!-- Line-numbered source. A cited range only means something
 							     against the lines a reader can actually count. -->

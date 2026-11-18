@@ -5095,7 +5095,18 @@ export interface paths {
 		};
 		/** Stream raw bytes for a single tenant-owned vault file (HER-105). */
 		get: operations['vaultRead'];
-		put?: never;
+		/**
+		 * Save new bytes over an existing vault file, in place.
+		 * @description Replaces the content of a file that already exists, at its own path
+		 *     and in its own Space, at any folder depth. Upload (`POST
+		 *     /v1/vault/files`) keeps only the base name under the Space's folder,
+		 *     so it cannot save a nested note such as a bulk-imported
+		 *     `lore/people/ada.md` where it is. A path with no file is 404: create
+		 *     files with upload. Otherwise it writes exactly as upload does: `note`
+		 *     refreshes the note's memory, title and links, and `If-Match` makes the
+		 *     save conflict-safe.
+		 */
+		put: operations['vaultReplace'];
 		post?: never;
 		/** Delete a vault file by tenant-relative path. */
 		delete: operations['vaultDelete'];
@@ -5388,6 +5399,213 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/vault/history': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A file's saved versions
+		 * @description Backlog E4.3. The commits that changed `path`, newest first, from the
+		 *     tenant's vault repository. Empty when history is off or the path never
+		 *     changed. A version with `deleted` true is the commit that removed it.
+		 */
+		get: operations['vaultHistory'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/versions/{sha}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A file's bytes at one version
+		 * @description Backlog E4.3. The raw bytes of `path` at commit `sha`.
+		 */
+		get: operations['vaultVersion'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/versions/{sha}/restore': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Restore a file to one version
+		 * @description Backlog E4.3. Writes `path` as it was at `sha` through the normal save
+		 *     path (row, recall memory, history). History is never rewritten: the
+		 *     restore becomes a new version. Accepts `If-Match` like an upload.
+		 */
+		post: operations['vaultVersionRestore'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/properties': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		/**
+		 * Set or remove a note's properties
+		 * @description Backlog E8.2. Edits the note's YAML frontmatter, creating it when the
+		 *     note has none, and saves through the normal path (row, recall memory,
+		 *     history). Only the lines of the keys that change are rewritten. A
+		 *     change that alters nothing writes nothing. A key in both `set` and
+		 *     `unset` is set. Off (404) unless `VAULT_PROPERTIES_ENABLED`.
+		 */
+		patch: operations['vaultPropertiesPatch'];
+		trace?: never;
+	};
+	'/v1/vault/query': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Query notes by their properties
+		 * @description Backlog E8.2 (spec D6). Behind VAULT_PROPERTIES_ENABLED; 404 while off.
+		 *     Markdown notes only. `scope` needs at least one of `spaceId`, `folder`
+		 *     or `tag`; scope fields and filters are ANDed. A value that doesn't fit
+		 *     its property's type is left out of typed comparisons (`gt`, `gte`,
+		 *     `lt`, `lte`). The built-ins `path`, `name`, `createdAt` and
+		 *     `updatedAt` work as properties. `cursor` is opaque: pass back
+		 *     `nextCursor` to read the next page.
+		 */
+		post: operations['vaultQuery'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/views': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * List saved views
+		 * @description Backlog E8.3. Behind VAULT_PROPERTIES_ENABLED; 404 while off. Sorted by name.
+		 */
+		get: operations['vaultViewsList'];
+		put?: never;
+		/**
+		 * Save a view
+		 * @description Backlog E8.3. A view is a stored `POST /v1/vault/query` (scope,
+		 *     filter, sort, group) with its columns. It is validated as a query
+		 *     would be, so a saved view always runs. At most 200 per vault.
+		 */
+		post: operations['vaultViewCreate'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/views/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		/** Read a saved view */
+		get: operations['vaultViewGet'];
+		/** Replace a saved view */
+		put: operations['vaultViewPut'];
+		post?: never;
+		/** Delete a saved view */
+		delete: operations['vaultViewDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/property-types': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The vault's property types
+		 * @description Backlog E8.2. One type per property name, inferred the first time a
+		 *     name is seen and changeable with PUT. Off (404) unless
+		 *     `VAULT_PROPERTIES_ENABLED`.
+		 */
+		get: operations['vaultPropertyTypes'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/property-types/{name}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Declare a property's type
+		 * @description Backlog E8.2. Changes the registry only; no file is rewritten. Values
+		 *     that don't fit the new type stay as written and are left out of typed
+		 *     filters. `options` (select and multiselect) replaces the list when
+		 *     given and keeps it when absent. The reserved names `title`, `tags`,
+		 *     `due` and `done` have fixed types (`due` may be date or datetime).
+		 */
+		put: operations['vaultPropertyTypePut'];
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/vault/trash/{id}/restore': {
 		parameters: {
 			query?: never;
@@ -5592,6 +5810,16 @@ export interface paths {
 		 *     (created if missing), deduplicated. At most 2000 files per request and
 		 *     a 96 MB body; large vaults import in batches. Also drivable directly,
 		 *     e.g. by a VPS push-sync script.
+		 *
+		 *     Paths keep their folders under the Space's slug, each segment
+		 *     lowercased and slugified, always ending `.md`. Files under a
+		 *     dot-folder (`.obsidian/`, `.trash/`) and files that are not `.md`,
+		 *     `.markdown` or `.txt` are skipped. Two inputs that slugify to the same
+		 *     path keep the first. `files` in the response says what happened to
+		 *     each input. After the writes, unresolved `[[wikilinks]]` across the
+		 *     vault are re-resolved, so links between files of different batches
+		 *     connect; links also match the slugified names (`[[The Last Light]]`
+		 *     finds `the-last-light.md`).
 		 */
 		post: operations['importVaultBulk'];
 		delete?: never;
@@ -8348,14 +8576,57 @@ export interface components {
 			/** @description Target Space name (created if missing); must not be blank. */
 			space: string;
 			files: components['schemas']['VaultBulkImportFile'][];
+			/**
+			 * @description What a file does to a different one already at its vault path.
+			 *     `overwrite` (the default, for re-syncing a vault) replaces it;
+			 *     `skip` leaves it and reports `exists`, so a first import never
+			 *     replaces a note the user already has.
+			 * @default overwrite
+			 * @enum {string}
+			 */
+			onConflict: 'overwrite' | 'skip';
 		};
 		VaultBulkImportResponse: {
 			/** Format: uuid */
 			spaceID: string;
 			spaceSlug: string;
+			/** @description Files written (`imported` + `updated`). */
 			imported: number;
+			/** @description Every status but `imported`, `updated` and `failed`. */
 			skipped: number;
 			failed: number;
+			/** @description One entry per input file, in request order. */
+			files: components['schemas']['VaultBulkImportFileResult'][];
+		};
+		VaultBulkImportFileResult: {
+			/** @description The input's path, as sent. */
+			path: string;
+			/**
+			 * @description The vault path the input maps to: where it was written, or for
+			 *     `collision`, `exists` and `unchanged` the path already holding a
+			 *     file. Absent for `hidden` and `unsupported`.
+			 */
+			savedPath?: string;
+			/**
+			 * @description `imported` new file; `updated` replaced a different file
+			 *     (`onConflict: overwrite`); `unchanged` same bytes already there;
+			 *     `empty` whitespace only; `hidden` under a dot-folder or a
+			 *     dotfile; `unsupported` not .md/.markdown/.txt; `collision`
+			 *     slugifies to the path of an earlier input of this request;
+			 *     `exists` a different file is there (`onConflict: skip`); `failed`
+			 *     could not be written.
+			 * @enum {string}
+			 */
+			status:
+				| 'imported'
+				| 'updated'
+				| 'unchanged'
+				| 'empty'
+				| 'hidden'
+				| 'unsupported'
+				| 'collision'
+				| 'exists'
+				| 'failed';
 		};
 		CardPromoteRequest: {
 			cron?: string;
@@ -13058,6 +13329,27 @@ export interface components {
 			/** Format: date-time */
 			deletedAt: string;
 		};
+		VaultHistoryVersion: {
+			sha: string;
+			/** Format: date-time */
+			committedAt: string;
+			/** @description The commit subject. */
+			message: string;
+			/** @description upload, move, delete, restore, import, sweep, … */
+			reason: string;
+			/**
+			 * Format: uuid
+			 * @description The user who saved it
+			 */
+			actorId?: string;
+			/** Format: int64 */
+			sizeBytes: number;
+			/** @description This version removed the file. */
+			deleted: boolean;
+		};
+		VaultHistoryResponse: {
+			versions: components['schemas']['VaultHistoryVersion'][];
+		};
 		VaultTrashListResponse: {
 			items: components['schemas']['VaultTrashItem'][];
 		};
@@ -13087,7 +13379,127 @@ export interface components {
 			processedAt?: string;
 			/** Format: date-time */
 			createdAt?: string;
+			/** Format: date-time */
+			updatedAt?: string;
+			/**
+			 * Format: uuid
+			 * @description The Space the file is filed in; absent when unfiled (in `inbox/`).
+			 */
+			spaceId?: string;
+			/** Format: uuid */
+			createdByUserId?: string;
+			/** Format: uuid */
+			updatedByUserId?: string;
 			metadata?: components['schemas']['VaultNoteMetadataDTO'];
+			/**
+			 * @description Backlog E8.2. The note's frontmatter, normalized: text, numbers,
+			 *     booleans, null, ISO 8601 dates (`2026-12-01`) or datetimes, lists.
+			 *     Absent when the note has none or properties are off.
+			 */
+			properties?: {
+				[key: string]: unknown;
+			};
+			/** @description Why the frontmatter couldn't be read. The file is never rewritten. */
+			propertiesError?: string;
+		};
+		VaultPropertiesPatchRequest: {
+			/** @description Names to values. A value is text, a number, a boolean, null or a list of those. */
+			set?: {
+				[key: string]: unknown;
+			};
+			unset?: string[];
+		};
+		VaultQueryRequest: {
+			scope: components['schemas']['VaultQueryScope'];
+			filter?: components['schemas']['VaultQueryFilter'][];
+			sort?: components['schemas']['VaultQuerySort'][];
+			/** @description One property to count by (select, multiselect, checkbox, or a date by day). */
+			group?: string;
+			/** @default 100 */
+			limit: number;
+			cursor?: string;
+		};
+		VaultQueryScope: {
+			/** Format: uuid */
+			spaceId?: string;
+			/** @description A vault folder; matches notes anywhere below it. */
+			folder?: string;
+			tag?: string;
+		};
+		VaultQueryFilter: {
+			property: string;
+			/** @enum {string} */
+			op: 'eq' | 'neq' | 'contains' | 'gt' | 'gte' | 'lt' | 'lte' | 'isEmpty' | 'isNotEmpty';
+			/** @description Text, a number, a boolean or an ISO 8601 date; not used by isEmpty and isNotEmpty. */
+			value?: unknown;
+		};
+		VaultQuerySort: {
+			property: string;
+			/**
+			 * @default asc
+			 * @enum {string}
+			 */
+			dir: 'asc' | 'desc';
+		};
+		VaultViewColumn: {
+			property: string;
+			width?: number;
+		};
+		VaultViewInput: {
+			name: string;
+			scope: components['schemas']['VaultQueryScope'];
+			columns?: components['schemas']['VaultViewColumn'][];
+			filter?: components['schemas']['VaultQueryFilter'][];
+			sort?: components['schemas']['VaultQuerySort'][];
+			group?: string;
+		};
+		VaultView: {
+			/** Format: uuid */
+			id: string;
+			name: string;
+			scope: components['schemas']['VaultQueryScope'];
+			columns: components['schemas']['VaultViewColumn'][];
+			filter: components['schemas']['VaultQueryFilter'][];
+			sort: components['schemas']['VaultQuerySort'][];
+			group?: string;
+			/** Format: date-time */
+			createdAt: string;
+			/** Format: date-time */
+			updatedAt: string;
+		};
+		VaultViewsResponse: {
+			views: components['schemas']['VaultView'][];
+		};
+		VaultQueryResponse: {
+			rows: components['schemas']['VaultQueryRow'][];
+			columns: components['schemas']['VaultPropertyType'][];
+			groups?: components['schemas']['VaultQueryGroup'][];
+			nextCursor?: string;
+		};
+		VaultQueryRow: {
+			file: components['schemas']['VaultFileDTO'];
+			properties: {
+				[key: string]: unknown;
+			};
+		};
+		VaultQueryGroup: {
+			/** @description The group's value; absent for notes without the property. */
+			value?: unknown;
+			count: number;
+		};
+		VaultPropertyType: {
+			name: string;
+			/** @enum {string} */
+			type: 'text' | 'number' | 'select' | 'multiselect' | 'date' | 'datetime' | 'checkbox' | 'url';
+			options: string[];
+		};
+		VaultPropertyTypesResponse: {
+			types: components['schemas']['VaultPropertyType'][];
+		};
+		VaultPropertyTypePutRequest: {
+			/** @enum {string} */
+			type: 'text' | 'number' | 'select' | 'multiselect' | 'date' | 'datetime' | 'checkbox' | 'url';
+			options?: string[];
 		};
 		VaultNoteMetadataDTO: {
 			title?: string;
@@ -19249,7 +19661,7 @@ export interface operations {
 					'application/json': components['schemas']['ProviderCredentialDTO'];
 				};
 			};
-			/** @description Validation error (api_key_required / base_url_required / invalid_base_url). */
+			/** @description Validation error (api_key_required / base_url_required / invalid_base_url, or invalid_base_url:<reason> when the SSRF guard refuses baseUrl). */
 			400: {
 				headers: {
 					[name: string]: unknown;
@@ -21497,7 +21909,14 @@ export interface operations {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
 			};
-			/** @description `session not found or expired`. */
+			/** @description No tenant identity on the request (missing or invalid JWT). Checked before the body. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `session not found or expired`, or the session belongs to another tenant (it stays usable by its own). */
 			404: {
 				headers: {
 					[name: string]: unknown;
@@ -21656,7 +22075,14 @@ export interface operations {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
 			};
-			/** @description `session not found or expired`. */
+			/** @description No tenant identity on the request (missing or invalid JWT). Checked before the body. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description `session not found or expired`, or the session belongs to another tenant (it stays usable by its own). */
 			404: {
 				headers: {
 					[name: string]: unknown;
@@ -22943,6 +23369,13 @@ export interface operations {
 				 *     Omit the header to overwrite unconditionally.
 				 */
 				'If-Match'?: string;
+				/**
+				 * @description Create-only write: `*` refuses to replace a file that already
+				 *     exists at the resolved path (412, nothing written). Used by
+				 *     markdown import so an imported file never overwrites a note with
+				 *     the same name. Any other value is ignored.
+				 */
+				'If-None-Match'?: string;
 			};
 			path?: never;
 			cookie?: never;
@@ -22969,7 +23402,7 @@ export interface operations {
 				};
 				content?: never;
 			};
-			/** @description `If-Match` was sent and the file changed since that version, or no longer exists. Nothing was written; reload the file and save again. */
+			/** @description `If-Match` was sent and the file changed since that version, or no longer exists; or `If-None-Match: *` was sent and the file already exists. Nothing was written. */
 			412: {
 				headers: {
 					[name: string]: unknown;
@@ -23028,6 +23461,70 @@ export interface operations {
 				};
 			};
 			404: components['responses']['NotFound'];
+		};
+	};
+	vaultReplace: {
+		parameters: {
+			query?: {
+				/** @description `true` writes the file as a note: its memory, embedding, title and [[wikilinks]] are refreshed. */
+				note?: 'true';
+				/** @description `true` marks the file processed so ingestion skips it. */
+				processed?: 'true';
+			};
+			header?: {
+				/** @description HER-39 — client-generated UUIDv4. Retrying a mutating request with the same key (within 24 h) replays the cached response instead of re-executing the handler. Reusing a key with a different request body returns 409. Tenant-scoped: the same key value across different tenants does not collide. */
+				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
+				/**
+				 * @description The sha256 of the version the client edited, quoted or bare. The
+				 *     file is replaced only when the bytes on disk still hash to it;
+				 *     otherwise 412 and nothing is written. Omit to overwrite.
+				 */
+				'If-Match'?: string;
+			};
+			path: {
+				/** @description Tenant-relative vault path of an existing file, spanning `/`-separated segments (e.g. `lore/people/ada.md`). */
+				path: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/octet-stream': string;
+			};
+		};
+		responses: {
+			/** @description File stored. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultUploadResponse'];
+				};
+			};
+			/** @description Malformed path or empty body. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			404: components['responses']['NotFound'];
+			/** @description `If-Match` was sent and the file changed since that version. Nothing was written. */
+			412: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description The Content-Type does not fit the file's extension. */
+			415: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	vaultDelete: {
@@ -23404,6 +23901,427 @@ export interface operations {
 				};
 			};
 			401: components['responses']['Unauthorized'];
+		};
+	};
+	vaultHistory: {
+		parameters: {
+			query: {
+				path: string;
+				limit?: number;
+				/** @description A version sha from the previous page; the list starts after it. */
+				before?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The versions, newest first. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultHistoryResponse'];
+				};
+			};
+			/** @description Missing or invalid path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	vaultVersion: {
+		parameters: {
+			query: {
+				path: string;
+			};
+			header?: never;
+			path: {
+				sha: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The file as it was. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/octet-stream': string;
+				};
+			};
+			/** @description Missing or invalid path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultVersionRestore: {
+		parameters: {
+			query: {
+				path: string;
+			};
+			header?: {
+				/** @description The sha256 of the version the client last saw (E5.1). */
+				'If-Match'?: string;
+			};
+			path: {
+				sha: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The restored file. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+			/** @description Missing or invalid path. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+			/** @description The file changed since the version in If-Match; nothing was written. */
+			412: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	vaultPropertiesPatch: {
+		parameters: {
+			query: {
+				path: string;
+			};
+			header?: {
+				/** @description The sha256 of the version the client last saw (E5.1). */
+				'If-Match'?: string;
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultPropertiesPatchRequest'];
+			};
+		};
+		responses: {
+			/** @description The saved note, with its properties. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultFileDTO'];
+				};
+			};
+			/** @description Missing path, not a Markdown note, or an invalid name or value. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+			/** @description The note changed since the version in If-Match; nothing was written. */
+			412: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/**
+			 * @description The frontmatter is invalid YAML or can't be edited key by key, or a
+			 *     value doesn't fit its property's declared type. Nothing was written.
+			 */
+			422: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	vaultQuery: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultQueryRequest'];
+			};
+		};
+		responses: {
+			/** @description Matching notes, the property columns present in scope, and group counts. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultQueryResponse'];
+				};
+			};
+			/** @description No scope, an unknown op, a bad value, or too many sort keys. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultViewsList: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The vault's saved views. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultViewsResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultViewCreate: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultViewInput'];
+			};
+		};
+		responses: {
+			/** @description The saved view. */
+			201: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultView'];
+				};
+			};
+			/** @description An invalid name, scope, filter, sort or column. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+			/** @description The vault already has 200 views. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	vaultViewGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The view. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultView'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultViewPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultViewInput'];
+			};
+		};
+		responses: {
+			/** @description The updated view. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultView'];
+				};
+			};
+			/** @description An invalid name, scope, filter, sort or column. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultViewDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Deleted. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultPropertyTypes: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Types by name. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultPropertyTypesResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
+		};
+	};
+	vaultPropertyTypePut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				name: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['VaultPropertyTypePutRequest'];
+			};
+		};
+		responses: {
+			/** @description The stored type. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultPropertyType'];
+				};
+			};
+			/** @description Unknown type, an invalid name, or a reserved name's type. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			404: components['responses']['NotFound'];
 		};
 	};
 	vaultTrashRestore: {

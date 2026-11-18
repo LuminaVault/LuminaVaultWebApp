@@ -282,7 +282,9 @@ export class VaultFeed {
 				q: this.query?.trim() || undefined,
 				limit: this.#options.limit ?? 30,
 				before
-			})
+			}),
+			// Backlog E8.4: `properties` keys are the note's own; keep them as written.
+			{ responseKeys: 'asIs' }
 		);
 	}
 

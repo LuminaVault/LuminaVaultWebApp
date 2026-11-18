@@ -27,6 +27,13 @@ export interface RequestOptions {
 	 * structs are tagged snake_case.
 	 */
 	bodyEncoding?: 'hvJson' | 'json';
+	/**
+	 * How response keys are read. Defaults to `'camelCase'` (iOS's
+	 * `hvDefault`). `'asIs'` keeps them exactly as sent, for payloads that
+	 * carry user-chosen keys, such as a note's properties (`date_created`
+	 * must not come back as `dateCreated`).
+	 */
+	responseKeys?: 'camelCase' | 'asIs';
 	requiresAuth?: boolean;
 	skipsAuthRefresh?: boolean;
 	idempotencyKey?: string;
@@ -176,7 +183,10 @@ export class ApiClient {
 		const payload = text.length === 0 ? '{}' : text;
 
 		try {
-			return decodeHvJson<T>(payload);
+			return options.responseKeys === 'asIs'
+				? // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the decode boundary, as decodeHvJson
+					(JSON.parse(payload) as T)
+				: decodeHvJson<T>(payload);
 		} catch (cause) {
 			throw APIError.decodingFailed(cause);
 		}
