@@ -3,6 +3,7 @@
 	import { isAPIError } from '#lib/api/errors.js';
 	import { importTextNote, isTextNoteFile, type ImportedNote } from '#lib/capture/capture.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import NotionImportCard from '#lib/components/import/NotionImportCard.svelte';
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import { completeItem, contentSHA256, uploadChunks } from '#lib/ingest/ingest.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
@@ -346,6 +347,7 @@
 		</span>
 		<span aria-hidden="true">→</span>
 	</a>
+	<NotionImportCard />
 	{#if captureBlocked}
 		<p
 			class="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-4 text-sm"
