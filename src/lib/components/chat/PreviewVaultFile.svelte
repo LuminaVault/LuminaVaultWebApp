@@ -3,6 +3,7 @@
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
+	import { stripFrontmatter } from '#lib/vault/properties.js';
 
 	let { path }: { path: string } = $props();
 
@@ -42,7 +43,7 @@
 >
 	{#if body}
 		<article class="prose prose-sm dark:prose-invert max-w-none">
-			<MarkdownContent source={body} />
+			<MarkdownContent source={stripFrontmatter(body)} />
 		</article>
 	{/if}
 </StatePanel>
