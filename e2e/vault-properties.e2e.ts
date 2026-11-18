@@ -2,7 +2,8 @@
  * Backlog E8.4: a note's properties show above the rendered note, with the
  * frontmatter block hidden. An edit is one PATCH with If-Match of the row's
  * sha256; a 412 says the note changed elsewhere and reloads it. With
- * properties off (the default mock answers 404) nothing changes.
+ * properties off (the default mock answers 404) there is no panel, and the
+ * frontmatter block is still hidden from the rendered note.
  */
 
 import { withStatus, withText } from './fixtures/api-mock';
@@ -32,11 +33,12 @@ test.describe('vault properties', () => {
 		api.override('GET /v1/vault/files/inbox/plan.md', withText(TEXT));
 	});
 
-	test('off: no panel, the note renders as before', async ({ page }) => {
+	test('off: no panel, and the frontmatter block is not body text', async ({ page }) => {
 		await gotoApp(page, '/vault');
 		await page.getByRole('button', { name: /inbox\/plan\.md/ }).click();
 		await expect(page.getByRole('heading', { name: 'Plan' })).toBeVisible();
 		await expect(page.getByTestId('properties-panel')).toHaveCount(0);
+		await expect(page.getByText('status: Doing')).toHaveCount(0);
 	});
 
 	test('shows properties, hides the block, and edits one with If-Match', async ({ page, api }) => {
