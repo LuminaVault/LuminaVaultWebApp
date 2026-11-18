@@ -1,8 +1,9 @@
 /**
  * Backlog E5.2: editing notes on the web.
  *
- * Saves go through `POST /v1/vault/files` with `If-Match: "<sha256>"` of the
- * version the editor started from (E5.1). When another device saved in
+ * Saves go through `PUT /v1/vault/files/{path}`, in place at any depth, with
+ * `If-Match: "<sha256>"` of the version the editor started from (E5.1). A new
+ * note is created with `POST /v1/vault/files`, which picks its folder. When another device saved in
  * between, the server answers 412 and writes nothing; the editor then asks
  * whether to keep this version or load the other one.
  */
@@ -34,16 +35,11 @@ export function isMarkdownFile(file: Pick<VaultFile, 'path' | 'contentType'>): b
 }
 
 /**
- * Upload decides a file's folder from its Space (`<slug>/`), or `inbox/` when
- * unfiled, and keeps only the base name. A note somewhere else would be saved
- * as a second file, so the web only edits notes that already sit where an
- * upload would put them.
+ * Any markdown note can be edited: saves are written in place, so a note deep
+ * in an imported vault (`<space>/lore/people/ada.md`) is saved where it is.
  */
-export function canEditOnWeb(file: Pick<VaultFile, 'path' | 'contentType' | 'spaceId'>): boolean {
-	if (!isMarkdownFile(file)) return false;
-	const parts = file.path.split('/');
-	if (parts.length !== 2 || !parts[1]) return false;
-	return file.spaceId ? parts[0] !== 'inbox' : parts[0] === 'inbox';
+export function canEditOnWeb(file: Pick<VaultFile, 'path' | 'contentType'>): boolean {
+	return isMarkdownFile(file);
 }
 
 export interface SaveResult {
@@ -56,7 +52,7 @@ export interface SaveResult {
  */
 export async function saveNote(
 	api: Api,
-	file: Pick<VaultFile, 'path' | 'spaceId'>,
+	file: Pick<VaultFile, 'path'>,
 	text: string,
 	baseSha: string | null
 ): Promise<SaveResult> {
@@ -64,11 +60,8 @@ export async function saveNote(
 	if (baseSha) headers['If-Match'] = `"${baseSha}"`;
 	try {
 		const response = await api.request<VaultUploadResponse | undefined>(
-			parityEndpoints.vault.upload(file.path, file.spaceId || undefined, {
-				note: true,
-				processed: true
-			}),
-			{ method: 'POST', rawBody: text, headers }
+			parityEndpoints.vault.replace(file.path, { note: true, processed: true }),
+			{ method: 'PUT', rawBody: text, headers }
 		);
 		return { sha256: response?.sha256 ?? (await sha256Hex(text)) };
 	} catch (err) {
@@ -77,6 +70,22 @@ export async function saveNote(
 		}
 		throw err;
 	}
+}
+
+/**
+ * A new note at `path` in the inbox. Upload picks the folder and refuses to
+ * replace a note that already has the name (`If-None-Match: *`).
+ */
+export async function createNote(api: Api, path: string, text: string): Promise<SaveResult> {
+	const response = await api.request<VaultUploadResponse | undefined>(
+		parityEndpoints.vault.upload(path, undefined, { note: true, processed: true }),
+		{
+			method: 'POST',
+			rawBody: text,
+			headers: { 'Content-Type': 'text/markdown', 'If-None-Match': '*' }
+		}
+	);
+	return { sha256: response?.sha256 ?? (await sha256Hex(text)) };
 }
 
 /** `inbox/old-name.md` + "New name" → `inbox/New-name.md`. Null if unchanged or empty. */

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { APIError } from '#lib/api/errors.js';
 import {
 	canEditOnWeb,
+	createNote,
 	editableName,
 	NoteConflictError,
 	renamedPath,
@@ -18,16 +19,13 @@ describe('note editor helpers', () => {
 		);
 	});
 
-	it('edits only notes an upload would write back to the same path', () => {
-		expect(canEditOnWeb({ ...md, path: 'inbox/a.md', spaceId: undefined })).toBe(true);
-		expect(canEditOnWeb({ ...md, path: 'work/a.md', spaceId: 's1' })).toBe(true);
-		// Unfiled outside the inbox, or filed in the inbox: a save would land elsewhere.
-		expect(canEditOnWeb({ ...md, path: 'notes/a.md', spaceId: undefined })).toBe(false);
-		expect(canEditOnWeb({ ...md, path: 'inbox/a.md', spaceId: 's1' })).toBe(false);
-		expect(canEditOnWeb({ ...md, path: 'work/deep/a.md', spaceId: 's1' })).toBe(false);
-		expect(
-			canEditOnWeb({ contentType: 'image/png', path: 'inbox/a.png', spaceId: undefined })
-		).toBe(false);
+	it('edits any markdown note, at any depth', () => {
+		expect(canEditOnWeb({ ...md, path: 'inbox/a.md' })).toBe(true);
+		expect(canEditOnWeb({ ...md, path: 'work/a.md' })).toBe(true);
+		// Saves are written in place, so imported vault folders are editable.
+		expect(canEditOnWeb({ ...md, path: 'lore/people/ada.md' })).toBe(true);
+		expect(canEditOnWeb({ contentType: 'text/plain', path: 'lore/a.markdown' })).toBe(true);
+		expect(canEditOnWeb({ contentType: 'image/png', path: 'inbox/a.png' })).toBe(false);
 	});
 
 	it('renames within the folder', () => {
@@ -38,26 +36,40 @@ describe('note editor helpers', () => {
 		expect(editableName('inbox/Weekly-sync.md')).toBe('Weekly-sync');
 	});
 
-	it('saves with If-Match and the note flags', async () => {
+	it('saves in place with PUT, If-Match and the note flags', async () => {
 		const request = vi.fn(async () => ({
-			path: 'work/a.md',
+			path: 'lore/people/ada lovelace.md',
 			size: 2,
 			contentType: 'text/markdown',
 			sha256: 'new'
 		}));
 		const result = await saveNote(
 			{ request } as never,
-			{ path: 'work/a.md', spaceId: 's1' },
+			{ path: 'lore/people/ada lovelace.md' },
 			'hi',
 			'old'
 		);
 		expect(result.sha256).toBe('new');
+		// "/" stays a separator; each segment is escaped.
 		expect(request).toHaveBeenCalledWith(
-			'/v1/vault/files?path=work%2Fa.md&space_id=s1&processed=true&note=true',
+			'/v1/vault/files/lore/people/ada%20lovelace.md?processed=true&note=true',
 			{
-				method: 'POST',
+				method: 'PUT',
 				rawBody: 'hi',
 				headers: { 'Content-Type': 'text/markdown', 'If-Match': '"old"' }
+			}
+		);
+	});
+
+	it('creates a new note with upload, never over an existing one', async () => {
+		const request = vi.fn(async () => undefined);
+		await createNote({ request } as never, 'inbox/Untitled-1.md', '# Untitled\n');
+		expect(request).toHaveBeenCalledWith(
+			'/v1/vault/files?path=inbox%2FUntitled-1.md&processed=true&note=true',
+			{
+				method: 'POST',
+				rawBody: '# Untitled\n',
+				headers: { 'Content-Type': 'text/markdown', 'If-None-Match': '*' }
 			}
 		);
 	});
@@ -65,7 +77,7 @@ describe('note editor helpers', () => {
 	it('skips If-Match when overwriting, and turns 412 into a conflict', async () => {
 		type Options = { headers: Record<string, string> };
 		const ok = vi.fn<(path: string, options: Options) => Promise<undefined>>(async () => undefined);
-		await saveNote({ request: ok } as never, { path: 'inbox/a.md', spaceId: undefined }, 'x', null);
+		await saveNote({ request: ok } as never, { path: 'inbox/a.md' }, 'x', null);
 		const headers = ok.mock.calls[0][1].headers;
 		expect(headers['Content-Type']).toBe('text/markdown');
 		expect(headers['If-Match']).toBeUndefined();
@@ -74,12 +86,7 @@ describe('note editor helpers', () => {
 			throw APIError.httpError(412, new Uint8Array());
 		});
 		await expect(
-			saveNote(
-				{ request: conflict } as never,
-				{ path: 'inbox/a.md', spaceId: undefined },
-				'x',
-				'old'
-			)
+			saveNote({ request: conflict } as never, { path: 'inbox/a.md' }, 'x', 'old')
 		).rejects.toBeInstanceOf(NoteConflictError);
 	});
 });

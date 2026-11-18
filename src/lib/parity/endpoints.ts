@@ -60,6 +60,16 @@ export const parityEndpoints = {
 		file(path: string) {
 			return `/v1/vault/files/${path.split('/').map(encodePathSegment).join('/')}`;
 		},
+		/**
+		 * `PUT` target: new bytes over a file that already exists, at its own
+		 * path and Space, at any depth (upload keeps only the base name).
+		 */
+		replace(path: string, options: { note?: boolean; processed?: boolean } = {}) {
+			return withQuery(`/v1/vault/files/${path.split('/').map(encodePathSegment).join('/')}`, {
+				processed: options.processed || undefined,
+				note: options.note || undefined
+			});
+		},
 		/** A note's wikilinks: what it links to, and which notes link to it. */
 		links(vaultFileID: string) {
 			return `/v1/vault/links/${encodePathSegment(vaultFileID)}`;

@@ -245,6 +245,8 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/vault/links/:id': json(p.vaultLinks),
 	// Quick capture writes a note straight here, raw-body.
 	'POST /v1/vault/files': json(p.vaultUpload),
+	// Editor saves: new bytes over an existing file, in place.
+	'PUT /v1/vault/files/:path*': json(p.vaultUpload),
 	// Echoes every file as imported at a lowercased path, one Space per request,
 	// the shape the Obsidian importer reads. `vault-import.e2e.ts` overrides it
 	// to report conflicts.
