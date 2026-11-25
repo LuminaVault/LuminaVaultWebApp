@@ -37,6 +37,7 @@
 				{ defaultKeymap, history, historyKeymap, indentWithTab },
 				{ Language, defineLanguageFacet, syntaxHighlighting, defaultHighlightStyle },
 				{ parser, GFM },
+				{ livePreview },
 				linkSuggestions
 			] = await Promise.all([
 				import('@codemirror/view'),
@@ -44,6 +45,8 @@
 				import('@codemirror/commands'),
 				import('@codemirror/language'),
 				import('@lezer/markdown'),
+				// Its own chunk: syntax hidden off the cursor's line, larger headings.
+				import('#lib/vault/live-preview.js'),
 				links ? import('#lib/vault/wikilink-extension.js') : Promise.resolve(null)
 			]);
 			if (cancelled) return;
@@ -85,6 +88,7 @@
 						keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
 						new Language(defineLanguageFacet(), parser.configure([GFM]), [], 'markdown'),
 						syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
+						livePreview(),
 						EditorView.lineWrapping,
 						theme,
 						EditorView.contentAttributes.of({ 'aria-label': label }),
