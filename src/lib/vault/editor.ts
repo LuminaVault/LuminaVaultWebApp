@@ -48,6 +48,17 @@ export interface SaveResult {
 }
 
 /**
+ * The bytes sent for `text`. The server refuses a write with no bytes at all
+ * (400 "empty body"), so a note whose text was all deleted could never be
+ * saved, and the editor would sit on "Not saved" for good. An emptied note is
+ * stored as a single newline instead: it reads and renders as empty. The hash
+ * for the next `If-Match` is of these bytes, not of the editor's text.
+ */
+export function savedBody(text: string): string {
+	return text === '' ? '\n' : text;
+}
+
+/**
  * Saves `text` over `file`. `baseSha` is the version the edit started from;
  * null skips the check ("keep mine" after a conflict).
  */
@@ -59,12 +70,13 @@ export async function saveNote(
 ): Promise<SaveResult> {
 	const headers: Record<string, string> = { 'Content-Type': 'text/markdown' };
 	if (baseSha) headers['If-Match'] = `"${baseSha}"`;
+	const body = savedBody(text);
 	try {
 		const response = await api.request<VaultUploadResponse | undefined>(
 			parityEndpoints.vault.replace(file.path, { note: true, processed: true }),
-			{ method: 'PUT', rawBody: text, headers }
+			{ method: 'PUT', rawBody: body, headers }
 		);
-		return { sha256: response?.sha256 ?? (await sha256Hex(text)) };
+		return { sha256: response?.sha256 ?? (await sha256Hex(body)) };
 	} catch (err) {
 		if (isAPIError(err) && err.kind === 'httpError' && err.statusCode === 412) {
 			throw new NoteConflictError();
@@ -78,15 +90,16 @@ export async function saveNote(
  * replace a note that already has the name (`If-None-Match: *`).
  */
 export async function createNote(api: Api, path: string, text: string): Promise<SaveResult> {
+	const body = savedBody(text);
 	const response = await api.request<VaultUploadResponse | undefined>(
 		parityEndpoints.vault.upload(path, undefined, { note: true, processed: true }),
 		{
 			method: 'POST',
-			rawBody: text,
+			rawBody: body,
 			headers: { 'Content-Type': 'text/markdown', 'If-None-Match': '*' }
 		}
 	);
-	return { sha256: response?.sha256 ?? (await sha256Hex(text)) };
+	return { sha256: response?.sha256 ?? (await sha256Hex(body)) };
 }
 
 export interface ServerVersion {
@@ -112,10 +125,23 @@ export async function loadServerVersion(
  * Where an unresolved version is kept when the editor closes mid-conflict:
  * `lore/people/ada.md` → `inbox/ada-conflict-20261119-181500.md`. Upload
  * files a new note by its base name, so the folder is always the inbox.
+ *
+ * The name is cut down to ASCII letters, digits, ".", "_" and "-"
+ * (`Café notes.md` → `Cafe-notes-conflict-…`). The copy is the last place the
+ * text can go, so its name must be one every route takes: the server reads
+ * the path in a file's URL undecoded and answers 400 to any "%", which is
+ * what an accent or a space becomes there. A copy named `café-…` could be
+ * made (upload takes its path from the query) and then not opened or edited.
  */
 export function conflictCopyPath(path: string, now: Date): string {
 	const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
-	return `inbox/${editableName(path)}-conflict-${stamp}.md`;
+	const name = editableName(path)
+		.normalize('NFKD')
+		.replace(/\p{M}+/gu, '')
+		.replace(/[^A-Za-z0-9._-]+/g, '-')
+		.replace(/-{2,}/g, '-')
+		.replace(/^[-.]+|[-.]+$/g, '');
+	return `inbox/${name || 'note'}-conflict-${stamp}.md`;
 }
 
 /**

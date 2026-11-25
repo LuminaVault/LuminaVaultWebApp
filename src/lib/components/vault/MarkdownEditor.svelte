@@ -64,6 +64,9 @@
 
 	onMount(() => {
 		let cancelled = false;
+		// What had focus when the editor was asked for: usually nothing, as the
+		// Edit button is gone by now.
+		const focusedAtMount = document.activeElement;
 		void (async () => {
 			// The smallest useful set: CodeMirror's full `basicSetup` and
 			// `lang-markdown` (which bundles the HTML, CSS and JS parsers for code
@@ -140,7 +143,20 @@
 				})
 			});
 			loading = false;
-			view.focus();
+			// The code above arrives late (a first use, a slow connection), and the
+			// user may be typing somewhere else by then: in the note's name, say.
+			// Taking focus from there would end that field's edit half-typed and
+			// put the rest of the keystrokes in the note. Focus is taken only when
+			// it has not moved since the editor was asked for.
+			const active = document.activeElement;
+			if (
+				!active ||
+				active === document.body ||
+				active === focusedAtMount ||
+				host.contains(active)
+			) {
+				view.focus();
+			}
 		})();
 		return () => {
 			cancelled = true;
