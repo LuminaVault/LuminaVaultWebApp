@@ -70,7 +70,7 @@ describe('NoteSaver', () => {
 		vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (_algorithm, data) => {
 			const bytes = ArrayBuffer.isView(data)
 				? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
-				: new Uint8Array(data as ArrayBuffer);
+				: new Uint8Array(data);
 			const digest = createHash('sha256').update(bytes).digest();
 			return Uint8Array.from(digest).buffer;
 		});
