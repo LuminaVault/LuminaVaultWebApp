@@ -4,6 +4,7 @@
  * this file covers only exist while a save is in flight, and a mock that
  * answers at once cannot show them.
  */
+import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APIError } from '#lib/api/errors.js';
 import { AUTOSAVE_DELAY_MS, sha256Hex } from './editor.js';
@@ -63,8 +64,19 @@ const quoted = async (text: string) => `"${await sha256Hex(text)}"`;
 describe('NoteSaver', () => {
 	beforeEach(() => {
 		vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+		// The real crypto.subtle.digest runs off the main thread, so how many
+		// event-loop turns it takes depends on the machine; on CI runners it
+		// outlasted settle(). Hash synchronously so settle() is deterministic.
+		vi.spyOn(crypto.subtle, 'digest').mockImplementation(async (_algorithm, data) => {
+			const bytes = ArrayBuffer.isView(data)
+				? new Uint8Array(data.buffer, data.byteOffset, data.byteLength)
+				: new Uint8Array(data as ArrayBuffer);
+			const digest = createHash('sha256').update(bytes).digest();
+			return Uint8Array.from(digest).buffer;
+		});
 	});
 	afterEach(() => {
+		vi.restoreAllMocks();
 		vi.useRealTimers();
 	});
 
