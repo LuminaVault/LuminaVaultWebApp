@@ -303,11 +303,26 @@
 		}
 	}
 
-	/** The editor renamed the note: follow it to its new path. */
-	async function noteRenamed(file: VaultFile) {
-		pinnedPath = file.path;
-		selected = file;
+	/**
+	 * The editor renamed the note at `from`: follow it to its new path. The
+	 * answer can arrive after another note was opened; the list is refreshed
+	 * then, and the selection left where the user put it.
+	 */
+	async function noteRenamed(file: VaultFile, from: string) {
+		if (selected?.path === from) {
+			pinnedPath = file.path;
+			selected = file;
+		}
 		await loadFiles({ silent: true });
+	}
+
+	/**
+	 * The editor saved `text` to the note at `path`. A save made as the editor
+	 * closed answers after the next note is on screen, and its text is not
+	 * that note's.
+	 */
+	function noteSaved(path: string, text: string) {
+		if (selected?.path === path) body = text;
 	}
 
 	/** Backlog E6.3: today's note, created from the daily template if needed. */
@@ -579,8 +594,8 @@
 								<NoteEditorPanel
 									file={selected}
 									initialText={body}
-									onSaved={(text) => (body = text)}
-									onRenamed={(file) => void noteRenamed(file)}
+									onSaved={noteSaved}
+									onRenamed={(file, from) => void noteRenamed(file, from)}
 									onClose={() => {
 										editing = false;
 										if (selected) void loadLinks(selected);

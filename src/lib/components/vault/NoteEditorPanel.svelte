@@ -22,61 +22,56 @@
 	import type { VaultFile, VaultListResponse } from '#lib/parity/types.js';
 	import type { WikilinkSource } from '#lib/vault/wikilink-extension.js';
 	import { session } from '#lib/stores/session.svelte.js';
-	import {
-		AUTOSAVE_DELAY_MS,
-		editableName,
-		keepConflictCopy,
-		loadServerVersion,
-		NoteConflictError,
-		renamedPath,
-		saveNote,
-		sha256Hex
-	} from '#lib/vault/editor.js';
+	import { editableName, keepConflictCopy, renamedPath } from '#lib/vault/editor.js';
+	import { NoteSaver } from '#lib/vault/note-saver.js';
 
 	interface Props {
 		file: VaultFile;
 		initialText: string;
-		/** The text now on the server, after a save or a reload. */
-		onSaved: (text: string) => void;
-		onRenamed: (file: VaultFile) => void;
+		/**
+		 * The text now on the server for the note at `path`, after a save or a
+		 * reload. It can arrive after this panel is gone and another note is
+		 * open (a save made on the way out), so the page must check `path`.
+		 */
+		onSaved: (path: string, text: string) => void;
+		/** The note that was at `from` is now `file`. Can arrive late, as above. */
+		onRenamed: (file: VaultFile, from: string) => void;
 		onClose: () => void;
 	}
 
 	let { file, initialText, onSaved, onRenamed, onClose }: Props = $props();
 
-	type Status = 'saved' | 'dirty' | 'saving' | 'conflict' | 'error';
-
-	// The editor owns the text from here on; later prop changes don't reset it.
-	// Set at declaration: the child editor mounts before this onMount runs.
-	let text = $state(untrack(() => initialText));
-	let savedText = untrack(() => initialText);
-	let baseSha: string | null = null;
-	let status = $state<Status>('saved');
-	let errorMessage = $state<string | null>(null);
-	let editor = $state<MarkdownEditor>();
-	/** The server's text while a conflict is open and it could be loaded. */
-	let theirs = $state<string | null>(null);
-	/** This side's text when the conflict opened, to tell "mine" from "merged". */
-	let mineAtConflict = $state('');
-	/**
-	 * The other version can't be compared (it would not load, or the server
-	 * refused a save made against the very version it just served), so keeping
-	 * this one replaces it without a check, as the only way left to save.
-	 */
-	let unchecked = $state(false);
-	let loadingTheirs = $state(false);
 	/**
 	 * The note this panel edits. The vault page keys the panel on the path, so
 	 * it never changes here; read once because the `file` prop follows the
 	 * page's selection, which has already moved on by the time a save made on
-	 * the way out (or one in flight then) runs.
+	 * the way out (or one in flight then) runs. Nothing below reads `file.path`
+	 * for a request.
 	 */
 	const notePath = untrack(() => file.path);
-	/** Set when the panel goes away: a conflict then has nobody to show it to. */
+	/** Set when the panel goes away: nothing new is started for it after that. */
 	let destroyed = false;
-	let timer: ReturnType<typeof setTimeout> | null = null;
-	let inFlight: Promise<void> | null = null;
-	let name = $state(untrack(() => editableName(file.path)));
+	let editor = $state<MarkdownEditor>();
+	let name = $state(untrack(() => editableName(notePath)));
+	let renaming = $state(false);
+	let renameError = $state<string | null>(null);
+
+	// The editor owns the text from here on; later prop changes don't reset it.
+	// Made at declaration: the child editor mounts before this onMount runs.
+	let text = $state(untrack(() => initialText));
+	/** The save queue. It outlives the panel: see `note-saver.ts`. */
+	const saver = new NoteSaver({
+		api: session.api,
+		path: notePath,
+		initialText: untrack(() => initialText),
+		onView: (next) => (view = next),
+		onSaved: (saved) => onSaved(notePath, saved),
+		keepCopy
+	});
+	let view = $state(saver.view);
+	const status = $derived(view.status);
+	const theirs = $derived(view.theirs);
+	const errorMessage = $derived(renameError ?? view.errorMessage);
 
 	/** Backlog E5.3: notes for `[[` suggestions. `q` matches anywhere in the path. */
 	const links: WikilinkSource = {
@@ -88,25 +83,27 @@
 			).files.map((f) => f.path),
 		readNote: (path) => session.api.requestText(parityEndpoints.vault.file(path))
 	};
-	let renaming = $state(false);
 
 	onMount(() => {
-		void sha256Hex(savedText).then((sha) => (baseSha = sha));
+		const retry = () => saver.retryNow();
 		window.addEventListener('beforeunload', warnUnsaved);
-		return () => window.removeEventListener('beforeunload', warnUnsaved);
+		window.addEventListener('online', retry);
+		return () => {
+			window.removeEventListener('beforeunload', warnUnsaved);
+			window.removeEventListener('online', retry);
+		};
 	});
 
 	onDestroy(() => {
 		destroyed = true;
-		if (timer) clearTimeout(timer);
-		if (text === savedText) return;
 		// Switching notes or leaving the page still saves what was typed.
-		if (status !== 'conflict') void save();
-		// Mid-conflict there is nobody left to choose, and neither version may
-		// be dropped: this one becomes a note of its own.
-		else if (text !== theirs) void keepCopy(text);
+		saver.dispose();
 	});
 
+	/**
+	 * The last resort for text that could not be saved to its note once the
+	 * panel is gone: a note of its own, and failing that the clipboard.
+	 */
 	async function keepCopy(mine: string) {
 		const from = notePath;
 		try {
@@ -123,146 +120,64 @@
 	}
 
 	function warnUnsaved(event: BeforeUnloadEvent) {
-		if (text !== savedText) event.preventDefault();
+		if (saver.unsaved) event.preventDefault();
 	}
 
 	function changed(next: string) {
 		text = next;
-		if (status === 'conflict') return;
-		status = next === savedText ? 'saved' : 'dirty';
-		if (timer) clearTimeout(timer);
-		timer = setTimeout(() => void save(), AUTOSAVE_DELAY_MS);
-	}
-
-	/**
-	 * `resolve` is the user's answer to a conflict: save what is in the editor
-	 * (theirs kept, or merged) over the version it was compared with.
-	 */
-	async function save(resolve = false): Promise<void> {
-		if (timer) {
-			clearTimeout(timer);
-			timer = null;
-		}
-		if (inFlight) await inFlight;
-		if (status === 'conflict' && !resolve) return;
-		if (text === savedText && !resolve) return;
-		const sending = text;
-		const match = resolve && unchecked ? null : baseSha;
-		status = 'saving';
-		errorMessage = null;
-		inFlight = (async () => {
-			try {
-				const result = await saveNote(session.api, { path: notePath }, sending, match);
-				baseSha = result.sha256;
-				savedText = sending;
-				theirs = null;
-				unchecked = false;
-				status = text === savedText ? 'saved' : 'dirty';
-				onSaved(sending);
-				if (status === 'dirty') timer = setTimeout(() => void save(), AUTOSAVE_DELAY_MS);
-			} catch (err) {
-				if (err instanceof NoteConflictError && destroyed) {
-					// The save made on the way out (or one already in flight then) met a
-					// newer version, and the merge view is gone with the panel: keep
-					// this text as a note of its own rather than drop it.
-					status = 'conflict';
-					await keepCopy(text);
-				} else if (err instanceof NoteConflictError) {
-					await openConflict(match);
-				} else {
-					status = 'error';
-					errorMessage = isAPIError(err)
-						? apiErrorMessage(err)
-						: err instanceof Error
-							? err.message
-							: 'Could not save.';
-				}
-			}
-		})();
-		await inFlight;
-		inFlight = null;
-	}
-
-	/**
-	 * Loads the server's version and shows it against this one. `sentSha` is
-	 * the `If-Match` the refused save carried.
-	 */
-	async function openConflict(sentSha: string | null) {
-		status = 'conflict';
-		errorMessage = null;
-		loadingTheirs = true;
-		const firstRound = theirs === null;
-		try {
-			const server = await loadServerVersion(session.api, { path: notePath });
-			if (server.text === text) {
-				// Both sides ended up with the same text: nothing to choose.
-				baseSha = server.sha256;
-				savedText = text;
-				theirs = null;
-				unchecked = false;
-				status = 'saved';
-				onSaved(text);
-				return;
-			}
-			unchecked = sentSha !== null && sentSha === server.sha256;
-			baseSha = server.sha256;
-			if (firstRound) mineAtConflict = text;
-			theirs = server.text;
-		} catch {
-			theirs = null;
-			unchecked = true;
-		} finally {
-			loadingTheirs = false;
-		}
+		renameError = null;
+		saver.changed(next);
 	}
 
 	async function takeTheirs() {
 		if (theirs === null) return;
-		const server = theirs;
 		try {
 			await navigator.clipboard?.writeText(text);
 		} catch {
 			// The clipboard can be refused; undo in the editor still has this text.
 		}
-		savedText = server;
-		theirs = null;
-		unchecked = false;
-		status = 'saved';
+		const server = saver.takeTheirs();
+		if (server === null) return;
 		// One edit in the editor's history, so undo brings this version back.
 		if (editor) editor.replaceText(server);
 		else text = server;
-		onSaved(server);
 	}
 
 	async function done() {
-		await save();
-		if (status === 'saved') onClose();
+		await saver.save();
+		if (saver.status === 'saved') onClose();
 	}
 
 	async function rename(event: SubmitEvent) {
 		event.preventDefault();
-		const next = renamedPath(file.path, name);
+		// Blur fires as the panel is torn down, too.
+		if (destroyed) return;
+		const next = renamedPath(notePath, name);
 		if (!next) {
-			name = editableName(file.path);
+			name = editableName(notePath);
 			return;
 		}
-		await save();
-		if (status !== 'saved') return;
+		await saver.save();
+		// Opening another note blurs the name field, which submits this form;
+		// by now the page may show that other note. The rename is dropped then,
+		// not carried over to whatever is selected.
+		if (destroyed || saver.status !== 'saved') return;
 		renaming = true;
+		renameError = null;
 		try {
 			const moved = await session.api.request<VaultFile>(parityEndpoints.vault.move(), {
 				method: 'POST',
-				body: { path: file.path, newPath: next }
+				body: { path: notePath, newPath: next }
 			});
-			onRenamed(moved);
+			onRenamed(moved, notePath);
 		} catch (err) {
-			errorMessage =
+			renameError =
 				isAPIError(err) && err.kind === 'httpError' && err.statusCode === 409
 					? 'A note with that name already exists.'
 					: isAPIError(err)
 						? apiErrorMessage(err)
 						: 'Could not rename the note.';
-			name = editableName(file.path);
+			name = editableName(notePath);
 		} finally {
 			renaming = false;
 		}
@@ -298,8 +213,11 @@
 			role="status"
 			data-testid="editor-status">{statusLabel}</span
 		>
-		<Button size="sm" variant="outline" onclick={() => void save()} disabled={status !== 'dirty'}
-			>Save</Button
+		<Button
+			size="sm"
+			variant="outline"
+			onclick={() => void saver.save()}
+			disabled={status !== 'dirty' && status !== 'error'}>Save</Button
 		>
 		<Button size="sm" onclick={() => void done()} disabled={status === 'saving'}>Done</Button>
 	</div>
@@ -314,29 +232,29 @@
 				{#if theirs !== null}
 					Their text is shown in red above each change. Keep yours, take theirs, or edit until it
 					reads right; nothing is saved until you choose.
-					{#if unchecked}
+					{#if view.unchecked}
 						The server could not match the two versions, so keeping yours replaces theirs.
 					{/if}
-				{:else if loadingTheirs}
+				{:else if view.loadingTheirs}
 					Loading their version…
 				{:else}
 					Their version could not be loaded. Keeping yours replaces it.
 				{/if}
 			</p>
-			{#if theirs !== null && text !== mineAtConflict}
-				<Button size="sm" onclick={() => void save(true)}>Save merged</Button>
+			{#if theirs !== null && text !== view.mineAtConflict}
+				<Button size="sm" onclick={() => void saver.save(true)}>Save merged</Button>
 			{:else}
 				<Button
 					size="sm"
 					variant="destructive"
-					disabled={loadingTheirs}
-					onclick={() => void save(true)}>Keep mine</Button
+					disabled={view.loadingTheirs}
+					onclick={() => void saver.save(true)}>Keep mine</Button
 				>
 			{/if}
 			{#if theirs !== null}
 				<Button size="sm" variant="outline" onclick={() => void takeTheirs()}>Take theirs</Button>
-			{:else if !loadingTheirs}
-				<Button size="sm" variant="outline" onclick={() => void openConflict(null)}
+			{:else if !view.loadingTheirs}
+				<Button size="sm" variant="outline" onclick={() => void saver.openConflict(null)}
 					>Try again</Button
 				>
 			{/if}
@@ -349,9 +267,9 @@
 	<MarkdownEditor
 		bind:this={editor}
 		value={text}
-		label="Edit {file.path}"
+		label="Edit {notePath}"
 		onChange={changed}
-		onSave={() => void save()}
+		onSave={() => void saver.save()}
 		{links}
 		mergeWith={theirs ?? undefined}
 	/>

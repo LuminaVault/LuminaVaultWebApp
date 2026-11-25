@@ -82,6 +82,35 @@ async function openStaleEditor(page: Page, api: ApiMock, files = [PLAN]) {
 	return editor;
 }
 
+/**
+ * Holds every save (PUT) open until `release()`, then lets the mock answer.
+ * The mock answers at once, and the editor's worst bugs only exist while a
+ * save is still in flight: the user has moved on, the answer has not come.
+ */
+async function holdSaves(page: Page) {
+	let release = () => {};
+	const gate = new Promise<void>((resolve) => {
+		release = resolve;
+	});
+	const held: Request[] = [];
+	await page.route(
+		(url) => url.pathname.startsWith('/v1/vault/files/'),
+		async (route) => {
+			if (route.request().method() === 'PUT') {
+				held.push(route.request());
+				await gate;
+			}
+			await route.fallback();
+		}
+	);
+	/** Lets the held saves through and waits for their answers to arrive. */
+	const answered = async () => {
+		release();
+		await Promise.all(held.map((request) => request.response()));
+	};
+	return { held, answered };
+}
+
 test.describe('vault note editor', () => {
 	test('a note deep in an imported folder is edited and saved in place', async ({ page, api }) => {
 		api.override('GET /v1/vault/files', { files: [ADA], limit: 100 });
@@ -302,5 +331,161 @@ test.describe('vault note editor', () => {
 			/^inbox\/plan-conflict-\d{8}-\d{6}\.md$/
 		);
 		expect(sent, 'their version is not replaced').toHaveLength(1);
+	});
+
+	test('a save answered after another note is open does not put its text there', async ({
+		page,
+		api
+	}) => {
+		api.override('GET /v1/vault/files', { files: [PLAN, ADA], limit: 100 });
+		api.override(`GET /v1/vault/files/${PLAN.path}`, withText('plan text'));
+		api.override(`GET /v1/vault/files/${ADA.path}`, withText('ada text'));
+		await gotoApp(page, '/vault');
+		await page.getByText(PLAN.path).first().click();
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		await page.getByRole('textbox', { name: `Edit ${PLAN.path}` }).click();
+		const { held, answered } = await holdSaves(page);
+		await page.keyboard.type('typed in plan ');
+
+		await page.getByText(ADA.path).first().click();
+		await expect(page.getByText('ada text')).toBeVisible();
+		await expect.poll(() => held.length).toBe(1);
+		await answered();
+
+		// The answer is for plan.md; ada.md is what is on screen.
+		await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
+		await page.waitForLoadState('networkidle');
+		await expect(page.getByText('ada text')).toBeVisible();
+		await expect(page.getByText('typed in plan')).toHaveCount(0);
+		// And the editor for ada.md starts from ada.md's text.
+		await page.getByRole('button', { name: `Edit ${ADA.path}` }).click();
+		const editor = page.getByRole('textbox', { name: `Edit ${ADA.path}` });
+		await expect(editor).toContainText('ada text');
+		await expect(editor).not.toContainText('typed in plan');
+	});
+
+	test('a rename left by opening another note never moves that other note', async ({
+		page,
+		api
+	}) => {
+		api.override('GET /v1/vault/files', { files: [PLAN, ADA], limit: 100 });
+		await gotoApp(page, '/vault');
+		await page.getByText(PLAN.path).first().click();
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		await page.getByRole('textbox', { name: `Edit ${PLAN.path}` }).click();
+		const { held, answered } = await holdSaves(page);
+		await page.keyboard.type('typed in plan ');
+		await page.getByRole('textbox', { name: 'Note name' }).fill('renamed');
+
+		// The click blurs the name field (which submits the rename, behind the
+		// save still in flight) and selects ada.md.
+		await page.getByText(ADA.path).first().click();
+		await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
+		await expect.poll(() => held.length).toBe(1);
+		await answered();
+		await page.waitForLoadState('networkidle');
+
+		expect(new URL(held[0].url()).pathname).toBe(`/v1/vault/files/${PLAN.path}`);
+		const moved = api.callsTo('POST', '/v1/vault/files/move').map((call) => call.body.path);
+		expect(moved, "ada.md is not renamed in plan.md's place").not.toContain(ADA.path);
+		await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
+	});
+
+	test('a rename with nothing to save still moves the note it was typed for', async ({
+		page,
+		api
+	}) => {
+		api.override('GET /v1/vault/files', { files: [PLAN, ADA], limit: 100 });
+		await gotoApp(page, '/vault');
+		await page.getByText(PLAN.path).first().click();
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		await page.getByRole('textbox', { name: 'Note name' }).fill('renamed');
+		await page.getByText(ADA.path).first().click();
+
+		await expect.poll(() => api.callsTo('POST', '/v1/vault/files/move').length).toBe(1);
+		expect(api.callsTo('POST', '/v1/vault/files/move')[0].body).toMatchObject({
+			path: PLAN.path,
+			newPath: 'inbox/renamed.md'
+		});
+		// The selection stays where the user put it.
+		await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
+	});
+
+	test('a save that fails for any reason on the way out keeps the text as a note', async ({
+		page,
+		api
+	}) => {
+		api.override('GET /v1/vault/files', { files: [PLAN, ADA], limit: 100 });
+		api.override(`PUT /v1/vault/files/${PLAN.path}`, withStatus(503, { error: 'unavailable' }));
+		await gotoApp(page, '/vault');
+		await page.getByText(PLAN.path).first().click();
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		await page.getByRole('textbox', { name: `Edit ${PLAN.path}` }).click();
+		await page.keyboard.type('typed then left ');
+		await page.getByText(ADA.path).first().click();
+
+		await expect(
+			page.getByText(/Your unsaved version of inbox\/plan\.md was kept as/)
+		).toBeVisible();
+		const copies = api.callsTo('POST', '/v1/vault/files');
+		expect(copies).toHaveLength(1);
+		expect(new URLSearchParams(copies[0].search).get('path')).toMatch(
+			/^inbox\/plan-conflict-\d{8}-\d{6}\.md$/
+		);
+	});
+
+	test('a failed save says so and can be sent again', async ({ page, api }) => {
+		api.override('GET /v1/vault/files', { files: [PLAN], limit: 100 });
+		api.override(`PUT /v1/vault/files/${PLAN.path}`, withStatus(503, { error: 'unavailable' }));
+		const sent = saves(page);
+		await gotoApp(page, '/vault');
+		await page.getByText(PLAN.path).first().click();
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		await page.getByRole('textbox', { name: `Edit ${PLAN.path}` }).click();
+		await page.keyboard.type('typed while down ');
+		await page.keyboard.press('ControlOrMeta+s');
+		await expect(page.getByTestId('editor-status')).toHaveText('Not saved');
+		const save = page.getByRole('button', { name: 'Save', exact: true });
+		await expect(save).toBeEnabled();
+
+		api.override(`PUT /v1/vault/files/${PLAN.path}`, SAVED);
+		const failed = sent.length;
+		await save.click();
+		await expect(page.getByTestId('editor-status')).toHaveText('Saved');
+		expect(sent).toHaveLength(failed + 1);
+		expect(sent.at(-1)?.postData()).toContain('typed while down');
+	});
+
+	test('a failed save is sent again when the browser comes back online', async ({ page, api }) => {
+		api.override('GET /v1/vault/files', { files: [PLAN], limit: 100 });
+		api.override(`PUT /v1/vault/files/${PLAN.path}`, withStatus(503, { error: 'unavailable' }));
+		await gotoApp(page, '/vault');
+		await page.getByText(PLAN.path).first().click();
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		await page.getByRole('textbox', { name: `Edit ${PLAN.path}` }).click();
+		await page.keyboard.type('typed while down ');
+		await page.keyboard.press('ControlOrMeta+s');
+		await expect(page.getByTestId('editor-status')).toHaveText('Not saved');
+
+		api.override(`PUT /v1/vault/files/${PLAN.path}`, SAVED);
+		await page.evaluate(() => window.dispatchEvent(new Event('online')));
+		await expect(page.getByTestId('editor-status')).toHaveText('Saved');
+	});
+
+	test('a note with all its text deleted is saved', async ({ page, api }) => {
+		api.override('GET /v1/vault/files', { files: [PLAN], limit: 100 });
+		const sent = saves(page);
+		await gotoApp(page, '/vault');
+		await page.getByText(PLAN.path).first().click();
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		await page.getByRole('textbox', { name: `Edit ${PLAN.path}` }).click();
+		await page.keyboard.press('ControlOrMeta+a');
+		await page.keyboard.press('Delete');
+		await page.keyboard.press('ControlOrMeta+s');
+
+		await expect(page.getByTestId('editor-status')).toHaveText('Saved');
+		// The server refuses a body with no bytes; a lone newline is sent.
+		expect(sent).toHaveLength(1);
+		expect(sent[0].postData()).toBe('\n');
 	});
 });

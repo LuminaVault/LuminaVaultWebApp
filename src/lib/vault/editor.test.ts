@@ -118,6 +118,11 @@ describe('note editor helpers', () => {
 			'inbox/ada-conflict-20261119-181500.md'
 		);
 		expect(conflictCopyPath('plan.markdown', now)).toBe('inbox/plan-conflict-20261119-181500.md');
+		// A name the server takes on every route: no accents, no spaces.
+		expect(conflictCopyPath('lore/Café notes – été.md', now)).toBe(
+			'inbox/Cafe-notes-ete-conflict-20261119-181500.md'
+		);
+		expect(conflictCopyPath('inbox/日本語.md', now)).toBe('inbox/note-conflict-20261119-181500.md');
 
 		const request = vi.fn(async () => undefined);
 		const path = await keepConflictCopy(
