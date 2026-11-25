@@ -365,7 +365,7 @@ test.describe('vault note editor', () => {
 		expect(api.callsTo('POST', '/v1/vault/files'), 'saved, so no copy is made').toHaveLength(0);
 	});
 
-	test('a rename left by opening another note never moves that other note', async ({
+	test('a rename left by opening another note moves its own note, never that other one', async ({
 		page,
 		api
 	}) => {
@@ -383,12 +383,18 @@ test.describe('vault note editor', () => {
 		await page.getByText(ADA.path).first().click();
 		await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
 		await expect.poll(() => held.length).toBe(1);
+		expect(api.callsTo('POST', '/v1/vault/files/move'), 'the save goes first').toHaveLength(0);
 		await answered();
+		// The rename waited for the save, and the panel was gone when that
+		// landed. It is still made, and for the note the name was typed for.
+		await expect.poll(() => api.callsTo('POST', '/v1/vault/files/move').length).toBe(1);
 		await page.waitForLoadState('networkidle');
 
 		expect(new URL(held[0].url()).pathname).toBe(`/v1/vault/files/${PLAN.path}`);
-		const moved = api.callsTo('POST', '/v1/vault/files/move').map((call) => call.body.path);
-		expect(moved, "ada.md is not renamed in plan.md's place").not.toContain(ADA.path);
+		const moved = api.callsTo('POST', '/v1/vault/files/move').map((call) => call.body);
+		expect(moved, 'plan.md is renamed, and ada.md is not renamed in its place').toEqual([
+			expect.objectContaining({ path: PLAN.path, newPath: 'inbox/renamed.md' })
+		]);
 		await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
 	});
 
@@ -410,6 +416,52 @@ test.describe('vault note editor', () => {
 		});
 		// The selection stays where the user put it.
 		await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
+	});
+
+	test('the editor finishing its load leaves the name being typed alone', async ({ page, api }) => {
+		api.override('GET /v1/vault/files', { files: [PLAN, ADA], limit: 100 });
+		const sent = saves(page);
+		await gotoApp(page, '/vault');
+		await page.getByText(PLAN.path).first().click();
+		await expect(page.getByRole('button', { name: `Edit ${PLAN.path}` })).toBeVisible();
+
+		// The editor's code is fetched on the first Edit. Held here, so the name
+		// field is in use before the editor exists: a slow connection, or CI.
+		let held = 0;
+		let release = () => {};
+		const released = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		await page.route(/\/_app\/immutable\/.*\.js$/, async (route) => {
+			held++;
+			await released;
+			await route.continue();
+		});
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		const name = page.getByRole('textbox', { name: 'Note name' });
+		await name.focus();
+		await page.keyboard.press('ControlOrMeta+a');
+		await page.keyboard.type('ren');
+		await expect(page.getByText('Loading editor…')).toBeVisible();
+		expect(held, 'the editor was still loading').toBeGreaterThan(0);
+		release();
+		await expect(page.getByRole('textbox', { name: `Edit ${PLAN.path}` })).toBeVisible();
+		await expect(page.getByText('Loading editor…')).toBeHidden();
+
+		// The rest of the name goes where the first half went, not into the note.
+		await page.keyboard.type('amed');
+		await expect(name).toBeFocused();
+		await expect(name).toHaveValue('renamed');
+		expect(api.callsTo('POST', '/v1/vault/files/move'), 'no half-typed rename').toHaveLength(0);
+
+		await page.getByText(ADA.path).first().click();
+		await expect.poll(() => api.callsTo('POST', '/v1/vault/files/move').length).toBe(1);
+		expect(api.callsTo('POST', '/v1/vault/files/move')[0].body).toMatchObject({
+			path: PLAN.path,
+			newPath: 'inbox/renamed.md'
+		});
+		await page.waitForLoadState('networkidle');
+		expect(sent, 'nothing was typed in the note').toHaveLength(0);
 	});
 
 	test('a save that fails for any reason on the way out keeps the text as a note', async ({
