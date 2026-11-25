@@ -232,6 +232,28 @@ describe('NoteSaver', () => {
 		expect(copies).toEqual(['ab']);
 	});
 
+	it.each([
+		['a newer version (412)', conflict],
+		['no network', offline]
+	])(
+		'keeps one copy and sends nothing more when a save of the same text is in flight on leaving and meets %s',
+		async (_name, error) => {
+			const { saver, puts, copies } = harness();
+			saver.changed('typed, saved, left');
+			void saver.save();
+			await settle();
+			expect(puts).toHaveLength(1);
+			// Nothing newer to send: the save in flight already carries this text.
+			saver.dispose();
+			puts[0].fail(error());
+			await settle();
+			vi.runAllTimers();
+			await settle();
+			expect(copies).toEqual(['typed, saved, left']);
+			expect(puts, 'the save queued on the way out stands down').toHaveLength(1);
+		}
+	);
+
 	it('keeps a copy when the panel goes away with a conflict open', async () => {
 		const { saver, puts, server, copies } = harness();
 		saver.changed('mine');

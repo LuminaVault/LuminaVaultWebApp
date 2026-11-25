@@ -22,6 +22,7 @@ import {
 	NoteConflictError,
 	saveNote,
 	savedBody,
+	type SaveResult,
 	sha256Hex
 } from './editor.js';
 
@@ -104,6 +105,8 @@ export class NoteSaver {
 	 * the server turns out to hold exactly this, it is this panel's own write.
 	 */
 	private maybeWritten: string | null = null;
+	/** The text `keepCopy` was given after the panel went away. */
+	private kept: string | null = null;
 
 	constructor(options: NoteSaverOptions) {
 		this.options = options;
@@ -169,6 +172,9 @@ export class NoteSaver {
 		while (this.inFlight) await this.inFlight;
 		if (this.view.status === 'conflict' && !resolve) return;
 		if (!this.unsaved && !resolve) return;
+		// The save queued on the way out, behind one that has since failed with
+		// this same text and handed it to `keepCopy`: once is enough.
+		if (this.disposed && this.text === this.kept) return;
 		const sending = this.text;
 		const match = resolve && this.view.unchecked ? null : this.baseSha;
 		this.set({ status: 'saving', errorMessage: null });
@@ -180,15 +186,9 @@ export class NoteSaver {
 	}
 
 	private async send(sending: string, match: string | null, resolve: boolean): Promise<void> {
+		let result: SaveResult;
 		try {
-			const result = await saveNote(this.options.api, { path: this.path }, sending, match);
-			this.baseSha = result.sha256;
-			this.savedText = sending;
-			this.maybeWritten = null;
-			this.failures = 0;
-			this.set({ theirs: null, unchecked: false, status: this.unsaved ? 'dirty' : 'saved' });
-			this.options.onSaved(savedBody(sending));
-			if (this.unsaved) this.schedule(AUTOSAVE_DELAY_MS);
+			result = await saveNote(this.options.api, { path: this.path }, sending, match);
 		} catch (err) {
 			const conflict = err instanceof NoteConflictError;
 			// A refused save wrote nothing; any other failure may have.
@@ -201,6 +201,7 @@ export class NoteSaver {
 				// queued behind this save, that save decides instead.
 				if (this.text === sending) {
 					this.set({ status: conflict ? 'conflict' : 'error' });
+					this.kept = sending;
 					await this.options.keepCopy(sending);
 				}
 				return;
@@ -222,7 +223,15 @@ export class NoteSaver {
 			this.set({ status: 'error', errorMessage });
 			const delay = retryDelayMs(err, this.failures++);
 			if (delay !== null) this.schedule(delay);
+			return;
 		}
+		this.baseSha = result.sha256;
+		this.savedText = sending;
+		this.maybeWritten = null;
+		this.failures = 0;
+		this.set({ theirs: null, unchecked: false, status: this.unsaved ? 'dirty' : 'saved' });
+		this.options.onSaved(savedBody(sending));
+		if (this.unsaved) this.schedule(AUTOSAVE_DELAY_MS);
 	}
 
 	/**
@@ -299,6 +308,9 @@ export class NoteSaver {
 		this.clearTimer();
 		if (!this.unsaved) return;
 		if (this.view.status !== 'conflict') void this.save();
-		else if (this.text !== this.view.theirs) void this.options.keepCopy(this.text);
+		else if (this.text !== this.view.theirs) {
+			this.kept = this.text;
+			void this.options.keepCopy(this.text);
+		}
 	}
 }

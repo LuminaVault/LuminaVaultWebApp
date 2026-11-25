@@ -362,6 +362,7 @@ test.describe('vault note editor', () => {
 		const editor = page.getByRole('textbox', { name: `Edit ${ADA.path}` });
 		await expect(editor).toContainText('ada text');
 		await expect(editor).not.toContainText('typed in plan');
+		expect(api.callsTo('POST', '/v1/vault/files'), 'saved, so no copy is made').toHaveLength(0);
 	});
 
 	test('a rename left by opening another note never moves that other note', async ({
