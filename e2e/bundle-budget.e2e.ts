@@ -120,8 +120,16 @@ const HOME_BUDGET_KB = 8.5;
  * the table is one route node, 8.8 KB gz, loaded only on /vault/table, so
  * again no page's first load grew. 1.37 leaves ~10 KB for the next change
  * to justify itself.
+ *
+ * Raised from 1.37 to 1.38 on 2026-11-19 for the merge view on a save
+ * conflict (backlog E5.2). main (8936c1e, after the Notion import) measured
+ * **1.3651 MB**, so only ~5 KB was left. `@codemirror/merge` is one 7.5 KB gz
+ * chunk, imported only when a save meets a newer version (412), and the
+ * conflict handling adds 0.76 KB to the /vault node: **1.3735 MB**. Live
+ * preview (1.4 KB gz, also lazy) on top measures ~1.375. Landing and /home
+ * unchanged.
  */
-const TOTAL_BUDGET_MB = 1.37;
+const TOTAL_BUDGET_MB = 1.38;
 
 function walk(dir: string): string[] {
 	return readdirSync(dir).flatMap((entry) => {

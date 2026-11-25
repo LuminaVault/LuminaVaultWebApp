@@ -4,8 +4,9 @@
  * Saves go through `PUT /v1/vault/files/{path}`, in place at any depth, with
  * `If-Match: "<sha256>"` of the version the editor started from (E5.1). A new
  * note is created with `POST /v1/vault/files`, which picks its folder. When another device saved in
- * between, the server answers 412 and writes nothing; the editor then asks
- * whether to keep this version or load the other one.
+ * between, the server answers 412 and writes nothing; the editor then shows
+ * the other version against this one, to keep, take or merge by hand, and
+ * saves the result with `If-Match` of the version it was merged against.
  */
 import type { ApiClient } from '#lib/api/client.js';
 import { isAPIError } from '#lib/api/errors.js';
@@ -86,6 +87,51 @@ export async function createNote(api: Api, path: string, text: string): Promise<
 		}
 	);
 	return { sha256: response?.sha256 ?? (await sha256Hex(text)) };
+}
+
+export interface ServerVersion {
+	text: string;
+	/** Of the bytes as served: the `If-Match` for a save over this version. */
+	sha256: string;
+}
+
+/**
+ * The note as it is on the server now, for the merge view. The read answers
+ * with the bytes and no ETag, so the hash is taken here; a note is UTF-8
+ * text, which survives the round trip.
+ */
+export async function loadServerVersion(
+	api: Pick<ApiClient, 'requestText'>,
+	file: Pick<VaultFile, 'path'>
+): Promise<ServerVersion> {
+	const text = await api.requestText(parityEndpoints.vault.file(file.path));
+	return { text, sha256: await sha256Hex(text) };
+}
+
+/**
+ * Where an unresolved version is kept when the editor closes mid-conflict:
+ * `lore/people/ada.md` → `inbox/ada-conflict-20261119-181500.md`. Upload
+ * files a new note by its base name, so the folder is always the inbox.
+ */
+export function conflictCopyPath(path: string, now: Date): string {
+	const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
+	return `inbox/${editableName(path)}-conflict-${stamp}.md`;
+}
+
+/**
+ * Saves `text` as a new note beside the inbox, never over anything. For the
+ * one case where the editor goes away with a conflict still open: the text
+ * typed here must not be lost, and must not replace the other version unseen.
+ */
+export async function keepConflictCopy(
+	api: Api,
+	file: Pick<VaultFile, 'path'>,
+	text: string,
+	now = new Date()
+): Promise<string> {
+	const path = conflictCopyPath(file.path, now);
+	await createNote(api, path, text);
+	return path;
 }
 
 /** `inbox/old-name.md` + "New name" → `inbox/New-name.md`. Null if unchanged or empty. */
