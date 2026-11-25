@@ -2,8 +2,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { APIError } from '#lib/api/errors.js';
 import {
 	canEditOnWeb,
+	conflictCopyPath,
 	createNote,
 	editableName,
+	keepConflictCopy,
+	loadServerVersion,
 	NoteConflictError,
 	renamedPath,
 	saveNote,
@@ -88,5 +91,49 @@ describe('note editor helpers', () => {
 		await expect(
 			saveNote({ request: conflict } as never, { path: 'inbox/a.md' }, 'x', 'old')
 		).rejects.toBeInstanceOf(NoteConflictError);
+	});
+
+	it('loads the server version with the hash a save over it must carry', async () => {
+		const requestText = vi.fn(async () => 'théirs\n');
+		const server = await loadServerVersion(
+			{ requestText },
+			{
+				path: 'lore/people/ada lovelace.md'
+			}
+		);
+		expect(requestText).toHaveBeenCalledWith('/v1/vault/files/lore/people/ada%20lovelace.md');
+		expect(server).toEqual({ text: 'théirs\n', sha256: await sha256Hex('théirs\n') });
+
+		type Options = { headers: Record<string, string> };
+		const request = vi.fn<(path: string, options: Options) => Promise<undefined>>(
+			async () => undefined
+		);
+		await saveNote({ request } as never, { path: 'inbox/a.md' }, 'merged', server.sha256);
+		expect(request.mock.calls[0][1].headers['If-Match']).toBe(`"${server.sha256}"`);
+	});
+
+	it('keeps an unresolved version as a new note, never over another', async () => {
+		const now = new Date('2026-11-19T18:15:00Z');
+		expect(conflictCopyPath('lore/people/ada.md', now)).toBe(
+			'inbox/ada-conflict-20261119-181500.md'
+		);
+		expect(conflictCopyPath('plan.markdown', now)).toBe('inbox/plan-conflict-20261119-181500.md');
+
+		const request = vi.fn(async () => undefined);
+		const path = await keepConflictCopy(
+			{ request } as never,
+			{ path: 'lore/people/ada.md' },
+			'mine',
+			now
+		);
+		expect(path).toBe('inbox/ada-conflict-20261119-181500.md');
+		expect(request).toHaveBeenCalledWith(
+			'/v1/vault/files?path=inbox%2Fada-conflict-20261119-181500.md&processed=true&note=true',
+			{
+				method: 'POST',
+				rawBody: 'mine',
+				headers: { 'Content-Type': 'text/markdown', 'If-None-Match': '*' }
+			}
+		);
 	});
 });
