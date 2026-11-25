@@ -158,10 +158,13 @@
 			return;
 		}
 		await saver.save();
-		// Opening another note blurs the name field, which submits this form;
-		// by now the page may show that other note. The rename is dropped then,
-		// not carried over to whatever is selected.
-		if (destroyed || saver.status !== 'saved') return;
+		// Opening another note blurs the name field, which submits this form,
+		// and the panel may be gone by the time the save above returns (it waits
+		// for the opening hash even with nothing to send). The rename still
+		// applies to this panel's own note: it moves `notePath`, never whatever
+		// is selected now, and the page only re-selects when `notePath` is still
+		// on screen. A save that did not land leaves the rename undone.
+		if (saver.status !== 'saved') return;
 		renaming = true;
 		renameError = null;
 		try {
