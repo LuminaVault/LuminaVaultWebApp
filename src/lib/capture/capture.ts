@@ -30,6 +30,7 @@ import { parityEndpoints } from '#lib/parity/endpoints.js';
 import type { CapturedLink } from '#lib/parity/types.js';
 import { session } from '#lib/stores/session.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
+import { vaultNameStem } from '#lib/vault/names.js';
 
 type VaultUploadResponse = components['schemas']['VaultUploadResponse'];
 type MemoryRelatedResponse = components['schemas']['MemoryRelatedResponse'];
@@ -355,21 +356,18 @@ export function isTextNoteFile(name: string): boolean {
 
 /**
  * The vault name for an imported text file: the original name, made legal for
- * the server's `SanitizePath` (letters, marks, numbers, `.`, `_`, `-` per
- * segment; anything else is a 400, not a rewrite). Unlike `filePath` there is
+ * the server's `SanitizePath` (letters, marks, numbers, `.`, `_`, `-` and
+ * inner spaces per segment; anything else is a 400, not a rewrite; see
+ * `vaultNameStem`). Unlike `filePath` there is
  * no timestamp: an import keeps the name the user chose. `attempt` > 1 adds a
  * `-N` suffix for when the name is already taken.
  */
 export function importNoteName(name: string, attempt = 1): string {
 	const ext = fileExtension(name) ?? 'md';
 	const base = name.slice(0, name.length - (fileExtension(name) ? ext.length + 1 : 0));
-	let stem = base
-		.normalize('NFC')
-		.replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '-')
-		.replace(/-{2,}/g, '-')
-		.replace(/^[-.]+|[-.]+$/g, '')
+	let stem = vaultNameStem(base)
 		.slice(0, 120)
-		.replace(/[-.]+$/g, '');
+		.replace(/[-. ]+$/g, '');
 	if (!stem) stem = 'note';
 	return attempt > 1 ? `${stem}-${attempt}.${ext}` : `${stem}.${ext}`;
 }

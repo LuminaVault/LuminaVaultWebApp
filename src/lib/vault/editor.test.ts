@@ -32,11 +32,19 @@ describe('note editor helpers', () => {
 	});
 
 	it('renames within the folder', () => {
-		expect(renamedPath('inbox/old.md', 'Weekly sync!')).toBe('inbox/Weekly-sync.md');
+		// Spaces and accents are part of a name; the server takes them.
+		expect(renamedPath('inbox/old.md', 'Weekly sync!')).toBe('inbox/Weekly sync.md');
+		expect(renamedPath('inbox/old.md', '  My   Note\t2026 ')).toBe('inbox/My Note 2026.md');
+		expect(renamedPath('inbox/old.md', 'Café été')).toBe('inbox/Café été.md');
+		expect(renamedPath('inbox/old.md', 'Cafe\u0301')).toBe('inbox/Caf\u00e9.md');
+		expect(renamedPath('inbox/old.md', '日本 語')).toBe('inbox/日本 語.md');
+		expect(renamedPath('inbox/old.md', 'a/b: c?')).toBe('inbox/a-b c.md');
+		expect(renamedPath('inbox/My Note.md', 'My Note')).toBeNull();
 		expect(renamedPath('work/a.md', 'b.md')).toBe('work/b.md');
 		expect(renamedPath('work/a.md', 'a')).toBeNull();
 		expect(renamedPath('work/a.md', '  ??  ')).toBeNull();
-		expect(editableName('inbox/Weekly-sync.md')).toBe('Weekly-sync');
+		expect(renamedPath('work/a.md', ' . ')).toBeNull();
+		expect(editableName('inbox/Weekly sync.md')).toBe('Weekly sync');
 	});
 
 	it('saves in place with PUT, If-Match and the note flags', async () => {
@@ -118,11 +126,16 @@ describe('note editor helpers', () => {
 			'inbox/ada-conflict-20261119-181500.md'
 		);
 		expect(conflictCopyPath('plan.markdown', now)).toBe('inbox/plan-conflict-20261119-181500.md');
-		// A name the server takes on every route: no accents, no spaces.
+		// The copy keeps the note's name: every route takes accents and spaces.
 		expect(conflictCopyPath('lore/Café notes – été.md', now)).toBe(
-			'inbox/Cafe-notes-ete-conflict-20261119-181500.md'
+			'inbox/Café notes été-conflict-20261119-181500.md'
 		);
-		expect(conflictCopyPath('inbox/日本語.md', now)).toBe('inbox/note-conflict-20261119-181500.md');
+		expect(conflictCopyPath('inbox/日本語.md', now)).toBe(
+			'inbox/日本語-conflict-20261119-181500.md'
+		);
+		expect(conflictCopyPath('inbox/My Note.md', now)).toBe(
+			'inbox/My Note-conflict-20261119-181500.md'
+		);
 
 		const request = vi.fn(async () => undefined);
 		const path = await keepConflictCopy(
