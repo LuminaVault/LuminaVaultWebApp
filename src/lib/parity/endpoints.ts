@@ -11,13 +11,20 @@ function withQuery(
 		if (value === null || value === undefined || value === '') continue;
 		params.set(key, String(value));
 	}
-	// URLSearchParams writes a space as "+" (the form encoding). The server
-	// reads a query the way a URL is read, where "+" is a plus sign: a vault
-	// path `My Note.md` arrived as `My+Note.md`, a 400, and a search for two
-	// words found nothing. A real "+" is already `%2B` here, so every "+" left
-	// is a space.
-	const query = params.toString().replaceAll('+', '%20');
+	const query = queryString(params);
 	return query ? `${path}?${query}` : path;
+}
+
+/**
+ * `params` as a query string the server reads as meant. URLSearchParams writes
+ * a space as "+" (the form encoding); the server reads a query the way a URL
+ * is read (Go `wire.QueryValue`), where "+" is a plus sign: a vault path
+ * `My Note.md` arrived as `My+Note.md`, a 400, and a search for two words
+ * found nothing. A real "+" is already `%2B` here, so every "+" left is a
+ * space.
+ */
+export function queryString(params: URLSearchParams): string {
+	return params.toString().replaceAll('+', '%20');
 }
 
 function encodePathSegment(value: string): string {

@@ -30,7 +30,7 @@ import { parityEndpoints } from '#lib/parity/endpoints.js';
 import type { CapturedLink } from '#lib/parity/types.js';
 import { session } from '#lib/stores/session.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
-import { vaultNameStem } from '#lib/vault/names.js';
+import { clampName, MAX_SEGMENT_BYTES, utf8Length, vaultNameStem } from '#lib/vault/names.js';
 
 type VaultUploadResponse = components['schemas']['VaultUploadResponse'];
 type MemoryRelatedResponse = components['schemas']['MemoryRelatedResponse'];
@@ -365,11 +365,12 @@ export function isTextNoteFile(name: string): boolean {
 export function importNoteName(name: string, attempt = 1): string {
 	const ext = fileExtension(name) ?? 'md';
 	const base = name.slice(0, name.length - (fileExtension(name) ? ext.length + 1 : 0));
-	let stem = vaultNameStem(base)
-		.slice(0, 120)
-		.replace(/[-. ]+$/g, '');
-	if (!stem) stem = 'note';
-	return attempt > 1 ? `${stem}-${attempt}.${ext}` : `${stem}.${ext}`;
+	const suffix = attempt > 1 ? `-${attempt}.${ext}` : `.${ext}`;
+	// Cut by code point, never inside a surrogate pair, to 120 characters and
+	// to what keeps the segment within MAX_SEGMENT_BYTES.
+	const stem =
+		clampName(vaultNameStem(base), MAX_SEGMENT_BYTES - utf8Length(suffix), 120) || 'note';
+	return `${stem}${suffix}`;
 }
 
 /** What an imported text file became. */

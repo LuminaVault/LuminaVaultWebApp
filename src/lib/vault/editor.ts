@@ -12,7 +12,17 @@ import type { ApiClient } from '#lib/api/client.js';
 import { isAPIError } from '#lib/api/errors.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
 import type { VaultFile, VaultUploadResponse } from '#lib/parity/types.js';
-import { vaultNameStem } from '#lib/vault/names.js';
+import {
+	clampName,
+	editableName,
+	MAX_SEGMENT_BYTES,
+	utf8Length,
+	vaultNameStem
+} from '#lib/vault/names.js';
+
+// Rename lives in `names.ts`, which the row actions on Home import without
+// pulling in the editor.
+export { editableName, renamedPath } from '#lib/vault/names.js';
 
 type Api = Pick<ApiClient, 'request'>;
 
@@ -134,8 +144,11 @@ export async function loadServerVersion(
  */
 export function conflictCopyPath(path: string, now: Date): string {
 	const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
-	const name = vaultNameStem(editableName(path));
-	return `inbox/${name || 'note'}-conflict-${stamp}.md`;
+	const suffix = `-conflict-${stamp}.md`;
+	// A long name is cut so the copy's segment stays within MAX_SEGMENT_BYTES
+	// (and so the path within the server's 512 characters).
+	const name = clampName(vaultNameStem(editableName(path)), MAX_SEGMENT_BYTES - utf8Length(suffix));
+	return `inbox/${name || 'note'}${suffix}`;
 }
 
 /**
@@ -152,20 +165,4 @@ export async function keepConflictCopy(
 	const path = conflictCopyPath(file.path, now);
 	await createNote(api, path, text);
 	return path;
-}
-
-/** `inbox/old-name.md` + "New name" → `inbox/New name.md`. Null if unchanged or empty. */
-export function renamedPath(path: string, name: string): string | null {
-	const slash = path.lastIndexOf('/');
-	const folder = slash >= 0 ? path.slice(0, slash + 1) : '';
-	const ext = /\.(md|markdown)$/i.exec(path)?.[0] ?? '.md';
-	const base = vaultNameStem(name.trim().replace(/\.(md|markdown)$/i, ''));
-	if (!base) return null;
-	const next = `${folder}${base}${ext}`;
-	return next === path ? null : next;
-}
-
-/** The editable name shown for a path: `inbox/Weekly sync.md` → `Weekly sync`. */
-export function editableName(path: string): string {
-	return (path.split('/').pop() ?? path).replace(/\.(md|markdown)$/i, '');
 }

@@ -136,6 +136,20 @@ describe('note editor helpers', () => {
 		expect(conflictCopyPath('inbox/My Note.md', now)).toBe(
 			'inbox/My Note-conflict-20261119-181500.md'
 		);
+		// A long name is cut so the copy's segment stays within 199 UTF-8 bytes
+		// and the path within the server's 512 characters, never mid-character.
+		for (const long of ['日本語'.repeat(100), 'Notes 𝒜'.repeat(60), 'a'.repeat(600)]) {
+			const copy = conflictCopyPath(`lore/${long}.md`, now);
+			const segment = copy.slice('inbox/'.length);
+			expect(new TextEncoder().encode(segment).length).toBeLessThanOrEqual(199);
+			// UTF-16 units, never fewer than characters.
+			expect(copy.length).toBeLessThanOrEqual(512);
+			expect(segment.endsWith('-conflict-20261119-181500.md')).toBe(true);
+			expect(() => encodeURIComponent(copy)).not.toThrow();
+		}
+		expect(conflictCopyPath(`lore/${'日本語'.repeat(100)}.md`, now)).toBe(
+			`inbox/${'日本語'.repeat(19)}-conflict-20261119-181500.md`
+		);
 
 		const request = vi.fn(async () => undefined);
 		const path = await keepConflictCopy(

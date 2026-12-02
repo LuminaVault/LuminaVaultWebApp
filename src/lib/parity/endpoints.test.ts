@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { parityEndpoints } from './endpoints';
+import { parityEndpoints, queryString } from './endpoints';
+
+describe('queryString', () => {
+	it('sends a space as %20 and a plus sign as %2B, never "+"', () => {
+		expect(queryString(new URLSearchParams({ query: 'note taking', q: 'a+b' }))).toBe(
+			'query=note%20taking&q=a%2Bb'
+		);
+	});
+});
 
 describe('parityEndpoints', () => {
 	it('builds graph query params only when present', () => {
