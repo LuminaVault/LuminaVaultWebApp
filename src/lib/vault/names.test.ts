@@ -108,6 +108,12 @@ describe('renameTarget', () => {
 		// The file's own extension, typed or not.
 		expect(renameTarget('inbox/a--b.md', 'a--b.md')).toEqual(unchanged);
 		expect(renameTarget('photos/a  b.png', 'a  b.PNG')).toEqual(unchanged);
+		// A name that itself ends in an extension, shown without the last one.
+		expect(renameTarget('inbox/x.md.md', 'x.md')).toEqual(unchanged);
+		expect(renameTarget('inbox/a.markdown.md', 'a.markdown')).toEqual(unchanged);
+		expect(renameTarget('inbox/x.md.md', 'x.md.md')).toEqual(unchanged);
+		// A stored space before the extension, which the field trims away.
+		expect(renameTarget('inbox/a .md', 'a')).toEqual(unchanged);
 		// A typed name that tidies to the current one.
 		expect(renameTarget('inbox/a-b.md', 'a-b?')).toEqual(unchanged);
 	});
@@ -117,6 +123,11 @@ describe('renameTarget', () => {
 		expect(renamedPath('inbox/old.md', 'two  spaces')).toBe('inbox/two  spaces.md');
 		expect(renamedPath('inbox/old.md', '.hidden')).toBe('inbox/.hidden.md');
 		expect(renamedPath('inbox/old.md', NFD_CAFE)).toBe(`inbox/${NFC_CAFE}.md`);
+	});
+
+	it('renames to a name that differs only by an extension the file does not have', () => {
+		expect(renamedPath('inbox/x.md', 'x.md.md')).toBe('inbox/x.md.md');
+		expect(renamedPath('inbox/x.md.md', 'x')).toBe('inbox/x.md');
 	});
 
 	it('makes any other name legal', () => {

@@ -110,17 +110,22 @@ export function renameTarget(path: string, name: string): RenameTarget {
 	const current = basename.slice(0, basename.length - ext.length).normalize('NFC');
 
 	let typed = name.trim().normalize('NFC');
+	// Compared before an extension is dropped: a title field shows `x.md` for
+	// `x.md.md`, a dialog shows the whole basename, and a stored name may end
+	// in a space before its extension (`a .md`) that the field trims.
+	const stems = [current, current.trimEnd()];
+	if ([...stems, basename.normalize('NFC').trim()].includes(typed)) return { kind: 'unchanged' };
 	if (MARKDOWN_EXTENSION.test(ext) && MARKDOWN_EXTENSION.test(typed)) {
 		typed = typed.replace(MARKDOWN_EXTENSION, '').trimEnd();
 	} else if (ext && typed.toLowerCase().endsWith(ext.toLowerCase())) {
 		typed = typed.slice(0, typed.length - ext.length).trimEnd();
 	}
 	if (!typed) return { kind: 'invalid' };
-	if (typed === current) return { kind: 'unchanged' };
+	if (stems.includes(typed)) return { kind: 'unchanged' };
 
 	const stem = isVaultSegment(typed) ? typed : vaultNameStem(typed);
 	if (!stem) return { kind: 'invalid' };
-	if (stem === current) return { kind: 'unchanged' };
+	if (stems.includes(stem)) return { kind: 'unchanged' };
 	return { kind: 'rename', path: `${folder}${stem}${ext || '.md'}` };
 }
 
