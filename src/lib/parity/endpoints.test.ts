@@ -16,7 +16,27 @@ describe('parityEndpoints', () => {
 	it('escapes vault paths and file list filters', () => {
 		expect(
 			parityEndpoints.vault.files({ space: 'work notes', q: 'meeting notes', limit: 50 })
-		).toBe('/v1/vault/files?space=work+notes&q=meeting+notes&limit=50');
+		).toBe('/v1/vault/files?space=work%20notes&q=meeting%20notes&limit=50');
+		// A space in a query is %20, never "+": the server reads "+" as a plus.
+		expect(parityEndpoints.vault.upload('inbox/My Note.md')).toBe(
+			'/v1/vault/files?path=inbox%2FMy%20Note.md'
+		);
+		expect(parityEndpoints.vault.upload('inbox/café 日本.md')).toBe(
+			'/v1/vault/files?path=inbox%2Fcaf%C3%A9%20%E6%97%A5%E6%9C%AC.md'
+		);
+		expect(parityEndpoints.vault.history('inbox/My Note.md')).toBe(
+			'/v1/vault/history?path=inbox%2FMy%20Note.md'
+		);
+		expect(parityEndpoints.vault.version('abc', 'a+b c.md')).toBe(
+			'/v1/vault/versions/abc?path=a%2Bb%20c.md'
+		);
+		// In the URL path each segment is escaped on its own and "/" stays.
+		expect(parityEndpoints.vault.file('My Folder/café 日本.md')).toBe(
+			'/v1/vault/files/My%20Folder/caf%C3%A9%20%E6%97%A5%E6%9C%AC.md'
+		);
+		expect(parityEndpoints.vault.replace('My Folder/My Note.md')).toBe(
+			'/v1/vault/files/My%20Folder/My%20Note.md'
+		);
 		expect(parityEndpoints.vault.file('notes/today + tomorrow.md')).toBe(
 			'/v1/vault/files/notes/today%20%2B%20tomorrow.md'
 		);

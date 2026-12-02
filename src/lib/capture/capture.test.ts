@@ -176,11 +176,15 @@ describe('importNoteName', () => {
 			'The_Last_Light_Universe_Bible_v0.1.md'
 		);
 		expect(importNoteName('café.md')).toBe('café.md');
+		expect(importNoteName('My Note.md')).toBe('My Note.md');
+		expect(importNoteName('cafe\u0301 au lait.md')).toBe('caf\u00e9 au lait.md');
 	});
 
 	it('replaces what SanitizePath would refuse instead of dropping the file', () => {
-		expect(importNoteName('My Note [draft].md')).toBe('My-Note-draft.md');
-		expect(importNoteName('Plans 🚀 2027.markdown')).toBe('Plans-2027.markdown');
+		expect(importNoteName('My Note [draft].md')).toBe('My Note draft.md');
+		expect(importNoteName('Plans 🚀 2027.markdown')).toBe('Plans 2027.markdown');
+		expect(importNoteName(' lead and trail .md')).toBe('lead and trail.md');
+		expect(importNoteName('tab\there\u00a0too.md')).toBe('tab here too.md');
 		expect(importNoteName('a/b\\c.md')).toBe('a-b-c.md');
 	});
 

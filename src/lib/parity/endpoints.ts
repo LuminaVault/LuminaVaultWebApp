@@ -11,7 +11,12 @@ function withQuery(
 		if (value === null || value === undefined || value === '') continue;
 		params.set(key, String(value));
 	}
-	const query = params.toString();
+	// URLSearchParams writes a space as "+" (the form encoding). The server
+	// reads a query the way a URL is read, where "+" is a plus sign: a vault
+	// path `My Note.md` arrived as `My+Note.md`, a 400, and a search for two
+	// words found nothing. A real "+" is already `%2B` here, so every "+" left
+	// is a space.
+	const query = params.toString().replaceAll('+', '%20');
 	return query ? `${path}?${query}` : path;
 }
 
@@ -53,9 +58,10 @@ export const parityEndpoints = {
 			return withQuery('/v1/vault/files', options);
 		},
 		/**
-		 * The path is a catch-all the server reads raw, so "/" stays a separator:
-		 * `%2F` is an illegal character there and every file in a folder 400'd.
-		 * Each segment is still escaped.
+		 * The path is a catch-all: "/" stays a separator and each segment is
+		 * escaped on its own. The server decodes each segment once, so a space
+		 * (`%20`) or an accent names the file; an encoded slash (`%2F`) inside a
+		 * segment is a 400 there.
 		 */
 		file(path: string) {
 			return `/v1/vault/files/${path.split('/').map(encodePathSegment).join('/')}`;

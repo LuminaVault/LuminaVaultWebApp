@@ -15,7 +15,7 @@ describe('version history helpers', () => {
 		const request = vi.fn(async () => ({ versions: [{ sha: 'a' }] }));
 		const versions = await loadHistory({ request } as never, 'inbox/My note.md');
 		expect(versions).toEqual([{ sha: 'a' }]);
-		expect(request).toHaveBeenCalledWith('/v1/vault/history?path=inbox%2FMy+note.md');
+		expect(request).toHaveBeenCalledWith('/v1/vault/history?path=inbox%2FMy%20note.md');
 	});
 
 	it('restores with If-Match of the text on screen, and maps 412 to a conflict', async () => {

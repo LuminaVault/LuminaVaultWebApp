@@ -25,7 +25,10 @@ test('a dropped markdown file is imported as a note with its own name', async ({
 	const uploads = api.callsTo('POST', '/v1/vault/files');
 	expect(uploads).toHaveLength(1);
 	const query = new URLSearchParams(uploads[0].search);
-	expect(query.get('path')).toBe('inbox/The-Lore.md');
+	// The file keeps its name, space included, and the space travels as %20:
+	// the server reads a "+" in a query as a plus sign.
+	expect(query.get('path')).toBe('inbox/The Lore.md');
+	expect(uploads[0].search).toContain('path=inbox%2FThe%20Lore.md');
 	expect(query.get('note')).toBe('true');
 	expect(api.callsTo('POST', '/v1/ingestions'), 'markdown must not go to ingestion').toHaveLength(
 		0

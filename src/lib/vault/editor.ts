@@ -12,6 +12,7 @@ import type { ApiClient } from '#lib/api/client.js';
 import { isAPIError } from '#lib/api/errors.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
 import type { VaultFile, VaultUploadResponse } from '#lib/parity/types.js';
+import { vaultNameStem } from '#lib/vault/names.js';
 
 type Api = Pick<ApiClient, 'request'>;
 
@@ -126,21 +127,14 @@ export async function loadServerVersion(
  * `lore/people/ada.md` → `inbox/ada-conflict-20261119-181500.md`. Upload
  * files a new note by its base name, so the folder is always the inbox.
  *
- * The name is cut down to ASCII letters, digits, ".", "_" and "-"
- * (`Café notes.md` → `Cafe-notes-conflict-…`). The copy is the last place the
- * text can go, so its name must be one every route takes: the server reads
- * the path in a file's URL undecoded and answers 400 to any "%", which is
- * what an accent or a space becomes there. A copy named `café-…` could be
- * made (upload takes its path from the query) and then not opened or edited.
+ * The copy keeps the note's own name, accents and spaces included
+ * (`Café notes.md` → `Café notes-conflict-…`): the server decodes the path in
+ * a file's URL, so every route takes such a name. (It answered 400 to any
+ * "%" before, and the copy was cut down to ASCII then.)
  */
 export function conflictCopyPath(path: string, now: Date): string {
 	const stamp = now.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-');
-	const name = editableName(path)
-		.normalize('NFKD')
-		.replace(/\p{M}+/gu, '')
-		.replace(/[^A-Za-z0-9._-]+/g, '-')
-		.replace(/-{2,}/g, '-')
-		.replace(/^[-.]+|[-.]+$/g, '');
+	const name = vaultNameStem(editableName(path));
 	return `inbox/${name || 'note'}-conflict-${stamp}.md`;
 }
 
@@ -160,23 +154,18 @@ export async function keepConflictCopy(
 	return path;
 }
 
-/** `inbox/old-name.md` + "New name" → `inbox/New-name.md`. Null if unchanged or empty. */
+/** `inbox/old-name.md` + "New name" → `inbox/New name.md`. Null if unchanged or empty. */
 export function renamedPath(path: string, name: string): string | null {
 	const slash = path.lastIndexOf('/');
 	const folder = slash >= 0 ? path.slice(0, slash + 1) : '';
 	const ext = /\.(md|markdown)$/i.exec(path)?.[0] ?? '.md';
-	const base = name
-		.trim()
-		.replace(/\.(md|markdown)$/i, '')
-		.replace(/[^\p{L}\p{M}\p{N}._-]+/gu, '-')
-		.replace(/-{2,}/g, '-')
-		.replace(/^[-.]+|[-.]+$/g, '');
+	const base = vaultNameStem(name.trim().replace(/\.(md|markdown)$/i, ''));
 	if (!base) return null;
 	const next = `${folder}${base}${ext}`;
 	return next === path ? null : next;
 }
 
-/** The editable name shown for a path: `inbox/Weekly-sync.md` → `Weekly-sync`. */
+/** The editable name shown for a path: `inbox/Weekly sync.md` → `Weekly sync`. */
 export function editableName(path: string): string {
 	return (path.split('/').pop() ?? path).replace(/\.(md|markdown)$/i, '');
 }
