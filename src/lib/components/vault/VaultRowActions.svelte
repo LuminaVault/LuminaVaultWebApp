@@ -18,6 +18,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import type { VaultFile } from '#lib/parity/types.js';
 	import type { VaultFeed } from '#lib/vault/vault-feed.svelte.js';
+	import { renameTarget } from '#lib/vault/names.js';
 	import { Pencil, Trash2 } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
@@ -29,11 +30,9 @@
 	let draft = $state('');
 	let saving = $state(false);
 
-	/** Everything up to the last slash — the part rename must not change. */
-	function directory(path: string): string {
-		const cut = path.lastIndexOf('/');
-		return cut < 0 ? '' : path.slice(0, cut + 1);
-	}
+	let renameError = $state<string | null>(null);
+	const uid = $props.id();
+	const errorId = `${uid}-rename-error`;
 
 	function basename(path: string): string {
 		return path.slice(path.lastIndexOf('/') + 1);
@@ -41,26 +40,36 @@
 
 	function openRename() {
 		draft = basename(file.path);
+		renameError = null;
 		renaming = true;
 	}
 
+	/**
+	 * The same rule as the editor's name field (`renameTarget`): the folder and
+	 * the extension stay, a name the server takes is sent as typed, and any
+	 * other is made legal first (`Plan (v2)` → `Plan v2.md`). A slash becomes
+	 * "-": moving to another folder is not a rename. If the server still
+	 * refuses, its reason shows here and the dialog stays open.
+	 */
 	async function commitRename() {
-		const name = draft.trim();
-		// A name with a slash in it would move the file to another folder, which
-		// is a different operation with different failure modes. Keep rename to
-		// renaming.
-		if (!name || name.includes('/') || name === basename(file.path)) {
+		const target = renameTarget(file.path, draft);
+		if (target.kind === 'unchanged') {
 			renaming = false;
 			return;
 		}
+		if (target.kind === 'invalid') {
+			renameError = 'Use at least one letter or number in the name.';
+			return;
+		}
 		saving = true;
-		const ok = await feed.rename(file.path, directory(file.path) + name);
+		renameError = null;
+		const ok = await feed.rename(file.path, target.path);
 		saving = false;
 		if (ok) {
 			renaming = false;
 			toast.success('Renamed.');
 		} else {
-			toast.error(feed.error ?? 'Could not rename that.');
+			renameError = feed.error ?? 'Could not rename that.';
 		}
 	}
 
@@ -111,6 +120,9 @@
 		<Input
 			bind:value={draft}
 			aria-label="New filename"
+			aria-invalid={renameError ? true : undefined}
+			aria-describedby={renameError ? errorId : undefined}
+			oninput={() => (renameError = null)}
 			onkeydown={(event: KeyboardEvent) => {
 				if (event.key === 'Enter') {
 					event.preventDefault();
@@ -118,6 +130,9 @@
 				}
 			}}
 		/>
+		{#if renameError}
+			<p id={errorId} class="text-destructive text-sm" role="alert">{renameError}</p>
+		{/if}
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (renaming = false)}>Cancel</Button>
 			<Button onclick={() => void commitRename()} disabled={saving}>

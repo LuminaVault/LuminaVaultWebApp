@@ -110,7 +110,9 @@ test('a Notion export is checked first, then imported into the named Space', asy
 
 	const dryRuns = api.callsTo('POST', ROUTE);
 	expect(dryRuns).toHaveLength(1);
-	expect(dryRuns[0].search, 'the Space name is URL-encoded').toContain('space=Notion+%26+Archive');
+	expect(dryRuns[0].search, 'the Space name is URL-encoded').toContain(
+		'space=Notion%20%26%20Archive'
+	);
 	const dryQuery = new URLSearchParams(dryRuns[0].search);
 	expect(dryQuery.get('space')).toBe('Notion & Archive');
 	expect(dryQuery.get('dryRun')).toBe('true');

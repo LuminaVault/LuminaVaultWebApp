@@ -1,4 +1,5 @@
 import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
+import { queryString } from '#lib/parity/endpoints.js';
 import { session } from '#lib/stores/session.svelte.js';
 import type {
 	MarketplacePlugin,
@@ -28,7 +29,8 @@ class MarketplaceStore {
 			const params = new URLSearchParams();
 			if (this.query.trim()) params.set('query', this.query.trim());
 			if (this.category !== 'all') params.set('category', this.category);
-			const suffix = params.size ? `?${params.toString()}` : '';
+			// `queryString`: a two-word search must not arrive as `note+taking`.
+			const suffix = params.size ? `?${queryString(params)}` : '';
 			const [catalog, installs] = await Promise.all([
 				session.api.request<{ items: MarketplacePlugin[] }>(`/v1/marketplace/plugins${suffix}`),
 				session.api.request<{ items: PluginInstall[] }>('/v1/plugins/installs')

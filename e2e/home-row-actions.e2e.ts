@@ -13,6 +13,7 @@
  * real window and a row that was deleted and put back by a refresh.
  */
 
+import { withStatus } from './fixtures/api-mock';
 import { expect, gotoApp, test } from './fixtures/app';
 
 const ROW = /migration/;
@@ -88,5 +89,48 @@ test.describe('recent saves row actions', () => {
 			'rename must not go through the upload path'
 		).toBe(false);
 		await expect(page.getByRole('link', { name: /renamed/ })).toBeVisible();
+	});
+
+	test('a name the server would refuse is made legal, and keeps its extension', async ({
+		page,
+		api
+	}) => {
+		await gotoApp(page, '/home');
+
+		await page
+			.getByRole('button', { name: /^Rename / })
+			.first()
+			.click();
+		const field = page.getByRole('textbox', { name: 'New filename' });
+		const original = await field.inputValue();
+		const ext = original.slice(original.lastIndexOf('.'));
+		await field.fill('Plan (v2)');
+		await page.getByRole('button', { name: 'Rename', exact: true }).click();
+
+		await expect.poll(() => api.callsTo('POST', '/v1/vault/files/move').length).toBe(1);
+		const { newPath } = api.callsTo('POST', '/v1/vault/files/move')[0].body as { newPath: string };
+		expect(newPath.slice(newPath.lastIndexOf('/') + 1)).toBe(`Plan v2${ext}`);
+	});
+
+	test('a rename the server refuses says why in the dialog, which stays open', async ({
+		page,
+		api
+	}) => {
+		api.override(
+			'POST /v1/vault/files/move',
+			withStatus(409, { error: { message: 'destination path already exists' } })
+		);
+		await gotoApp(page, '/home');
+
+		await page
+			.getByRole('button', { name: /^Rename / })
+			.first()
+			.click();
+		await page.getByRole('textbox', { name: 'New filename' }).fill('taken');
+		await page.getByRole('button', { name: 'Rename', exact: true }).click();
+
+		const dialog = page.getByRole('dialog');
+		await expect(dialog.getByRole('alert')).toContainText('destination path already exists');
+		await expect(page.getByRole('textbox', { name: 'New filename' })).toBeVisible();
 	});
 });

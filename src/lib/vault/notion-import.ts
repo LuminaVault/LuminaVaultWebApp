@@ -10,6 +10,7 @@
 
 import type { ApiClient } from '#lib/api/client.js';
 import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
+import { queryString } from '#lib/parity/endpoints.js';
 import { serverReason } from './properties';
 
 /** The server answers 413 above this; refusing here saves the upload. */
@@ -93,7 +94,8 @@ export function notionImportPath(options: Omit<NotionImportOptions, 'signal'>): 
 		dryRun: String(options.dryRun),
 		onConflict: options.onConflict ?? 'skip'
 	});
-	return `/v1/vault/import/notion?${query}`;
+	// `queryString`: a Space named `Work & Life` must not arrive as `Work+&+Life`.
+	return `/v1/vault/import/notion?${queryString(query)}`;
 }
 
 /** Sends the ZIP as the raw body. With `dryRun` nothing is written. */

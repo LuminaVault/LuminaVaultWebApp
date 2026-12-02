@@ -48,3 +48,22 @@ export function parseStructuredAPIError(data: Uint8Array): StructuredAPIError | 
 export function structuredErrorMessage(data: Uint8Array, statusCode: number): string {
 	return parseStructuredAPIError(data)?.message ?? `Server error (${statusCode}).`;
 }
+
+/** The Go server's `{"error":{"message"}}` (no `code`, so the shared parser skips it). */
+export function serverReason(data: Uint8Array): string | null {
+	let body: unknown;
+	try {
+		body = JSON.parse(new TextDecoder().decode(data));
+	} catch {
+		return null;
+	}
+	if (typeof body !== 'object' || body === null) return null;
+	const nested = 'error' in body ? body.error : undefined;
+	const message =
+		typeof nested === 'object' && nested !== null && 'message' in nested
+			? nested.message
+			: 'message' in body
+				? body.message
+				: undefined;
+	return typeof message === 'string' && message ? message : null;
+}

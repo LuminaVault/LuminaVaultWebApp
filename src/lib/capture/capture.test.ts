@@ -197,6 +197,19 @@ describe('importNoteName', () => {
 	it('adds a numbered suffix on later attempts', () => {
 		expect(importNoteName('Lore.md', 2)).toBe('Lore-2.md');
 	});
+
+	it('cuts a long name by code point, within 120 characters and 199 bytes', () => {
+		// 119 ASCII letters then an astral character: a UTF-16 slice at 120
+		// would keep half of it.
+		const astral = `${'a'.repeat(119)}𝒜${'b'.repeat(20)}.md`;
+		const cut = importNoteName(astral);
+		expect(cut).toBe(`${'a'.repeat(119)}𝒜.md`);
+		expect(() => encodeURIComponent(cut)).not.toThrow();
+
+		const cjk = importNoteName(`${'日本語'.repeat(60)}.md`, 20);
+		expect(new TextEncoder().encode(cjk).length).toBeLessThanOrEqual(199);
+		expect(cjk.endsWith('-20.md')).toBe(true);
+	});
 });
 
 describe('isTextNoteFile', () => {

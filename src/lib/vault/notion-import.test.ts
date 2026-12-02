@@ -38,6 +38,8 @@ describe('notionImportPath', () => {
 		expect(route).toBe('/v1/vault/import/notion');
 		expect(search).not.toContain(' ');
 		expect(search).not.toContain('&Life');
+		// The server reads "+" as a plus sign, so a space goes as %20.
+		expect(search).toContain('space=Work%20%26%20Life%2F2026');
 		const query = new URLSearchParams(search);
 		expect(query.get('space')).toBe('Work & Life/2026');
 		expect(query.get('dryRun')).toBe('true');

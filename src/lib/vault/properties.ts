@@ -9,6 +9,7 @@
  */
 import type { ApiClient } from '#lib/api/client.js';
 import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
+import { serverReason } from '#lib/api/structured-error.js';
 import type { components } from '#lib/types/generated/api.js';
 import type { VaultFile } from '#lib/parity/types.js';
 import { NoteConflictError } from '#lib/vault/editor.js';
@@ -112,24 +113,9 @@ export async function patchProperties(
 	}
 }
 
-/** The Go server's `{"error":{"message"}}` (no `code`, so the shared parser skips it). */
-export function serverReason(data: Uint8Array): string | null {
-	let body: unknown;
-	try {
-		body = JSON.parse(new TextDecoder().decode(data));
-	} catch {
-		return null;
-	}
-	if (typeof body !== 'object' || body === null) return null;
-	const nested = 'error' in body ? body.error : undefined;
-	const message =
-		typeof nested === 'object' && nested !== null && 'message' in nested
-			? nested.message
-			: 'message' in body
-				? body.message
-				: undefined;
-	return typeof message === 'string' && message ? message : null;
-}
+// `serverReason` lives in the API layer so code that must not load the editor
+// (the vault feed on Home) can read the same reason.
+export { serverReason };
 
 /** One scalar as text; anything else as JSON. */
 function scalarText(value: unknown): string {

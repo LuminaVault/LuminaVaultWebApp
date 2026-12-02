@@ -12,6 +12,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import type { ApiClient } from '#lib/api/client.js';
+import { APIError } from '#lib/api/errors.js';
 import type { VaultFile } from '#lib/parity/types.js';
 import { createVaultFeed } from './vault-feed.svelte';
 
@@ -336,6 +337,19 @@ describe('rename', () => {
 
 		expect(feed.files.map((f) => f.path)).toEqual(['inbox/draft.md']);
 		expect(feed.error).toBe('destination path already exists');
+	});
+
+	it("surfaces the Go server's reason when it refuses a rename", async () => {
+		const { api, request } = apiReturning({ files: [file('inbox/draft.md')], nextBefore: null });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+
+		const body = { error: { message: 'path contains illegal characters' } };
+		request.mockRejectedValueOnce(
+			APIError.httpError(400, new TextEncoder().encode(JSON.stringify(body)))
+		);
+		expect(await feed.rename('inbox/draft.md', 'inbox/a+b.md')).toBe(false);
+		expect(feed.error).toBe('path contains illegal characters');
 	});
 
 	it('does nothing when the name did not change', async () => {

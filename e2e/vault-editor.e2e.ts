@@ -398,6 +398,31 @@ test.describe('vault note editor', () => {
 		await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
 	});
 
+	test('focusing the name and leaving it never renames, whatever the name', async ({
+		page,
+		api
+	}) => {
+		// Names the server takes as they are, which a tidy-up would rewrite: a
+		// double dash, and a legacy name stored in NFD (`café` with a combining
+		// accent) that NFC would change.
+		const tidy = { ...PLAN, id: 'file-tidy', path: 'inbox/a--b  c.md' };
+		const legacy = { ...PLAN, id: 'file-legacy', path: 'inbox/cafe\u0301 notes.md' };
+		api.override('GET /v1/vault/files', { files: [tidy, legacy, ADA], limit: 100 });
+		await gotoApp(page, '/vault');
+
+		for (const file of [tidy, legacy]) {
+			await page.getByText(file.path).first().click();
+			await page.getByRole('button', { name: `Edit ${file.path}` }).click();
+			const name = page.getByRole('textbox', { name: 'Note name' });
+			await name.focus();
+			await name.blur();
+			await page.getByText(ADA.path).first().click();
+			await expect(page.getByRole('button', { name: `Edit ${ADA.path}` })).toBeVisible();
+		}
+		await page.waitForLoadState('networkidle');
+		expect(api.callsTo('POST', '/v1/vault/files/move'), 'no rename was asked for').toHaveLength(0);
+	});
+
 	test('a rename with nothing to save still moves the note it was typed for', async ({
 		page,
 		api

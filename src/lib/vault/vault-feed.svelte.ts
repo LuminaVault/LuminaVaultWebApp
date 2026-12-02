@@ -19,6 +19,8 @@
 
 import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 import type { ApiClient } from '#lib/api/client.js';
+import { isAPIError } from '#lib/api/errors.js';
+import { serverReason } from '#lib/api/structured-error.js';
 import { friendlyLoadError } from '#lib/dashboard/format.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
 import type { VaultFile, VaultListResponse } from '#lib/parity/types.js';
@@ -270,7 +272,11 @@ export class VaultFeed {
 			// own row, so it already reports the right status at the new path.
 			return true;
 		} catch (err) {
-			this.#error = friendlyLoadError(err, 'Could not rename that.');
+			// The Go server's reason (`{"error":{"message"}}`, no `code`) says
+			// what to change: a name it refuses, or one already taken.
+			this.#error =
+				(isAPIError(err) && err.kind === 'httpError' ? serverReason(err.data) : null) ??
+				friendlyLoadError(err, 'Could not rename that.');
 			return false;
 		}
 	}

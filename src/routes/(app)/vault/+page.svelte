@@ -33,6 +33,7 @@
 	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
 	import { openDailyNote } from '#lib/vault/templates.js';
 	import { canEditOnWeb, createNote } from '#lib/vault/editor.js';
+	import { findByPath } from '#lib/vault/names.js';
 	import { toast } from 'svelte-sonner';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
@@ -238,7 +239,9 @@
 	async function openFromQuery() {
 		const path = page.url.searchParams.get('path');
 		if (!path) return;
-		const target = files.find((file) => file.path === path);
+		// A link may carry the name in NFD (copied from a macOS file name) while
+		// the server stores NFC; a file stored before that rule keeps its bytes.
+		const target = findByPath(files, path);
 		if (!target) {
 			// The citation outlived the document, or it belongs to a memory with
 			// no file. Say so rather than silently showing the wrong thing.
