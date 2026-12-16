@@ -50,7 +50,8 @@ export class RouterViewModel {
 			const [profiles, catalog, dashboard, bindings, prefs] = await Promise.all([
 				session.api.request<RouterProfilesResponse>('/v1/router'),
 				session.api.request<RouterCatalogResponse>('/v1/router/catalog'),
-				session.api.request<RouterDashboardResponse>('/v1/router/dashboard'),
+				// Only the month's numbers: the profiles below must load without them.
+				session.api.request<RouterDashboardResponse>('/v1/router/dashboard').catch(() => null),
 				session.api.request<RouterBindingsResponse>('/v1/router/bindings'),
 				session.api
 					.request<{ mode: string; primaryProvider: string }>('/v1/me/preferences/llm')
