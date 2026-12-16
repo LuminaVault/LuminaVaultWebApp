@@ -43,7 +43,7 @@
 	{:else if installApp.way === 'browser-menu'}
 		<SettingsSection
 			title="Install from your browser"
-			description="If neither is there, LuminaVault may already be installed on this computer."
+			description="If neither is there, LuminaVault is already installed, or this is a private window, which cannot install apps."
 		>
 			<ul class="list-disc space-y-1 pl-5 text-sm">
 				<li>Use the install icon at the right of the address bar.</li>

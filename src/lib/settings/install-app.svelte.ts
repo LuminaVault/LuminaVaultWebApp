@@ -47,8 +47,9 @@ export class InstallApp {
 		return this.#justInstalled;
 	}
 
+	/** Android offers a prompt too, but this section is about a computer. */
 	get way(): InstallWay {
-		return this.#prompt ? 'button' : this.#way;
+		return this.#prompt && this.#way !== 'use-computer' ? 'button' : this.#way;
 	}
 
 	/** Starts listening. Call once the page is in a browser; returns the undo. */

@@ -64,6 +64,14 @@ describe('InstallApp', () => {
 		expect(app.justInstalled).toBe(false);
 	});
 
+	it('sends a phone to the computer even when its browser offers a prompt', () => {
+		const app = new InstallApp();
+		const { target } = fakeWindow(UA.android);
+		app.start(target);
+		target.dispatchEvent(promptEvent('accepted'));
+		expect(app.way).toBe('use-computer');
+	});
+
 	it('says so in the tab the app was installed from', () => {
 		const app = new InstallApp();
 		const { target } = fakeWindow();
