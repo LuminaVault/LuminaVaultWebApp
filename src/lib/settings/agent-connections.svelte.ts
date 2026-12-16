@@ -69,6 +69,15 @@ export class AgentConnectionsViewModel {
 		}
 	}
 
+	/**
+	 * Fills in the form for an app that has no kind of its own. The kind stays
+	 * `other`: installed iOS apps cannot read a list with a kind they don't know.
+	 */
+	async prepare(name: string): Promise<void> {
+		this.nameInput = name;
+		await this.selectKind('other');
+	}
+
 	async create(): Promise<void> {
 		const name = this.nameInput.trim();
 		if (!name) {
