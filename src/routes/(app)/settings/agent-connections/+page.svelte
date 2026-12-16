@@ -9,6 +9,7 @@
 		AGENT_CLIENT_KINDS,
 		agentClientLabel,
 		canWrite,
+		museMessage,
 		SIGN_IN_PRESETS
 	} from '#lib/settings/mcp-setup.js';
 	import { toast } from 'svelte-sonner';
@@ -19,6 +20,11 @@
 		void vm.load();
 		void vm.loadSignIn();
 	});
+
+	async function startMuseKey() {
+		await vm.prepare('Muse');
+		document.getElementById('agent-name')?.focus();
+	}
 
 	async function copy(text: string, label: string) {
 		try {
@@ -104,6 +110,39 @@
 					>
 				</div>
 			</div>
+		</SettingsSection>
+	{/if}
+
+	{#if vm.preview}
+		{@const message = museMessage(vm.preview.url)}
+		<SettingsSection
+			title="Connect Muse"
+			description="Muse builds the connection itself when you ask it to. It needs a key."
+		>
+			<details class="border-border rounded-lg border p-3">
+				<summary class="cursor-pointer text-sm font-medium">Show the steps</summary>
+				<ol class="text-muted-foreground mt-3 flex list-decimal flex-col gap-3 pl-5 text-sm">
+					<li>
+						Create a key named Muse and copy it.
+						<div class="mt-2">
+							<Button variant="outline" size="sm" onclick={() => void startMuseKey()}
+								>Fill in the form below</Button
+							>
+						</div>
+					</li>
+					<li>
+						Send this to Muse.
+						<pre
+							class="border-border bg-muted/30 mt-2 rounded-lg border p-3 text-xs leading-5 whitespace-pre-wrap">{message}</pre>
+						<div class="mt-2">
+							<Button variant="outline" size="sm" onclick={() => void copy(message, 'Message')}
+								>Copy message</Button
+							>
+						</div>
+					</li>
+					<li>Enter the key only in the secure prompt Muse opens, never in the chat.</li>
+				</ol>
+			</details>
 		</SettingsSection>
 	{/if}
 

@@ -3,6 +3,7 @@ import {
 	AGENT_CLIENT_KINDS,
 	agentClientLabel,
 	canWrite,
+	museMessage,
 	PLACEHOLDER_TOKEN,
 	SIGN_IN_PRESETS,
 	type AgentConnectionDTO
@@ -44,6 +45,16 @@ describe('agent key access', () => {
 
 	it('treats a key from a server without the field as able to write, as it was', () => {
 		expect(canWrite(key(undefined))).toBe(true);
+	});
+});
+
+describe('the message for Muse', () => {
+	it('carries the address and where the key goes, but no key', () => {
+		const message = museMessage('https://api.example.test/v1/mcp');
+		expect(message).toContain('at https://api.example.test/v1/mcp.');
+		expect(message).toContain('secure credential prompt');
+		expect(message).toContain('Bearer <key>');
+		expect(message).not.toContain('lv_');
 	});
 });
 

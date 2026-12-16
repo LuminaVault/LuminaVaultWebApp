@@ -98,4 +98,18 @@ export const SIGN_IN_PRESETS: SignInPreset[] = [
 	}
 ];
 
+/**
+ * What to send Muse. It has no form for a connector: it builds one when asked,
+ * and keeps a key safe only when the key goes into its own credential prompt.
+ * So the message says where the key goes and never holds one.
+ */
+export function museMessage(url: string): string {
+	return [
+		`Create a custom connector named LuminaVault. It is a remote MCP server using streamable HTTP at ${url}.`,
+		'It needs the header "Authorization: Bearer <key>".',
+		'Ask me for the key through your secure credential prompt, not in this chat.',
+		'Then list its tools to check that it works.'
+	].join(' ');
+}
+
 export const PLACEHOLDER_TOKEN = 'PASTE_YOUR_KEY_HERE__create_one_below';
