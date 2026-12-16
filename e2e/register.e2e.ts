@@ -128,6 +128,12 @@ test.describe('account creation', () => {
 		);
 	});
 
+	test('vault creation, signed out, asks for a sign-in', async ({ page }) => {
+		await page.goto('/vault/create');
+		await expect(page.getByRole('textbox', { name: 'Email' })).toBeVisible();
+		await expect(page).toHaveURL(/\/login$/);
+	});
+
 	test('/privacy, /terms and /support are real pages', async ({ page, request }) => {
 		for (const path of ['/privacy', '/terms', '/support']) {
 			const response = await request.get(path);

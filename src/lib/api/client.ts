@@ -38,6 +38,11 @@ export interface RequestOptions {
 	skipsAuthRefresh?: boolean;
 	idempotencyKey?: string;
 	headers?: Record<string, string>;
+	/**
+	 * `'include'` sends the API host's own cookies. Only the consent page for
+	 * connecting an app needs it: the session itself is a bearer token.
+	 */
+	credentials?: RequestCredentials;
 	signal?: AbortSignal;
 }
 
@@ -320,6 +325,7 @@ export class ApiClient {
 				method: options.method ?? 'GET',
 				headers,
 				body,
+				credentials: options.credentials,
 				signal: options.signal
 			});
 		} catch (cause) {

@@ -4,6 +4,7 @@ import {
 	agentClientLabel,
 	canWrite,
 	PLACEHOLDER_TOKEN,
+	SIGN_IN_PRESETS,
 	type AgentConnectionDTO
 } from './mcp-setup';
 
@@ -43,5 +44,16 @@ describe('agent key access', () => {
 
 	it('treats a key from a server without the field as able to write, as it was', () => {
 		expect(canWrite(key(undefined))).toBe(true);
+	});
+});
+
+describe('apps that sign in', () => {
+	it('never ask for a key, and are not key kinds the iOS app would fail to read', () => {
+		expect(SIGN_IN_PRESETS.map((preset) => preset.id)).toEqual(['chatgpt', 'gemini', 'claude']);
+		const kinds: string[] = AGENT_CLIENT_KINDS.map((option) => option.id);
+		for (const preset of SIGN_IN_PRESETS) {
+			expect(kinds).not.toContain(preset.id);
+			expect(preset.steps.join(' ')).not.toMatch(/\bkey\b/i);
+		}
 	});
 });

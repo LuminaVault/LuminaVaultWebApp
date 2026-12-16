@@ -57,4 +57,45 @@ export interface AgentConnectionsListResponse {
 	connections: AgentConnectionDTO[];
 }
 
+/** An app that connects by signing in: it needs only the address, no key. */
+export interface SignInPreset {
+	id: 'chatgpt' | 'gemini' | 'claude';
+	label: string;
+	steps: string[];
+}
+
+/**
+ * Menu names are the apps' own and change often, so each step also says what
+ * to look for.
+ */
+export const SIGN_IN_PRESETS: SignInPreset[] = [
+	{
+		id: 'chatgpt',
+		label: 'ChatGPT',
+		steps: [
+			'On chatgpt.com, open Plugins, then Add, then Create MCP App. If you do not see it, open Settings, Connectors, Advanced settings, and turn on Developer mode.',
+			'Paste the address below as the server URL and choose OAuth.',
+			'Sign in to LuminaVault and choose what it may do.'
+		]
+	},
+	{
+		id: 'gemini',
+		label: 'Gemini',
+		steps: [
+			'On gemini.google.com, open Settings, then Connected Apps. Under Custom apps, add one. This works only on the web, with Keep Activity on.',
+			'Paste the address below as the MCP server URL.',
+			'Sign in to LuminaVault and choose what it may do. In a chat, type @ to use it.'
+		]
+	},
+	{
+		id: 'claude',
+		label: 'Claude',
+		steps: [
+			'In Claude, open Settings, then Connectors, then Add custom connector.',
+			'Paste the address below as the remote MCP server URL and leave the advanced settings empty.',
+			'Choose Connect, sign in to LuminaVault and choose what it may do.'
+		]
+	}
+];
+
 export const PLACEHOLDER_TOKEN = 'PASTE_YOUR_KEY_HERE__create_one_below';

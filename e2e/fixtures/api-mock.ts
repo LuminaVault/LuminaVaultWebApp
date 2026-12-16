@@ -394,6 +394,8 @@ const ROUTES: Record<string, Entry> = {
 	}),
 	'GET /v1/me/hermes-gateways': json(p.hermesGateways),
 	'GET /v1/me/agent-connections': json(p.agentConnections),
+	// Off (404) until a spec overrides it, like a server without MCP_OAUTH_ENABLED.
+	'GET /.well-known/oauth-protected-resource': () => withStatus(404, {}),
 	/* /agents — LuminaVault's own agent only; no BYO Hermes linked */
 	'GET /v1/agents/instances': json(p.agentInstances),
 	'GET /v1/agents/sessions': json(p.agentSessions),
@@ -485,6 +487,7 @@ function resolveRoute(
  */
 export function isApiUrl(url: URL, appOrigin: string): boolean {
 	if (url.pathname.startsWith('/v1/')) return true;
+	if (url.pathname === '/.well-known/oauth-protected-resource') return true;
 	return url.pathname === '/health' && url.origin !== appOrigin;
 }
 

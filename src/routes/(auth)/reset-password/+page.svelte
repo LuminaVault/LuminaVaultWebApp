@@ -12,9 +12,12 @@
 		validatePassword,
 		validatePasswordConfirmation
 	} from '#lib/auth/forms.js';
+	import { redirectQuery } from '#lib/auth/return-to.js';
 	import { redirectAfterAuth } from '#lib/auth/session-init.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { telemetry } from '#lib/telemetry/posthog.js';
+
+	const redirectTo = $derived(page.url.searchParams.get('redirect'));
 
 	// The reset email carries a code, not a link, so the page accepts the
 	// email (and, for a mailed deep link, the code) from the query string.
@@ -55,7 +58,7 @@
 			await session.resetPassword(email.trim(), code.trim(), password);
 			if (session.isAuthenticated) {
 				telemetry.capture('web_login_completed', { method: 'password_reset' });
-				await redirectAfterAuth();
+				await redirectAfterAuth(redirectTo);
 			} else {
 				notice = 'Password changed. Sign in with your new password.';
 			}
@@ -186,7 +189,8 @@
 		</Button>
 	</form>
 
-	<a href={resolve('login')} class="text-muted-foreground text-center text-sm hover:underline"
-		>Back to sign in</a
+	<a
+		href={resolve(`login${redirectQuery(redirectTo)}`)}
+		class="text-muted-foreground text-center text-sm hover:underline">Back to sign in</a
 	>
 </div>
