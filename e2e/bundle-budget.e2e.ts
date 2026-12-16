@@ -120,8 +120,15 @@ const HOME_BUDGET_KB = 8.5;
  * the table is one route node, 8.8 KB gz, loaded only on /vault/table, so
  * again no page's first load grew. 1.37 leaves ~10 KB for the next change
  * to justify itself.
+ *
+ * Raised from 1.37 to 1.39 on 2026-12-16 for connecting apps by signing in.
+ * Same machine, main then branch: 1.3649 and 1.3695 MB, so 4.7 KB gz: the
+ * consent page is one route node of 2.9 KB, the rest is mostly the setup steps
+ * on the agent connections page. No library was added and no other page's
+ * first load grew. CI measures ~3 KB more (1.3725 for the branch), so main had
+ * about 2 KB left. 1.39 leaves ~18 KB.
  */
-const TOTAL_BUDGET_MB = 1.37;
+const TOTAL_BUDGET_MB = 1.39;
 
 function walk(dir: string): string[] {
 	return readdirSync(dir).flatMap((entry) => {
