@@ -4,6 +4,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { createRouterViewModel } from '#lib/router/router-view-model.svelte.js';
 	import { ROUTING_POLICIES, type RouterProfileDTO } from '#lib/router/types.js';
+	import { SHIPPED } from '#lib/shipped-features.js';
 	import {
 		Activity,
 		ArrowRight,
@@ -34,7 +35,6 @@
 	}
 
 	function routeSummary(profile: RouterProfileDTO): string {
-		if (profile.mode === 'managed') return 'LuminaVault Brain · Auto';
 		return profile.defaultAction.routes
 			.map((route) => `${route.provider}/${route.model}`)
 			.join(' → ');
@@ -68,32 +68,34 @@
 	{:else if vm.error && vm.profiles.length === 0}
 		<p class="text-destructive text-sm" role="alert">{vm.error}</p>
 	{:else}
-		<section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<Activity class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">{vm.dashboard?.requests ?? 0}</p>
-				<p class="text-muted-foreground text-xs">Requests this month</p>
-			</div>
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<CircleDollarSign class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">
-					{dollars(vm.dashboard?.estimatedCostUsdMicros)}
-				</p>
-				<p class="text-muted-foreground text-xs">Estimated cost</p>
-			</div>
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<Gauge class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">
-					{vm.dashboard?.averageLatencyMs ?? 0} ms
-				</p>
-				<p class="text-muted-foreground text-xs">Average latency</p>
-			</div>
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<GitBranch class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">{vm.dashboard?.fallbackCount ?? 0}</p>
-				<p class="text-muted-foreground text-xs">Automatic fallbacks</p>
-			</div>
-		</section>
+		{#if vm.dashboard}
+			<section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+				<div class="border-border bg-card/65 rounded-2xl border p-4">
+					<Activity class="text-primary size-4" />
+					<p class="mt-4 text-2xl font-semibold tabular-nums">{vm.dashboard.requests}</p>
+					<p class="text-muted-foreground text-xs">Requests this month</p>
+				</div>
+				<div class="border-border bg-card/65 rounded-2xl border p-4">
+					<CircleDollarSign class="text-primary size-4" />
+					<p class="mt-4 text-2xl font-semibold tabular-nums">
+						{dollars(vm.dashboard.estimatedCostUsdMicros)}
+					</p>
+					<p class="text-muted-foreground text-xs">Estimated cost</p>
+				</div>
+				<div class="border-border bg-card/65 rounded-2xl border p-4">
+					<Gauge class="text-primary size-4" />
+					<p class="mt-4 text-2xl font-semibold tabular-nums">
+						{vm.dashboard.averageLatencyMs} ms
+					</p>
+					<p class="text-muted-foreground text-xs">Average latency</p>
+				</div>
+				<div class="border-border bg-card/65 rounded-2xl border p-4">
+					<GitBranch class="text-primary size-4" />
+					<p class="mt-4 text-2xl font-semibold tabular-nums">{vm.dashboard.fallbackCount}</p>
+					<p class="text-muted-foreground text-xs">Automatic fallbacks</p>
+				</div>
+			</section>
+		{/if}
 
 		<div class="grid min-h-[38rem] gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
 			<aside class="border-border bg-card/50 rounded-2xl border p-3">
@@ -244,104 +246,102 @@
 						</div>
 					</section>
 
-					<section class="border-border bg-card/50 rounded-2xl border p-5">
-						<div class="flex items-center justify-between">
-							<div>
-								<h2 class="font-semibold">Visual rule flow</h2>
-								<p class="text-muted-foreground text-xs">
-									First matching rule wins; the default chain catches everything else.
-								</p>
+					<!-- The server gives every rule of a managed profile the same single
+					     route, so rules would change nothing there. -->
+					{#if profile.mode !== 'managed'}
+						<section class="border-border bg-card/50 rounded-2xl border p-5">
+							<div class="flex items-center justify-between">
+								<div>
+									<h2 class="font-semibold">Visual rule flow</h2>
+									<p class="text-muted-foreground text-xs">
+										First matching rule wins; the default chain catches everything else.
+									</p>
+								</div>
+								<Button variant="outline" size="sm" class="gap-1" onclick={() => vm.addRule()}
+									><Plus class="size-3.5" />Add rule</Button
+								>
 							</div>
-							<Button variant="outline" size="sm" class="gap-1" onclick={() => vm.addRule()}
-								><Plus class="size-3.5" />Add rule</Button
-							>
-						</div>
-						<div class="mt-5 flex flex-col gap-3">
-							{#each profile.rules as rule (rule.id)}
-								<div class="border-border rounded-xl border p-4">
-									<div class="grid items-center gap-3 lg:grid-cols-[1fr_1fr_auto_auto]">
-										<Input
-											value={rule.name}
-											aria-label="Rule name"
-											oninput={(event) =>
-												vm.updateRule(rule.id, { name: event.currentTarget.value })}
-										/>
-										<div class="grid grid-cols-2 gap-2">
+							<div class="mt-5 flex flex-col gap-3">
+								{#each profile.rules as rule (rule.id)}
+									<div class="border-border rounded-xl border p-4">
+										<div class="grid items-center gap-3 lg:grid-cols-[1fr_1fr_auto_auto]">
+											<Input
+												value={rule.name}
+												aria-label="Rule name"
+												oninput={(event) =>
+													vm.updateRule(rule.id, { name: event.currentTarget.value })}
+											/>
+											<div class="grid grid-cols-2 gap-2">
+												<select
+													class="border-input bg-background rounded-lg border px-2 py-2 text-sm"
+													value={rule.taskTypes[0]}
+													onchange={(event) =>
+														vm.updateRule(rule.id, {
+															taskTypes: [event.currentTarget.value as never]
+														})}
+													>{#each vm.availableTasks() as task (task)}<option value={task}
+															>{task}</option
+														>{/each}</select
+												><select
+													class="border-input bg-background rounded-lg border px-2 py-2 text-sm"
+													value={rule.surfaces[0]}
+													onchange={(event) =>
+														vm.updateRule(rule.id, {
+															surfaces: [event.currentTarget.value as never]
+														})}
+													>{#each vm.availableSurfaces() as surface (surface)}<option
+															value={surface}>{surface}</option
+														>{/each}</select
+												>
+											</div>
 											<select
 												class="border-input bg-background rounded-lg border px-2 py-2 text-sm"
-												value={rule.taskTypes[0]}
+												value={rule.action.kind}
 												onchange={(event) =>
-													vm.updateRule(rule.id, {
-														taskTypes: [event.currentTarget.value as never]
-													})}
-												>{#each vm.availableTasks() as task (task)}<option value={task}
-														>{task}</option
-													>{/each}</select
-											><select
-												class="border-input bg-background rounded-lg border px-2 py-2 text-sm"
-												value={rule.surfaces[0]}
-												onchange={(event) =>
-													vm.updateRule(rule.id, {
-														surfaces: [event.currentTarget.value as never]
-													})}
-												>{#each vm.availableSurfaces() as surface (surface)}<option value={surface}
-														>{surface}</option
-													>{/each}</select
-											>
-										</div>
-										<select
-											class="border-input bg-background rounded-lg border px-2 py-2 text-sm"
-											value={rule.action.kind}
-											onchange={(event) =>
-												vm.updateRuleMode(
-													rule.id,
-													event.currentTarget.value as 'sequential' | 'ensemble'
-												)}
-										>
-											<option value="sequential">Fallback chain</option><option value="ensemble"
-												>Parallel ensemble</option
-											>
-										</select>
-										<Button
-											variant="ghost"
-											size="icon"
-											aria-label={`Delete ${rule.name}`}
-											onclick={() => vm.removeRule(rule.id)}><Trash2 class="size-4" /></Button
-										>
-									</div>
-									{#if rule.action.kind === 'ensemble'}
-										<div class="mt-3 flex items-center gap-2">
-											<span class="text-muted-foreground text-xs">Strategy</span><select
-												class="border-input bg-background rounded-lg border px-2 py-1 text-xs"
-												value={rule.action.parallelStrategy ?? 'consensus'}
-												onchange={(event) =>
-													vm.updateRuleStrategy(
+													vm.updateRuleMode(
 														rule.id,
-														event.currentTarget.value as
-															| 'bestOfN'
-															| 'debate'
-															| 'consensus'
-															| 'specialist'
+														event.currentTarget.value as 'sequential' | 'ensemble'
 													)}
-												><option value="bestOfN">Best of N</option><option value="debate"
-													>Debate</option
-												><option value="consensus">Consensus</option><option value="specialist"
-													>Specialists</option
-												></select
+											>
+												<option value="sequential">Fallback chain</option>
+												{#if SHIPPED.multiModelAnswers || rule.action.kind === 'ensemble'}
+													<option value="ensemble">Parallel ensemble</option>
+												{/if}
+											</select>
+											<Button
+												variant="ghost"
+												size="icon"
+												aria-label={`Delete ${rule.name}`}
+												onclick={() => vm.removeRule(rule.id)}><Trash2 class="size-4" /></Button
 											>
 										</div>
-									{/if}
-									<div class="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-										{#each rule.action.routes as route, routeIndex (`${rule.id}-${routeIndex}`)}
-											<div
-												class="border-border bg-background/50 flex items-center gap-2 rounded-lg border p-2"
-											>
-												{#if profile.mode === 'managed'}
-													<span
-														class="text-muted-foreground min-w-0 flex-1 truncate px-2 py-1 text-xs"
-														>LuminaVault Brain · Auto</span
-													>
-												{:else}
+										{#if rule.action.kind === 'ensemble'}
+											<div class="mt-3 flex items-center gap-2">
+												<span class="text-muted-foreground text-xs">Strategy</span><select
+													class="border-input bg-background rounded-lg border px-2 py-1 text-xs"
+													value={rule.action.parallelStrategy ?? 'consensus'}
+													onchange={(event) =>
+														vm.updateRuleStrategy(
+															rule.id,
+															event.currentTarget.value as
+																| 'bestOfN'
+																| 'debate'
+																| 'consensus'
+																| 'specialist'
+														)}
+													><option value="bestOfN">Best of N</option><option value="debate"
+														>Debate</option
+													><option value="consensus">Consensus</option><option value="specialist"
+														>Specialists</option
+													></select
+												>
+											</div>
+										{/if}
+										<div class="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+											{#each rule.action.routes as route, routeIndex (`${rule.id}-${routeIndex}`)}
+												<div
+													class="border-border bg-background/50 flex items-center gap-2 rounded-lg border p-2"
+												>
 													<select
 														class="border-input bg-background min-w-0 flex-1 rounded-md border px-2 py-1 text-xs"
 														value={`${route.provider}:${route.model}`}
@@ -372,26 +372,26 @@
 															onclick={() => vm.removeRuleWorker(rule.id, routeIndex)}
 															><Trash2 class="size-3.5" /></button
 														>{/if}
-												{/if}
-											</div>
-										{/each}
-										{#if rule.action.kind === 'ensemble' && rule.action.routes.length < 4}<button
-												type="button"
-												class="border-primary/25 text-primary rounded-lg border border-dashed p-2 text-xs"
-												onclick={() => vm.addRuleWorker(rule.id)}>+ Add worker</button
-											>{/if}
+												</div>
+											{/each}
+											{#if rule.action.kind === 'ensemble' && rule.action.routes.length < 4}<button
+													type="button"
+													class="border-primary/25 text-primary rounded-lg border border-dashed p-2 text-xs"
+													onclick={() => vm.addRuleWorker(rule.id)}>+ Add worker</button
+												>{/if}
+										</div>
 									</div>
+								{/each}
+								<div
+									class="border-primary/25 bg-primary/5 flex items-center gap-3 rounded-xl border border-dashed p-3 text-sm"
+								>
+									<GitBranch class="text-primary size-4" /><span>Default chain</span><ArrowRight
+										class="text-muted-foreground size-4"
+									/><span class="text-muted-foreground truncate">{routeSummary(profile)}</span>
 								</div>
-							{/each}
-							<div
-								class="border-primary/25 bg-primary/5 flex items-center gap-3 rounded-xl border border-dashed p-3 text-sm"
-							>
-								<GitBranch class="text-primary size-4" /><span>Default chain</span><ArrowRight
-									class="text-muted-foreground size-4"
-								/><span class="text-muted-foreground truncate">{routeSummary(profile)}</span>
 							</div>
-						</div>
-					</section>
+						</section>
+					{/if}
 				</div>
 			{/if}
 		</div>
