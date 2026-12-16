@@ -12,9 +12,10 @@
 		currentSettingsSection,
 		isOffsite,
 		offsiteTarget,
-		settingsGroups,
-		settingsIsActive
+		settingsIsActive,
+		visibleSettingsGroups
 	} from '#lib/settings/sections.js';
+	import { installApp } from '#lib/settings/install-app.svelte.js';
 	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronDown from '@lucide/svelte/icons/chevron-down';
@@ -23,6 +24,7 @@
 	let pickerOpen = $state(false);
 
 	const isOverview = $derived(page.url.pathname === '/settings');
+	const groups = $derived(visibleSettingsGroups(installApp.runningInstalled));
 	const current = $derived(currentSettingsSection(page.url.pathname));
 	const currentLabel = $derived(isOverview ? 'All settings' : (current?.title ?? 'Settings'));
 
@@ -62,7 +64,7 @@
 		>
 			Overview
 		</a>
-		{#each settingsGroups as section (section.group)}
+		{#each groups as section (section.group)}
 			<div class="flex flex-col gap-0.5">
 				<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
 				{#each section.items as item (item.href)}
@@ -106,7 +108,7 @@
 					: 'text-muted-foreground'}">Overview</a
 			>
 
-			{#each settingsGroups as section (section.group)}
+			{#each groups as section (section.group)}
 				<div class="flex flex-col gap-0.5">
 					<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
 					{#each section.items as item (item.href)}

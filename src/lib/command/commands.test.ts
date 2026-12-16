@@ -115,6 +115,11 @@ describe('allCommands', () => {
 		expect(settings.length).toBeGreaterThan(5);
 	});
 
+	it('leaves out the install section inside the installed app', () => {
+		expect(allCommands(allOn).some((c) => c.href === 'settings/install')).toBe(true);
+		expect(allCommands(allOn, true).some((c) => c.href === 'settings/install')).toBe(false);
+	});
+
 	it('leaves out an entry whose server switch is off', () => {
 		expect(allCommands(allOn).some((c) => c.href === 'community')).toBe(true);
 		expect(allCommands(() => false).some((c) => c.href === 'community')).toBe(false);

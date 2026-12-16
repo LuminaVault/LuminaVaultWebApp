@@ -3,6 +3,7 @@
 	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { allCommands, filterCommands, type Command } from '#lib/command/commands.js';
 	import { navFeatureOn } from '#lib/community/community.svelte.js';
+	import { installApp } from '#lib/settings/install-app.svelte.js';
 	import { Search } from '@lucide/svelte';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
@@ -12,9 +13,9 @@
 	let input = $state<HTMLInputElement | null>(null);
 
 	// The tables it reads are module constants; only a server switch (the
-	// Community board) can change it, so it rebuilds when that does and not per
-	// keystroke.
-	const commands = $derived(allCommands(navFeatureOn));
+	// Community board) or running installed can change it, so it rebuilds when
+	// those do and not per keystroke.
+	const commands = $derived(allCommands(navFeatureOn, installApp.runningInstalled));
 	const results = $derived(filterCommands(commands, query));
 
 	// Any change to the list can leave the cursor past the end, which would

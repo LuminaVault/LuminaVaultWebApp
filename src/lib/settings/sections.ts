@@ -29,6 +29,8 @@ export interface SettingsSection {
 	 * jump out of settings is not a surprise.
 	 */
 	external?: boolean;
+	/** True for a section with nothing to say inside the installed desktop app. */
+	browserOnly?: boolean;
 	/** Runs on click, before the browser follows the link. */
 	onclick?: () => void;
 }
@@ -157,6 +159,12 @@ export const settingsGroups: SettingsGroup[] = [
 		group: 'Tools',
 		items: [
 			{
+				href: 'settings/install',
+				title: 'Install on your computer',
+				description: 'LuminaVault in its own window, with a Dock or taskbar icon.',
+				browserOnly: true
+			},
+			{
 				href: 'settings/setup',
 				title: 'Setup with Lumina',
 				description: 'Ask the agent to connect Claude, Codex, Hermes, or anything else.'
@@ -187,6 +195,15 @@ export const settingsGroups: SettingsGroup[] = [
 		]
 	}
 ];
+
+/** The groups to show: all of them, less what the installed app has no use for. */
+export function visibleSettingsGroups(runningInstalled: boolean): SettingsGroup[] {
+	if (!runningInstalled) return settingsGroups;
+	return settingsGroups.map(({ group, items }) => ({
+		group,
+		items: items.filter((item) => !item.browserOnly)
+	}));
+}
 
 /** True for an address on another origin, which renderers must not `resolve()`. */
 export function isOffsite(href: SettingsSection['href']): href is OffsiteHref {

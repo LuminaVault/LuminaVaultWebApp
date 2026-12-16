@@ -2,11 +2,14 @@
 	// Renders from `#lib/settings/sections.js` so this page and the layout rail can
 	// no longer disagree about which settings exist.
 	import SettingsLinkRow from '#lib/components/settings/SettingsLinkRow.svelte';
-	import { settingsGroups } from '#lib/settings/sections.js';
+	import { installApp } from '#lib/settings/install-app.svelte.js';
+	import { visibleSettingsGroups } from '#lib/settings/sections.js';
+
+	const groups = $derived(visibleSettingsGroups(installApp.runningInstalled));
 </script>
 
 <div class="flex max-w-2xl flex-col gap-8">
-	{#each settingsGroups as section (section.group)}
+	{#each groups as section (section.group)}
 		<section class="flex flex-col gap-2">
 			<p class="lv-kicker mb-1">{section.group}</p>
 			{#each section.items as item (item.href)}

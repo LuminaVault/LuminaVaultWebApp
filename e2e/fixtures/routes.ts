@@ -146,6 +146,12 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 	{ href: '/settings/billing', title: 'Plan', heading: 'Plan', group: 'Account' },
 	{ href: '/settings/account', title: 'Account', heading: 'Account', group: 'Account' },
 	{
+		href: '/settings/install',
+		title: 'Install on your computer',
+		heading: 'Install on your computer',
+		group: 'Tools'
+	},
+	{
 		href: '/settings/setup',
 		title: 'Setup with Lumina',
 		heading: 'Setup with Lumina',

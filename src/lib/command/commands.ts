@@ -13,7 +13,7 @@
 import type { Component } from 'svelte';
 import type { Path } from '$app/types';
 import { visibleNavGroups, type NavFeature } from '#lib/navigation/sections.js';
-import { isOffsite, settingsGroups } from '#lib/settings/sections.js';
+import { isOffsite, visibleSettingsGroups } from '#lib/settings/sections.js';
 
 export interface Command {
 	/** Stable across renders, so keyed lists do not thrash while filtering. */
@@ -35,8 +35,12 @@ export interface Command {
  * Every destination this app has, from the two tables that already list them.
  * `isOn` is the same server switch the sidebar reads, so an entry the server
  * has turned off (the Community board) is not offered as a dead link here either.
+ * `runningInstalled` drops the settings the installed desktop app has no use for.
  */
-export function allCommands(isOn: (feature: NavFeature) => boolean): Command[] {
+export function allCommands(
+	isOn: (feature: NavFeature) => boolean,
+	runningInstalled = false
+): Command[] {
 	const fromNav: Command[] = visibleNavGroups(isOn).flatMap((group) =>
 		group.items.map((item) => ({
 			id: `nav:${item.href}`,
@@ -47,7 +51,7 @@ export function allCommands(isOn: (feature: NavFeature) => boolean): Command[] {
 		}))
 	);
 
-	const fromSettings: Command[] = settingsGroups.flatMap((group) =>
+	const fromSettings: Command[] = visibleSettingsGroups(runningInstalled).flatMap((group) =>
 		// Off-site items (the Help group's Discord and mailto) are not routes of
 		// this app, and the palette navigates with `goto()`, so they stay out.
 		group.items.flatMap((item) =>
