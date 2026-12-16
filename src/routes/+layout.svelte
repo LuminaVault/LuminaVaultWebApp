@@ -7,8 +7,13 @@
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import { ModeWatcher } from 'mode-watcher';
 	import { telemetry } from '#lib/telemetry/posthog.js';
+	import { installApp } from '#lib/settings/install-app.svelte.js';
+	import { onMount } from 'svelte';
 
 	let { children } = $props();
+
+	// On every page: the browser offers its install prompt once, wherever you are.
+	onMount(() => installApp.start());
 
 	// One `$pageview` per client-side navigation, including the first load
 	// (`afterNavigate` runs once on mount). The wrapper is a no-op during SSR
