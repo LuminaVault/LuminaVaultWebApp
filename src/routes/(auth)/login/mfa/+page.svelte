@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { redirectQuery } from '#lib/auth/return-to.js';
 	import { redirectAfterAuth } from '#lib/auth/session-init.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { telemetry } from '#lib/telemetry/posthog.js';
+
+	const redirectTo = $derived(page.url.searchParams.get('redirect'));
 
 	let code = $state('');
 	let error = $state<string | null>(null);
@@ -14,7 +18,7 @@
 
 	onMount(() => {
 		if (!session.mfaChallengeId) {
-			void goto(resolve('login'));
+			void goto(resolve(`login${redirectQuery(redirectTo)}`));
 		}
 	});
 
@@ -25,7 +29,7 @@
 		try {
 			await session.verifyMfa(code.trim());
 			telemetry.capture('web_login_completed', { method: 'password_mfa' });
-			await redirectAfterAuth();
+			await redirectAfterAuth(redirectTo);
 		} catch (e) {
 			error = session.formatError(e);
 		} finally {
@@ -61,7 +65,8 @@
 		</Button>
 	</form>
 
-	<a href={resolve('login')} class="text-muted-foreground text-center text-sm hover:underline"
-		>Back to sign in</a
+	<a
+		href={resolve(`login${redirectQuery(redirectTo)}`)}
+		class="text-muted-foreground text-center text-sm hover:underline">Back to sign in</a
 	>
 </div>

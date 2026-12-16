@@ -5,13 +5,19 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { createAgentConnectionsViewModel } from '#lib/settings/agent-connections.svelte.js';
-	import { AGENT_CLIENT_KINDS, agentClientLabel, canWrite } from '#lib/settings/mcp-setup.js';
+	import {
+		AGENT_CLIENT_KINDS,
+		agentClientLabel,
+		canWrite,
+		SIGN_IN_PRESETS
+	} from '#lib/settings/mcp-setup.js';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createAgentConnectionsViewModel();
 
 	onMount(() => {
 		void vm.load();
+		void vm.loadSignIn();
 	});
 
 	async function copy(text: string, label: string) {
@@ -72,6 +78,35 @@
 		</SettingsSection>
 	{/if}
 
+	{#if vm.signInUrl}
+		{@const url = vm.signInUrl}
+		<SettingsSection
+			title="Connect ChatGPT, Gemini or Claude"
+			description="These sign in to LuminaVault, so there is no key to copy."
+		>
+			<div class="flex flex-col gap-3">
+				{#each SIGN_IN_PRESETS as preset (preset.id)}
+					<details class="border-border rounded-lg border p-3">
+						<summary class="cursor-pointer text-sm font-medium">{preset.label}</summary>
+						<ol class="text-muted-foreground mt-3 flex list-decimal flex-col gap-2 pl-5 text-sm">
+							{#each preset.steps as step (step)}
+								<li>{step}</li>
+							{/each}
+						</ol>
+					</details>
+				{/each}
+				<div class="flex flex-wrap items-center gap-2">
+					<code class="border-border bg-muted/30 rounded-lg border px-3 py-2 text-xs break-all"
+						>{url}</code
+					>
+					<Button variant="outline" size="sm" onclick={() => void copy(url, 'Address')}
+						>Copy address</Button
+					>
+				</div>
+			</div>
+		</SettingsSection>
+	{/if}
+
 	<SettingsSection title="New connection">
 		<div class="flex flex-col gap-3">
 			<label class="text-sm font-medium" for="agent-name">Name</label>
@@ -105,7 +140,7 @@
 				<div class="text-sm">
 					<label class="font-medium" for="agent-writes">Allow changes</label>
 					<span class="text-muted-foreground block"
-						>Let this agent rebuild your vault's search index and add calendar events or reminders.
+						>Let this agent save, correct and delete memories, and update your vault's search index.
 						Off, it can only search and read.</span
 					>
 				</div>

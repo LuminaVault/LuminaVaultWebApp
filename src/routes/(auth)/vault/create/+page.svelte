@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import { takeAfterVault } from '#lib/auth/return-to.js';
+	import { redirectAfterAuth } from '#lib/auth/session-init.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import {
 		createHermesVault,
@@ -15,6 +15,7 @@
 
 	let error = $state<string | null>(null);
 	let loading = $state(false);
+	let leaving = $state(false);
 
 	// Someone who linked their own Hermes before creating a vault (the iOS
 	// onboarding allows it) can have the same vault laid out on Hermes in the
@@ -52,7 +53,7 @@
 		loading = true;
 		error = null;
 		try {
-			if (await ensureLuminaVault()) await goto(resolve('home'));
+			if (await ensureLuminaVault()) await leave();
 		} finally {
 			loading = false;
 		}
@@ -79,6 +80,17 @@
 			}
 		} finally {
 			hermesBusy = false;
+		}
+	}
+
+	/** Once: the remembered destination is handed out a single time. */
+	async function leave() {
+		if (leaving) return;
+		leaving = true;
+		try {
+			await redirectAfterAuth(takeAfterVault());
+		} finally {
+			leaving = false;
 		}
 	}
 
@@ -151,7 +163,7 @@
 	{/if}
 
 	{#if done}
-		<Button class="w-full" onclick={() => void goto(resolve('home'))}>Continue</Button>
+		<Button class="w-full" disabled={leaving} onclick={() => void leave()}>Continue</Button>
 	{:else}
 		<Button class="w-full" disabled={busy} onclick={createVault}>
 			{loading ? 'Creating…' : 'Create My Vault'}

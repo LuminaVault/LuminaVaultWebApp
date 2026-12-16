@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import {
@@ -12,9 +13,12 @@
 		validateUsername
 	} from '#lib/auth/forms.js';
 	import OAuthButtons from '#lib/components/auth/OAuthButtons.svelte';
+	import { redirectQuery } from '#lib/auth/return-to.js';
 	import { redirectAfterAuth } from '#lib/auth/session-init.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { telemetry } from '#lib/telemetry/posthog.js';
+
+	const redirectTo = $derived(page.url.searchParams.get('redirect'));
 
 	let email = $state('');
 	let username = $state('');
@@ -63,7 +67,7 @@
 			// The verification code is a courtesy, not a gate: a failure here must
 			// not stop a brand-new user from reaching their vault.
 			void session.sendEmailVerification(address).catch(() => {});
-			await redirectAfterAuth();
+			await redirectAfterAuth(redirectTo);
 		} catch (e) {
 			error = registerErrorMessage(e);
 		} finally {
@@ -78,7 +82,7 @@
 	 */
 	async function onOAuthSignedIn(provider: 'google' | 'apple') {
 		telemetry.capture('web_register_completed', { method: provider });
-		await redirectAfterAuth();
+		await redirectAfterAuth(redirectTo);
 	}
 </script>
 
@@ -193,6 +197,8 @@
 	<p class="text-muted-foreground text-center text-sm">
 		Already have an account?
 
-		<a href={resolve('login')} class="text-foreground hover:underline">Sign in</a>
+		<a href={resolve(`login${redirectQuery(redirectTo)}`)} class="text-foreground hover:underline"
+			>Sign in</a
+		>
 	</p>
 </div>

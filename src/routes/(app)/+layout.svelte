@@ -16,6 +16,7 @@
 	import { Plus } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
+	import { redirectQuery } from '#lib/auth/return-to.js';
 	import { ensureSessionBootstrapped } from '#lib/auth/session-init.js';
 	import { navIsActive, routeChrome, visibleNavGroups } from '#lib/navigation/sections.js';
 	import { communityStatus, navFeatureOn } from '#lib/community/community.svelte.js';
@@ -146,7 +147,7 @@
 			await ensureSessionBootstrapped();
 
 			if (!session.isAuthenticated) {
-				await goto(resolve(`login?redirect=${encodeURIComponent(page.url.pathname)}`));
+				await goto(resolve(`login${redirectQuery(page.url.pathname + page.url.search)}`));
 				return;
 			}
 

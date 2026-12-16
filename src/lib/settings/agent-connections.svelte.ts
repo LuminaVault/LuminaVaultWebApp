@@ -20,6 +20,8 @@ export class AgentConnectionsViewModel {
 	isLoading = $state(false);
 	isWorking = $state(false);
 	error = $state<string | null>(null);
+	/** The address apps sign in to, or `null` when this server has no sign-in for them. */
+	signInUrl = $state<string | null>(null);
 
 	async load(): Promise<void> {
 		this.isLoading = true;
@@ -37,6 +39,22 @@ export class AgentConnectionsViewModel {
 			this.error = friendlyLoadError(err);
 		} finally {
 			this.isLoading = false;
+		}
+	}
+
+	/**
+	 * Asks the server for the same document an app reads before it signs in. A
+	 * server with the feature off answers 404, and the instructions stay hidden.
+	 */
+	async loadSignIn(): Promise<void> {
+		try {
+			const found = await session.api.request<{ resource?: unknown }>(
+				'/.well-known/oauth-protected-resource',
+				{ requiresAuth: false, skipsAuthRefresh: true }
+			);
+			this.signInUrl = typeof found.resource === 'string' ? found.resource : null;
+		} catch {
+			this.signInUrl = null;
 		}
 	}
 

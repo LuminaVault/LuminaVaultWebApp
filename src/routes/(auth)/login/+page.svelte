@@ -7,9 +7,12 @@
 	import * as Tabs from '#lib/components/ui/tabs/index.js';
 	import OAuthButtons from '#lib/components/auth/OAuthButtons.svelte';
 	import PairingPanel from '#lib/components/auth/PairingPanel.svelte';
+	import { redirectQuery } from '#lib/auth/return-to.js';
 	import { redirectAfterAuth } from '#lib/auth/session-init.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { telemetry } from '#lib/telemetry/posthog.js';
+
+	const redirectTo = $derived(page.url.searchParams.get('redirect'));
 
 	let email = $state('');
 	let password = $state('');
@@ -24,11 +27,11 @@
 		try {
 			const result = await session.signIn(email.trim(), password);
 			if (result.kind === 'mfaRequired') {
-				await goto(resolve('login/mfa'));
+				await goto(resolve(`login/mfa${redirectQuery(redirectTo)}`));
 				return;
 			}
 			telemetry.capture('web_login_completed', { method: 'password' });
-			await redirectAfterAuth(page.url.searchParams.get('redirect'));
+			await redirectAfterAuth(redirectTo);
 		} catch (e) {
 			error = session.formatError(e);
 		} finally {
@@ -38,12 +41,12 @@
 
 	async function onOAuthSignedIn(provider: 'google' | 'apple') {
 		telemetry.capture('web_login_completed', { method: provider });
-		await redirectAfterAuth(page.url.searchParams.get('redirect'));
+		await redirectAfterAuth(redirectTo);
 	}
 
 	async function onPairingApproved() {
 		telemetry.capture('web_login_completed', { method: 'app_pairing' });
-		await redirectAfterAuth(page.url.searchParams.get('redirect'));
+		await redirectAfterAuth(redirectTo);
 	}
 </script>
 
@@ -85,7 +88,7 @@
 				</Button>
 
 				<a
-					href={resolve('forgot-password')}
+					href={resolve(`forgot-password${redirectQuery(redirectTo)}`)}
 					class="text-muted-foreground text-center text-sm hover:underline"
 				>
 					Forgot password?
@@ -103,6 +106,9 @@
 	<p class="text-muted-foreground text-center text-sm">
 		New here?
 
-		<a href={resolve('register')} class="text-foreground hover:underline">Create account</a>
+		<a
+			href={resolve(`register${redirectQuery(redirectTo)}`)}
+			class="text-foreground hover:underline">Create account</a
+		>
 	</p>
 </div>
