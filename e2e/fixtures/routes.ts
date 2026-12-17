@@ -128,8 +128,8 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 	},
 	{
 		href: '/settings/agent-connections',
-		title: 'Agent connections',
-		heading: 'Agent connections',
+		title: 'Connect your AI assistant',
+		heading: 'Connect your AI assistant',
 		group: 'Connections'
 	},
 	{

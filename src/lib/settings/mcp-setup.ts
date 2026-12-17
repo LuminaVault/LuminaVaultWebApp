@@ -113,6 +113,21 @@ export function museMessage(url: string): string {
 }
 
 /**
+ * Questions a brand-new key can already answer, for the settings card that
+ * says why anyone would connect an assistant. Each one is served by a
+ * read-only tool in the server's catalog (LuminaVaultServerV2,
+ * internal/modules/mcp/catalog.go), named beside it. None needs Allow
+ * changes or the personal-data grant, which a new key does not have.
+ * Production recall is keyword-based, so each asks for words a note would
+ * contain rather than for "related ideas".
+ */
+export const ASSISTANT_EXAMPLES: readonly string[] = [
+	'What did I write about the launch plan?', // tool: search
+	'Which notes did I change this week?', // tool: recent
+	'What have I decided lately?' // tool: memory_context
+];
+
+/**
  * The vault's MCP address on an API origin, for pages that have no server
  * preview to read it from (the public /connect page). Signed-in screens use
  * the `url` the server returns in its setup preview instead.

@@ -45,7 +45,7 @@
 			<p class="mt-3 text-sm text-muted-foreground">
 				A new key can only search and read until you allow changes. Keys are made in
 				<a href={settingsHref} class="underline hover:text-foreground"
-					>Settings, Agent connections</a
+					>Settings, Connect your AI assistant</a
 				>, and each one is shown once.
 			</p>
 		</header>
@@ -63,7 +63,7 @@
 				>
 					<li>
 						In <a href={settingsHref} class="underline hover:text-foreground"
-							>Settings, Agent connections</a
+							>Settings, Connect your AI assistant</a
 						>, create a key named Muse with the client set to Other MCP client, and copy it.
 					</li>
 					<li>
@@ -111,7 +111,7 @@
 				<p class="mt-3 leading-relaxed text-muted-foreground">
 					If a key leaks or you stop using an assistant, revoke the key in
 					<a href={settingsHref} class="underline hover:text-foreground"
-						>Settings, Agent connections</a
+						>Settings, Connect your AI assistant</a
 					> and make another.
 				</p>
 			</section>
