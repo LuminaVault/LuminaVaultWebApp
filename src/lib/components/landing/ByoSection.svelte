@@ -1,11 +1,13 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { KICKERS } from '#lib/brand/copy.js';
 
 	const cards = [
 		{
 			title: 'Connect your agents',
-			body: 'Give Claude Code, Codex or any MCP client a revocable token. They search and read your vault, and save what they learn back to it.',
-			label: 'MCP'
+			body: 'Give Claude Code, Codex, Muse or any MCP client a revocable token. They search and read your vault, and save what they learn back to it.',
+			label: 'MCP',
+			connect: true
 		},
 		{
 			title: 'Bring your own keys',
@@ -32,6 +34,13 @@
 					<p class="lv-kicker">{card.label}</p>
 					<h3 class="lv-display mt-3 text-xl! font-semibold">{card.title}</h3>
 					<p class="mt-3 text-sm leading-relaxed text-muted-foreground">{card.body}</p>
+					{#if card.connect}
+						<a
+							href={resolve('/connect')}
+							class="mt-4 inline-block text-sm font-medium underline underline-offset-4 hover:text-foreground"
+							>How to connect your assistant</a
+						>
+					{/if}
 				</article>
 			{/each}
 		</div>

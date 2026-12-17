@@ -112,4 +112,13 @@ export function museMessage(url: string): string {
 	].join(' ');
 }
 
+/**
+ * The vault's MCP address on an API origin, for pages that have no server
+ * preview to read it from (the public /connect page). Signed-in screens use
+ * the `url` the server returns in its setup preview instead.
+ */
+export function mcpUrl(apiBaseUrl: string): string {
+	return `${apiBaseUrl.trim().replace(/\/+$/, '')}/v1/mcp`;
+}
+
 export const PLACEHOLDER_TOKEN = 'PASTE_YOUR_KEY_HERE__create_one_below';

@@ -8,7 +8,7 @@ export const prerender = true;
  * `(app)` bounces to /login, and listing it would spend crawl budget on
  * redirects.
  */
-const PUBLIC_PATHS = ['/', '/register', '/login', '/privacy', '/terms', '/support'];
+const PUBLIC_PATHS = ['/', '/register', '/login', '/privacy', '/terms', '/support', '/connect'];
 
 export function GET() {
 	const origin = siteOrigin();
