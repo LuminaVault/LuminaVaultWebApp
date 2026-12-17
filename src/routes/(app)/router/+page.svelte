@@ -136,8 +136,8 @@
 						</div>
 						{#if !vm.isAutoRoutingAvailable}
 							<p class="text-muted-foreground mt-3 text-xs">
-								Auto (Smart) needs OpenRouter — switch to Managed or make OpenRouter your primary
-								provider in Settings → Intelligence.
+								Auto (Smart) needs OpenRouter — switch to Managed or add an OpenRouter key in
+								Settings → Intelligence.
 							</p>
 						{/if}
 						<div
@@ -263,7 +263,11 @@
 							</div>
 							<div class="mt-5 flex flex-col gap-3">
 								{#each profile.rules as rule (rule.id)}
-									<div class="border-border rounded-xl border p-4">
+									<div
+										class="border-border rounded-xl border p-4"
+										role="group"
+										aria-label={rule.name}
+									>
 										<div class="grid items-center gap-3 lg:grid-cols-[1fr_1fr_auto_auto]">
 											<Input
 												value={rule.name}

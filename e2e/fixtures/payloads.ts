@@ -1440,6 +1440,14 @@ export const chatPreferences = {
 	preferences: { autoExpandThinking: false, sendOnReturn: true }
 };
 
+/** An Anthropic key and no OpenRouter credential: an own-key profile cannot save Auto. */
+export const providerCredentials = {
+	providers: [
+		{ provider: 'anthropic', kind: 'apiKey', hasCredential: true },
+		{ provider: 'openRouter', kind: 'apiKey', hasCredential: false }
+	]
+};
+
 export const llmPreferences = {
 	mode: 'managed',
 	primaryProvider: 'anthropic',
