@@ -57,19 +57,39 @@ export class RouterViewModel {
 					.request<{ mode: string; primaryProvider: string }>('/v1/me/preferences/llm')
 					.catch(() => null)
 			]);
-			this.profiles = profiles.profiles;
+			this.llmPrimaryProvider = prefs?.primaryProvider ?? null;
+			this.profiles = profiles.profiles.map((profile) =>
+				this.withSavablePolicy(profile, prefs !== null)
+			);
 			this.defaultProfileID = profiles.defaultProfileID;
 			this.selectedProfileID = profiles.defaultProfileID;
 			this.catalog = catalog;
 			this.dashboard = dashboard;
 			this.bindings = bindings.bindings;
-			this.llmPrimaryProvider = prefs?.primaryProvider ?? null;
 			this.dirty = false;
 		} catch (error) {
 			this.error = formatSettingsError(error, 'Could not load Cerberus Router.');
 		} finally {
 			this.loading = false;
 		}
+	}
+
+	/**
+	 * The server seeds Auto (Smart) on every profile, but refuses to save it
+	 * for BYOK without OpenRouter. Show Balanced, which Save will then write,
+	 * instead of a picker with nothing selected and a save that fails. Not
+	 * marked dirty. Left alone when the preferences call failed: the
+	 * provider is unknown then.
+	 */
+	private withSavablePolicy(profile: RouterProfileDTO, providerKnown: boolean): RouterProfileDTO {
+		const policy = profile.routingPolicy ?? 'autoSmart';
+		if (policy !== 'autoSmart' || profile.mode === 'managed' || !providerKnown) return profile;
+		if (this.llmPrimaryProvider === 'openRouter') return profile;
+		return {
+			...profile,
+			routingPolicy: 'balanced',
+			objective: POLICY_PRESET_OBJECTIVES.balanced ?? profile.objective
+		};
 	}
 
 	selectProfile(id: string): void {

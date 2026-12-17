@@ -315,7 +315,14 @@
 												onclick={() => vm.removeRule(rule.id)}><Trash2 class="size-4" /></Button
 											>
 										</div>
-										{#if rule.action.kind === 'ensemble'}
+										{#if rule.action.kind === 'ensemble' && !SHIPPED.multiModelAnswers}
+											<!-- The server refuses to save an ensemble rule today, so say why
+											     instead of letting every save fail. -->
+											<p class="text-muted-foreground mt-3 text-xs" role="note">
+												Parallel ensembles aren't available yet. Switch this rule to Fallback chain
+												to save changes to this profile.
+											</p>
+										{:else if rule.action.kind === 'ensemble'}
 											<div class="mt-3 flex items-center gap-2">
 												<span class="text-muted-foreground text-xs">Strategy</span><select
 													class="border-input bg-background rounded-lg border px-2 py-1 text-xs"
@@ -365,7 +372,7 @@
 																>{model.displayName}</option
 															>{/each}
 													</select>
-													{#if rule.action.kind === 'ensemble' && rule.action.routes.length > 2}<button
+													{#if SHIPPED.multiModelAnswers && rule.action.kind === 'ensemble' && rule.action.routes.length > 2}<button
 															type="button"
 															class="text-muted-foreground hover:text-destructive"
 															aria-label={`Remove ${route.model}`}
@@ -374,7 +381,7 @@
 														>{/if}
 												</div>
 											{/each}
-											{#if rule.action.kind === 'ensemble' && rule.action.routes.length < 4}<button
+											{#if SHIPPED.multiModelAnswers && rule.action.kind === 'ensemble' && rule.action.routes.length < 4}<button
 													type="button"
 													class="border-primary/25 text-primary rounded-lg border border-dashed p-2 text-xs"
 													onclick={() => vm.addRuleWorker(rule.id)}>+ Add worker</button
