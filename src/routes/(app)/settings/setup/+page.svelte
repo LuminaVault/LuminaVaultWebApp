@@ -45,7 +45,7 @@
 				else you describe. To let those agents search this vault from your laptop, create a key in
 
 				<a class="text-primary underline" href={resolve('settings/agent-connections')}
-					>Agent connections</a
+					>Connect your AI assistant</a
 				>
 
 				.

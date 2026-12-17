@@ -1,5 +1,5 @@
 /**
- * Connecting Muse with a key, from Settings > Agent connections.
+ * Connecting Muse with a key, from Settings > Connect your AI assistant.
  */
 
 import { expect, gotoApp, test } from './fixtures/app';
@@ -38,4 +38,11 @@ test('Muse gets a message to send and a key of the kind every app can read', asy
 	expect(api.callsTo('POST', KEYS).map((call) => call.body)).toEqual([
 		{ name: 'Muse', clientKind: 'other', allowPersonalData: false, access: 'read' }
 	]);
+});
+
+test('the page says what an assistant can do and links to the full guide', async ({ page }) => {
+	await gotoApp(page, '/settings/agent-connections');
+	await expect(page.getByText('What can it do?')).toBeVisible();
+	await expect(page.getByText('“Which notes did I change this week?”')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Full guide' })).toHaveAttribute('href', '/connect');
 });

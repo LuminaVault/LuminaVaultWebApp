@@ -106,8 +106,8 @@ export const settingsGroups: SettingsGroup[] = [
 				: []),
 			{
 				href: 'settings/agent-connections',
-				title: 'Agent connections',
-				description: 'Keys so Claude Code, Codex, or Hermes can search this vault.'
+				title: 'Connect your AI assistant',
+				description: 'Search your vault from Claude, Muse or any MCP assistant.'
 			},
 			...(SHIPPED.messagingGateways
 				? [

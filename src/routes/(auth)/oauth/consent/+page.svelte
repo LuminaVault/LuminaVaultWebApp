@@ -117,7 +117,7 @@
 			>
 		</div>
 		<p class="text-muted-foreground text-xs">
-			You can change or disconnect it any time in Settings › Agent connections.
+			You can change or disconnect it any time in Settings › Connect your AI assistant.
 		</p>
 	</div>
 {:else if vm.error}
