@@ -136,8 +136,8 @@
 						</div>
 						{#if !vm.isAutoRoutingAvailable}
 							<p class="text-muted-foreground mt-3 text-xs">
-								Auto (Smart) needs OpenRouter — switch to Managed or add an OpenRouter key in
-								Settings → Intelligence.
+								Auto (Smart) needs an OpenRouter key — switch to Managed, or in Settings →
+								Intelligence make OpenRouter your provider and add its key.
 							</p>
 						{/if}
 						<div
