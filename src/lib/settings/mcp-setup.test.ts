@@ -3,6 +3,7 @@ import {
 	AGENT_CLIENT_KINDS,
 	agentClientLabel,
 	canWrite,
+	mcpUrl,
 	museMessage,
 	PLACEHOLDER_TOKEN,
 	SIGN_IN_PRESETS,
@@ -54,7 +55,19 @@ describe('the message for Muse', () => {
 		expect(message).toContain('at https://api.example.test/v1/mcp.');
 		expect(message).toContain('secure credential prompt');
 		expect(message).toContain('Bearer <key>');
+		expect(message).toContain('named LuminaVault');
 		expect(message).not.toContain('lv_');
+	});
+});
+
+describe('the public MCP address', () => {
+	it('puts the MCP path on the API origin', () => {
+		expect(mcpUrl('https://api.luminavault.fyi')).toBe('https://api.luminavault.fyi/v1/mcp');
+	});
+
+	it('does not double a trailing slash', () => {
+		expect(mcpUrl('https://api.example.test/')).toBe('https://api.example.test/v1/mcp');
+		expect(mcpUrl(' https://api.example.test// ')).toBe('https://api.example.test/v1/mcp');
 	});
 });
 
