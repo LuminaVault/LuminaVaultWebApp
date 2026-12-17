@@ -368,6 +368,7 @@ const ROUTES: Record<string, Entry> = {
 	/* /settings/* */
 	'GET /v1/me/chat-preferences': json(p.chatPreferences),
 	'GET /v1/me/preferences/llm': json(p.llmPreferences),
+	'GET /v1/me/providers': json(p.providerCredentials),
 	'GET /v1/me/preferences/hybrid-execution': json(p.hybridExecution),
 	'GET /v1/soul': json(p.soul),
 	'GET /v1/me/apns-categories': json(p.apnsCategories),

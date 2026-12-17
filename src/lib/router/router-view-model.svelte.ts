@@ -25,8 +25,11 @@ export class RouterViewModel {
 	dashboard = $state<RouterDashboardResponse | null>(null);
 	bindings = $state<RouterBindingsResponse['bindings']>([]);
 	dirty = $state(false);
-	/** Active provider from /v1/me/preferences/llm — drives the Auto gate. */
-	llmPrimaryProvider = $state<string | null>(null);
+	/**
+	 * Whether an OpenRouter key or base URL is stored, from /v1/me/providers.
+	 * Null when that call failed: unknown, so nothing is hidden or changed.
+	 */
+	openRouterCredential = $state<boolean | null>(null);
 
 	get selected(): RouterProfileDTO | null {
 		return this.profiles.find((profile) => profile.id === this.selectedProfileID) ?? null;
@@ -34,42 +37,67 @@ export class RouterViewModel {
 
 	/**
 	 * Auto (Smart) is OpenRouter-only: managed profiles ride the system key;
-	 * BYOK profiles need the user's own OpenRouter key as active provider.
-	 * Mirrors the server's AUTO_REQUIRES_OPENROUTER gate.
+	 * BYOK profiles need a stored OpenRouter key or base URL, whatever the
+	 * primary provider. Mirrors the server's AUTO_REQUIRES_OPENROUTER gate,
+	 * which checks the mode Save sends: the profile's own.
 	 */
 	get isAutoRoutingAvailable(): boolean {
 		const profile = this.selected;
 		if (!profile) return false;
-		return profile.mode === 'managed' || this.llmPrimaryProvider === 'openRouter';
+		return profile.mode === 'managed' || this.openRouterCredential !== false;
 	}
 
 	async load(): Promise<void> {
 		this.loading = true;
 		this.error = null;
 		try {
-			const [profiles, catalog, dashboard, bindings, prefs] = await Promise.all([
+			const [profiles, catalog, dashboard, bindings, providers] = await Promise.all([
 				session.api.request<RouterProfilesResponse>('/v1/router'),
 				session.api.request<RouterCatalogResponse>('/v1/router/catalog'),
 				// Only the month's numbers: the profiles below must load without them.
 				session.api.request<RouterDashboardResponse>('/v1/router/dashboard').catch(() => null),
 				session.api.request<RouterBindingsResponse>('/v1/router/bindings'),
 				session.api
-					.request<{ mode: string; primaryProvider: string }>('/v1/me/preferences/llm')
+					.request<{
+						providers: Array<{ provider: string; hasCredential: boolean }>;
+					}>('/v1/me/providers')
 					.catch(() => null)
 			]);
-			this.profiles = profiles.profiles;
+			this.openRouterCredential = providers
+				? providers.providers.some(
+						(entry) => entry.provider === 'openRouter' && entry.hasCredential
+					)
+				: null;
+			this.profiles = profiles.profiles.map((profile) => this.withSavablePolicy(profile));
 			this.defaultProfileID = profiles.defaultProfileID;
 			this.selectedProfileID = profiles.defaultProfileID;
 			this.catalog = catalog;
 			this.dashboard = dashboard;
 			this.bindings = bindings.bindings;
-			this.llmPrimaryProvider = prefs?.primaryProvider ?? null;
 			this.dirty = false;
 		} catch (error) {
 			this.error = formatSettingsError(error, 'Could not load Cerberus Router.');
 		} finally {
 			this.loading = false;
 		}
+	}
+
+	/**
+	 * The server refuses to save Auto (Smart) on a BYOK profile without a
+	 * stored OpenRouter credential. Show such a profile as Balanced, which
+	 * Save will then write, instead of a picker with nothing selected and a
+	 * save that fails. Not marked dirty. Left alone when the providers call
+	 * failed.
+	 */
+	private withSavablePolicy(profile: RouterProfileDTO): RouterProfileDTO {
+		const policy = profile.routingPolicy ?? 'autoSmart';
+		if (policy !== 'autoSmart' || profile.mode === 'managed') return profile;
+		if (this.openRouterCredential !== false) return profile;
+		return {
+			...profile,
+			routingPolicy: 'balanced',
+			objective: POLICY_PRESET_OBJECTIVES.balanced ?? profile.objective
+		};
 	}
 
 	selectProfile(id: string): void {
