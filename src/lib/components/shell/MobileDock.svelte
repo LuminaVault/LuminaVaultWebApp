@@ -6,7 +6,7 @@
 	import { resolveRoute } from '#lib/navigation/resolve-route.js';
 	import { page } from '$app/state';
 	import { navIsActive, visibleNavGroups } from '#lib/navigation/sections.js';
-	import { communityStatus } from '#lib/community/community.svelte.js';
+	import { navFeatureOn } from '#lib/community/community.svelte.js';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import MessageCircleHeart from '@lucide/svelte/icons/message-circle-heart';
@@ -93,7 +93,7 @@
 			<SheetTitle>Go to</SheetTitle>
 		</SheetHeader>
 		<nav class="flex flex-col gap-5 px-4 pb-4" aria-label="All sections">
-			{#each visibleNavGroups((feature) => feature === 'community' && communityStatus.enabled) as section (section.group)}
+			{#each visibleNavGroups(navFeatureOn) as section (section.group)}
 				<div class="flex flex-col gap-0.5">
 					<p class="lv-kicker mb-1.5">{section.group}</p>
 					{#each section.items as item (item.href)}

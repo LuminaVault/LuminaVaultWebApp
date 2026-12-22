@@ -37,9 +37,10 @@ type Preference = 'reduce' | 'no-preference';
 /**
  * Routes whose entrance is a JS transition.
  *
- * `/dashboard` and `/spaces` are where `flyUp` actually runs — measured, not
- * assumed: entering either writes a dozen `translateY` animations when motion
- * is allowed. `/chat` is walked too because its empty state carries a
+ * `/spaces` is where `flyUp` actually runs — measured, not assumed: entering it
+ * writes `translateY` animations when motion is allowed. `/dashboard` runs it
+ * too, but this walks the sidebar and the dashboard is no longer in it.
+ * `/chat` is walked because its empty state carries a
  * `transition:fly`; it did not fire in this scenario, so it is here to catch a
  * regression rather than as proof of present coverage.
  *
@@ -47,7 +48,7 @@ type Preference = 'reduce' | 'no-preference';
  * (currently imported by nothing). Both are gated by the same
  * `shouldReduceMotion()` call these routes exercise.
  */
-const ANIMATED_ROUTES = ['/dashboard', '/spaces', '/chat'] as const;
+const ANIMATED_ROUTES = ['/spaces', '/chat'] as const;
 
 /**
  * Every script-driven translate the page actually runs, recorded from before

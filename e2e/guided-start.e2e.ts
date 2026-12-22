@@ -183,8 +183,8 @@ test.describe('guided start', () => {
 		// layout mount is for — step 3 depends on it — but following the user
 		// through one is not: the overlay stops hunting for a target it cannot
 		// find and would otherwise sit here, hole-less, for five minutes.
-		await page.getByRole('link', { name: 'Insights', exact: true }).click();
-		await expect(page).toHaveURL(/\/insights$/);
+		await page.getByRole('link', { name: 'Tasks', exact: true }).click();
+		await expect(page).toHaveURL(/\/tasks$/);
 		await expect(page.getByRole('dialog')).toBeHidden();
 
 		await page.getByRole('link', { name: 'Home', exact: true }).click();

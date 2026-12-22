@@ -114,12 +114,10 @@ test.describe('capture-first home', () => {
 		await expect(page.getByRole('heading', { name: 'Quick capture' })).toBeVisible();
 	});
 
-	test('the dashboard is still reachable, one click away', async ({ page }) => {
+	test('home does not send people to the parked dashboard', async ({ page }) => {
 		await gotoApp(page, '/home');
 
-		await page.getByRole('link', { name: 'Dashboard' }).first().click();
-
-		await expect(page).toHaveURL(/\/dashboard$/);
-		await expect(page.getByRole('button', { name: 'Refresh' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Recently saved' })).toBeVisible();
+		await expect(page.locator('a[href="/dashboard"]')).toHaveCount(0);
 	});
 });

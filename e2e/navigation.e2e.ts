@@ -10,7 +10,13 @@
  */
 
 import { expect, gotoApp, shellEyebrow, shellTitle, test } from './fixtures/app';
-import { NAV_DESTINATIONS, NAV_GROUP_ORDER, UNSHIPPED_DESTINATIONS } from './fixtures/routes';
+import {
+	NAV_DESTINATIONS,
+	NAV_GROUP_ORDER,
+	PARKED_DESTINATIONS,
+	PARKED_SETTINGS,
+	UNSHIPPED_DESTINATIONS
+} from './fixtures/routes';
 
 test.describe('navigation', () => {
 	test('the sidebar renders exactly the documented destinations, in group order', async ({
@@ -19,7 +25,9 @@ test.describe('navigation', () => {
 		await gotoApp(page, '/home');
 
 		const nav = page.locator('nav[aria-label="Sections"]');
-		await expect(nav).toBeVisible();
+		// These two arrive with their own requests; the list is read once, below.
+		await expect(nav.getByRole('link', { name: 'Teams', exact: true })).toBeVisible();
+		await expect(nav.getByRole('link', { name: 'Community', exact: true })).toBeVisible();
 
 		const hrefs = await nav.locator('a').evaluateAll((links) =>
 			links.map((link) => ({
@@ -70,7 +78,7 @@ test.describe('navigation', () => {
 		});
 	}
 
-	for (const destination of UNSHIPPED_DESTINATIONS) {
+	for (const destination of [...UNSHIPPED_DESTINATIONS, ...PARKED_DESTINATIONS]) {
 		test(`${destination.href} has no link, and its route still renders`, async ({ page }) => {
 			await gotoApp(page, destination.href);
 
@@ -82,4 +90,28 @@ test.describe('navigation', () => {
 			await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
 		});
 	}
+
+	for (const section of PARKED_SETTINGS) {
+		test(`${section.href} has no link, and its route still renders`, async ({ page }) => {
+			await gotoApp(page, section.href);
+
+			await expect(shellTitle(page)).toHaveText(section.heading);
+			await expect(
+				page.locator(`nav[aria-label="Settings"] a[href="${section.href}"]`)
+			).toHaveCount(0);
+			await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
+		});
+	}
+
+	test('Teams leaves the sidebar for someone who is in no team', async ({ page, api }) => {
+		// The mocked vault list holds only the personal vault already.
+		api.override('GET /v1/teams', []);
+		await gotoApp(page, '/teams');
+
+		await expect(shellTitle(page)).toHaveText('Teams');
+		const nav = page.locator('nav[aria-label="Sections"]');
+		// The vault's name arrives with the team list. Before that, no link proves nothing.
+		await expect(page.locator('main').getByRole('heading', { name: 'Personal' })).toBeVisible();
+		await expect(nav.getByRole('link', { name: 'Teams', exact: true })).toHaveCount(0);
+	});
 });

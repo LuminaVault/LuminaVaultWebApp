@@ -15,7 +15,7 @@ describe('visibleNavGroups', () => {
 		expect(daily?.items.map((item) => item.href)).toContain('community');
 		const ungated = navGroups
 			.flatMap((group) => group.items)
-			.filter((item) => !item.requires && item.shipped !== false);
+			.filter((item) => !item.requires && item.shipped !== false && !item.parked);
 		expect(hrefs(visibleNavGroups(() => false))).toEqual(ungated.map((item) => item.href));
 	});
 
@@ -25,6 +25,29 @@ describe('visibleNavGroups', () => {
 			expect(shown).not.toContain(href);
 		}
 		expect(routeChrome('/agents')).toEqual({ eyebrow: 'Work', title: 'Agents' });
+	});
+
+	it('keeps the nav to notes and tasks, and still names a parked page', () => {
+		expect(hrefs(visibleNavGroups(() => false))).toEqual([
+			'home',
+			'today',
+			'vault',
+			'brain',
+			'memories',
+			'spaces',
+			'import',
+			'chat',
+			'memos',
+			'tasks',
+			'settings'
+		]);
+		expect(routeChrome('/dashboard')).toEqual({ eyebrow: 'Daily', title: 'Dashboard' });
+		expect(routeChrome('/studio/runs/1')).toEqual({ eyebrow: 'Work', title: 'Studio' });
+	});
+
+	it('shows Teams only to someone who is in a team', () => {
+		expect(hrefs(visibleNavGroups((feature) => feature === 'teams'))).toContain('teams');
+		expect(hrefs(visibleNavGroups(() => false))).not.toContain('teams');
 	});
 
 	it('names the thread and admin routes Community', () => {

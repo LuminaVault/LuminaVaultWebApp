@@ -28,36 +28,27 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	// /home overrides the title with a greeting built from the signed-in email
 	// local part (`src/routes/(app)/home/+page.svelte`).
 	{ href: '/home', label: 'Home', group: 'Daily', title: 'Hey ada' },
-	{ href: '/dashboard', label: 'Dashboard', group: 'Daily', title: 'Dashboard' },
 	{ href: '/today', label: 'Today', group: 'Daily', title: 'Today' },
-	{ href: '/insights', label: 'Insights', group: 'Daily', title: 'Insights' },
-	{ href: '/reflect', label: 'Reflect', group: 'Daily', title: 'Reflect' },
-	{ href: '/recap', label: 'Recap', group: 'Daily', title: 'Recap' },
 	// Listed because the mocked `/v1/community/me` says the board is enabled;
 	// with `enabled: false` the shell leaves it out.
 	{ href: '/community', label: 'Community', group: 'Daily', title: 'Community' },
 
 	// Knowledge
+	{ href: '/vault', label: 'Vault', group: 'Knowledge', title: 'Vault' },
 	{ href: '/brain', label: 'Brain', group: 'Knowledge', title: 'Brain' },
 	{ href: '/memories', label: 'Memories', group: 'Knowledge', title: 'Memories' },
 	{ href: '/spaces', label: 'Spaces', group: 'Knowledge', title: 'Spaces' },
-	{ href: '/vault', label: 'Vault', group: 'Knowledge', title: 'Vault' },
 	// /import's PageHeader title is the page's own name for itself.
 	{ href: '/import', label: 'Import', group: 'Knowledge', title: 'Capture anything' },
 
 	// Work
 	{ href: '/chat', label: 'Chat', group: 'Work', title: 'Chat' },
 	{ href: '/memos', label: 'Notebook', group: 'Work', title: 'Notebook' },
-	{ href: '/studio', label: 'Studio', group: 'Work', title: 'Studio' },
 	{ href: '/tasks', label: 'Tasks', group: 'Work', title: 'Tasks' },
-	{ href: '/skills', label: 'Skills', group: 'Work', title: 'Skills' },
-
-	// Intelligence
-	{ href: '/analytics', label: 'Analytics', group: 'Intelligence', title: 'Analytics' },
 
 	// Workspace
+	// Listed because the mocked `/v1/teams` puts this user in one.
 	{ href: '/teams', label: 'Teams', group: 'Workspace', title: 'Teams' },
-	{ href: '/marketplace', label: 'Marketplace', group: 'Workspace', title: 'Marketplace' },
 	{ href: '/settings', label: 'Settings', group: 'Workspace', title: 'Settings' }
 ];
 
@@ -74,7 +65,22 @@ export const UNSHIPPED_DESTINATIONS: NavDestination[] = [
 	{ href: '/router', label: 'Router', group: 'Intelligence', title: 'Router' }
 ];
 
-export const NAV_GROUP_ORDER = ['Daily', 'Knowledge', 'Work', 'Intelligence', 'Workspace'];
+/**
+ * Pages that work but are not about notes or tasks (`parked` in
+ * `src/lib/navigation/sections.ts`). Reachable by URL only.
+ */
+export const PARKED_DESTINATIONS: NavDestination[] = [
+	{ href: '/dashboard', label: 'Dashboard', group: 'Daily', title: 'Dashboard' },
+	{ href: '/insights', label: 'Insights', group: 'Daily', title: 'Insights' },
+	{ href: '/reflect', label: 'Reflect', group: 'Daily', title: 'Reflect' },
+	{ href: '/recap', label: 'Recap', group: 'Daily', title: 'Recap' },
+	{ href: '/studio', label: 'Studio', group: 'Work', title: 'Studio' },
+	{ href: '/skills', label: 'Skills', group: 'Work', title: 'Skills' },
+	{ href: '/analytics', label: 'Analytics', group: 'Intelligence', title: 'Analytics' },
+	{ href: '/marketplace', label: 'Marketplace', group: 'Workspace', title: 'Marketplace' }
+];
+
+export const NAV_GROUP_ORDER = ['Daily', 'Knowledge', 'Work', 'Workspace'];
 
 /** `src/routes/(app)/{achievements,health,boards,workflows}/+page.ts`. */
 export const REDIRECTS: { from: string; to: string; title: string; eyebrow: string }[] = [
@@ -115,12 +121,6 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 		group: 'Intelligence'
 	},
 	{
-		href: '/settings/self-improvement',
-		title: 'Self-improvement',
-		heading: 'Self-improvement',
-		group: 'Intelligence'
-	},
-	{
 		href: '/settings/connections',
 		title: 'Connections',
 		heading: 'Connections',
@@ -132,16 +132,9 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 		heading: 'Connect your AI assistant',
 		group: 'Connections'
 	},
-	{
-		href: '/settings/server',
-		title: 'Server connection',
-		heading: 'Server connection',
-		group: 'Connections'
-	},
 	// The settings layout names every sub-section from `settings/sections.ts`,
 	// and that wins over the page's own `PageHeader` title ("Data Access") —
 	// so the shell heading matches the picker label, capitalisation included.
-	{ href: '/settings/data-access', title: 'Data access', heading: 'Data access', group: 'Data' },
 	{ href: '/settings/billing', title: 'Plan', heading: 'Plan', group: 'Account' },
 	{ href: '/settings/account', title: 'Account', heading: 'Account', group: 'Account' },
 	{
@@ -183,8 +176,21 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
  * Sub-routes that shipped without a single inbound link anywhere in
  * the product. They are called out separately so a regression names itself.
  */
-export const PREVIOUSLY_ORPHANED = [
-	'/settings/data-access',
-	'/settings/notifications',
-	'/settings/soul'
+export const PREVIOUSLY_ORPHANED = ['/settings/notifications', '/settings/soul'];
+
+/** Settings pages that work but are reachable by URL only (`parked`). */
+export const PARKED_SETTINGS: SettingsDestination[] = [
+	{
+		href: '/settings/self-improvement',
+		title: 'Self-improvement',
+		heading: 'Self-improvement',
+		group: 'Intelligence'
+	},
+	{
+		href: '/settings/server',
+		title: 'Server connection',
+		heading: 'Server connection',
+		group: 'Connections'
+	},
+	{ href: '/settings/data-access', title: 'Data access', heading: 'Data access', group: 'Data' }
 ];

@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { settingsGroups, visibleSettingsGroups } from './sections';
+import { currentSettingsSection, visibleSettingsGroups } from './sections';
 
 const hrefs = (runningInstalled: boolean) =>
 	visibleSettingsGroups(runningInstalled).flatMap((g) => g.items.map((i) => i.href));
 
 describe('visibleSettingsGroups', () => {
-	it('shows everything in a browser tab', () => {
-		expect(visibleSettingsGroups(false)).toEqual(settingsGroups);
+	it('offers the install section in a browser tab', () => {
 		expect(hrefs(false)).toContain('settings/install');
+	});
+
+	it('leaves out parked sections and empty groups, but still names the page', () => {
+		for (const href of ['settings/data-access', 'settings/self-improvement', 'settings/server']) {
+			expect(hrefs(false)).not.toContain(href);
+			expect(currentSettingsSection(`/${href}`)?.href).toBe(href);
+		}
+		expect(visibleSettingsGroups(false).map((g) => g.group)).not.toContain('Data');
 	});
 
 	it('leaves out what cannot work in production', () => {

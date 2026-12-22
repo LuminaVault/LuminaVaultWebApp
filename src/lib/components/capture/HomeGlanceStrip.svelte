@@ -13,7 +13,6 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { cardValue } from '#lib/dashboard/card-state.js';
 	import type { HomeGlance } from '#lib/home/home-glance.svelte.js';
-	import { ArrowRight } from '@lucide/svelte';
 
 	let {
 		glance,
@@ -87,17 +86,5 @@
 				</a>
 			</div>
 		{/if}
-
-		<div class="flex justify-end">
-			<!-- The dashboard is one click from where it used to live, so the
-			     demotion is discoverable without opening the nav. -->
-			<a
-				href={resolve('dashboard')}
-				class="inline-flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-			>
-				See dashboard
-				<ArrowRight class="size-3" aria-hidden="true" />
-			</a>
-		</div>
 	</section>
 {/if}

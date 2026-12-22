@@ -15,6 +15,8 @@ class TeamsStore {
 	invitations = $state<TeamInvitation[]>([]);
 	isLoading = $state(false);
 	error = $state<string | null>(null);
+	/** Whose teams these are. The store outlives a sign-out; the next person must not see them. */
+	#loadedFor: string | null = null;
 
 	get activeVault(): VaultSummary | undefined {
 		return (
@@ -23,19 +25,35 @@ class TeamsStore {
 		);
 	}
 
+	/** In a team, or able to open a team vault. Decides whether Teams is in the nav. */
+	get inTeam(): boolean {
+		return this.teams.length > 0 || this.vaults.some((vault) => !vault.isPersonal);
+	}
+
 	async load(): Promise<void> {
+		const owner = session.userId;
+		if (owner !== this.#loadedFor) {
+			this.#loadedFor = owner;
+			this.teams = [];
+			this.vaults = [];
+			this.members = [];
+			this.activity = [];
+			this.invitations = [];
+		}
 		this.isLoading = true;
 		try {
 			const [teams, vaults] = await Promise.all([
 				session.api.request<TeamSummary[]>('/v1/teams'),
 				session.api.request<VaultSummary[]>('/v1/vaults')
 			]);
+			if (session.userId !== owner) return;
 			this.teams = teams;
 			this.vaults = vaults;
 			if (!this.activeVault)
 				session.setActiveVault(vaults.find((vault) => vault.isPersonal)?.id ?? null);
 			this.error = null;
 		} catch (error) {
+			if (session.userId !== owner) return;
 			this.error = error instanceof Error ? error.message : 'Could not load team vaults.';
 		} finally {
 			this.isLoading = false;

@@ -13,6 +13,7 @@
 import type { ApiClient } from '#lib/api/client.js';
 import type { NavFeature } from '#lib/navigation/sections.js';
 import { session } from '#lib/stores/session.svelte.js';
+import { teamsStore } from '#lib/teams/teams.svelte.js';
 import { communityErrorMessage } from './errors.js';
 import type {
 	CommunityAdminAction,
@@ -131,10 +132,16 @@ export const communityStatus = new CommunityStatus();
 
 /**
  * The switch every surface hands to `visibleNavGroups` / `allCommands`, so the
- * sidebar and the command palette cannot disagree about whether the board is on.
+ * sidebar, the phone's More sheet and the command palette cannot disagree about
+ * whether the board is on or whether Teams is worth showing.
  */
 export function navFeatureOn(feature: NavFeature): boolean {
-	return feature === 'community' && communityStatus.enabled;
+	switch (feature) {
+		case 'teams':
+			return teamsStore.inTeam;
+		case 'community':
+			return communityStatus.enabled;
+	}
 }
 
 // ─────────────────────────────── Paging ───────────────────────────────
