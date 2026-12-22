@@ -1,7 +1,9 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { ApiClient, RequestOptions } from '#lib/api/client.js';
+import { APIError } from '#lib/api/errors.js';
 import type { Todo } from '#lib/parity/types.js';
-import { dueDay, dueLabel, isOverdue, TodosStore } from './todos.svelte.js';
+import { byDue, dueDay, dueLabel, isOverdue, moveDue } from './due.js';
+import { TodosStore } from './todos.svelte.js';
 
 const CREATED = '2026-01-15T08:00:00Z';
 const todo = (id: string, over: Partial<Todo> = {}): Todo => ({
@@ -18,7 +20,7 @@ function storeWith(
 	write: (path: string, options: RequestOptions) => Promise<unknown> = async () => undefined
 ) {
 	const request = vi.fn(async (path: string, options: RequestOptions = {}) =>
-		options.method ? write(path, options) : { todos }
+		options.method ? write(path, options) : { todos: [...todos] }
 	);
 	const store = new TodosStore(() => ({ request }) as unknown as ApiClient);
 	const writes = () => request.mock.calls.filter(([, options]) => options?.method);
@@ -34,6 +36,14 @@ function pending() {
 		reject = no;
 	});
 	return { promise, resolve, reject };
+}
+
+/** What the Go server sends: a message and no code. */
+function httpError(status: number, message: string) {
+	return APIError.httpError(
+		status,
+		new TextEncoder().encode(JSON.stringify({ error: { message } }))
+	);
 }
 
 describe('TodosStore', () => {
@@ -122,10 +132,64 @@ describe('TodosStore', () => {
 	});
 
 	it('puts an error of the API client into words', async () => {
-		const { store } = storeWith([todo('a')], () => Promise.reject({ kind: 'unauthorized' }));
+		const { store } = storeWith([todo('a')], async () => {
+			throw APIError.unauthorized();
+		});
 		await store.load();
 		await store.update('a', { done: true });
 		expect(store.actionError).toBe('Session expired. Please sign in again.');
+	});
+
+	it('repeats the reason the server gives, which has no code', async () => {
+		const { store } = storeWith([todo('a')], async () => {
+			throw httpError(404, 'project not found');
+		});
+		await store.load();
+		await store.update('a', { done: true });
+		expect(store.actionError).toBe('project not found');
+	});
+
+	it('takes a todo that is already gone as removed', async () => {
+		const { store } = storeWith([todo('a')], async () => {
+			throw httpError(404, 'todo not found');
+		});
+		await store.load();
+		await store.remove('a');
+		expect(store.items).toEqual([]);
+		expect(store.actionError).toBeNull();
+	});
+
+	it('drops a list that was read during a change, and reads it again', async () => {
+		const answer = pending();
+		const server = [todo('a')];
+		const { store, request } = storeWith(server, () => answer.promise);
+		await store.load();
+		const adding = store.add('Second', '');
+		server.push(todo('b'));
+		await store.load();
+		expect(store.items.map((t) => t.id)).toEqual(['a']);
+		answer.resolve(todo('b'));
+		await adding;
+		await vi.waitFor(() => expect(store.loading).toBe(false));
+		expect(store.items.map((t) => t.id)).toEqual(['a', 'b']);
+		expect(request.mock.calls.filter(([, options]) => !options?.method)).toHaveLength(3);
+	});
+
+	it('reads the list again when an add may have been saved, and not when refused', async () => {
+		const server: Todo[] = [];
+		let status = 500;
+		const { store } = storeWith(server, async () => {
+			if (status === 500) server.push(todo('saved'));
+			throw httpError(status, 'no');
+		});
+		await store.load();
+		expect(await store.add('Book flight', '')).toBe(false);
+		await vi.waitFor(() => expect(store.items.map((t) => t.id)).toEqual(['saved']));
+		expect(store.actionError).toBe('no');
+		status = 400;
+		server.push(todo('unread'));
+		await store.add('Book flight', '');
+		expect(store.items).toHaveLength(1);
 	});
 
 	it('takes one change per todo at a time', async () => {
@@ -168,6 +232,33 @@ describe('TodosStore', () => {
 });
 
 describe('due dates', () => {
+	const zone = process.env.TZ;
+	beforeAll(() => void (process.env.TZ = 'America/Los_Angeles'));
+	afterAll(() => {
+		if (zone === undefined) delete process.env.TZ;
+		else process.env.TZ = zone;
+	});
+
+	it('uses the local day of one that has a time', () => {
+		expect(dueDay('2026-03-02T02:00:00Z')).toBe('2026-03-01');
+	});
+
+	it('sorts by day, so a plain day comes after the evening before it', () => {
+		const evening = todo('evening', { dueAt: '2026-03-02T02:00:00Z' });
+		const plain = todo('plain', { dueAt: '2026-03-02T00:00:00Z' });
+		expect([todo('none'), plain, evening].toSorted(byDue).map((t) => t.id)).toEqual([
+			'evening',
+			'plain',
+			'none'
+		]);
+	});
+
+	it('keeps the time when the day moves', () => {
+		expect(moveDue('2026-03-02T02:00:00Z', '2026-03-05')).toBe('2026-03-06T02:00:00Z');
+		expect(moveDue('2026-03-02T00:00:00Z', '2026-03-05')).toBe('2026-03-05T00:00:00Z');
+		expect(moveDue(undefined, '2026-03-05')).toBe('2026-03-05T00:00:00Z');
+	});
+
 	it('reads a midnight UTC due date as a plain day, in any time zone', () => {
 		expect(dueDay('2026-03-01T00:00:00Z')).toBe('2026-03-01');
 		expect(dueDay('2026-03-01T00:00:00.000Z')).toBe('2026-03-01');

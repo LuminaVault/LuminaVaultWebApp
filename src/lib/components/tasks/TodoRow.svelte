@@ -3,7 +3,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import type { Todo } from '#lib/parity/types.js';
-	import { dueAtFromDay, dueDay, dueLabel, isOverdue } from '#lib/tasks/todos.svelte.js';
+	import { dueDay, dueLabel, isOverdue, moveDue } from '#lib/tasks/due.js';
 	import { Trash2 } from '@lucide/svelte';
 
 	let {
@@ -27,6 +27,7 @@
 	const savedDay = $derived(todo.dueAt ? dueDay(todo.dueAt) : '');
 
 	async function edit() {
+		if (busy) return;
 		title = todo.title;
 		day = savedDay;
 		editing = true;
@@ -40,14 +41,17 @@
 		editButton?.focus();
 	}
 
+	function closeOnEscape(event: KeyboardEvent) {
+		if (event.key === 'Escape') void close();
+	}
+
 	function save(event: SubmitEvent) {
 		event.preventDefault();
 		const next = title.trim();
 		if (!next) return;
 		const patch: { title?: string; dueAt?: string } = {};
 		if (next !== todo.title) patch.title = next;
-		// Only a day that changed: a todo due at 15:30 keeps its time on a rename.
-		if (day && day !== savedDay) patch.dueAt = dueAtFromDay(day);
+		if (day && day !== savedDay) patch.dueAt = moveDue(todo.dueAt, day);
 		if (Object.keys(patch).length > 0) onUpdate(patch);
 		void close();
 	}
@@ -62,7 +66,7 @@
 				class="basis-full sm:flex-1 sm:basis-40"
 				aria-label="Title"
 				required
-				onkeydown={(event: KeyboardEvent) => event.key === 'Escape' && void close()}
+				onkeydown={closeOnEscape}
 			/>
 			<!-- The server can change a due date but not clear one, so an existing one is required. -->
 			<Input
@@ -72,6 +76,7 @@
 				aria-label="Due date"
 				max="9999-12-31"
 				required={Boolean(savedDay)}
+				onkeydown={closeOnEscape}
 			/>
 			<Button type="submit" size="sm">Save</Button>
 			<Button type="button" size="sm" variant="ghost" onclick={() => void close()}>Cancel</Button>
@@ -80,20 +85,21 @@
 		<div class="flex items-center gap-3">
 			<input
 				type="checkbox"
-				class="accent-primary size-4 shrink-0"
+				class="text-primary size-4 shrink-0 rounded bg-transparent"
 				checked={todo.done}
 				disabled={busy}
 				aria-label={`Done: ${todo.title}`}
 				onchange={(event) => onUpdate({ done: event.currentTarget.checked })}
 			/>
+			<!-- `aria-disabled`: a disabled button cannot take focus back after Save. -->
 			<button
 				bind:this={editButton}
 				type="button"
-				class="min-w-0 flex-1 text-left disabled:opacity-60"
-				disabled={busy}
-				aria-label={`Edit ${todo.title}`}
+				class="min-w-0 flex-1 text-left aria-disabled:opacity-60"
+				aria-disabled={busy}
 				onclick={() => void edit()}
 			>
+				<span class="sr-only">Edit</span>
 				<span
 					class={[
 						'block font-medium wrap-anywhere',

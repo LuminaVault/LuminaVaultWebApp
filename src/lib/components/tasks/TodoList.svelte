@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import TodoRow from '#lib/components/tasks/TodoRow.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -13,6 +13,11 @@
 	let title = $state('');
 	let day = $state('');
 	let trashing = $state<Todo | null>(null);
+	let section = $state<HTMLElement | null>(null);
+	/** Set when a row is about to leave its list; puts focus where the row was. */
+	let focusAfterTrash: (() => void) | null = null;
+
+	const problem = $derived(store.actionError ?? (store.items.length > 0 ? store.loadError : null));
 
 	onMount(() => void store.load());
 
@@ -25,9 +30,42 @@
 		if (title === sent) title = '';
 	}
 
+	/**
+	 * Focus goes to the row that takes this one's place, or to the section when
+	 * none does. Not to the text field: that opens the keyboard on a phone.
+	 */
+	function placeOf(todo: Todo): () => void {
+		const index = (todo.done ? store.done : store.open).findIndex(({ id }) => id === todo.id);
+		const list = todo.done ? 'Done todos' : 'Open todos';
+		return () => {
+			const boxes = section?.querySelectorAll<HTMLInputElement>(
+				`ul[aria-label="${list}"] input[type="checkbox"]`
+			);
+			const next = boxes?.[Math.min(index, boxes.length - 1)];
+			(next ?? section)?.focus();
+		};
+	}
+
+	async function update(todo: Todo, patch: Parameters<TodosStore['update']>[1]) {
+		const focusPlace = patch.done === undefined ? null : placeOf(todo);
+		void store.update(todo.id, patch);
+		await tick();
+		focusPlace?.();
+	}
+
 	function confirmTrash() {
-		if (trashing) void store.remove(trashing.id);
+		if (trashing) {
+			focusAfterTrash = placeOf(trashing);
+			void store.remove(trashing.id);
+		}
 		trashing = null;
+	}
+
+	function returnFocus(event: Event) {
+		if (!focusAfterTrash) return;
+		event.preventDefault();
+		focusAfterTrash();
+		focusAfterTrash = null;
 	}
 </script>
 
@@ -35,12 +73,17 @@
 	<TodoRow
 		{todo}
 		busy={store.isBusy(todo.id)}
-		onUpdate={(patch) => void store.update(todo.id, patch)}
+		onUpdate={(patch) => void update(todo, patch)}
 		onTrash={() => (trashing = todo)}
 	/>
 {/snippet}
 
-<section class="flex flex-col gap-3" aria-label="Todos">
+<section
+	bind:this={section}
+	class="flex flex-col gap-3 outline-none"
+	aria-label="Todos"
+	tabindex="-1"
+>
 	<form class="flex flex-wrap items-center gap-2" onsubmit={add}>
 		<Input
 			bind:value={title}
@@ -59,13 +102,13 @@
 		<Button type="submit" disabled={store.adding || !title.trim()}>Add</Button>
 	</form>
 
-	{#if store.actionError}
-		<p class="text-destructive text-sm" role="alert">{store.actionError}</p>
+	{#if problem}
+		<p class="text-destructive text-sm" role="alert">{problem}</p>
 	{/if}
 
 	<StatePanel
 		loading={store.loading && store.items.length === 0}
-		error={store.loadError}
+		error={store.items.length === 0 ? store.loadError : null}
 		empty={store.items.length === 0}
 		emptyTitle="No todos yet"
 		emptyDescription="Add the first one above."
@@ -97,7 +140,7 @@
 </section>
 
 <Dialog.Root bind:open={() => trashing !== null, (value) => !value && (trashing = null)}>
-	<Dialog.Content class="sm:max-w-sm">
+	<Dialog.Content class="sm:max-w-sm" onCloseAutoFocus={returnFocus}>
 		<Dialog.Header>
 			<Dialog.Title>Move this todo to Trash?</Dialog.Title>
 			<Dialog.Description>

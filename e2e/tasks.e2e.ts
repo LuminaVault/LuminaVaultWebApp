@@ -49,7 +49,7 @@ test.describe('tasks', () => {
 	test('a refused tick is put back, with the reason', async ({ page, api }) => {
 		api.override(
 			'PATCH /v1/todos/todo-1',
-			withStatus(409, { error: { code: 'locked', message: 'Vault is locked' } })
+			withStatus(409, { error: { message: 'Vault is locked' } })
 		);
 		await gotoApp(page, '/tasks');
 		await page.getByLabel('Done: Publish the write-up').click();
@@ -65,7 +65,7 @@ test.describe('tasks', () => {
 		await expect(title).toBeFocused();
 		await title.fill('Publish it on Friday');
 		await title.press('Enter');
-		await expect(page.getByRole('button', { name: 'Edit Publish it on Friday' })).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Edit Publish it on Friday' })).toBeFocused();
 		expect(api.callsTo('PATCH', '/v1/todos/todo-1').map((call) => call.body)).toEqual([
 			{ title: 'Publish it on Friday' }
 		]);
@@ -85,6 +85,8 @@ test.describe('tasks', () => {
 		await open.click();
 		await dialog.getByRole('button', { name: 'Move to Trash' }).click();
 		await expect(open).toHaveCount(0);
+		// Not lost to the page: the next Tab carries on from the list.
+		await expect(page.getByRole('region', { name: 'Todos' })).toBeFocused();
 		expect(api.callsTo('DELETE', '/v1/todos/todo-1')).toHaveLength(1);
 	});
 

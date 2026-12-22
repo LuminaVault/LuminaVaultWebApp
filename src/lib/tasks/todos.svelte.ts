@@ -10,54 +10,32 @@
  */
 import type { ApiClient } from '#lib/api/client.js';
 import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
+import { serverReason } from '#lib/api/structured-error.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
-import { formatDateTime } from '#lib/parity/format.js';
 import type { Todo, TodoListResponse } from '#lib/parity/types.js';
 import type { components } from '#lib/types/generated/api.js';
+import { byDue, dueAtFromDay } from './due.js';
 
 type TodoCreate = components['schemas']['TodoCreateRequest'];
 type TodoPatch = components['schemas']['TodoPatchRequest'];
 
-const MIDNIGHT_UTC = /T00:00(:00(\.0+)?)?Z$/;
-
-/** The server keeps a date without a time as midnight UTC. */
-export function dueAtFromDay(day: string): string {
-	return `${day}T00:00:00Z`;
-}
-
-function localDay(date: Date): string {
-	const pad = (n: number) => String(n).padStart(2, '0');
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/** The day a todo is due, `YYYY-MM-DD`: what a date input wants. */
-export function dueDay(dueAt: string): string {
-	return MIDNIGHT_UTC.test(dueAt) ? dueAt.slice(0, 10) : localDay(new Date(dueAt));
-}
-
-/** Read in UTC when it is a plain day, or it slips to the day before west of London. */
-export function dueLabel(dueAt: string, locale?: string): string {
-	if (!MIDNIGHT_UTC.test(dueAt)) {
-		return locale
-			? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-					new Date(dueAt)
-				)
-			: formatDateTime(dueAt);
-	}
-	return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-		new Date(dueAt)
-	);
-}
-
-export function isOverdue(todo: Todo, now = new Date()): boolean {
-	return !todo.done && Boolean(todo.dueAt) && dueDay(todo.dueAt as string) < localDay(now);
-}
-
 /** The client throws an `APIError`, which is a plain object and not an `Error`. */
 function reason(error: unknown, fallback: string): string {
-	if (isAPIError(error)) return apiErrorMessage(error);
+	if (isAPIError(error)) {
+		return (error.kind === 'httpError' && serverReason(error.data)) || apiErrorMessage(error);
+	}
 	return error instanceof Error && error.message ? error.message : fallback;
 }
+
+const isStatus = (error: unknown, matches: (status: number) => boolean) =>
+	isAPIError(error) && error.kind === 'httpError' && matches(error.statusCode);
+
+/** No clear no from the server: the change may have been saved. */
+const mayHaveLanded = (error: unknown) =>
+	!isAPIError(error) ||
+	error.kind === 'networkFailure' ||
+	error.kind === 'decodingFailed' ||
+	isStatus(error, (status) => status >= 500);
 
 export class TodosStore {
 	items = $state<Todo[]>([]);
@@ -69,11 +47,12 @@ export class TodosStore {
 	adding = $state(false);
 	private busy = $state<string[]>([]);
 
-	readonly open = $derived(
-		this.items
-			.filter((todo) => !todo.done)
-			.toSorted((a, b) => (a.dueAt ?? '9999').localeCompare(b.dueAt ?? '9999'))
-	);
+	/** Writes in flight, and how many were ever started. See `load`. */
+	#writing = 0;
+	#started = 0;
+	#reloadAfterWrites = false;
+
+	readonly open = $derived(this.items.filter((todo) => !todo.done).toSorted(byDue));
 	readonly done = $derived(this.items.filter((todo) => todo.done));
 
 	constructor(private readonly api: () => ApiClient) {}
@@ -82,17 +61,27 @@ export class TodosStore {
 		return this.busy.includes(id);
 	}
 
+	/**
+	 * Reads the list. An answer that overlapped a write may or may not include
+	 * it, so it is dropped and the list is read again once the writes are done.
+	 */
 	async load(): Promise<void> {
 		this.loading = true;
 		this.loadError = null;
+		const started = this.#started;
+		const clean = this.#writing === 0;
 		try {
 			const response = await this.api().request<TodoListResponse>(parityEndpoints.work.todos());
+			if (!clean || started !== this.#started) {
+				if (this.#writing === 0) return await this.load();
+				this.#reloadAfterWrites = true;
+				return;
+			}
 			this.items = response.todos ?? [];
 		} catch (error) {
 			this.loadError = reason(error, 'Could not load your todos.');
-		} finally {
-			this.loading = false;
 		}
+		this.loading = false;
 	}
 
 	/** True when it was saved, so the caller knows to clear the form. `day` may be ''. */
@@ -102,7 +91,7 @@ export class TodosStore {
 		const body: TodoCreate = { title: trimmed };
 		if (day) body.dueAt = dueAtFromDay(day);
 		this.adding = true;
-		this.actionError = null;
+		this.begin();
 		try {
 			const created = await this.api().request<Todo>(parityEndpoints.work.todos(), {
 				method: 'POST',
@@ -113,9 +102,12 @@ export class TodosStore {
 			return true;
 		} catch (error) {
 			this.actionError = reason(error, 'Could not add that todo.');
+			// Read the list again, so a retry does not make a second note.
+			if (mayHaveLanded(error)) this.#reloadAfterWrites = true;
 			return false;
 		} finally {
 			this.adding = false;
+			this.end();
 		}
 	}
 
@@ -123,7 +115,7 @@ export class TodosStore {
 		const before = this.items.find((todo) => todo.id === id);
 		if (!before || this.isBusy(id)) return;
 		this.busy = [...this.busy, id];
-		this.actionError = null;
+		this.begin();
 		this.replace(id, { ...before, ...patch });
 		try {
 			this.replace(
@@ -147,16 +139,31 @@ export class TodosStore {
 		if (index < 0 || this.isBusy(id)) return;
 		const removed = this.items[index];
 		this.busy = [...this.busy, id];
-		this.actionError = null;
+		this.begin();
 		this.items = this.items.filter((todo) => todo.id !== id);
 		try {
 			await this.api().request<void>(parityEndpoints.work.todo(id), { method: 'DELETE' });
 		} catch (error) {
+			// Already gone, from another tab or the phone: that is what was asked.
+			if (isStatus(error, (status) => status === 404)) return;
 			this.items = this.items.toSpliced(index, 0, removed);
 			this.actionError = reason(error, 'Could not move that todo to Trash.');
 		} finally {
 			this.release(id);
 		}
+	}
+
+	private begin(): void {
+		this.actionError = null;
+		this.#started += 1;
+		this.#writing += 1;
+	}
+
+	private end(): void {
+		this.#writing -= 1;
+		if (this.#writing > 0 || !this.#reloadAfterWrites) return;
+		this.#reloadAfterWrites = false;
+		void this.load();
 	}
 
 	private replace(id: string, next: Todo): void {
@@ -165,5 +172,6 @@ export class TodosStore {
 
 	private release(id: string): void {
 		this.busy = this.busy.filter((other) => other !== id);
+		this.end();
 	}
 }
