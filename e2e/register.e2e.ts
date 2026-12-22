@@ -138,7 +138,7 @@ test.describe('account creation', () => {
 		for (const path of ['/privacy', '/terms', '/support']) {
 			const response = await request.get(path);
 			expect(response.status(), `${path} status`).toBe(200);
-			expect(await response.text()).toContain('Effective 15 November 2026');
+			expect(await response.text()).toContain('Effective 22 December 2026');
 		}
 		await page.goto('/privacy');
 		await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
