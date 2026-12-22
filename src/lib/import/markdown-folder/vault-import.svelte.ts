@@ -4,14 +4,19 @@
  * the steps and talks to the session.
  */
 
+import { isAPIError } from '#lib/api/errors.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
+import { imageExtension, IMAGE_TYPES } from '#lib/vault/image-upload.js';
+import { pinnedToVault } from '#lib/vault/pinned-api.js';
 import { session } from '#lib/stores/session.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
 import { SvelteSet } from 'svelte/reactivity';
 import {
+	planImages,
 	planImport,
 	sourceFilesFromPicker,
 	type ImportPlan,
+	type PlannedImage,
 	type SkipReason,
 	type SpacePlan
 } from './plan';
@@ -33,9 +38,11 @@ export type Step = 'pick' | 'review' | 'running' | 'done';
 
 export const SKIP_REASON_LABELS: Record<SkipReason, string> = {
 	hidden: 'Obsidian settings and hidden files',
-	attachment: 'Attachments (images, PDFs, canvases)',
+	attachment: 'Attachments (PDFs, canvases, audio)',
 	empty: 'Empty files',
-	'too-large': 'Files over 5 MB'
+	'too-large': 'Notes over 5 MB',
+	'image-too-large': 'Images over 10 MB',
+	'image-name': 'Images with the same name as another one'
 };
 
 export const STATUS_LABELS: Record<FileStatus, string> = {
@@ -62,17 +69,46 @@ export class VaultImportViewModel {
 	existingSpaces = $state<SpaceDTO[]>([]);
 	private controller: AbortController | null = null;
 
+	/** The vault that was open when the page was: a switch must not split the import. */
+	private readonly api = pinnedToVault(session.api, session.activeVaultId);
 	readonly post: (body: BulkRequest) => Promise<BulkResponse>;
 
 	constructor(post?: (body: BulkRequest) => Promise<BulkResponse>) {
 		this.post =
 			post ??
 			((body) =>
-				session.api.request<BulkResponse>(parityEndpoints.imports.vaultBulk(), {
+				this.api.request<BulkResponse>(parityEndpoints.imports.vaultBulk(), {
 					method: 'POST',
 					body
 				}));
 	}
+
+	private readonly putImage = async (
+		image: PlannedImage,
+		spaceID: string,
+		replace: boolean
+	): Promise<'added' | 'existing'> => {
+		const ext = imageExtension({ name: image.name, type: '' });
+		if (!ext || !image.source.blob) throw new Error(`Could not read ${image.source.path}.`);
+		const headers: Record<string, string> = { 'Content-Type': IMAGE_TYPES[ext] };
+		if (!replace) headers['If-None-Match'] = '*';
+		try {
+			await this.api.request(
+				parityEndpoints.vault.upload(`inbox/${image.name}`, spaceID, { processed: true }),
+				{
+					method: 'POST',
+					rawBody: image.source.blob,
+					headers,
+					idempotencyKey: crypto.randomUUID()
+				}
+			);
+			return 'added';
+		} catch (cause) {
+			const taken = isAPIError(cause) && cause.kind === 'httpError' && cause.statusCode === 412;
+			if (taken && !replace) return 'existing';
+			throw cause;
+		}
+	};
 
 	async loadSpaces(): Promise<void> {
 		try {
@@ -96,6 +132,11 @@ export class VaultImportViewModel {
 
 	get selectedNoteCount(): number {
 		return this.selectedSpaces.reduce((n, s) => n + s.files.length, 0);
+	}
+
+	/** The images that go with the ticked Spaces. */
+	get selectedImages(): PlannedImage[] {
+		return this.plan ? [...planImages(this.plan, this.selectedSpaces).values()].flat() : [];
 	}
 
 	/** Skipped files grouped by reason, for the review. */
@@ -128,19 +169,26 @@ export class VaultImportViewModel {
 
 	async start(): Promise<void> {
 		if (!this.plan || this.selectedNoteCount === 0) return;
+		const selected = this.selectedSpaces;
 		const plan: ImportPlan = {
 			...this.plan,
-			spaces: this.selectedSpaces,
+			spaces: selected,
+			// Worked out against every Space of the folder, not only the ticked ones:
+			// images of an unticked Space stay out.
+			images: [...planImages(this.plan, selected)].flatMap(([slug, images]) =>
+				images.map((image) => ({ ...image, slug }))
+			),
 			noteCount: this.selectedNoteCount
 		};
 		this.controller = new AbortController();
 		this.step = 'running';
 		this.error = null;
-		this.progress = { done: 0, total: plan.noteCount, space: '' };
+		this.progress = { done: 0, total: plan.noteCount + plan.images.length, space: '' };
 		try {
 			this.report = await runImport(plan, {
 				onConflict: this.onConflict,
 				post: this.post,
+				putImage: this.putImage,
 				signal: this.controller.signal,
 				onProgress: (p) => (this.progress = p)
 			});
@@ -150,6 +198,7 @@ export class VaultImportViewModel {
 			this.report = {
 				spaces: [],
 				files: [],
+				images: { added: 0, existing: 0, failed: [] },
 				stopped: {
 					reason: 'error',
 					message: cause instanceof Error ? cause.message : 'The import stopped.'

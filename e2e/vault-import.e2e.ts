@@ -31,13 +31,13 @@ test('a vault is reviewed, then imported one Space per top-level folder', async 
 	await expect(page.getByRole('checkbox', { name: 'Import Journal' })).toBeChecked();
 	await expect(page.getByRole('checkbox', { name: 'Import Second Brain' })).toBeChecked();
 	await expect(page.getByText('1 name clash')).toBeVisible();
-	await expect(page.getByTestId('skipped-files')).toContainText('2 files left out');
+	await expect(page.getByTestId('skipped-files')).toContainText('1 file left out');
 	expect(
 		api.callsTo('POST', '/v1/import/vault-bulk'),
 		'nothing is sent before confirming'
 	).toHaveLength(0);
 
-	await page.getByRole('button', { name: 'Import 4 notes' }).click();
+	await page.getByRole('button', { name: 'Import 4 notes and 1 image' }).click();
 
 	await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible();
 	await expect(page.getByTestId('import-totals')).toContainText(/Imported\s*4/);
@@ -51,6 +51,15 @@ test('a vault is reviewed, then imported one Space per top-level folder', async 
 	]);
 	expect(bodies[1].files[1].content).toContain('slugifies the same');
 	await expect(page.getByRole('link', { name: 'Lore' })).toHaveAttribute('href', /\/spaces\//);
+
+	// The image: `Attachments` has no notes, so it goes to the vault's own Space.
+	const [image, ...rest] = api.callsTo('POST', '/v1/vault/files');
+	expect(rest).toHaveLength(0);
+	expect(new URLSearchParams(image.search).get('path')).toBe('inbox/map.png');
+	expect(new URLSearchParams(image.search).get('space_id')).toBeTruthy();
+	expect(image.headers['content-type']).toBe('image/png');
+	expect(image.headers['if-none-match']).toBe('*');
+	await expect(page.getByTestId('image-totals')).toHaveText('1 image added');
 });
 
 test('unticked Spaces stay out, and notes kept by the server are listed', async ({ page, api }) => {
@@ -75,7 +84,7 @@ test('unticked Spaces stay out, and notes kept by the server are listed', async 
 	await page.getByRole('checkbox', { name: 'Import Journal' }).uncheck();
 	await page.getByRole('checkbox', { name: 'Import Second Brain' }).uncheck();
 	await page.getByLabel(/Replace it with the vault's version/).check();
-	await page.getByRole('button', { name: 'Import 2 notes' }).click();
+	await page.getByRole('button', { name: 'Import 2 notes and 1 image' }).click();
 
 	await expect(page.getByRole('heading', { name: 'Import finished' })).toBeVisible();
 	const bodies = api
