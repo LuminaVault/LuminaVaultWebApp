@@ -2856,6 +2856,88 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/me/backup/drive': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Google Drive backup settings and the last run.
+		 * @description The routes under `/v1/me/backup/drive` exist only when the Drive
+		 *     backup is on (`DRIVE_BACKUP_ENABLED`) and the server has a master key;
+		 *     otherwise they are a 404.
+		 */
+		get: operations['driveBackupGet'];
+		/** Turn the scheduled backup on or off and pick its interval. */
+		put: operations['driveBackupPut'];
+		post?: never;
+		/**
+		 * Stop backing up and disconnect Google Drive.
+		 * @description Turns the schedule off, then drops the `drive.file` scope. A Google
+		 *     grant that also serves Calendar or Gmail keeps them; one that only
+		 *     served Drive is revoked. Files already in Drive stay there.
+		 *     The last run is forgotten, so the status shows none until the next.
+		 */
+		delete: operations['driveBackupDelete'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/backup/drive/connect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Begin "Connect Google Drive".
+		 * @description Returns Google's consent URL asking for `drive.file`, so Lumina sees
+		 *     only the files it creates. Google redirects to
+		 *     `/v1/calendar/oauth/callback`, which 303s to
+		 *     `luminavault://oauth/google-drive?status=ok` (iOS) or to `returnTo`
+		 *     with `status=ok|error&reason=…` (web).
+		 *
+		 *     Calendar, Gmail and Drive share one Google account per user. If the
+		 *     person picks another account than the one connected, nothing changes
+		 *     and the redirect says `status=error&reason=account_mismatch`. The
+		 *     Calendar and Gmail connects answer the same while Drive is connected.
+		 *     To back up to another account, disconnect Drive first
+		 *     (`DELETE /v1/me/backup/drive`, which also forgets the last backup),
+		 *     and Calendar and Gmail too if they are connected, then connect again.
+		 */
+		post: operations['driveBackupConnect'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/me/backup/drive/run': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Back up now.
+		 * @description Works whether or not the schedule is on.
+		 */
+		post: operations['driveBackupRun'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/me/improvement': {
 		parameters: {
 			query?: never;
@@ -3854,6 +3936,84 @@ export interface paths {
 		 *     writes (`index`, `calendar_create`, `reminder_create`).
 		 */
 		patch: operations['agentConnectionUpdate'];
+		trace?: never;
+	};
+	'/v1/oauth/requests/{id}': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description The `request` the consent page was opened with, unchanged. The cookie's path is case sensitive. */
+				id: string;
+			};
+			cookie?: never;
+		};
+		/**
+		 * What an app asks for, for the web app's consent page.
+		 * @description Only when MCP OAuth sign-in is on (`MCP_OAUTH_ENABLED`,
+		 *     docs/mcp-oauth.md); otherwise these three routes are a 404 with an
+		 *     empty body.
+		 *
+		 *     `GET /oauth/authorize` sends the browser to
+		 *     `<web app>/oauth/consent?request=<id>` and sets the HttpOnly cookie
+		 *     `lv_oauth` on this API's host, scoped to this request's path. Call
+		 *     all three routes with credentials, or they answer 403
+		 *     `oauth_request_wrong_browser`. The first account to open a request
+		 *     is the only one that may answer it. A request lives 10 minutes and
+		 *     is answered once.
+		 */
+		get: operations['mcpOAuthRequest'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/oauth/requests/{id}/approve': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description The `request` the consent page was opened with, unchanged. The cookie's path is case sensitive. */
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Connect the app, with the grants the user chose.
+		 * @description The app becomes an agent connection, listed and revoked under
+		 *     `/v1/me/agent-connections`. Every grant left out is off. Send the
+		 *     browser to `redirectTo` at once: the code in it lasts one minute.
+		 */
+		post: operations['mcpOAuthApprove'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/oauth/requests/{id}/deny': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description The `request` the consent page was opened with, unchanged. The cookie's path is case sensitive. */
+				id: string;
+			};
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/** Refuse the app. */
+		post: operations['mcpOAuthDeny'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
 		trace?: never;
 	};
 	'/v1/me/connections': {
@@ -5061,6 +5221,35 @@ export interface paths {
 		 *     optional `space_id` query param associates the row with a Space the
 		 *     caller owns — used by the iOS Capture tab so first-tap captures land
 		 *     directly into the active Space without a separate move call.
+		 *
+		 *     **Vault path rules** (every route that takes a vault path: upload,
+		 *     the `/v1/vault/files/{path}` routes, move, history, versions and
+		 *     properties):
+		 *
+		 *     - Relative, `/`-separated, at most 512 characters, with an allowed
+		 *       file extension. No empty segment, no `.` or `..` segment.
+		 *     - A segment holds letters, combining marks and numbers of any script,
+		 *       `.`, `_`, `-` and the space (U+0020). So `My Note.md`, `café.md`
+		 *       and `日本.md` are valid names. A segment cannot start or end with a
+		 *       space, and no other whitespace is allowed (no tab, no-break space
+		 *       or ideographic space). Runs of spaces are kept as sent. Whitespace
+		 *       around the whole path is trimmed.
+		 *     - The path is stored in Unicode NFC. A client may send NFC or NFD
+		 *       (macOS and iOS file names are often NFD): both name the same file,
+		 *       and responses carry the stored (NFC) path. A file stored before
+		 *       this rule keeps its path and is still found by it.
+		 *     - In a URL path (`/v1/vault/files/{path}`), percent-encode each
+		 *       segment on its own (JavaScript `encodeURIComponent` per segment)
+		 *       and leave the `/` between segments as it is. The server decodes
+		 *       each segment once. A segment that decodes to something holding
+		 *       `/`, `\`, NUL or a control character, that is not valid UTF-8, or
+		 *       that has a malformed escape is `400`; so are `%2F` used as a
+		 *       separator, `%2E%2E`, and anything encoded twice (`%252F`).
+		 *     - In a query value (`?path=`), percent-encode as usual, with a space
+		 *       as `%20`: a `+` is read as a plus sign, which is not a valid name
+		 *       character.
+		 *     - Any other character is `400` with `path contains illegal
+		 *       characters`.
 		 */
 		post: operations['vaultUpload'];
 		delete?: never;
@@ -5606,6 +5795,330 @@ export interface paths {
 		patch?: never;
 		trace?: never;
 	};
+	'/v1/vault/github-sync': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * The vault's GitHub sync status
+		 * @description Backlog E4.7 (spec 2026-11-19-e4-github-sync D14). Any member of the
+		 *     vault (`X-Vault-ID`, absent = personal vault) may read it; `canManage`
+		 *     is true for the vault owner only. When GitHub sync is off the route is
+		 *     not mounted: 404 with an empty body. Clients poll this while a sync
+		 *     runs; it has its own rate limit (120 per minute per user). The other
+		 *     routes share 30 per minute per user, and `branches` and
+		 *     `PUT connection` a further 10 per minute.
+		 *
+		 *     Every error of the signed-in GitHub sync routes is a
+		 *     `GitHubSyncError` with a `code`, also the ones that are not specific
+		 *     to GitHub sync: `unauthenticated` (401), `forbidden` (403, not a
+		 *     member of the vault), `not_found` (404, no such vault),
+		 *     `invalid_request` (400), `rate_limited` (429, with `Retry-After`) and
+		 *     `internal_error` (5xx).
+		 */
+		get: operations['githubSyncStatus'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/github-sync/connect': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Start the GitHub sign-in (vault owner)
+		 * @description D3 step 1. Answers the GitHub authorize URL. Web sends `returnTo` (an
+		 *     allowed origin); iOS sends no body and is sent back to
+		 *     `luminavault://github-sync`.
+		 */
+		post: operations['githubSyncConnect'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/github-sync/callback': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * GitHub sign-in callback (public)
+		 * @description D3 step 2. Takes the state once, parks the code under a single-use
+		 *     completion handle (60 s) and redirects to
+		 *     `returnTo?status=authorized&completion=<handle>` (web) or
+		 *     `luminavault://github-sync?status=…&completion=…` (iOS); `status=error`
+		 *     on any failure. Exchanges nothing; `installation_id` and
+		 *     `setup_action` are ignored.
+		 *
+		 *     A state the server no longer knows (expired, used, or the server
+		 *     restarted) still says where its sign-in started: one started by the
+		 *     app goes to `luminavault://github-sync?status=error`; any other goes
+		 *     to the web app, `<first allowed https origin>/settings/integrations?status=error`
+		 *     (the app's scheme only when no web origin is configured). Limited to
+		 *     30 per minute per IP; over that it answers 429.
+		 */
+		get: operations['githubSyncCallback'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/github-sync/complete': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Finish the sign-in and open a picker session (vault owner)
+		 * @description D3 steps 3-4. The handle works once. Another Lumina account or vault
+		 *     than the one that started the flow is 403 `wrong_account` and the
+		 *     code is never exchanged.
+		 */
+		post: operations['githubSyncComplete'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/github-sync/installations': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/** The user's installations of the App (vault owner) */
+		get: operations['githubSyncInstallations'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/github-sync/repositories': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * Repositories the user can push to in one installation (vault owner)
+		 * @description D4. Listed with the user's own token, 50 per page.
+		 */
+		get: operations['githubSyncRepositories'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/github-sync/branches': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		/**
+		 * A repository's branches (vault owner)
+		 * @description The first 100. The client also accepts a typed name.
+		 */
+		get: operations['githubSyncBranches'];
+		put?: never;
+		post?: never;
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/github-sync/connection': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		/**
+		 * Connect the vault to a repository and branch (vault owner)
+		 * @description D4, D11. The installation and repository are checked again with the
+		 *     user's token (push rights), then with the App's token. A branch with
+		 *     files answers 409 `remote_not_empty` with a summary until the request
+		 *     repeats with `mergeExisting: true`. An archived repository is refused
+		 *     (409 `repo_archived`): nothing can be pushed to it. On success the
+		 *     picker's user token is revoked.
+		 */
+		put: operations['githubSyncSetConnection'];
+		post?: never;
+		/**
+		 * Disconnect the vault (vault owner)
+		 * @description D13. Deletes the connection, removes the `origin` remote and its refs
+		 *     from the vault's repository and revokes a cached installation token.
+		 *     Vault files and history stay; nothing on GitHub changes and the App
+		 *     stays installed (`manageUrl` in the status). A push in flight is not
+		 *     interrupted: the remote goes as soon as it ends.
+		 */
+		delete: operations['githubSyncDisconnect'];
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/webhooks/github': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * GitHub App webhook (public)
+		 * @description Backlog E4.9 (spec 2026-11-19-e4-github-sync D9). GitHub calls this;
+		 *     no client does. The body (at most 5 MiB) is checked against
+		 *     `X-Hub-Signature-256`, an HMAC-SHA256 of the raw bytes under the
+		 *     App's webhook secret, in constant time; an unsigned or wrongly
+		 *     signed request is refused and leaves no trace, and one whose header
+		 *     is missing or is not `sha256=` and 64 hex digits is refused before
+		 *     its body is read. A delivery is
+		 *     recorded once by `X-GitHub-Delivery`: a replay answers 200 and
+		 *     starts nothing. The answer is given before any work: the pull runs
+		 *     afterwards, and a delivery whose pull never started is picked up
+		 *     again by a job.
+		 *
+		 *     Handled: `push` to a connected repository's connected branch (a
+		 *     pull), `installation` `deleted` / `suspend` / `unsuspend` and
+		 *     `installation_repositories` `removed` (the connection's state).
+		 *     Every other event is recorded and ignored. A push of the server's
+		 *     own commits is ignored by ancestry. An `installation` event is not
+		 *     taken at its word: the server asks GitHub what the installation is
+		 *     now (gone, suspended or neither) and sets the connections to that,
+		 *     so a delivery sent again under a new id changes nothing.
+		 *
+		 *     Mounted only with `GITHUB_SYNC_ENABLED`. Only requests that fail
+		 *     the signature check are counted, 600 per minute per IP; over that
+		 *     they answer 429 instead of 401. A correctly signed delivery is
+		 *     never rate limited.
+		 */
+		post: operations['githubWebhook'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/github-sync/sync': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Sync now
+		 * @description Backlog E4.8 (spec 2026-11-19-e4-github-sync D14). Only the vault
+		 *     owner queues a sync; members see the status and cannot ask. The
+		 *     answer is the status as it is now, and the sync runs after the
+		 *     response. Clients poll
+		 *     `GET /v1/vault/github-sync` while `syncing` is true.
+		 *
+		 *     A connection waiting to retry after `sync_failed` is tried at once
+		 *     (a wait GitHub asked for, `github_rate_limited`, is not cut short).
+		 *     A connection in `needs_attention` goes back to `active` and is tried
+		 *     again when its cause may have been fixed on GitHub: `push_rejected`,
+		 *     `repo_too_large`, `installation_suspended`, `repo_access_removed`.
+		 *     `installation_removed` is not retried: installing the App again
+		 *     makes a new installation, so disconnect and connect. The `error`
+		 *     stays in the status until a sync succeeds.
+		 *
+		 *     A sync looks at GitHub first: it fetches the branch, applies what
+		 *     changed there through the vault's own write pipeline, and then
+		 *     pushes (E4.9, D10). `remote_not_empty` is not retried by "Sync
+		 *     now": the owner's consent clears it
+		 *     (`POST /v1/vault/github-sync/merge-existing`).
+		 *
+		 *     Rate limit: 6 per minute per vault, on top of the 30
+		 *     per minute per user of the other routes.
+		 */
+		post: operations['githubSyncNow'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/github-sync/merge-existing': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Agree to merge the files already on GitHub
+		 * @description Backlog E4.9 (spec 2026-11-19-e4-github-sync D11; owner decision
+		 *     2026-11-26). A connection stops in `needs_attention` with
+		 *     `remote_not_empty` when the branch turned out to have files, and a
+		 *     history the vault shares nothing with, after the connect route's own
+		 *     check. This is the owner's yes to merging them into the vault: the
+		 *     consent is recorded on the connection as it is, the connection goes
+		 *     back to `active`, and a sync is queued that merges the branch
+		 *     (files only one side has are kept, files both have with different
+		 *     bytes are kept twice, as a conflict copy). Nothing is disconnected,
+		 *     and there is no undo: to refuse the merge, disconnect instead.
+		 *
+		 *     The status says when this is the way on: `connection.canMergeExisting`
+		 *     is true exactly while the call would be accepted. Any other
+		 *     connection answers 409 `merge_not_pending` and is not changed. The
+		 *     answer is the status as it is now, and the merge runs after the
+		 *     response; the `error` stays in the status until that sync succeeds.
+		 *
+		 *     Only the vault owner may call it. Rate limit: 6 per minute per
+		 *     vault, shared with "Sync now", on top of the 30 per minute per user
+		 *     of the other routes.
+		 */
+		post: operations['githubSyncMergeExisting'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
 	'/v1/vault/trash/{id}/restore': {
 		parameters: {
 			query?: never;
@@ -5789,6 +6302,41 @@ export interface paths {
 		 *     here so they flow through categorize → approve.
 		 */
 		post: operations['importFiles'];
+		delete?: never;
+		options?: never;
+		head?: never;
+		patch?: never;
+		trace?: never;
+	};
+	'/v1/vault/import/notion': {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		get?: never;
+		put?: never;
+		/**
+		 * Import a Notion export (the "Markdown & CSV" ZIP) into one Space.
+		 * @description Backlog E7.1 and E7.2 (spec 2026-11-18-e7-notion-import). The body is
+		 *     the raw ZIP Notion exports, not multipart. Pages become notes with the
+		 *     Notion ids stripped from their paths; links between exported pages
+		 *     become `[[wikilinks]]`; attachments become vault files (25 MB each at
+		 *     most). Each database (a CSV plus its folder of row pages) becomes a
+		 *     folder of notes with typed frontmatter and one saved view, while
+		 *     `VAULT_PROPERTIES_ENABLED` is on; while it is off, a database imports
+		 *     as its row pages and `warnings` says so.
+		 *
+		 *     `dryRun=true` runs the same pipeline and writes nothing: files that
+		 *     would be written report `planned`.
+		 *
+		 *     Limits: 200 MB compressed, 1 GB unpacked, 20,000 files, no entry
+		 *     compressed more than 100 times, entry paths inside the archive, nested
+		 *     ZIPs one level deep, and 2,000 notes per import (split a larger
+		 *     export). The work is synchronous: the response is the report.
+		 */
+		post: operations['vaultImportNotion'];
 		delete?: never;
 		options?: never;
 		head?: never;
@@ -7121,6 +7669,9 @@ export interface paths {
 		 *     A web client passes `returnTo`, the page to land back on. It must be
 		 *     on the server's `cors.allowedOrigins`; the callback then redirects
 		 *     there with `status=ok` or `status=error&reason=…` appended.
+		 *
+		 *     `reason=account_mismatch`: Google Drive is connected with another
+		 *     account (see `/v1/me/backup/drive/connect`).
 		 */
 		post: operations['calendarConnect'];
 		delete?: never;
@@ -7189,6 +7740,9 @@ export interface paths {
 		 *     and extended. Google redirects to `/v1/calendar/oauth/callback`, which
 		 *     303s to `luminavault://oauth/google-gmail?status=ok` (iOS) or to
 		 *     `returnTo` with `status=ok|error&reason=…` (web).
+		 *
+		 *     `reason=account_mismatch`: Google Drive is connected with another
+		 *     account (see `/v1/me/backup/drive/connect`).
 		 *
 		 *     Gmail is a Google restricted scope: until the OAuth app passes
 		 *     Google's verification only test users on the consent screen can
@@ -8312,6 +8866,232 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
 	schemas: {
+		GitHubSyncError: {
+			error: {
+				/**
+				 * @description Stable. The first twelve are D14's. `repo_archived`,
+				 *     `github_rate_limited` (503, `Retry-After` when GitHub said
+				 *     when) and `merge_not_pending` (409 from `merge-existing`)
+				 *     are GitHub sync's too. The rest are errors any route
+				 *     has, coded here so a client reads one shape:
+				 *     `invalid_request`, `unauthenticated`, `forbidden`,
+				 *     `not_found`, `rate_limited`, `internal_error`.
+				 * @enum {string}
+				 */
+				code:
+					| 'owner_required'
+					| 'session_expired'
+					| 'wrong_account'
+					| 'repo_in_use'
+					| 'remote_not_empty'
+					| 'repo_too_large'
+					| 'repo_not_accessible'
+					| 'invalid_branch'
+					| 'invalid_return_to'
+					| 'already_connected'
+					| 'not_connected'
+					| 'github_unavailable'
+					| 'repo_archived'
+					| 'github_rate_limited'
+					| 'merge_not_pending'
+					| 'invalid_request'
+					| 'unauthenticated'
+					| 'forbidden'
+					| 'not_found'
+					| 'rate_limited'
+					| 'internal_error';
+				message: string;
+			};
+			summary?: components['schemas']['GitHubSyncSummary'];
+		};
+		/** @description What a first connect to a branch with files would do (D11). */
+		GitHubSyncSummary: {
+			/** @description Remote files that would be written to the vault. */
+			files: number;
+			notes: number;
+			/** @description Files on both sides with other bytes; both are kept. */
+			conflicts: number;
+			/** @description Remote files the vault cannot show; they stay on GitHub. */
+			held: number;
+			/** Format: int64 */
+			bytes: number;
+		};
+		GitHubSyncStatus: {
+			/**
+			 * @description The server has the GitHub App configured. Always true in an
+			 *     answer: a server without it does not mount these routes, and
+			 *     that 404 is how a client learns sync is unavailable.
+			 */
+			available: boolean;
+			/** @description The caller is the vault owner. */
+			canManage: boolean;
+			connection: components['schemas']['GitHubSyncConnection'] | null;
+		};
+		GitHubSyncConnection: {
+			/** @enum {string} */
+			state: 'connecting' | 'initial_sync' | 'active' | 'needs_attention';
+			accountLogin: string;
+			/** @enum {string} */
+			accountType: 'User' | 'Organization';
+			repoFullName: string;
+			repoUrl: string;
+			repoPrivate: boolean;
+			branch: string;
+			/** Format: date-time */
+			connectedAt: string;
+			connectedByLogin: string;
+			/** Format: date-time */
+			lastPushAt: string | null;
+			/** Format: date-time */
+			lastPullAt: string | null;
+			/** @description Local history is ahead of GitHub. */
+			pendingPush: boolean;
+			/**
+			 * @description A sync for this vault is running or queued on the server that
+			 *     answered. With more than one API replica another may be the one
+			 *     syncing; `pendingPush` is the durable signal.
+			 */
+			syncing: boolean;
+			/**
+			 * @description A pull being applied by the server that answered: vault files
+			 *     written, moved or deleted so far, of the total. Null when no
+			 *     pull is being applied there.
+			 */
+			progress: {
+				done: number;
+				total: number;
+			} | null;
+			error: {
+				/**
+				 * @description `sync_failed` (transient: network, GitHub 5xx, a timeout,
+				 *     a pull that could not finish) and `github_rate_limited` are always retried.
+				 *     `installation_removed` and `push_rejected` (a rejected
+				 *     update) stop retries at once. `installation_suspended`,
+				 *     `repo_access_removed` and `push_rejected` (GitHub forbids
+				 *     the push) are reported with `retrying: true` first and
+				 *     stop retries when GitHub gives the same answer three
+				 *     times running. `repo_too_large` (the repository is over
+				 *     200 MB, the vault's own history would be a push of more
+				 *     than that, or the vault would hold more than 5,000 files)
+				 *     stops at once; "Sync now" tries again. `remote_not_empty`
+				 *     stops at once: the branch has a history of its own and
+				 *     the owner did not agree to merge it (D11). The owner
+				 *     agrees with `POST /v1/vault/github-sync/merge-existing`
+				 *     (`canMergeExisting` is then true), or disconnects.
+				 * @enum {string}
+				 */
+				code:
+					| 'sync_failed'
+					| 'github_rate_limited'
+					| 'installation_removed'
+					| 'installation_suspended'
+					| 'repo_access_removed'
+					| 'push_rejected'
+					| 'repo_too_large'
+					| 'remote_not_empty';
+				/** Format: date-time */
+				at: string;
+				/** @description True while the connection is `active`; false in `needs_attention`, until "Sync now", `merge-existing` or a reconnect. */
+				retrying: boolean;
+			} | null;
+			conflicts: {
+				path: string;
+				conflictPath: string;
+				/** Format: date-time */
+				at: string;
+			}[];
+			heldCount: number;
+			held: {
+				path: string;
+				/**
+				 * @description Why the path stays on GitHub only. `unsupported_name` is a name outside the vault path rules (a character other than letters, marks, numbers, `.`, `_`, `-` and inner spaces; a segment that starts or ends with a space; a name that is not Unicode NFC; a segment longer than 199 bytes). A name with spaces inside, such as `My Note.md`, is a vault file. Names held under an older rule are looked at again on the next poll after the rule changes, without a new commit.
+				 * @enum {string}
+				 */
+				reason: 'unsupported_name' | 'unsupported_type' | 'too_large' | 'hidden' | 'not_a_file';
+			}[];
+			/**
+			 * @description Files GitHub deleted that the last pull kept, because the vault
+			 *     has no record of them to put in the trash. They are pushed back.
+			 */
+			kept: string[];
+			manageUrl: string;
+			/**
+			 * @description True when the connection is stopped with `remote_not_empty` and
+			 *     the caller is the vault owner: `POST
+			 *     /v1/vault/github-sync/merge-existing` will be accepted. False in
+			 *     every other state, and for members.
+			 */
+			canMergeExisting: boolean;
+		};
+		GitHubSyncConnectRequest: {
+			/** @description Web only; must be an allowed origin. */
+			returnTo?: string;
+		};
+		GitHubSyncConnectResponse: {
+			authorizeUrl: string;
+		};
+		GitHubSyncCompleteRequest: {
+			completion: string;
+		};
+		GitHubSyncInstallation: {
+			/** Format: int64 */
+			id: number;
+			accountLogin: string;
+			/** @enum {string} */
+			accountType: 'User' | 'Organization';
+			/** @enum {string} */
+			repositorySelection: 'all' | 'selected';
+		};
+		GitHubSyncCompleteResponse: {
+			/** @description Picker session */
+			session: string;
+			/** Format: date-time */
+			expiresAt: string;
+			githubLogin: string;
+			installations: components['schemas']['GitHubSyncInstallation'][];
+			installUrl: string;
+		};
+		GitHubSyncInstallationsResponse: {
+			installations: components['schemas']['GitHubSyncInstallation'][];
+			installUrl: string;
+		};
+		GitHubSyncRepository: {
+			/** Format: int64 */
+			id: number;
+			fullName: string;
+			private: boolean;
+			/** @description Read-only on GitHub; connecting it answers `repo_archived`. */
+			archived?: boolean;
+			defaultBranch: string;
+			/** @description GitHub reports a size of 0. */
+			empty: boolean;
+			/** Format: int64 */
+			sizeKb: number;
+			canPush: boolean;
+			/** @description Another vault already syncs to it. */
+			inUse: boolean;
+		};
+		GitHubSyncRepositoriesResponse: {
+			repositories: components['schemas']['GitHubSyncRepository'][];
+			nextPage: number | null;
+			addRepositoriesUrl: string;
+			newRepositoryUrl: string;
+		};
+		GitHubSyncBranchesResponse: {
+			branches: string[];
+			defaultBranch: string;
+		};
+		GitHubSyncSetConnectionRequest: {
+			session: string;
+			/** Format: int64 */
+			installationId: number;
+			/** Format: int64 */
+			repositoryId: number;
+			/** @description Defaults to the repository's default branch */
+			branch?: string;
+			/** @default false */
+			mergeExisting: boolean;
+		};
 		AppleAppSiteAssociation: {
 			webcredentials: {
 				apps: string[];
@@ -8627,6 +9407,97 @@ export interface components {
 				| 'collision'
 				| 'exists'
 				| 'failed';
+		};
+		VaultNotionImportReport: {
+			dryRun: boolean;
+			/**
+			 * Format: uuid
+			 * @description Absent on a dry run when the Space doesn't exist yet.
+			 */
+			spaceId?: string;
+			spaceSlug: string;
+			/** @description Pages in the export that are not database rows. */
+			pages: number;
+			databases: number;
+			/** @description Database rows; 0 while properties are off. */
+			rows: number;
+			attachments: number;
+			/** @description Files `imported` or `updated`. Always 0 on a dry run. */
+			written: number;
+			/** @description Files `unchanged`, `exists`, `empty`, `tooLarge`, `hidden` or `unsupported`. */
+			skipped: number;
+			failed: number;
+			links: components['schemas']['VaultNotionImportLinks'];
+			/** @description The type of each database column. Empty while properties are off. */
+			columns: components['schemas']['VaultNotionImportColumn'][];
+			/** @description One saved view per database. Empty while properties are off. */
+			views: components['schemas']['VaultNotionImportView'][];
+			/** @description Entries renamed because an earlier sibling maps to the same path. */
+			collisions: components['schemas']['VaultNotionImportCollision'][];
+			/** @description One entry per file of the export, in ZIP order; at most 5,000. */
+			files: components['schemas']['VaultNotionImportFile'][];
+			warnings: string[];
+		};
+		VaultNotionImportLinks: {
+			/** @description Links to something in the export */
+			resolved: number;
+			/** @description Links with a scheme that point outside the export */
+			external: number;
+			/** @description Relative links that match nothing in the export. */
+			unresolved: number;
+			unresolvedList: components['schemas']['VaultNotionImportUnresolvedLink'][];
+		};
+		VaultNotionImportUnresolvedLink: {
+			/** @description The vault path of the note the link is on. */
+			page: string;
+			/** @description The link target as written, URL-decoded. */
+			target: string;
+		};
+		VaultNotionImportColumn: {
+			database: string;
+			name: string;
+			/** @enum {string} */
+			type: 'text' | 'number' | 'select' | 'multiselect' | 'date' | 'datetime' | 'checkbox' | 'url';
+		};
+		VaultNotionImportView: {
+			/**
+			 * Format: uuid
+			 * @description Absent on a dry run.
+			 */
+			id?: string;
+			name: string;
+			folder: string;
+		};
+		VaultNotionImportCollision: {
+			/** @description The entry's path in the ZIP. */
+			from: string;
+			/** @description The vault path it was given. */
+			to: string;
+		};
+		VaultNotionImportFile: {
+			/** @description The file's path in the ZIP. A database row without a page of its own reports its CSV. */
+			entry: string;
+			/** @description The vault path the entry maps to; a database's is its folder. Absent for `hidden` entries. */
+			savedPath?: string;
+			/** @enum {string} */
+			kind: 'page' | 'row' | 'attachment' | 'database' | 'other';
+			/**
+			 * @description As `VaultBulkImportFileResult.status`, plus `tooLarge` (an
+			 *     attachment over 25 MB, or a page or CSV over 16 MB) and `planned`
+			 *     (a dry run would write it).
+			 * @enum {string}
+			 */
+			status:
+				| 'imported'
+				| 'updated'
+				| 'unchanged'
+				| 'exists'
+				| 'empty'
+				| 'tooLarge'
+				| 'hidden'
+				| 'unsupported'
+				| 'failed'
+				| 'planned';
 		};
 		CardPromoteRequest: {
 			cron?: string;
@@ -9884,6 +10755,54 @@ export interface components {
 			accountEmail?: string;
 			/** Format: date-time */
 			lastSyncedAt?: string;
+		};
+		DriveBackupStatus: {
+			/** @description The scheduled backup is on. */
+			enabled: boolean;
+			intervalDays: components['schemas']['DriveBackupIntervalDays'];
+			/** @description The Google grant is live and includes drive.file. */
+			connected: boolean;
+			/**
+			 * @description Google rejected the refresh token. Offer a reconnect when this is
+			 *     true or `lastStatus` is `needs_reauth`: either can be so without
+			 *     the other.
+			 */
+			needsReauth: boolean;
+			accountEmail?: string;
+			/**
+			 * Format: date-time
+			 * @description The last run, whatever came of it.
+			 */
+			lastRunAt?: string;
+			/**
+			 * @description How the last run ended. It can be `needs_reauth` while
+			 *     `needsReauth` is false: Drive answered 401 to a token Google had
+			 *     not rejected. Offer a reconnect then too.
+			 * @enum {string}
+			 */
+			lastStatus?: 'ok' | 'needs_reauth' | 'not_connected' | 'quota' | 'too_large' | 'failed';
+			/**
+			 * Format: date-time
+			 * @description The last successful backup. A failed run keeps it.
+			 */
+			lastOkAt?: string;
+			/**
+			 * Format: int64
+			 * @description Size of the last successful backup, the one at `lastOkAt`.
+			 */
+			lastBytes?: number;
+		};
+		/**
+		 * @description Days between scheduled backups.
+		 * @enum {integer}
+		 */
+		DriveBackupIntervalDays: 1 | 7 | 30;
+		DriveBackupSettingsRequest: {
+			enabled: boolean;
+			intervalDays: components['schemas']['DriveBackupIntervalDays'];
+		};
+		DriveBackupRunResponse: {
+			queued: boolean;
 		};
 		CalendarConnectStartResponse: {
 			/** @description Google consent URL to open in ASWebAuthenticationSession. */
@@ -11952,6 +12871,36 @@ export interface components {
 		AgentConnectionUpdateRequest: {
 			allowPersonalData?: boolean;
 			access?: components['schemas']['AgentConnectionAccess'];
+		};
+		McpOAuthRequest: {
+			/** Format: uuid */
+			id: string;
+			/** @description The name the app gave itself. Anyone can claim any name, so show `redirectHost` with it. */
+			clientName: string;
+			/**
+			 * @description The host the answer is sent to.
+			 * @example chatgpt.com
+			 */
+			redirectHost: string;
+			/** Format: date-time */
+			expiresAt: string;
+			/** @description Apps that can be granted. Empty when connected apps are off. */
+			connectedApps: {
+				id: string;
+				name: string;
+			}[];
+		};
+		McpOAuthApproval: {
+			/** @description The connection's name in Settings. Defaults to the app's. */
+			name?: string;
+			access?: components['schemas']['AgentConnectionAccess'];
+			/** @default false */
+			allowPersonalData: boolean;
+			connectedAppGrants?: string[];
+		};
+		McpOAuthAnswer: {
+			/** Format: uri */
+			redirectTo: string;
 		};
 		AgentConnectionSetupDTO: {
 			kind: components['schemas']['AgentClientKind'];
@@ -14540,6 +15489,55 @@ export interface components {
 		};
 	};
 	responses: {
+		/** @description `oauth_request_wrong_browser` or `oauth_request_wrong_account`. */
+		McpOAuthRequestNotYours: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorEnvelope'];
+			};
+		};
+		/** @description `oauth_request_expired`: expired, answered already, or never existed. */
+		McpOAuthRequestExpired: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['ErrorEnvelope'];
+			};
+		};
+		/** @description A GitHub sync error; `error.code` says which. */
+		GitHubSyncFailure: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['GitHubSyncError'];
+			};
+		};
+		/** @description `rate_limited`: too many requests from this account (or, for the callback, this address). */
+		GitHubSyncRateLimited: {
+			headers: {
+				/** @description Seconds until the window ends. */
+				'Retry-After'?: number;
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['GitHubSyncError'];
+			};
+		};
+		/** @description `github_rate_limited`: GitHub is limiting the App or this sign-in. */
+		GitHubSyncGitHubRateLimited: {
+			headers: {
+				/** @description Seconds until GitHub takes requests again */
+				'Retry-After'?: number;
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['GitHubSyncError'];
+			};
+		};
 		/** @description Missing / invalid credential. */
 		Unauthorized: {
 			headers: {
@@ -14585,6 +15583,25 @@ export interface components {
 		 *     `Retry-After`.
 		 */
 		InsufficientStorage: {
+			headers: {
+				[name: string]: unknown;
+			};
+			content: {
+				'application/json': components['schemas']['StructuredAPIErrorEnvelope'];
+			};
+		};
+		/**
+		 * @description `path_held` (GitHub sync, spec 2026-11-19-e4-github-sync D8). The
+		 *     vault is connected to a GitHub repository that has, where this path
+		 *     needs a folder, something LuminaVault cannot hold (a link, a
+		 *     submodule, a file of a type it does not take), or has such entries
+		 *     inside what this path would make a file. Git cannot keep a file and
+		 *     a folder under one name, so the file could never reach GitHub.
+		 *     Nothing was written. The message names the entry; the user picks
+		 *     another name or folder, or changes the repository. Never returned
+		 *     for a vault that has not synced.
+		 */
+		PathHeld: {
 			headers: {
 				[name: string]: unknown;
 			};
@@ -19325,6 +20342,153 @@ export interface operations {
 			};
 		};
 	};
+	driveBackupGet: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Current state. A user who never set it up is off, every 7 days. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DriveBackupStatus'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	driveBackupPut: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['DriveBackupSettingsRequest'];
+			};
+		};
+		responses: {
+			/** @description Updated state. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DriveBackupStatus'];
+				};
+			};
+			/** @description `intervalDays` is not 1, 7 or 30, or a field is missing. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	driveBackupDelete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Disconnected. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['Unauthorized'];
+		};
+	};
+	driveBackupConnect: {
+		parameters: {
+			query?: {
+				/** @description Web only. Absolute URL on an allowed web origin. */
+				returnTo?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Consent URL to open. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['CalendarConnectStartResponse'];
+				};
+			};
+			/** @description `returnTo` is not on an allowed web origin. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['Unauthorized'];
+			/** @description Google OAuth not configured on this server. */
+			503: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
+	driveBackupRun: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/**
+			 * @description `queued` is false when a run asked for or scheduled within the
+			 *     hour already covers this one.
+			 */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['DriveBackupRunResponse'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			/** @description Google Drive is not connected, or needs to be reconnected. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+		};
+	};
 	improvementStatusGet: {
 		parameters: {
 			query?: never;
@@ -21149,6 +22313,97 @@ export interface operations {
 					'application/json': components['schemas']['ErrorEnvelope'];
 				};
 			};
+		};
+	};
+	mcpOAuthRequest: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description The `request` the consent page was opened with, unchanged. The cookie's path is case sensitive. */
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The request, still waiting for an answer. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['McpOAuthRequest'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			403: components['responses']['McpOAuthRequestNotYours'];
+			404: components['responses']['McpOAuthRequestExpired'];
+		};
+	};
+	mcpOAuthApprove: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description The `request` the consent page was opened with, unchanged. The cookie's path is case sensitive. */
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['McpOAuthApproval'];
+			};
+		};
+		responses: {
+			/** @description Where to send the browser. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['McpOAuthAnswer'];
+				};
+			};
+			/** @description `name_too_long`, `invalid_access` or `invalid_connected_app`. The request is still open. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			403: components['responses']['McpOAuthRequestNotYours'];
+			404: components['responses']['McpOAuthRequestExpired'];
+		};
+	};
+	mcpOAuthDeny: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path: {
+				/** @description The `request` the consent page was opened with, unchanged. The cookie's path is case sensitive. */
+				id: string;
+			};
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Where to send the browser. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['McpOAuthAnswer'];
+				};
+			};
+			401: components['responses']['Unauthorized'];
+			403: components['responses']['McpOAuthRequestNotYours'];
+			404: components['responses']['McpOAuthRequestExpired'];
 		};
 	};
 	connectionsSummary: {
@@ -23346,7 +24601,7 @@ export interface operations {
 	vaultUpload: {
 		parameters: {
 			query: {
-				/** @description Tenant-relative file path (e.g. `notes/today.md`). */
+				/** @description Tenant-relative file path (e.g. `notes/today.md` or `My Note.md`), under the vault path rules above. Only its last segment is kept: the Space decides the folder. Encode a space as `%20`, not `+`. */
 				path: string;
 				/**
 				 * @description Optional Space association (HER-CaptureTab). Must belong to the
@@ -23402,6 +24657,7 @@ export interface operations {
 				};
 				content?: never;
 			};
+			409: components['responses']['PathHeld'];
 			/** @description `If-Match` was sent and the file changed since that version, or no longer exists; or `If-None-Match: *` was sent and the file already exists. Nothing was written. */
 			412: {
 				headers: {
@@ -23437,6 +24693,24 @@ export interface operations {
 					'application/json': components['schemas']['VaultFileDTO'];
 				};
 			};
+			/**
+			 * @description One of two refusals; nothing was moved. The destination path
+			 *     already exists (`ErrorEnvelope`). Or `path_held`
+			 *     (`StructuredAPIErrorEnvelope`, see the `PathHeld` response): the
+			 *     connected GitHub repository has something LuminaVault cannot hold
+			 *     in the way of the new path. Never the second for a vault that has
+			 *     not synced.
+			 */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json':
+						| components['schemas']['ErrorEnvelope']
+						| components['schemas']['StructuredAPIErrorEnvelope'];
+				};
+			};
 		};
 	};
 	vaultRead: {
@@ -23444,7 +24718,7 @@ export interface operations {
 			query?: never;
 			header?: never;
 			path: {
-				/** @description Tenant-relative vault path. Served by a Hummingbird `**` wildcard, so it spans multiple `/`-separated segments (e.g. `notes/2026/today.md`), unlike an ordinary single-segment path parameter. */
+				/** @description Tenant-relative vault path. It spans multiple `/`-separated segments (e.g. `notes/2026/My%20Note.md`), unlike an ordinary single-segment path parameter. Percent-encode each segment on its own and keep the `/` between them; the server decodes each segment once (see the vault path rules on `POST /v1/vault/files`). An encoded slash (`%2F`) inside a segment is `400`. */
 				path: string;
 			};
 			cookie?: never;
@@ -23482,7 +24756,7 @@ export interface operations {
 				'If-Match'?: string;
 			};
 			path: {
-				/** @description Tenant-relative vault path of an existing file, spanning `/`-separated segments (e.g. `lore/people/ada.md`). */
+				/** @description Tenant-relative vault path of an existing file, spanning `/`-separated segments (e.g. `lore/people/ada.md`). Percent-encode each segment on its own, as for `GET`. */
 				path: string;
 			};
 			cookie?: never;
@@ -23510,6 +24784,7 @@ export interface operations {
 				content?: never;
 			};
 			404: components['responses']['NotFound'];
+			409: components['responses']['PathHeld'];
 			/** @description `If-Match` was sent and the file changed since that version. Nothing was written. */
 			412: {
 				headers: {
@@ -23535,7 +24810,7 @@ export interface operations {
 				'Idempotency-Key'?: components['parameters']['IdempotencyKey'];
 			};
 			path: {
-				/** @description Tenant-relative vault path. Served by a Hummingbird `**` wildcard, so it spans multiple `/`-separated segments (e.g. `notes/2026/today.md`), unlike an ordinary single-segment path parameter. */
+				/** @description Tenant-relative vault path. It spans multiple `/`-separated segments (e.g. `notes/2026/My%20Note.md`), unlike an ordinary single-segment path parameter. Percent-encode each segment on its own and keep the `/` between them; the server decodes each segment once (see the vault path rules on `POST /v1/vault/files`). An encoded slash (`%2F`) inside a segment is `400`. */
 				path: string;
 			};
 			cookie?: never;
@@ -23906,6 +25181,7 @@ export interface operations {
 	vaultHistory: {
 		parameters: {
 			query: {
+				/** @description A vault path, under the vault path rules on `POST /v1/vault/files` (a space is `%20`). */
 				path: string;
 				limit?: number;
 				/** @description A version sha from the previous page; the list starts after it. */
@@ -24324,6 +25600,598 @@ export interface operations {
 			404: components['responses']['NotFound'];
 		};
 	};
+	githubSyncStatus: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description The status; `connection` is null when not connected. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncStatus'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description Not a member of the vault. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			404: components['responses']['GitHubSyncFailure'];
+			429: components['responses']['GitHubSyncRateLimited'];
+			503: components['responses']['GitHubSyncGitHubRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubSyncConnect: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: {
+			content: {
+				'application/json': components['schemas']['GitHubSyncConnectRequest'];
+			};
+		};
+		responses: {
+			/** @description The URL to open. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncConnectResponse'];
+				};
+			};
+			/** @description `invalid_return_to`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			503: components['responses']['GitHubSyncGitHubRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubSyncCallback: {
+		parameters: {
+			query?: {
+				code?: string;
+				state?: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Back to the client. */
+			302: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+		};
+	};
+	githubSyncComplete: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['GitHubSyncCompleteRequest'];
+			};
+		};
+		responses: {
+			/** @description A picker session (10 minutes) and the user's installations. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncCompleteResponse'];
+				};
+			};
+			/** @description `session_expired` (unknown, used or expired handle). */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `wrong_account` or `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			/** @description `github_unavailable`. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			503: components['responses']['GitHubSyncGitHubRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubSyncInstallations: {
+		parameters: {
+			query: {
+				session: string;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Installations, and the link to install the App. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncInstallationsResponse'];
+				};
+			};
+			/** @description `session_expired`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			503: components['responses']['GitHubSyncGitHubRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubSyncRepositories: {
+		parameters: {
+			query: {
+				session: string;
+				installationId: number;
+				page?: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description One page of repositories. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncRepositoriesResponse'];
+				};
+			};
+			/** @description `session_expired`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `repo_not_accessible`: the installation is not in this user's list. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			503: components['responses']['GitHubSyncGitHubRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubSyncBranches: {
+		parameters: {
+			query: {
+				session: string;
+				installationId: number;
+				repositoryId: number;
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Branch names and the default branch. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncBranchesResponse'];
+				};
+			};
+			/** @description `session_expired`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `repo_not_accessible`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			503: components['responses']['GitHubSyncGitHubRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubSyncSetConnection: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': components['schemas']['GitHubSyncSetConnectionRequest'];
+			};
+		};
+		responses: {
+			/** @description Connected; the status. */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncStatus'];
+				};
+			};
+			/** @description `session_expired` or `invalid_branch`. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `repo_not_accessible`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `remote_not_empty` (with `summary`), `repo_in_use`, `already_connected` or `repo_archived`. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `repo_too_large`. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			/** @description `github_unavailable`. */
+			502: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			503: components['responses']['GitHubSyncGitHubRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubSyncDisconnect: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Disconnected. */
+			204: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `not_connected`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			503: components['responses']['GitHubSyncGitHubRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubWebhook: {
+		parameters: {
+			query?: never;
+			header: {
+				'X-Hub-Signature-256': string;
+				'X-GitHub-Delivery': string;
+				'X-GitHub-Event': string;
+			};
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/json': Record<string, never>;
+			};
+		};
+		responses: {
+			/** @description A delivery already recorded. Nothing is done. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Recorded; handled after the response. */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description No delivery id or event name, or a body that is not JSON. */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Missing, malformed or wrong signature. */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Body over 5 MiB. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Too many requests with a missing or wrong signature from this address. No body. */
+			429: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description The server has no webhook secret configured. */
+			500: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+		};
+	};
+	githubSyncNow: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Queued. */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncStatus'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `not_connected`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
+	githubSyncMergeExisting: {
+		parameters: {
+			query?: never;
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody?: never;
+		responses: {
+			/** @description Consent recorded; the merge is queued. */
+			202: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncStatus'];
+				};
+			};
+			401: components['responses']['GitHubSyncFailure'];
+			/** @description `owner_required`. */
+			403: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `not_connected`. */
+			404: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			/** @description `merge_not_pending`: the connection is not stopped with `remote_not_empty`. */
+			409: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['GitHubSyncError'];
+				};
+			};
+			429: components['responses']['GitHubSyncRateLimited'];
+			default: components['responses']['GitHubSyncFailure'];
+		};
+	};
 	vaultTrashRestore: {
 		parameters: {
 			query?: never;
@@ -24544,6 +26412,67 @@ export interface operations {
 					'application/json': components['schemas']['ImportCreateResponse'];
 				};
 			};
+		};
+	};
+	vaultImportNotion: {
+		parameters: {
+			query?: {
+				/** @description Target Space name (created if missing). */
+				space?: string;
+				dryRun?: boolean;
+				/**
+				 * @description What a file does to a different one already at its vault path.
+				 *     `skip` (the default) leaves it and reports `exists`; `overwrite`
+				 *     replaces it.
+				 */
+				onConflict?: 'skip' | 'overwrite';
+			};
+			header?: never;
+			path?: never;
+			cookie?: never;
+		};
+		requestBody: {
+			content: {
+				'application/zip': string;
+			};
+		};
+		responses: {
+			/** @description The report, the same shape for a dry run and an import. */
+			200: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['VaultNotionImportReport'];
+				};
+			};
+			/**
+			 * @description Not a ZIP, an empty one, a broken limit (the message says which),
+			 *     or an invalid `dryRun` or `onConflict`.
+			 */
+			400: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content: {
+					'application/json': components['schemas']['ErrorEnvelope'];
+				};
+			};
+			/** @description No tenant identity on the request (missing or invalid JWT). */
+			401: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			/** @description Body larger than 200 MB. */
+			413: {
+				headers: {
+					[name: string]: unknown;
+				};
+				content?: never;
+			};
+			507: components['responses']['InsufficientStorage'];
 		};
 	};
 	importVaultBulk: {
