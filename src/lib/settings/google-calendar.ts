@@ -35,12 +35,16 @@ export function disconnectCalendar(api: CalendarApi): Promise<void> {
 }
 
 /**
- * Query parameter marking which Google connect a return belongs to. Calendar
- * and Gmail share one callback and both land back on Settings → Connections,
- * so the page tags `returnTo` to tell the two `status=ok`s apart. The server
- * keeps any query `returnTo` already has.
+ * Query parameter marking which Google connect a return belongs to. Calendar,
+ * Gmail and Drive share one callback, and the first two both land back on
+ * Settings → Connections, so `returnTo` is tagged to tell their `status=ok`s
+ * apart. The server keeps any query `returnTo` already has.
  */
 export const GOOGLE_RETURN_TAG = 'google';
+
+/** Calendar and Gmail cannot move to another account while Drive uses this one. */
+export const DRIVE_ACCOUNT_MISMATCH =
+	'Lumina uses one Google account, and Google Drive backup is using a different one. Choose the same account, or disconnect Google Drive in Settings, Account first.';
 
 export type CalendarReturn = { ok: true } | { ok: false; message: string } | null;
 
@@ -52,9 +56,10 @@ export type CalendarReturn = { ok: true } | { ok: false; message: string } | nul
 export function readCalendarReturn(url: {
 	readonly searchParams: Pick<URLSearchParams, 'get'>;
 }): CalendarReturn {
-	// Gmail rides the same Google callback; its returns are tagged and read
-	// by `readGmailReturn` instead.
-	if (url.searchParams.get(GOOGLE_RETURN_TAG) === 'gmail') return null;
+	// Gmail and Drive ride the same Google callback; their returns are tagged
+	// and read by `readGmailReturn` and `readDriveReturn` instead.
+	const tag = url.searchParams.get(GOOGLE_RETURN_TAG);
+	if (tag === 'gmail' || tag === 'drive') return null;
 	const status = url.searchParams.get('status');
 	if (status === 'ok') return { ok: true };
 	if (status !== 'error') return null;
@@ -63,7 +68,8 @@ export function readCalendarReturn(url: {
 		access_denied: 'You declined access in Google, so nothing was connected.',
 		session_not_found: 'That connect attempt expired. Try again.',
 		exchange_failed: 'Google did not accept the sign-in. Try again.',
-		missing_code: 'Google did not finish the sign-in. Try again.'
+		missing_code: 'Google did not finish the sign-in. Try again.',
+		account_mismatch: DRIVE_ACCOUNT_MISMATCH
 	};
 	return { ok: false, message: copy[reason] ?? 'Google Calendar could not be connected.' };
 }

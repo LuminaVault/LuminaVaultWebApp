@@ -46,6 +46,23 @@ describe('google calendar connect', () => {
 		expect(readCalendarReturn(new URL('https://x.test/s?status=pending'))).toBeNull();
 	});
 
+	it('leaves a Google Drive return alone', () => {
+		expect(readCalendarReturn(new URL('https://x.test/s?google=drive&status=ok'))).toBeNull();
+		expect(
+			readCalendarReturn(new URL('https://x.test/s?google=drive&status=error&reason=weird'))
+		).toBeNull();
+	});
+
+	it('explains a different Google account than the Drive backup uses', () => {
+		expect(
+			readCalendarReturn(new URL('https://x.test/s?status=error&reason=account_mismatch'))
+		).toEqual({
+			ok: false,
+			message:
+				'Lumina uses one Google account, and Google Drive backup is using a different one. Choose the same account, or disconnect Google Drive in Settings, Account first.'
+		});
+	});
+
 	it('strips only the callback params from the address', () => {
 		expect(
 			withoutCalendarReturn(new URL('https://x.test/settings/connections?tab=a&status=ok&reason=r'))

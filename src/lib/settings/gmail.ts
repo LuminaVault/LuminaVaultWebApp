@@ -13,7 +13,11 @@ import type { RequestOptions } from '#lib/api/client.js';
 import { isAPIError } from '#lib/api/errors.js';
 import { friendlyLoadError } from '#lib/dashboard/format.js';
 import type { components } from '#lib/types/generated/api.js';
-import { GOOGLE_RETURN_TAG, withoutCalendarReturn } from '#lib/settings/google-calendar.js';
+import {
+	DRIVE_ACCOUNT_MISMATCH,
+	GOOGLE_RETURN_TAG,
+	withoutCalendarReturn
+} from '#lib/settings/google-calendar.js';
 
 export type GmailStatus = components['schemas']['GmailStatusResponse'];
 type ConnectStart = components['schemas']['CalendarConnectStartResponse'];
@@ -76,7 +80,8 @@ export function readGmailReturn(url: {
 		access_denied: 'You declined access in Google, so Gmail was not connected.',
 		session_not_found: 'That connect attempt expired. Try again.',
 		exchange_failed: 'Google did not accept the sign-in. Try again.',
-		missing_code: 'Google did not finish the sign-in. Try again.'
+		missing_code: 'Google did not finish the sign-in. Try again.',
+		account_mismatch: DRIVE_ACCOUNT_MISMATCH
 	};
 	return { ok: false, message: copy[reason] ?? 'Gmail could not be connected.' };
 }

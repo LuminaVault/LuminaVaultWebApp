@@ -1,5 +1,10 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import { toast } from 'svelte-sonner';
+	import DriveBackupCard from '#lib/components/settings/DriveBackupCard.svelte';
 	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -8,9 +13,31 @@
 		createAccountViewModel,
 		DELETE_CONFIRMATION_PHRASE
 	} from '#lib/settings/account.svelte.js';
+	import {
+		createDriveBackupViewModel,
+		readDriveReturn,
+		type DriveReturn
+	} from '#lib/settings/drive-backup.svelte.js';
+	import { withoutCalendarReturn } from '#lib/settings/google-calendar.js';
 	import { session } from '#lib/stores/session.svelte.js';
 
 	const vm = createAccountViewModel();
+	const drive = createDriveBackupViewModel();
+
+	async function openDrive(returned: DriveReturn = null) {
+		const message = await drive.open(returned);
+		if (message) toast.success(message);
+	}
+
+	onMount(() => {
+		const returned = readDriveReturn(page.url);
+		if (returned) {
+			// Out of the address first, so a refresh does not start another backup.
+			// Not shallow: that leaves the old URL in the history entry for Back.
+			goto(withoutCalendarReturn(page.url), { replace: true, reset: false, state: page.state });
+		}
+		void openDrive(returned);
+	});
 </script>
 
 <div class="flex flex-col gap-6 pb-8">
@@ -43,6 +70,8 @@
 	>
 		<ExportVaultButton label="Download my vault" />
 	</SettingsSection>
+
+	<DriveBackupCard vm={drive} onRetry={() => void openDrive()} />
 
 	<SettingsSection
 		title="Delete this account"

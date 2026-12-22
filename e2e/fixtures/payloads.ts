@@ -1863,6 +1863,14 @@ export const gmailStatus = {
 	calendarConnected: false
 };
 
+/** Settings → Account — Google Drive never connected. */
+export const driveBackupStatus = {
+	enabled: false,
+	intervalDays: 7,
+	connected: false,
+	needsReauth: false
+};
+
 /** Settings → Connections — no location fix kept for scheduled jobs. */
 export const lastKnownLocation = { cached: false };
 
