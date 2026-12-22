@@ -23,6 +23,11 @@ class TeamsStore {
 		);
 	}
 
+	/** In a team, or able to open a team vault. Decides whether Teams is in the nav. */
+	get inTeam(): boolean {
+		return this.teams.length > 0 || this.vaults.some((vault) => !vault.isPersonal);
+	}
+
 	async load(): Promise<void> {
 		this.isLoading = true;
 		try {

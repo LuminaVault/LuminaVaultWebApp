@@ -31,6 +31,8 @@ export interface SettingsSection {
 	external?: boolean;
 	/** True for a section with nothing to say inside the installed desktop app. */
 	browserOnly?: boolean;
+	/** Works, but reachable by URL only. Same meaning as `NavItem.parked`. */
+	parked?: boolean;
 	/** Runs on click, before the browser follows the link. */
 	onclick?: () => void;
 }
@@ -77,7 +79,8 @@ export const settingsGroups: SettingsGroup[] = [
 			{
 				href: 'settings/self-improvement',
 				title: 'Self-improvement',
-				description: 'Let Lumina refine its own memory and personality, with your approval.'
+				description: 'Let Lumina refine its own memory and personality, with your approval.',
+				parked: true
 			},
 			...(SHIPPED.modelRouter
 				? [
@@ -125,7 +128,8 @@ export const settingsGroups: SettingsGroup[] = [
 			{
 				href: 'settings/server',
 				title: 'Server connection',
-				description: 'Point the app at a different LuminaVault server and test it first.'
+				description: 'Point the app at a different LuminaVault server and test it first.',
+				parked: true
 			}
 		]
 	},
@@ -135,7 +139,8 @@ export const settingsGroups: SettingsGroup[] = [
 			{
 				href: 'settings/data-access',
 				title: 'Data access',
-				description: 'Choose what Lumina can read: Health, Calendar, Reminders, Photos, and Files.'
+				description: 'Choose what Lumina can read: Health, Calendar, Reminders, Photos, and Files.',
+				parked: true
 			},
 			...(SHIPPED.plugins
 				? [
@@ -206,13 +211,17 @@ export const settingsGroups: SettingsGroup[] = [
 	}
 ];
 
-/** The groups to show: all of them, less what the installed app has no use for. */
+/**
+ * The groups to show: all of them, less what is parked and what the installed
+ * app has no use for. Empty groups are dropped.
+ */
 export function visibleSettingsGroups(runningInstalled: boolean): SettingsGroup[] {
-	if (!runningInstalled) return settingsGroups;
-	return settingsGroups.map(({ group, items }) => ({
-		group,
-		items: items.filter((item) => !item.browserOnly)
-	}));
+	return settingsGroups
+		.map(({ group, items }) => ({
+			group,
+			items: items.filter((item) => !item.parked && !(runningInstalled && item.browserOnly))
+		}))
+		.filter(({ items }) => items.length > 0);
 }
 
 /** True for an address on another origin, which renderers must not `resolve()`. */

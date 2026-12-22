@@ -158,6 +158,8 @@
 
 			void session.refreshCurrentUserIfNeeded();
 			void communityStatus.load();
+			// Decides whether the vault switcher and Teams are shown.
+			void teamsStore.load();
 			window.addEventListener('focus', onFocus);
 			ready = true;
 		})();
