@@ -59,7 +59,7 @@ test.describe('Install on your computer', () => {
 					: real(query);
 		});
 		await gotoApp(page, '/settings');
-		await expect(rail(page).getByRole('link', { name: 'Setup with Lumina' })).toBeVisible();
+		await expect(rail(page).getByRole('link', { name: 'Take the tour' })).toBeVisible();
 		await expect(page.getByRole('link', { name: 'Install on your computer' })).toHaveCount(0);
 	});
 });
