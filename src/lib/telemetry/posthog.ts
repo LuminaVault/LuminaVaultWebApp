@@ -79,7 +79,7 @@ export type TelemetryEvent =
 	| 'web_recap_completed'
 	| 'web_recap_shared'
 	// "Join us on Discord". Unprefixed because the name is shared with iOS and
-	// the other apps; `surface` (`settings` | `footer`) says where it was tapped.
+	// the other apps; `surface` (`settings` | `footer` | `feedback`) says where it was tapped.
 	| 'discord_link_clicked';
 
 export type TelemetryProperties = Record<string, string | number | boolean | null | undefined>;
