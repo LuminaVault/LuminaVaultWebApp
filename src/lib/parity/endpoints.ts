@@ -312,6 +312,9 @@ export const parityEndpoints = {
 		todos(options: { limit?: number } = {}) {
 			return withQuery('/v1/todos', options);
 		},
+		todo(id: string) {
+			return `/v1/todos/${encodePathSegment(id)}`;
+		},
 		sessions(options: { limit?: number } = {}) {
 			return withQuery('/v1/sessions', options);
 		}

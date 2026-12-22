@@ -39,11 +39,12 @@ export const pageEndpoints: Record<string, string[]> = {
 	'/today/achievements': ['GET /v1/achievements', 'GET /v1/achievements/recent'],
 	'/today/health': ['GET /v1/health', 'GET /v1/health/daily'],
 	'/tasks': [
-		'GET /v1/tasks',
 		'GET /v1/todos',
+		'POST /v1/todos',
+		'PATCH /v1/todos/{id}',
+		'DELETE /v1/todos/{id}',
 		'GET /v1/projects',
-		'GET /v1/reminders',
-		'GET /v1/sessions'
+		'GET /v1/reminders'
 	],
 	'/visual-search': ['POST /v1/vision/search'],
 	'/reflect': ['POST /v1/skills/{name}/run'],
