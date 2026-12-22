@@ -63,7 +63,9 @@ describe('teamsStore', () => {
 		let land: (value: unknown) => void = () => {};
 		session.api.request = (path) =>
 			path === '/v1/teams'
-				? new Promise((resolve) => (land = resolve))
+				? new Promise((resolve) => {
+						land = resolve;
+					})
 				: Promise.resolve([personal, shared]);
 		const late = teamsStore.load();
 		session.userId = 'grace';
