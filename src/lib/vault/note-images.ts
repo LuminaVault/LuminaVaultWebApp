@@ -45,9 +45,15 @@ export async function loadVaultImage(
 		// The slash keeps `my-photo.png` from filling the page for `photo.png`.
 		parityEndpoints.vault.files({ q: `/${name}`, limit: 100 })
 	);
-	const found = closestNamed(files, name, note);
-	if (!found || tried.includes(found.path)) return null;
-	return api.requestBlob(parityEndpoints.vault.file(found.path));
+	// That slash also hides a file at the vault's root, so it is asked for by name.
+	const path = closestNamed(files, name, note)?.path ?? name;
+	if (tried.includes(path)) return null;
+	try {
+		return await api.requestBlob(parityEndpoints.vault.file(path));
+	} catch (error) {
+		if (isNotFound(error)) return null;
+		throw error;
+	}
 }
 
 /** Says in place of the picture why there is none. Returns how to take it back. */
@@ -121,9 +127,11 @@ export function showVaultImages(root: HTMLElement, api: Api, note: NotePlace): (
 	};
 }
 
-/** How many images under `root` are on other sites. */
-export function countRemoteImages(root: HTMLElement): number {
-	return root.querySelectorAll(REMOTE_IMAGES).length;
+/** The addresses of the images under `root` that are on other sites. */
+export function remoteAddresses(root: HTMLElement): string[] {
+	return [...root.querySelectorAll<HTMLImageElement>(REMOTE_IMAGES)].map(
+		(image) => image.dataset.remoteSrc ?? ''
+	);
 }
 
 /** Loads the images on other sites, or leaves a labelled box for each. */

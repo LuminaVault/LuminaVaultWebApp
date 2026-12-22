@@ -5,7 +5,7 @@
 	import { renderNoteMarkdown } from '#lib/vault/note-markdown.js';
 	import {
 		alwaysShowsRemoteImages,
-		countRemoteImages,
+		remoteAddresses,
 		setAlwaysShowRemoteImages,
 		showRemoteImages,
 		showVaultImages
@@ -25,9 +25,14 @@
 	let root = $state<HTMLElement>();
 	let remoteCount = $state(0);
 	let always = $state(alwaysShowsRemoteImages());
-	/** The note "Show images" was pressed for. Another note asks again. */
+	/**
+	 * What "Show images" was pressed for: this note with these addresses. Another
+	 * note asks again, and so does this one once it holds an address the reader
+	 * has not agreed to, such as one an AI or another device just wrote.
+	 */
 	let shownFor = $state<string | null>(null);
-	const showRemote = $derived(always || shownFor === path);
+	let current = $state('');
+	const showRemote = $derived(always || shownFor === current);
 
 	// Both run again when `html` changes: the elements they filled are gone.
 	$effect(() => {
@@ -37,8 +42,12 @@
 	$effect(() => {
 		void html;
 		if (!root) return;
-		remoteCount = countRemoteImages(root);
-		return showRemoteImages(root, showRemote);
+		const addresses = remoteAddresses(root);
+		const key = JSON.stringify([path, ...addresses]);
+		remoteCount = addresses.length;
+		current = key;
+		// Against `key`, not `showRemote`: that still speaks for the old text.
+		return showRemoteImages(root, always || shownFor === key);
 	});
 
 	function setAlways(next: boolean) {
@@ -62,7 +71,7 @@
 			<p class="min-w-0 flex-1">
 				{images} from other sites not loaded. Loading tells those sites that you opened this note.
 			</p>
-			<Button size="sm" variant="outline" onclick={() => (shownFor = path)}>Show images</Button>
+			<Button size="sm" variant="outline" onclick={() => (shownFor = current)}>Show images</Button>
 			<Button size="sm" variant="ghost" onclick={() => setAlways(true)}>Always show</Button>
 		{/if}
 	</div>
