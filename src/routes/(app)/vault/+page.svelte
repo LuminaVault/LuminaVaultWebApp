@@ -3,18 +3,19 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { startRevalidation } from '#lib/api/revalidate.js';
-	import MarkdownContent from '#lib/components/chat/MarkdownContent.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import MetricTile from '#lib/components/parity/MetricTile.svelte';
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import ExportVaultButton from '#lib/components/vault/ExportVaultButton.svelte';
+	import NoteContent from '#lib/components/vault/NoteContent.svelte';
 	import NoteLinksPanel from '#lib/components/vault/NoteLinksPanel.svelte';
 	import NewFromTemplateDialog from '#lib/components/vault/NewFromTemplateDialog.svelte';
 	import NoteEditorPanel from '#lib/components/vault/NoteEditorPanel.svelte';
 	import NoteHistoryDrawer from '#lib/components/vault/NoteHistoryDrawer.svelte';
 	import PropertiesPanel from '#lib/components/vault/PropertiesPanel.svelte';
+	import VaultImage from '#lib/components/vault/VaultImage.svelte';
 	import {
 		loadPropertyTypes,
 		stripFrontmatter,
@@ -33,6 +34,7 @@
 	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
 	import { openDailyNote } from '#lib/vault/templates.js';
 	import { canEditOnWeb, createNote } from '#lib/vault/editor.js';
+	import { isImagePath } from '#lib/vault/image-paths.js';
 	import { findByPath } from '#lib/vault/names.js';
 	import { toast } from 'svelte-sonner';
 	import { session } from '#lib/stores/session.svelte.js';
@@ -115,6 +117,8 @@
 		selected !== null &&
 			(selected.contentType.includes('markdown') || selected.path.endsWith('.md'))
 	);
+
+	const isImage = $derived(selected !== null && isImagePath(selected.path));
 
 	const totalBytes = $derived(files.reduce((sum, file) => sum + (file.sizeBytes ?? 0), 0));
 	const markdownFiles = $derived(
@@ -211,7 +215,9 @@
 		selected = file;
 		body = '';
 		readError = null;
-		reading = true;
+		// Its bytes are not text; `VaultImage` loads them.
+		reading = !isImagePath(file.path);
+		if (!reading) return;
 		void loadLinks(file);
 		try {
 			body = await session.api.requestText(parityEndpoints.vault.file(file.path));
@@ -616,7 +622,13 @@
 									onConflict={() => void reloadSelected()}
 								/>
 							{/if}
-							<MarkdownContent source={renderedBody} finalized />
+							<NoteContent
+								source={renderedBody}
+								path={selected?.path ?? ''}
+								spaceId={selected?.spaceId}
+							/>
+						{:else if isImage && selected}
+							<VaultImage path={selected.path} />
 						{:else}
 							<!-- Line-numbered source. A cited range only means something
 							     against the lines a reader can actually count. -->

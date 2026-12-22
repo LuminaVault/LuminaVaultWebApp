@@ -96,6 +96,21 @@ function isTextPayload(value: unknown): value is TextPayload {
 	return typeof value === 'object' && value !== null && TEXT in value;
 }
 
+const BYTES = Symbol('bytes');
+interface BytesPayload {
+	[BYTES]: Buffer;
+	contentType: string;
+}
+
+/** A file's raw bytes: an image in the vault. */
+export function withBytes(bytes: Buffer, contentType: string): BytesPayload {
+	return { [BYTES]: bytes, contentType };
+}
+
+function isBytesPayload(value: unknown): value is BytesPayload {
+	return typeof value === 'object' && value !== null && BYTES in value;
+}
+
 /**
  * `METHOD /path` → payload. `:name` matches exactly one path segment.
  * Query strings never take part in matching — pages append `?limit=…` and
@@ -697,6 +712,14 @@ export class ApiMock {
 				status: 200,
 				headers: { ...CORS_HEADERS, 'content-type': 'text/plain; charset=utf-8' },
 				body: payload[TEXT]
+			});
+			return;
+		}
+		if (isBytesPayload(payload)) {
+			await route.fulfill({
+				status: 200,
+				headers: { ...CORS_HEADERS, 'content-type': payload.contentType },
+				body: payload[BYTES]
 			});
 			return;
 		}
