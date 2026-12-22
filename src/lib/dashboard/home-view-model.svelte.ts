@@ -7,6 +7,7 @@ import {
 } from '#lib/dashboard/card-state.js';
 import { friendlyLoadError } from '#lib/dashboard/format.js';
 import { isApiOnline } from '#lib/dashboard/health.js';
+import { SHIPPED } from '#lib/shipped-features.js';
 import { session } from '#lib/stores/session.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
 
@@ -181,6 +182,8 @@ export class HomeViewModel {
 	}
 
 	private async loadMirrorJobs(): Promise<void> {
+		// Only the Crons card reads these, and it is hidden with the flag.
+		if (!SHIPPED.hermesAgents) return;
 		try {
 			this.mirrorJobs = loadedState(await listMirroredJobs(session.api));
 		} catch (error) {

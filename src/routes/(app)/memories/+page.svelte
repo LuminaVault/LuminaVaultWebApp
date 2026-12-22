@@ -50,11 +50,11 @@
 	let moving = $state(false);
 
 	/**
-	 * What the selected memory sits close to in meaning. Empty is an answer
-	 * (the server drops anything past its distance floor), not a failure.
+	 * What the selected memory sits close to in meaning. Production runs with
+	 * embeddings off, so only older memories have any: the section shows when
+	 * there is something in it, and stays away otherwise.
 	 */
 	let related = $state<RelatedMemory[]>([]);
-	let relatedLoading = $state(false);
 	let relatedSection = $state<HTMLElement | null>(null);
 	/**
 	 * `?related=1` — arrived from a "Connects to N" toast — scrolls the list
@@ -64,7 +64,6 @@
 
 	async function loadRelated(memory: Memory) {
 		related = [];
-		relatedLoading = true;
 		try {
 			const response = await session.api.request<MemoryRelatedResponse>(
 				parityEndpoints.memories.related(memory.id, 5)
@@ -73,8 +72,6 @@
 			related = response.items ?? [];
 		} catch {
 			if (selected?.id === memory.id) related = [];
-		} finally {
-			if (selected?.id === memory.id) relatedLoading = false;
 		}
 		if (scrollToRelatedFor === memory.id) {
 			scrollToRelatedFor = null;
@@ -699,17 +696,13 @@
 							</label>
 						{/if}
 
-						<section
-							bind:this={relatedSection}
-							class="flex flex-col gap-2"
-							aria-labelledby="memory-related-heading"
-						>
-							<h3 id="memory-related-heading" class="text-sm font-semibold">Related</h3>
-							{#if relatedLoading}
-								<p class="text-muted-foreground text-sm">Finding what this connects to…</p>
-							{:else if related.length === 0}
-								<p class="text-muted-foreground text-sm">Nothing closely related yet.</p>
-							{:else}
+						{#if related.length > 0}
+							<section
+								bind:this={relatedSection}
+								class="flex flex-col gap-2"
+								aria-labelledby="memory-related-heading"
+							>
+								<h3 id="memory-related-heading" class="text-sm font-semibold">Related</h3>
 								<ul class="flex flex-col gap-1.5">
 									{#each related as item (item.id)}
 										<li>
@@ -731,8 +724,8 @@
 										</li>
 									{/each}
 								</ul>
-							{/if}
-						</section>
+							</section>
+						{/if}
 
 						<SectionPanel title="Source">
 							{#if provenance && provenance.contributions.length > 0}

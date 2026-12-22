@@ -1,3 +1,4 @@
+import { SHIPPED } from '#lib/shipped-features.js';
 import type { components } from '#lib/types/generated/api.js';
 
 export type ProviderID = components['schemas']['ProviderID'];
@@ -26,13 +27,32 @@ export const PROVIDER_OPTIONS: { id: ProviderID; label: string }[] = [
 	{ id: 'anthropic', label: 'Anthropic' },
 	{ id: 'openai', label: 'OpenAI' },
 	{ id: 'openRouter', label: 'OpenRouter' },
-	{ id: 'gemini', label: 'Gemini' },
+	{ id: 'gemini', label: 'Google Gemini' },
 	{ id: 'xai', label: 'xAI' },
 	{ id: 'nvidia', label: 'NVIDIA' },
 	{ id: 'nous', label: 'Nous' },
 	{ id: 'ollama', label: 'Ollama' },
 	{ id: 'custom', label: 'Custom (OpenAI-compatible)' }
 ];
+
+/**
+ * The providers a user can bring a key for. The server can talk to all of
+ * `PROVIDER_OPTIONS`; these are the ones we support.
+ */
+const OFFERED_PROVIDERS: ReadonlySet<ProviderID> = new Set(['anthropic', 'openai', 'gemini']);
+
+export function isOfferedProvider(id: ProviderID): boolean {
+	return OFFERED_PROVIDERS.has(id);
+}
+
+/**
+ * The choices for a provider picker: the offered ones, plus whatever the user
+ * already saved. Without `current` the select would show a different provider
+ * from the stored one, and the next save would quietly switch to it.
+ */
+export function providerChoices(current: ProviderID): { id: ProviderID; label: string }[] {
+	return PROVIDER_OPTIONS.filter(({ id }) => isOfferedProvider(id) || id === current);
+}
 
 export function providerNeedsHostURL(id: ProviderID): boolean {
 	return id === 'ollama' || id === 'custom';
@@ -70,6 +90,31 @@ export function gatewayStatusClass(status: HermesGatewayStatus): string {
 		default:
 			return 'border-border text-muted-foreground';
 	}
+}
+
+/**
+ * The connections worth listing. The server reports every one it knows,
+ * including a managed Hermes it always calls connected and the gateways and
+ * providers this product does not offer. Something the user did set up stays.
+ */
+export function visibleConnections(connections: ConnectionSummaryDTO[]): ConnectionSummaryDTO[] {
+	return connections.filter((connection) => {
+		const unset = connection.health === 'needs_setup';
+		switch (connection.kind) {
+			case 'hermes_server':
+				return SHIPPED.bringYourOwnHermes;
+			case 'hermes_gateway':
+				return SHIPPED.messagingGateways;
+			case 'llm_provider':
+				return !unset || !connection.providerID || isOfferedProvider(connection.providerID);
+			case 'nous':
+			case 'linked_account':
+				// Nous and xAI sign-in both need Docker beside the API.
+				return !unset;
+			default:
+				return true;
+		}
+	});
 }
 
 export function connectionHealthLabel(health: ConnectionHealth): string {

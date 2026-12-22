@@ -40,8 +40,6 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	// Knowledge
 	{ href: '/brain', label: 'Brain', group: 'Knowledge', title: 'Brain' },
 	{ href: '/memories', label: 'Memories', group: 'Knowledge', title: 'Memories' },
-	{ href: '/visual-search', label: 'Visual search', group: 'Knowledge', title: 'Visual search' },
-	{ href: '/artifacts', label: 'Artifacts', group: 'Knowledge', title: 'Artifacts' },
 	{ href: '/spaces', label: 'Spaces', group: 'Knowledge', title: 'Spaces' },
 	{ href: '/vault', label: 'Vault', group: 'Knowledge', title: 'Vault' },
 	// /import's PageHeader title is the page's own name for itself.
@@ -49,22 +47,31 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 
 	// Work
 	{ href: '/chat', label: 'Chat', group: 'Work', title: 'Chat' },
-	{ href: '/agents', label: 'Agents', group: 'Work', title: 'Agents' },
 	{ href: '/memos', label: 'Notebook', group: 'Work', title: 'Notebook' },
 	{ href: '/studio', label: 'Studio', group: 'Work', title: 'Studio' },
-	{ href: '/jobs', label: 'Jobs', group: 'Work', title: 'Jobs' },
 	{ href: '/tasks', label: 'Tasks', group: 'Work', title: 'Tasks' },
 	{ href: '/skills', label: 'Skills', group: 'Work', title: 'Skills' },
-	{ href: '/workspace', label: 'Code', group: 'Work', title: 'Code' },
 
 	// Intelligence
 	{ href: '/analytics', label: 'Analytics', group: 'Intelligence', title: 'Analytics' },
-	{ href: '/router', label: 'Router', group: 'Intelligence', title: 'Router' },
 
 	// Workspace
 	{ href: '/teams', label: 'Teams', group: 'Workspace', title: 'Teams' },
 	{ href: '/marketplace', label: 'Marketplace', group: 'Workspace', title: 'Marketplace' },
 	{ href: '/settings', label: 'Settings', group: 'Workspace', title: 'Settings' }
+];
+
+/**
+ * Pages that cannot work in production yet (`src/lib/shipped-features.ts`).
+ * Nothing links to them, but the routes still render and keep their names.
+ */
+export const UNSHIPPED_DESTINATIONS: NavDestination[] = [
+	{ href: '/visual-search', label: 'Visual search', group: 'Knowledge', title: 'Visual search' },
+	{ href: '/artifacts', label: 'Artifacts', group: 'Knowledge', title: 'Artifacts' },
+	{ href: '/agents', label: 'Agents', group: 'Work', title: 'Agents' },
+	{ href: '/jobs', label: 'Jobs', group: 'Work', title: 'Jobs' },
+	{ href: '/workspace', label: 'Code', group: 'Work', title: 'Code' },
+	{ href: '/router', label: 'Router', group: 'Intelligence', title: 'Router' }
 ];
 
 export const NAV_GROUP_ORDER = ['Daily', 'Knowledge', 'Work', 'Intelligence', 'Workspace'];
@@ -114,13 +121,6 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 		group: 'Intelligence'
 	},
 	{
-		href: '/router',
-		title: 'Cerberus router',
-		heading: 'Router',
-		group: 'Intelligence',
-		external: true
-	},
-	{
 		href: '/settings/connections',
 		title: 'Connections',
 		heading: 'Connections',
@@ -142,7 +142,6 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 	// and that wins over the page's own `PageHeader` title ("Data Access") —
 	// so the shell heading matches the picker label, capitalisation included.
 	{ href: '/settings/data-access', title: 'Data access', heading: 'Data access', group: 'Data' },
-	{ href: '/settings/plugins', title: 'Plugins', heading: 'Plugins', group: 'Data' },
 	{ href: '/settings/billing', title: 'Plan', heading: 'Plan', group: 'Account' },
 	{ href: '/settings/account', title: 'Account', heading: 'Account', group: 'Account' },
 	{
@@ -153,8 +152,8 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 	},
 	{
 		href: '/settings/setup',
-		title: 'Setup with Lumina',
-		heading: 'Setup with Lumina',
+		title: 'Take the tour',
+		heading: 'Take the tour',
 		group: 'Tools'
 	},
 	{
@@ -181,12 +180,11 @@ export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 ];
 
 /**
- * The four sub-routes that shipped without a single inbound link anywhere in
+ * Sub-routes that shipped without a single inbound link anywhere in
  * the product. They are called out separately so a regression names itself.
  */
 export const PREVIOUSLY_ORPHANED = [
 	'/settings/data-access',
 	'/settings/notifications',
-	'/settings/plugins',
 	'/settings/soul'
 ];

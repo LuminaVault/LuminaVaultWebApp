@@ -44,14 +44,14 @@ test.describe('command palette', () => {
 	test('enter goes to the highlighted destination', async ({ page }) => {
 		await gotoApp(page, '/home');
 		await page.keyboard.press('ControlOrMeta+k');
-		// "Code" is the nav label for /workspace, so this also pins that the
+		// "Notebook" is the nav label for /memos, so this also pins that the
 		// palette navigates by href rather than by the word typed.
-		await field(page).fill('code');
+		await field(page).fill('notebook');
 		await page.keyboard.press('Enter');
 
-		await expect(page).toHaveURL(/\/workspace$/);
+		await expect(page).toHaveURL(/\/memos$/);
 		await expect(palette(page)).toBeHidden();
-		await expect(shellTitle(page)).toHaveText('Code');
+		await expect(shellTitle(page)).toHaveText('Notebook');
 	});
 
 	test('the arrow keys move a real selection', async ({ page }) => {

@@ -13,6 +13,7 @@
 
 import type { Component } from 'svelte';
 import type { Path } from '$app/types';
+import { SHIPPED } from '#lib/shipped-features.js';
 import Bookmark from '@lucide/svelte/icons/bookmark';
 import Bot from '@lucide/svelte/icons/bot';
 import Brain from '@lucide/svelte/icons/brain';
@@ -58,6 +59,11 @@ export interface NavItem {
 	 * so a board the server has turned off never shows a dead link.
 	 */
 	requires?: NavFeature;
+	/**
+	 * False for a page that cannot work in production yet (`SHIPPED`). No
+	 * surface links to it, but the route and its name in the shell stay.
+	 */
+	shipped?: boolean;
 }
 
 export type NavFeature = 'community';
@@ -85,8 +91,13 @@ export const navGroups: NavGroup[] = [
 		items: [
 			{ href: 'brain', label: 'Brain', icon: Brain },
 			{ href: 'memories', label: 'Memories', icon: Bookmark },
-			{ href: 'visual-search', label: 'Visual search', icon: ImageIcon },
-			{ href: 'artifacts', label: 'Artifacts', icon: Images },
+			{
+				href: 'visual-search',
+				label: 'Visual search',
+				icon: ImageIcon,
+				shipped: SHIPPED.visualSearch
+			},
+			{ href: 'artifacts', label: 'Artifacts', icon: Images, shipped: SHIPPED.hermesAgents },
 			{ href: 'spaces', label: 'Spaces', icon: LayoutGrid },
 			{ href: 'vault', label: 'Vault', icon: Vault },
 			{ href: 'import', label: 'Import', icon: Import }
@@ -96,20 +107,20 @@ export const navGroups: NavGroup[] = [
 		group: 'Work',
 		items: [
 			{ href: 'chat', label: 'Chat', icon: MessageSquare },
-			{ href: 'agents', label: 'Agents', icon: Bot },
+			{ href: 'agents', label: 'Agents', icon: Bot, shipped: SHIPPED.hermesAgents },
 			{ href: 'memos', label: 'Notebook', icon: NotebookPen },
 			{ href: 'studio', label: 'Studio', icon: Workflow },
-			{ href: 'jobs', label: 'Jobs', icon: Timer },
+			{ href: 'jobs', label: 'Jobs', icon: Timer, shipped: SHIPPED.hermesAgents },
 			{ href: 'tasks', label: 'Tasks', icon: ListChecks },
 			{ href: 'skills', label: 'Skills', icon: Sparkles },
-			{ href: 'workspace', label: 'Code', icon: GitBranch }
+			{ href: 'workspace', label: 'Code', icon: GitBranch, shipped: SHIPPED.hermesAgents }
 		]
 	},
 	{
 		group: 'Intelligence',
 		items: [
 			{ href: 'analytics', label: 'Analytics', icon: ChartLine },
-			{ href: 'router', label: 'Router', icon: Route }
+			{ href: 'router', label: 'Router', icon: Route, shipped: SHIPPED.modelRouter }
 		]
 	},
 	{
@@ -122,12 +133,14 @@ export const navGroups: NavGroup[] = [
 	}
 ];
 
-/** `navGroups` without the entries whose feature is off. Empty groups are dropped. */
+/** `navGroups` without the entries that are unshipped or switched off. Empty groups are dropped. */
 export function visibleNavGroups(isOn: (feature: NavFeature) => boolean): NavGroup[] {
 	return navGroups
 		.map((group) => ({
 			...group,
-			items: group.items.filter((item) => !item.requires || isOn(item.requires))
+			items: group.items.filter(
+				(item) => item.shipped !== false && (!item.requires || isOn(item.requires))
+			)
 		}))
 		.filter((group) => group.items.length > 0);
 }

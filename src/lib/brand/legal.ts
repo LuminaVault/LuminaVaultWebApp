@@ -38,7 +38,7 @@ export const COMMUNITY_GUIDELINES_ANCHOR = 'community';
 
 export const LEGAL = {
 	/** ISO date; rendered as prose on the page. */
-	effectiveDate: '2026-11-15',
+	effectiveDate: '2026-12-22',
 	supportEmail: 'fernando@facorreia.com',
 	/** Operator of the service. Not named anywhere in the repo — see file comment. */
 	entity: '{{LEGAL_ENTITY}}',
@@ -55,7 +55,7 @@ export const PRIVACY: LegalDocument = {
 		{
 			heading: 'Who is responsible',
 			paragraphs: [
-				`${entity} runs the LuminaVault service: the hosted API, the web app, the iOS app and the managed Hermes agents. Questions about this policy go to ${LEGAL.supportEmail}.`,
+				`${entity} runs the LuminaVault service: the hosted API, the web app and the iOS app. Questions about this policy go to ${LEGAL.supportEmail}.`,
 				'If you run LuminaVault yourself — your own server, your own Hermes box, or both — you are the operator of that installation and this policy applies only to the parts we host for you, such as the web app itself.'
 			]
 		},
@@ -77,7 +77,7 @@ export const PRIVACY: LegalDocument = {
 		{
 			heading: 'Where it lives',
 			bullets: [
-				'The hosted API, database, vault files and managed Hermes agents run on Hetzner servers in the European Union (Falkenstein, Germany).',
+				'The hosted API, database and vault files run on Hetzner servers in the European Union (Falkenstein, Germany).',
 				'The web app is served by Cloudflare. It talks to the API directly from your browser; Cloudflare does not proxy your vault traffic.',
 				'Each account is its own tenant, kept apart by the server. LLM keys and other credentials you give us are encrypted at rest with a per-account key (AES-GCM), and all traffic is over TLS.',
 				'Backups are encrypted before they leave the server and stored off-site. They rotate on a 7 daily / 4 weekly / 6 monthly schedule, so deleted data can persist in an encrypted backup for up to six months.',
@@ -88,8 +88,8 @@ export const PRIVACY: LegalDocument = {
 			heading: 'AI providers you choose',
 			paragraphs: [
 				'To answer a question, your agent sends the relevant excerpts of your vault together with your prompt to a large language model. Which provider depends on you:',
-				'With your own keys, requests go straight to the provider you configured — Anthropic, OpenAI, Google Gemini, xAI, NVIDIA, Nous, OpenRouter, or a local Ollama model that never leaves your machine. Their terms and privacy policies apply to what they receive.',
-				'On the hosted service, depending on the feature, requests go to Anthropic (Claude) or, for chat, through our agent service to models reached via OpenRouter. If those are unavailable, a request can fall back to one of: Google Gemini, OpenAI, xAI, Groq, Together AI, Fireworks AI, DeepInfra or DeepSeek. Images you capture can be sent to Cohere so they become searchable. Each provider receives only what that request needs, and its own terms apply.',
+				'With your own keys, requests go straight to the provider you configured: Anthropic, OpenAI or Google Gemini, or another provider you set up before we narrowed that list. If you connect a local model, those requests stay on your own machine or network. Each provider’s terms and privacy policies apply to what they receive.',
+				'On the hosted service, requests go to Anthropic (Claude). If Anthropic does not answer, a request can go to OpenRouter, which passes it to a model run by another company. Each of them receives only what that request needs, and its own terms apply.',
 				'The iOS app asks for your permission before it sends anything to an AI provider. We do not use your vault to train models.'
 			]
 		},
@@ -211,7 +211,7 @@ export const TERMS: LegalDocument = {
 				'LuminaVault is a vault for what you capture, a knowledge graph built from it, and an agent (Hermes) that can answer, act and run jobs on top of it. It comes in two packagings:'
 			],
 			bullets: [
-				'Hosted: we run the API, storage and a managed Hermes agent for you.',
+				'Hosted: we run the API, the storage and the AI for you.',
 				'Bring your own: you point the same apps at a Hermes box, and optionally a LuminaVault server, that you run. You are responsible for that infrastructure, its security and its costs.'
 			]
 		},

@@ -12,5 +12,19 @@ export const SHIPPED = {
 	/** WhatsApp, Telegram, Slack, ...: per-user gateway setup needs Docker the API pod lacks. */
 	messagingGateways: false,
 	/** Linking your own Hermes server: no end-to-end production run recorded. */
-	bringYourOwnHermes: false
+	bringYourOwnHermes: false,
+	/**
+	 * Agents, Jobs, Artifacts, Code, agent runs and the setup prompts. All of
+	 * them read from or run on a Hermes server, and production runs none.
+	 */
+	hermesAgents: false,
+	/** Searching by picture: production has no image provider key, so it answers 503. */
+	visualSearch: false,
+	/** Settings › Plugins lists a catalog but cannot install anything from it. */
+	plugins: false,
+	/**
+	 * The Cerberus router page. It works, but Managed always asks Anthropic
+	 * first and own-key chat always uses the chosen model, so it changes little.
+	 */
+	modelRouter: false
 } as const;

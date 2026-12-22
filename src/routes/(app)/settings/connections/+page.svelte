@@ -11,7 +11,8 @@
 		connectionHealthClass,
 		connectionHealthLabel,
 		connectionHealthTone,
-		type ConnectionSummaryDTO
+		type ConnectionSummaryDTO,
+		visibleConnections
 	} from '#lib/settings/types.js';
 	import { RefreshCcw } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
@@ -96,6 +97,8 @@
 		void loadCalendar();
 	});
 
+	const connections = $derived(visibleConnections(vm.connections));
+
 	function hrefFor(connection: ConnectionSummaryDTO): Path | null {
 		switch (connection.actionHint) {
 			case 'configure_provider':
@@ -118,9 +121,7 @@
 	<header class="flex flex-col gap-3">
 		<div class="flex items-start justify-between gap-4">
 			<div>
-				<p class="text-muted-foreground mt-1 text-sm">
-					All account, provider, gateway, and server links.
-				</p>
+				<p class="text-muted-foreground mt-1 text-sm">All account, provider, and server links.</p>
 			</div>
 			<Button
 				variant="outline"
@@ -140,7 +141,7 @@
 	{:else}
 		<SettingsSection title="Status">
 			<div class="flex flex-col divide-y divide-border/70">
-				{#each vm.connections as connection (connection.id)}
+				{#each connections as connection (connection.id)}
 					{@const href = hrefFor(connection)}
 					{#if href}
 						<a
@@ -259,21 +260,15 @@
 			<LocationRow api={session.api} />
 		</SettingsSection>
 
-		<SettingsSection title="BYOK tip">
+		<SettingsSection title="Bring your own key">
 			<p class="text-muted-foreground text-sm">
-				Bringing your own keys? An
-				<span class="text-foreground font-medium">OpenRouter</span>
-				key is the easiest start — one key unlocks many models, which is best for
-
-				<a href={resolve('router')} class="text-primary hover:underline">Auto (Smart) routing</a>
-
-				. Add it under
+				Have an Anthropic, OpenAI or Google Gemini key? Add it under
 
 				<a href={resolve('settings/intelligence')} class="text-primary hover:underline"
 					>Intelligence</a
 				>
 
-				.
+				and requests go to that provider, on your account.
 			</p>
 		</SettingsSection>
 	{/if}

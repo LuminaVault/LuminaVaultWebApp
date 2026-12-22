@@ -10,7 +10,7 @@
  */
 
 import { expect, gotoApp, shellEyebrow, shellTitle, test } from './fixtures/app';
-import { NAV_DESTINATIONS, NAV_GROUP_ORDER } from './fixtures/routes';
+import { NAV_DESTINATIONS, NAV_GROUP_ORDER, UNSHIPPED_DESTINATIONS } from './fixtures/routes';
 
 test.describe('navigation', () => {
 	test('the sidebar renders exactly the documented destinations, in group order', async ({
@@ -67,6 +67,19 @@ test.describe('navigation', () => {
 			await expect(main.getByRole('alert')).toHaveCount(0);
 			await expect(main).not.toContainText('Loading…');
 			expect((await main.innerText()).trim().length).toBeGreaterThan(0);
+		});
+	}
+
+	for (const destination of UNSHIPPED_DESTINATIONS) {
+		test(`${destination.href} has no link, and its route still renders`, async ({ page }) => {
+			await gotoApp(page, destination.href);
+
+			await expect(shellTitle(page)).toHaveText(destination.title);
+			await expect(shellEyebrow(page)).toHaveText(destination.group);
+			await expect(
+				page.locator(`nav[aria-label="Sections"] a[href="${destination.href}"]`)
+			).toHaveCount(0);
+			await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
 		});
 	}
 });

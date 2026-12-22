@@ -152,22 +152,15 @@ test.describe('the mirror elsewhere', () => {
 		).toHaveAttribute('aria-checked', 'false');
 	});
 
-	test('/dashboard Crons prefers the live mirror and marks a snapshot', async ({ page, api }) => {
-		// The KPI page moved off /home when home became the capture surface.
+	// The card's own behaviour is in `CronsPreviewPanel.svelte.test.ts`.
+	test('/dashboard has no Crons card while production runs no Hermes', async ({ page, api }) => {
 		await gotoApp(page, '/dashboard');
-		const crons = page.locator('main').locator('[data-slot="card"]', {
-			has: page.locator('[data-slot="card-title"]', { hasText: /^Crons$/ })
-		});
-		await expect(crons).toContainText('Nightly compile');
-		await expect(crons).toContainText('0 3 * * *');
-		await expect(crons).toContainText('paused');
-		await expect(crons.getByTestId('crons-snapshot-badge')).toHaveCount(0);
-
-		api.override('GET /v1/hermes/mirror/jobs', { ...p.hermesMirrorJobs, source: 'snapshot' });
-		await page.reload();
-		await expect(page.locator('header h1')).toBeVisible();
-		const badge = page.locator('main').getByTestId('crons-snapshot-badge');
-		await expect(badge).toBeVisible();
-		await expect(page.locator('main')).toContainText('Hermes did not answer');
+		await expect(
+			page.locator('main [data-slot="card-title"]', { hasText: /^Skills$/ })
+		).toBeVisible();
+		await expect(page.locator('main [data-slot="card-title"]', { hasText: /^Crons$/ })).toHaveCount(
+			0
+		);
+		expect(api.callsTo('GET', '/v1/hermes/mirror/jobs')).toHaveLength(0);
 	});
 });
