@@ -56,6 +56,32 @@ export async function loadVaultImage(
 	}
 }
 
+const MAX_WAITS = 3;
+
+/**
+ * `loadVaultImage`, waiting when the server says there were too many requests:
+ * a note can hold more images than it serves in one go.
+ */
+export async function loadPatiently(
+	load: () => Promise<Blob | null>,
+	stopped: () => boolean,
+	sleep = (ms: number) =>
+		new Promise<void>((resolve) => {
+			setTimeout(resolve, ms);
+		})
+): Promise<Blob | null> {
+	for (let waits = 0; ; waits++) {
+		try {
+			return await load();
+		} catch (error) {
+			const limited = isAPIError(error) && error.kind === 'rateLimited';
+			if (!limited || waits === MAX_WAITS || stopped()) throw error;
+			await sleep(Math.min(Math.max(error.retryAfter ?? 20, 1), 60) * 1000);
+			if (stopped()) return null;
+		}
+	}
+}
+
 /** Says in place of the picture why there is none. Returns how to take it back. */
 function showProblem(image: HTMLImageElement, message: string): () => void {
 	const alt = image.alt;
@@ -82,7 +108,10 @@ export function showVaultImages(root: HTMLElement, api: Api, note: NotePlace): (
 		const name = nameOf(target);
 		try {
 			const embed = image.dataset.embed !== undefined;
-			const blob = await loadVaultImage(api, { target, embed }, note);
+			const blob = await loadPatiently(
+				() => loadVaultImage(api, { target, embed }, note),
+				() => stopped
+			);
 			if (stopped) return;
 			if (!blob) {
 				undo.push(showProblem(image, `Image not found: ${name}`));
