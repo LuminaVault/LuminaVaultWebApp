@@ -79,7 +79,9 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 		"default-src 'self'",
 		["script-src 'self' 'unsafe-inline'", ...oauth.script].join(' '),
 		"style-src 'self' 'unsafe-inline'",
-		"img-src 'self' data: https:",
+		// blob: is for images stored in the vault. They need the bearer token, so
+		// they are fetched and shown from memory (`#lib/vault/note-images.ts`).
+		"img-src 'self' data: blob: https:",
 		"font-src 'self' data:",
 		`connect-src ${connect}`,
 		...(oauth.frame.length > 0 ? [`frame-src ${oauth.frame.join(' ')}`] : []),

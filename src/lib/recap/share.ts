@@ -101,8 +101,7 @@ export function buildShareSvg(recap: MeRecap, locale?: string): string {
 
 /** Draws the SVG at `scale`× and hands back a PNG. */
 export async function rasterizeSvg(svg: string, scale = 2): Promise<Blob> {
-	// A `data:` URL, not a `blob:` one: the app's CSP allows `img-src data:`
-	// and blocks `blob:` images, which fails as a plain image error.
+	// A `data:` URL needs no revoking, and the CSP's `img-src` allows it.
 	const image = new Image();
 	image.decoding = 'async';
 	await new Promise<void>((resolve, reject) => {
