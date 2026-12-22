@@ -11,7 +11,7 @@
  * same as the iOS importer. Subfolders are kept inside the Space (the server
  * slugifies every segment).
  *
- * Images go beside the notes: `planImages` says which Space each one lands in.
+ * Images go beside the notes: `placeImages` says which Space each one lands in.
  */
 
 import { isImagePath, searchName } from '#lib/vault/image-paths.js';
@@ -34,7 +34,8 @@ export type SkipReason =
 	| 'too-large'
 	| 'empty'
 	| 'image-too-large'
-	| 'image-name';
+	| 'image-name'
+	| 'image-clash';
 
 export interface SkippedFile {
 	path: string;
@@ -109,7 +110,7 @@ export interface PlannedImage {
 	source: SourceFile;
 	/** The file name it is stored under, which is the one notes look for. */
 	name: string;
-	/** The Space of its top-level folder, or of the vault root. */
+	/** The planned Space it goes to. */
 	slug: string;
 }
 
@@ -160,42 +161,48 @@ export function sourceFilesFromPicker(list: Iterable<File>): {
 	return { vaultName: vaultName || 'Vault', files };
 }
 
-/**
- * The name an image is stored under, or why it is left out.
- *
- * Upload keeps an image's file name but not its folder, so two images with one
- * name would be one file, and notes would show the wrong picture. The first is
- * kept, as with notes, and the other is reported.
- */
-function imageName(source: SourceFile, taken: Set<string>): { name: string } | SkipReason {
+/** The name an image is stored under, or why it is left out. */
+function imageName(source: SourceFile): { name: string } | SkipReason {
 	const name = searchName(source.path);
-	if (!name || utf8Length(name) > MAX_SEGMENT_BYTES) return 'attachment';
+	if (!name || utf8Length(name) > MAX_SEGMENT_BYTES) return 'image-name';
 	if (source.size === 0) return 'empty';
 	if (source.size > MAX_IMAGE_BYTES) return 'image-too-large';
-	if (taken.has(name.toLowerCase())) return 'image-name';
-	taken.add(name.toLowerCase());
 	return { name };
 }
 
 /**
- * The images to send with `spaces` (those the user left ticked), by Space. An
- * image goes to the Space of its top-level folder. A folder with no notes, such
- * as `Attachments`, makes no Space of its own; its images go to the vault's
- * own Space, or else to the one with the most notes.
+ * Settles the Space of each image, given with the slug of its top-level folder.
+ * A folder with no notes, such as `Attachments`, makes no Space of its own; its
+ * images go to the vault's own Space, or else to the one with the most notes.
+ * The user's ticks play no part, so an image has the same place in every run.
+ *
+ * Upload keeps an image's file name but not its folder, so two images with one
+ * name in one Space would be one file. The first is kept, as with notes, and
+ * the other is added to `skipped`.
  */
-export function planImages(plan: ImportPlan, spaces: SpacePlan[]): Map<string, PlannedImage[]> {
-	const known = new Set(plan.spaces.map((s) => s.slug));
-	const chosen = new Set(spaces.map((s) => s.slug));
+function placeImages(
+	images: PlannedImage[],
+	spaces: SpacePlan[],
+	skipped: SkippedFile[]
+): PlannedImage[] {
+	const known = new Set(spaces.map((s) => s.slug));
 	const shared =
 		spaces.find((s) => s.isRoot) ??
 		[...spaces].sort((a, b) => b.files.length - a.files.length).at(0);
-	const out = new Map<string, PlannedImage[]>();
-	for (const image of plan.images) {
+	const taken = new Set<string>();
+	const placed: PlannedImage[] = [];
+	for (const image of images) {
 		const slug = known.has(image.slug) ? image.slug : shared?.slug;
-		if (!slug || !chosen.has(slug)) continue;
-		out.set(slug, [...(out.get(slug) ?? []), image]);
+		if (!slug) continue; // No notes at all: there is nothing to import.
+		const key = `${slug}/${image.name.toLowerCase()}`;
+		if (taken.has(key)) {
+			skipped.push({ path: image.source.path, reason: 'image-clash' });
+			continue;
+		}
+		taken.add(key);
+		placed.push({ ...image, slug });
 	}
-	return out;
+	return placed;
 }
 
 /**
@@ -212,7 +219,6 @@ export function planImport(
 	const keptBySaved = new Map<string, PlannedFile>();
 	const collisions = new Map<string, Collision>();
 	const images: PlannedImage[] = [];
-	const imageNames = new Set<string>();
 
 	const sorted = [...files].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
 	for (const source of sorted) {
@@ -222,9 +228,7 @@ export function planImport(
 		const reason = adapter.skip(source);
 		if (reason) {
 			const image =
-				reason === 'attachment' && isImagePath(source.path)
-					? imageName(source, imageNames)
-					: reason;
+				reason === 'attachment' && isImagePath(source.path) ? imageName(source) : reason;
 			if (typeof image === 'string') skipped.push({ path: source.path, reason: image });
 			else images.push({ source, name: image.name, slug: spaceSlug(name) });
 			continue;
@@ -268,7 +272,7 @@ export function planImport(
 		spaces,
 		skipped,
 		collisions: [...collisions.values()],
-		images,
+		images: placeImages(images, spaces, skipped),
 		noteCount: spaces.reduce((n, s) => n + s.files.length, 0),
 		bytes: spaces.reduce((n, s) => n + s.bytes, 0)
 	};

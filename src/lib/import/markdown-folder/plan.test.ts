@@ -2,12 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
 	batches,
 	MAX_NOTE_BYTES,
-	planImages,
 	planImport,
 	sourceFilesFromPicker,
-	type ImportPlan,
-	type SourceFile,
-	type SpacePlan
+	type SourceFile
 } from './plan';
 import { MAX_IMAGE_BYTES } from '#lib/vault/image-upload.js';
 import { spaceSlug } from './slug';
@@ -62,23 +59,28 @@ describe('planImport', () => {
 		expect(plan.noteCount).toBe(2);
 	});
 
+	const places = (files: SourceFile[]) =>
+		planImport('V', files).images.map((i) => [i.source.path, i.name, i.slug]);
+
 	it('keeps images, under the name notes look for', () => {
 		const plan = planImport('V', [
-			file('Attachments/Shot (1).png'),
+			file('Lore/Shot (1).png'),
 			file('Lore/map.PNG'),
-			file('Notes/map.png'),
+			file('Lore/sub/Map.png'),
+			file('Lore/🚀.png'),
+			file('Lore/a.md'),
 			file('big.jpg', MAX_IMAGE_BYTES + 1),
 			file('empty.gif', 0),
 			file('drawing.svg'),
-			file('.trash/old.png'),
-			file('Lore/a.md')
+			file('.trash/old.png')
 		]);
 		expect(plan.images.map((i) => [i.source.path, i.name, i.slug])).toEqual([
-			['Attachments/Shot (1).png', 'Shot 1.png', 'attachments'],
+			['Lore/Shot (1).png', 'Shot 1.png', 'lore'],
 			['Lore/map.PNG', 'map.PNG', 'lore']
 		]);
 		expect(Object.fromEntries(plan.skipped.map((s) => [s.path, s.reason]))).toEqual({
-			'Notes/map.png': 'image-name',
+			'Lore/sub/Map.png': 'image-clash',
+			'Lore/🚀.png': 'image-name',
 			'big.jpg': 'image-too-large',
 			'empty.gif': 'empty',
 			'drawing.svg': 'attachment',
@@ -86,26 +88,24 @@ describe('planImport', () => {
 		});
 	});
 
-	it('sends an image to its Space, and a folder of images to the vault’s own', () => {
+	it('sends an image to the Space of its folder, or of the vault when that has no notes', () => {
 		const files = [file('Attachments/a.png'), file('Lore/b.png'), file('Lore/n.md')];
-		const names = (plan: ImportPlan, spaces: SpacePlan[]) =>
-			Object.fromEntries(
-				[...planImages(plan, spaces)].map(([slug, images]) => [slug, images.map((i) => i.name)])
-			);
-		const rooted = planImport('V', [...files, file('Home.md')]);
-		expect(names(rooted, rooted.spaces)).toEqual({ lore: ['b.png'], [spaceSlug('V')]: ['a.png'] });
-		// Lore unticked: its own image stays out too.
-		expect(
-			names(
-				rooted,
-				rooted.spaces.filter((s) => s.isRoot)
-			)
-		).toEqual({
-			[spaceSlug('V')]: ['a.png']
-		});
-		const rootless = planImport('V', files);
-		expect(names(rootless, rootless.spaces)).toEqual({ lore: ['a.png', 'b.png'] });
-		expect(names(rootless, [])).toEqual({});
+		expect(places([...files, file('Home.md')])).toEqual([
+			['Attachments/a.png', 'a.png', spaceSlug('V')],
+			['Lore/b.png', 'b.png', 'lore']
+		]);
+		expect(places(files)).toEqual([
+			['Attachments/a.png', 'a.png', 'lore'],
+			['Lore/b.png', 'b.png', 'lore']
+		]);
+	});
+
+	it('keeps one name in two Spaces: each has its own file', () => {
+		const files = ['Art/n.md', 'Art/pic.png', 'Lore/n.md', 'Lore/pic.png'];
+		expect(places(files.map((path) => file(path)))).toEqual([
+			['Art/pic.png', 'pic.png', 'art'],
+			['Lore/pic.png', 'pic.png', 'lore']
+		]);
 	});
 
 	it('keeps the first of two names that slugify alike, in path order', () => {

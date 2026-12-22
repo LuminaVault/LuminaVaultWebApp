@@ -8,11 +8,12 @@ import { isAPIError } from '#lib/api/errors.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
 import { imageExtension, IMAGE_TYPES } from '#lib/vault/image-upload.js';
 import { pinnedToVault } from '#lib/vault/pinned-api.js';
+import type { VaultListResponse } from '#lib/parity/types.js';
 import { session } from '#lib/stores/session.svelte.js';
+import { teamsStore } from '#lib/teams/teams.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
 import { SvelteSet } from 'svelte/reactivity';
 import {
-	planImages,
 	planImport,
 	sourceFilesFromPicker,
 	type ImportPlan,
@@ -42,7 +43,8 @@ export const SKIP_REASON_LABELS: Record<SkipReason, string> = {
 	empty: 'Empty files',
 	'too-large': 'Notes over 5 MB',
 	'image-too-large': 'Images over 10 MB',
-	'image-name': 'Images with the same name as another one'
+	'image-name': 'Images whose name cannot be stored',
+	'image-clash': 'Images with the same name as another one in their Space'
 };
 
 export const STATUS_LABELS: Record<FileStatus, string> = {
@@ -110,11 +112,64 @@ export class VaultImportViewModel {
 		}
 	};
 
+	/**
+	 * Names of the images already in a Space. Best effort: one that is missed is
+	 * sent, and the server keeps the file it has.
+	 */
+	private readonly storedImages = async (
+		slug: string,
+		images: PlannedImage[]
+	): Promise<ReadonlySet<string>> => {
+		const names = new SvelteSet<string>();
+		const extensions = new SvelteSet(
+			images.map(({ name }) => name.slice(name.lastIndexOf('.')).toLowerCase())
+		);
+		try {
+			for (const q of extensions) {
+				let before: string | undefined;
+				do {
+					const page: VaultListResponse = await this.api.request<VaultListResponse>(
+						parityEndpoints.vault.files({ space: slug, q, limit: 200, before })
+					);
+					for (const { path } of page.files) names.add(path.split('/').pop() ?? '');
+					before = page.nextBefore ?? undefined;
+				} while (before && !this.controller?.signal.aborted);
+			}
+		} catch {
+			// Whatever was found still saves an upload.
+		}
+		return names;
+	};
+
+	/**
+	 * The team vault that is open, if one is. The server puts imported notes in
+	 * the personal vault whichever is open, so importing from a team vault would
+	 * part the notes from their images and from the vault on screen.
+	 */
+	get teamVaultName(): string | null {
+		const open = teamsStore.vaults.find((vault) => vault.id === session.activeVaultId);
+		return open && !open.isPersonal ? open.name : null;
+	}
+
+	get personalVaultId(): string | null {
+		return teamsStore.vaults.find((vault) => vault.isPersonal)?.id ?? null;
+	}
+
+	/** A vault was picked in an earlier visit, and its kind is not known yet. */
+	get vaultUnknown(): boolean {
+		return (
+			session.activeVaultId !== null &&
+			!teamsStore.vaults.some((vault) => vault.id === session.activeVaultId)
+		);
+	}
+
+	async checkVault(): Promise<void> {
+		if (this.vaultUnknown) await teamsStore.load();
+	}
+
 	async loadSpaces(): Promise<void> {
 		try {
-			this.existingSpaces = (
-				await session.api.request<{ spaces: SpaceDTO[] }>('/v1/spaces')
-			).spaces;
+			this.existingSpaces = (await this.api.request<{ spaces: SpaceDTO[] }>('/v1/spaces')).spaces;
 		} catch {
 			// Only the "adds to an existing Space" hint depends on this.
 			this.existingSpaces = [];
@@ -135,9 +190,9 @@ export class VaultImportViewModel {
 	}
 
 	/** The images that go with the ticked Spaces. */
-	get selectedImages(): PlannedImage[] {
-		return this.plan ? [...planImages(this.plan, this.selectedSpaces).values()].flat() : [];
-	}
+	readonly selectedImages: PlannedImage[] = $derived(
+		this.plan?.images.filter((image) => !this.excluded.has(image.slug)) ?? []
+	);
 
 	/** Skipped files grouped by reason, for the review. */
 	get skippedByReason(): [SkipReason, string[]][] {
@@ -169,15 +224,10 @@ export class VaultImportViewModel {
 
 	async start(): Promise<void> {
 		if (!this.plan || this.selectedNoteCount === 0) return;
-		const selected = this.selectedSpaces;
 		const plan: ImportPlan = {
 			...this.plan,
-			spaces: selected,
-			// Worked out against every Space of the folder, not only the ticked ones:
-			// images of an unticked Space stay out.
-			images: [...planImages(this.plan, selected)].flatMap(([slug, images]) =>
-				images.map((image) => ({ ...image, slug }))
-			),
+			spaces: this.selectedSpaces,
+			images: this.selectedImages,
 			noteCount: this.selectedNoteCount
 		};
 		this.controller = new AbortController();
@@ -189,6 +239,7 @@ export class VaultImportViewModel {
 				onConflict: this.onConflict,
 				post: this.post,
 				putImage: this.putImage,
+				storedImages: this.storedImages,
 				signal: this.controller.signal,
 				onProgress: (p) => (this.progress = p)
 			});

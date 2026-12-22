@@ -169,5 +169,56 @@ describe('runImport', () => {
 			expect(report.images).toEqual({ added: 1, existing: 0, failed: ['Lore/one.png'] });
 			expect(report.stopped).toEqual({ reason: 'error', message: 'The vault is out of storage.' });
 		});
+
+		it('does not send what is already there, unless it is to be replaced', async () => {
+			const put = vi.fn<RunOptions['putImage']>().mockResolvedValue('added');
+			const storedImages = vi.fn(async (slug: string) =>
+				slug === 'lore' ? new Set(['one.png']) : new Set<string>()
+			);
+			const options = { post: server(), putImage: put, storedImages };
+			const kept = await runImport(withImages, { ...options, onConflict: 'skip' });
+			expect(put.mock.calls.map(([image]) => image.name)).toEqual(['two.png', 'three.png']);
+			expect(kept.images).toEqual({ added: 2, existing: 1, failed: [] });
+
+			storedImages.mockClear();
+			const replaced = await runImport(withImages, { ...options, onConflict: 'overwrite' });
+			expect(storedImages).not.toHaveBeenCalled();
+			expect(replaced.images.added).toBe(3);
+		});
+
+		it('outlasts a one-minute limit when the server does not say how long', async () => {
+			let waited = 0;
+			const put = vi.fn<RunOptions['putImage']>().mockResolvedValue('added');
+			for (let i = 0; i < 5; i++) put.mockRejectedValueOnce({ kind: 'rateLimited' });
+			const report = await runImport(withImages, {
+				onConflict: 'skip',
+				post: server(),
+				putImage: put,
+				sleep: async (ms) => void (waited += ms)
+			});
+			expect(waited).toBeGreaterThan(60_000);
+			expect(report.stopped).toBeUndefined();
+			expect(report.images.added).toBe(3);
+		});
+
+		it('stops at once when cancelled during a wait', async () => {
+			const controller = new AbortController();
+			const put = vi.fn<RunOptions['putImage']>().mockRejectedValue({ kind: 'rateLimited' });
+			const waits: boolean[] = [];
+			const report = await runImport(withImages, {
+				onConflict: 'skip',
+				post: server(),
+				putImage: put,
+				signal: controller.signal,
+				onProgress: (p) => waits.push(p.waiting ?? false),
+				sleep: () => {
+					controller.abort();
+					return new Promise(() => {});
+				}
+			});
+			expect(put).toHaveBeenCalledTimes(1);
+			expect(waits.at(-1)).toBe(true);
+			expect(report.stopped).toEqual({ reason: 'cancelled' });
+		});
 	});
 });

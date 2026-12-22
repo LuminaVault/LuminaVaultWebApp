@@ -10,7 +10,7 @@
 
 import { isAPIError } from '#lib/api/errors.js';
 import type { components } from '#lib/types/generated/api.js';
-import { batches, planImages, type ImportPlan, type PlannedImage, type SpacePlan } from './plan';
+import { batches, type ImportPlan, type PlannedImage, type SpacePlan } from './plan';
 
 export type BulkRequest = components['schemas']['VaultBulkImportRequest'];
 export type BulkResponse = components['schemas']['VaultBulkImportResponse'];
@@ -37,6 +37,8 @@ export interface ImportProgress {
 	space: string;
 	/** The notes are in and the images are being sent. */
 	images?: boolean;
+	/** The server asked for a pause. */
+	waiting?: boolean;
 }
 
 export interface ImageOutcome {
@@ -61,14 +63,18 @@ export interface RunOptions {
 	post(body: BulkRequest): Promise<BulkResponse>;
 	/** Stores one image. `existing` when the name is taken and `replace` is off. */
 	putImage(image: PlannedImage, spaceID: string, replace: boolean): Promise<'added' | 'existing'>;
+	/** The names of images already in a Space, so that they are not sent again. */
+	storedImages?(slug: string, images: PlannedImage[]): Promise<ReadonlySet<string>>;
 	onProgress?(progress: ImportProgress): void;
-	/** Checked between batches: a batch in flight always finishes. */
+	/** Checked between batches and images: one in flight always finishes. */
 	signal?: AbortSignal;
 	/** Waits out a rate limit; injectable so tests do not sleep. */
 	sleep?: (ms: number) => Promise<void>;
 }
 
 const MAX_RATE_LIMIT_RETRIES = 5;
+/** When the server does not say how long: five of these outlast its one-minute window. */
+const DEFAULT_WAIT_SECONDS = 15;
 
 export async function runImport(plan: ImportPlan, options: RunOptions): Promise<ImportReport> {
 	const sleep =
@@ -82,10 +88,25 @@ export async function runImport(plan: ImportPlan, options: RunOptions): Promise<
 		files: [],
 		images: { added: 0, existing: 0, failed: [] }
 	};
-	const images = planImages(plan, plan.spaces);
-	const imageCount = [...images.values()].reduce((n, list) => n + list.length, 0);
-	const total = plan.noteCount + imageCount;
+	const total = plan.noteCount + plan.images.length;
 	let done = 0;
+
+	const send = <T>(request: () => Promise<T>, progress: ImportProgress): Promise<T> => {
+		options.onProgress?.(progress);
+		return waitingOutLimits(request, options.signal, async (ms) => {
+			options.onProgress?.({ ...progress, waiting: true });
+			await sleep(ms);
+			options.onProgress?.(progress);
+		});
+	};
+	const stop = (cause: unknown): ImportReport => {
+		// Stopped by the user while waiting for the server.
+		const cancelled = options.signal?.aborted && isAPIError(cause) && cause.kind === 'rateLimited';
+		report.stopped = cancelled
+			? { reason: 'cancelled' }
+			: { reason: 'error', message: describe(cause) };
+		return report;
+	};
 
 	for (const space of plan.spaces) {
 		const outcome: SpaceOutcome = { name: space.name, slug: space.slug, counts: {} };
@@ -95,14 +116,12 @@ export async function runImport(plan: ImportPlan, options: RunOptions): Promise<
 				report.stopped = { reason: 'cancelled' };
 				return report;
 			}
-			options.onProgress?.({ done, total, space: space.name });
 			let response: BulkResponse;
 			try {
 				const body = await batchBody(space, batch, options.onConflict);
-				response = await waitingOutLimits(() => options.post(body), sleep);
+				response = await send(() => options.post(body), { done, total, space: space.name });
 			} catch (cause) {
-				report.stopped = { reason: 'error', message: describe(cause) };
-				return report;
+				return stop(cause);
 			}
 			outcome.spaceID = response.spaceID;
 			outcome.slug = response.spaceSlug;
@@ -117,25 +136,32 @@ export async function runImport(plan: ImportPlan, options: RunOptions): Promise<
 		}
 	}
 
-	for (const [index, { spaceID }] of report.spaces.entries()) {
-		// By the planned slug: the server's answer may have changed the other.
-		for (const image of (spaceID && images.get(plan.spaces[index].slug)) || []) {
+	for (const [index, { spaceID, slug }] of report.spaces.entries()) {
+		// By the planned slug: the server may have answered with another.
+		const images = plan.images.filter((image) => image.slug === plan.spaces[index].slug);
+		if (!spaceID || images.length === 0) continue;
+		const replace = options.onConflict === 'overwrite';
+		const stored = (!replace && (await options.storedImages?.(slug, images))) || new Set<string>();
+		for (const image of images) {
 			if (options.signal?.aborted) {
 				report.stopped = { reason: 'cancelled' };
 				return report;
 			}
-			options.onProgress?.({ done, total, space: '', images: true });
+			if (stored.has(image.name)) {
+				report.images.existing += 1;
+				done += 1;
+				continue;
+			}
 			try {
-				const result = await waitingOutLimits(
-					() => options.putImage(image, spaceID ?? '', options.onConflict === 'overwrite'),
-					sleep
-				);
+				const result = await send(() => options.putImage(image, spaceID, replace), {
+					done,
+					total,
+					space: '',
+					images: true
+				});
 				report.images[result] += 1;
 			} catch (cause) {
-				if (!isRefusal(cause)) {
-					report.stopped = { reason: 'error', message: describe(cause) };
-					return report;
-				}
+				if (!isRefusal(cause)) return stop(cause);
 				report.images.failed.push(image.source.path);
 			}
 			done += 1;
@@ -163,19 +189,28 @@ async function batchBody(
 
 async function waitingOutLimits<T>(
 	send: () => Promise<T>,
-	sleep: (ms: number) => Promise<void>
+	signal: AbortSignal | undefined,
+	pause: (ms: number) => Promise<void>
 ): Promise<T> {
 	for (let attempt = 0; ; attempt++) {
 		try {
 			return await send();
 		} catch (cause) {
-			if (isAPIError(cause) && cause.kind === 'rateLimited' && attempt < MAX_RATE_LIMIT_RETRIES) {
-				await sleep(Math.max(cause.retryAfter ?? 0, 5) * 1_000);
-				continue;
-			}
-			throw cause;
+			const limited = isAPIError(cause) && cause.kind === 'rateLimited';
+			if (!limited || attempt >= MAX_RATE_LIMIT_RETRIES || signal?.aborted) throw cause;
+			const seconds = Math.max(cause.retryAfter ?? DEFAULT_WAIT_SECONDS, 5);
+			await Promise.race([pause(seconds * 1_000), aborted(signal)]);
+			if (signal?.aborted) throw cause;
 		}
 	}
+}
+
+/** Settles when the user stops the import; never, without a signal. */
+function aborted(signal: AbortSignal | undefined): Promise<void> {
+	return new Promise((resolve) => {
+		if (signal?.aborted) resolve();
+		signal?.addEventListener('abort', () => resolve(), { once: true });
+	});
 }
 
 function describe(cause: unknown): string {
@@ -186,7 +221,9 @@ function describe(cause: unknown): string {
 					? 'A batch was too large for the server.'
 					: cause.statusCode === 507
 						? 'The vault is out of storage.'
-						: `The server refused a batch (HTTP ${cause.statusCode}).`;
+						: cause.statusCode >= 500
+							? `The server had a problem (HTTP ${cause.statusCode}).`
+							: `The server refused a batch (HTTP ${cause.statusCode}).`;
 			case 'networkFailure':
 				return 'The connection dropped.';
 			case 'rateLimited':
