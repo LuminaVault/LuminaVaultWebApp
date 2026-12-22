@@ -327,6 +327,12 @@ const ROUTES: Record<string, Entry> = {
 	/* /tasks */
 	'GET /v1/tasks': json({ tasks: p.tasks }),
 	'GET /v1/todos': json(p.todos),
+	'POST /v1/todos': ({ body }) => ({ ...p.todos.todos[0], ...body, id: 'todo-new', done: false }),
+	'PATCH /v1/todos/:id': ({ params, body }) => ({
+		...p.todos.todos.find((todo) => todo.id === params.id),
+		...body
+	}),
+	'DELETE /v1/todos/:id': withStatus(204),
 	'GET /v1/projects': json(p.projects),
 	'GET /v1/reminders': json(p.reminders),
 	'GET /v1/sessions': json(p.sessions),
