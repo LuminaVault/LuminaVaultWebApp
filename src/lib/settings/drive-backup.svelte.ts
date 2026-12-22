@@ -128,10 +128,12 @@ export class DriveBackupViewModel {
 		}
 		const hadBackup = Boolean(this.status.lastOkAt);
 		if (!this.status.enabled && !(await this.setEnabled(true))) return null;
-		if ((await this.runNow()) === null) return null;
-		return hadBackup
-			? 'Google Drive reconnected. A backup is on its way.'
-			: 'Google Drive connected. Your first backup is on its way.';
+		const queued = await this.runNow();
+		if (queued === null) return null;
+		const done = hadBackup ? 'Google Drive reconnected.' : 'Google Drive connected.';
+		// Not queued: one from the last hour covers it, and may have ended already.
+		if (!queued) return done;
+		return `${done} ${hadBackup ? 'A backup' : 'Your first backup'} is on its way.`;
 	}
 
 	setEnabled(on: boolean): Promise<boolean> {
@@ -158,9 +160,8 @@ export class DriveBackupViewModel {
 	 * Whether a new run was queued: false when one from the last hour already
 	 * covers it, `null` when `error` says why it could not start.
 	 */
-	async runNow(): Promise<boolean | null> {
-		let needsReconnect = false;
-		const queued = await this.work(
+	runNow(): Promise<boolean | null> {
+		return this.work(
 			async () => {
 				const response = await session.api.request<RunResponse>(`${PATH}/run`, { method: 'POST' });
 				if (response.queued) this.queuedAfter = { lastRunAt: this.status?.lastRunAt };
@@ -168,15 +169,14 @@ export class DriveBackupViewModel {
 				else await this.refresh();
 				return response.queued;
 			},
-			(error) => {
-				needsReconnect = hasStatus(error, 409);
-				return needsReconnect
-					? 'Reconnect Google Drive to back up.'
-					: formatSettingsError(error, 'Could not start the backup.');
+			async (error) => {
+				if (!hasStatus(error, 409)) {
+					return formatSettingsError(error, 'Could not start the backup.');
+				}
+				await this.refresh();
+				return 'Reconnect Google Drive to back up.';
 			}
 		);
-		if (needsReconnect) await this.refresh();
-		return queued;
 	}
 
 	async disconnect(): Promise<boolean> {
@@ -189,7 +189,11 @@ export class DriveBackupViewModel {
 				if (this.error) this.status = null;
 				return true;
 			},
-			(error) => formatSettingsError(error, 'Could not disconnect Google Drive.')
+			async (error) => {
+				// The schedule may be off and the last run forgotten all the same.
+				await this.refresh();
+				return formatSettingsError(error, 'Could not disconnect Google Drive.');
+			}
 		);
 		return done ?? false;
 	}
@@ -216,14 +220,14 @@ export class DriveBackupViewModel {
 
 	private async work<T>(
 		operation: () => Promise<T>,
-		message: (error: unknown) => string
+		message: (error: unknown) => string | Promise<string>
 	): Promise<T | null> {
 		this.isWorking = true;
 		this.error = null;
 		try {
 			return await operation();
 		} catch (error) {
-			this.error = message(error);
+			this.error = await message(error);
 			return null;
 		} finally {
 			this.isWorking = false;

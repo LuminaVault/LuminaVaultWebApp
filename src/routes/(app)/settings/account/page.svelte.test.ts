@@ -37,8 +37,8 @@ it('starts the first backup and takes the result out of the address', async () =
 		)
 	);
 	expect(goto).toHaveBeenCalledExactlyOnceWith('/settings/account', {
-		shallow: true,
 		replace: true,
+		reset: false,
 		state: page.state
 	});
 	const titles = [...screen.container.querySelectorAll('h2')].map((h) => h.textContent);

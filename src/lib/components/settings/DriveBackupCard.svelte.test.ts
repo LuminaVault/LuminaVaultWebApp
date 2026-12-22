@@ -5,9 +5,13 @@ import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-svelte';
 import { APIError } from '#lib/api/errors.js';
 
-const { request, toastSuccess } = vi.hoisted(() => ({ request: vi.fn(), toastSuccess: vi.fn() }));
+const { request, toastSuccess, toastInfo } = vi.hoisted(() => ({
+	request: vi.fn(),
+	toastSuccess: vi.fn(),
+	toastInfo: vi.fn()
+}));
 vi.mock('#lib/stores/session.svelte.js', () => ({ session: { api: { request } } }));
-vi.mock('svelte-sonner', () => ({ toast: { success: toastSuccess } }));
+vi.mock('svelte-sonner', () => ({ toast: { success: toastSuccess, info: toastInfo } }));
 
 import {
 	createDriveBackupViewModel,
@@ -45,6 +49,7 @@ async function show(status: DriveBackupStatus, navigate = vi.fn()) {
 beforeEach(() => {
 	request.mockReset();
 	toastSuccess.mockReset();
+	toastInfo.mockReset();
 });
 
 describe('DriveBackupCard', () => {
@@ -108,6 +113,14 @@ describe('DriveBackupCard', () => {
 		await expect.element(screen.getByText('Last backup 2h ago, 2.0 KB.')).toBeVisible();
 	});
 
+	it('promises no retry while the schedule is off', async () => {
+		const { screen } = await show({ ...on, enabled: false, lastStatus: 'failed' });
+		await expect
+			.element(screen.getByText('The last backup failed.', { exact: true }))
+			.toBeVisible();
+		expect(screen.getByText(/try again/).query()).toBeNull();
+	});
+
 	it.each([
 		{ ...on, connected: false, needsReauth: true },
 		{ ...on, lastStatus: 'needs_reauth' as const }
@@ -131,13 +144,16 @@ describe('DriveBackupCard', () => {
 		expect(toastSuccess).toHaveBeenCalledWith('Backup started.');
 	});
 
-	it('says when a backup is already on its way', async () => {
+	it('says when a backup from the last hour covers this one', async () => {
 		const { screen } = await show(on);
 		request.mockResolvedValueOnce({ queued: false }).mockResolvedValueOnce(on);
 		await screen.getByRole('button', { name: 'Back up now' }).click();
 		await vi.waitFor(() =>
-			expect(toastSuccess).toHaveBeenCalledWith('A backup is already on its way.')
+			expect(toastInfo).toHaveBeenCalledWith(
+				'Lumina already started a backup within the last hour. Try again later.'
+			)
 		);
+		expect(toastSuccess).not.toHaveBeenCalled();
 	});
 
 	it('puts the switch and the select back when a save fails', async () => {
@@ -197,6 +213,9 @@ describe('DriveBackupCard', () => {
 		await expect
 			.element(screen.getByRole('button', { name: 'Connect Google Drive' }))
 			.toBeVisible();
+		await expect
+			.element(screen.getByRole('button', { name: 'Connect Google Drive' }))
+			.toHaveFocus();
 		expect(toastSuccess).toHaveBeenCalledWith('Google Drive disconnected.');
 	});
 

@@ -3,6 +3,7 @@
 	 * "Back up to Google Drive". The card owns its section, so a server without
 	 * the feature shows no title either. The page owns the return from Google.
 	 */
+	import { tick } from 'svelte';
 	import { toast } from 'svelte-sonner';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import SettingsSection from '#lib/components/settings/SettingsSection.svelte';
@@ -36,6 +37,7 @@
 		{ days: 30, label: 'Every month' }
 	];
 
+	let connectButton = $state<HTMLElement | null>(null);
 	/** On the way to Google: stays set until the browser leaves this page. */
 	let leaving = $state(false);
 	const busy = $derived(vm.isWorking || leaving);
@@ -51,7 +53,9 @@
 			case 'too_large':
 				return 'Your vault is over 4 GB, too large to back up as one file.';
 			case 'failed':
-				return 'The last backup failed. Lumina will try again.';
+				return vm.status.enabled
+					? 'The last backup failed. Lumina will try again.'
+					: 'The last backup failed.';
 			default:
 				return null;
 		}
@@ -73,11 +77,18 @@
 	async function runNow() {
 		const queued = await vm.runNow();
 		if (queued === null) return;
-		toast.success(queued ? 'Backup started.' : 'A backup is already on its way.');
+		if (queued) toast.success('Backup started.');
+		else {
+			toast.info('Lumina already started a backup within the last hour. Try again later.');
+		}
 	}
 
 	async function disconnect() {
-		if (await vm.disconnect()) toast.success('Google Drive disconnected.');
+		if (!(await vm.disconnect())) return;
+		toast.success('Google Drive disconnected.');
+		// The button that had focus is gone; its opposite takes over.
+		await tick();
+		connectButton?.focus();
 	}
 
 	async function pickInterval(select: HTMLSelectElement) {
@@ -146,7 +157,7 @@
 
 				<div class="flex flex-wrap gap-2">
 					{#if !linked || vm.needsReconnect}
-						<Button disabled={busy} onclick={() => void connect()}
+						<Button bind:ref={connectButton} disabled={busy} onclick={() => void connect()}
 							>{vm.needsReconnect ? 'Reconnect Google Drive' : 'Connect Google Drive'}</Button
 						>
 					{/if}

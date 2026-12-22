@@ -216,11 +216,20 @@ describe('disconnect', () => {
 		expect(vm.status).toEqual(off);
 	});
 
-	it('stays connected when the server refuses', async () => {
+	it('reads what is left, and keeps the error, when the server refuses', async () => {
 		const vm = await loaded(on);
-		request.mockRejectedValueOnce(httpError(502, 'Google is away.'));
-		expect(await vm.disconnect()).toBe(false);
-		expect(vm.status).toEqual(on);
+		const stopped = { ...on, enabled: false };
+		const reload = deferred<DriveBackupStatus>();
+		request
+			.mockRejectedValueOnce(httpError(502, 'Google is away.'))
+			.mockReturnValueOnce(reload.promise);
+		const call = vm.disconnect();
+		await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+		expect(vm.isWorking).toBe(true);
+		// The server turns the schedule off before it asks Google.
+		reload.resolve(stopped);
+		expect(await call).toBe(false);
+		expect(vm.status).toEqual(stopped);
 		expect(vm.error).toBe('Google is away.');
 	});
 
@@ -258,6 +267,20 @@ describe('open, back from Google', () => {
 		const vm = createDriveBackupViewModel();
 		expect(await vm.open({ ok: true })).toBe('Google Drive reconnected. A backup is on its way.');
 		expect(request).toHaveBeenCalledTimes(2);
+	});
+
+	it.each([
+		[undefined, 'Google Drive connected.'],
+		[RAN, 'Google Drive reconnected.']
+	])('promises no backup when none was queued (last good one: %s)', async (lastOkAt, message) => {
+		const status = { ...on, lastOkAt };
+		request
+			.mockResolvedValueOnce(status)
+			.mockResolvedValueOnce({ queued: false })
+			.mockResolvedValueOnce(status);
+		const vm = createDriveBackupViewModel();
+		expect(await vm.open({ ok: true })).toBe(message);
+		expect(vm.isRunPending).toBe(false);
 	});
 
 	it('starts nothing when the Drive box was left unticked', async () => {

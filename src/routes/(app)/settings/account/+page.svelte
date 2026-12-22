@@ -33,7 +33,8 @@
 		const returned = readDriveReturn(page.url);
 		if (returned) {
 			// Out of the address first, so a refresh does not start another backup.
-			goto(withoutCalendarReturn(page.url), { shallow: true, replace: true, state: page.state });
+			// Not shallow: that leaves the old URL in the history entry for Back.
+			goto(withoutCalendarReturn(page.url), { replace: true, reset: false, state: page.state });
 		}
 		void openDrive(returned);
 	});

@@ -380,6 +380,16 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/calendar/status': json(p.calendarStatus),
 	'GET /v1/mail/gmail/status': json(p.gmailStatus),
 	'GET /v1/me/location': json(p.lastKnownLocation),
+	'GET /v1/me/backup/drive': json(p.driveBackupStatus),
+	'PUT /v1/me/backup/drive': ({ body }) => ({ ...p.driveBackupStatus, ...body }),
+	'DELETE /v1/me/backup/drive': withStatus(204),
+	'POST /v1/me/backup/drive/connect': json({
+		authorizeURL: 'https://accounts.google.com/o/oauth2/auth'
+	}),
+	// The default status is not connected, which the server answers with a 409.
+	'POST /v1/me/backup/drive/run': withStatus(409, {
+		error: { message: 'Google Drive is not connected' }
+	}),
 	'GET /v1/settings/hermes': json(p.hermesConfig),
 	/* Linking a BYO Hermes dashboard — the credential entry above the mirror card */
 	'PUT /v1/me/hermes/cron/config': json(p.hermesCronConfigAccepted),
