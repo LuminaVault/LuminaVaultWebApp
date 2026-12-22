@@ -59,11 +59,17 @@ export async function uploadNoteImage(
 	try {
 		const saved = await api.request<VaultUploadResponse>(
 			// Processed: there is no text in it for Sync & Learn to read.
-			parityEndpoints.vault.upload(`inbox/${name}`, spaceId || undefined, { processed: true }),
+			parityEndpoints.vault.upload(`inbox/${name}`, spaceId || undefined, {
+				processed: true
+			}),
 			{
 				method: 'POST',
 				rawBody: file,
-				headers: { 'Content-Type': TYPES[ext] },
+				headers: {
+					'Content-Type': TYPES[ext],
+					// Never over a file that is there already.
+					'If-None-Match': '*'
+				},
 				idempotencyKey: crypto.randomUUID()
 			}
 		);

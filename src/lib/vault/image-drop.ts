@@ -7,7 +7,7 @@
  * "Uploading…" in it. It moves with the edits made around it.
  */
 import { StateEffect, StateField, type Extension } from '@codemirror/state';
-import { Decoration, EditorView, WidgetType, type DecorationSet } from '@codemirror/view';
+import { Decoration, EditorView, WidgetType } from '@codemirror/view';
 
 export interface ImageSink {
 	/** Stores the image and answers with the text to insert, or null on failure. */
@@ -29,43 +29,41 @@ class Marker extends WidgetType {
 	}
 }
 
-const startUpload = StateEffect.define<{ id: object; at: number }>();
+interface Pending {
+	id: object;
+	at: number;
+}
+
+const startUpload = StateEffect.define<Pending>();
 const endUpload = StateEffect.define<object>();
 
-const markers = StateField.define<DecorationSet>({
-	create: () => Decoration.none,
-	update(set, tr) {
-		let next = set.map(tr.changes);
+/**
+ * Where each upload will be written. Positions, not a decoration set: that
+ * drops a widget when an edit covers it ("Take theirs" replaces everything),
+ * and the image would then have nowhere to go.
+ */
+const pending = StateField.define<readonly Pending[]>({
+	create: () => [],
+	update(list, tr) {
+		let next = tr.docChanged
+			? list.map(({ id, at }) => ({ id, at: tr.changes.mapPos(at, 1) }))
+			: list;
 		for (const effect of tr.effects) {
-			if (effect.is(startUpload)) {
-				const { id, at } = effect.value;
-				const marker = Decoration.widget({ widget: new Marker(id), side: 1, id });
-				next = next.update({ add: [marker.range(at)], sort: true });
-			} else if (effect.is(endUpload)) {
-				next = next.update({ filter: (_from, _to, value) => !isMarker(value, effect.value) });
-			}
+			if (effect.is(startUpload)) next = next.concat(effect.value);
+			else if (effect.is(endUpload)) next = next.filter(({ id }) => id !== effect.value);
 		}
 		return next;
 	},
-	provide: (field) => EditorView.decorations.from(field)
+	provide: (field) =>
+		EditorView.decorations.from(field, (list) =>
+			Decoration.set(
+				list.map(({ id, at }) => Decoration.widget({ widget: new Marker(id), side: 1 }).range(at)),
+				true
+			)
+		)
 });
 
-/** Which upload a marker stands for; `spec` is untyped in CodeMirror. */
-function isMarker(value: Decoration, id: object): boolean {
-	const spec: unknown = value.spec;
-	return typeof spec === 'object' && spec !== null && 'id' in spec && spec.id === id;
-}
-
-function markerAt(view: EditorView, id: object): number | null {
-	const cursor = view.state.field(markers).iter();
-	while (cursor.value) {
-		if (isMarker(cursor.value, id)) return cursor.from;
-		cursor.next();
-	}
-	return null;
-}
-
-/** Uploads `files` one after another and writes each into the note at `at`. */
+/** Uploads `files` one after another and writes them into the note at `at`. */
 export async function insertImages(
 	view: EditorView,
 	files: readonly File[],
@@ -76,14 +74,20 @@ export async function insertImages(
 	view.dispatch({ effects: startUpload.of({ id, at }) });
 	const added: string[] = [];
 	for (const file of files) {
+		// The editor is gone: another note, or another vault, is open by now.
+		if (!view.dom.isConnected) return;
 		const text = await sink.add(file);
 		if (text) added.push(text);
 	}
-	// The editor may be gone by now; then there is no document to write to.
 	if (!view.dom.isConnected) return;
-	const from = markerAt(view, id) ?? view.state.doc.length;
+	const from = view.state.field(pending).find((upload) => upload.id === id)?.at ?? at;
+	const insert = added.join('\n');
+	const { main } = view.state.selection;
 	view.dispatch({
-		changes: added.length > 0 ? { from, insert: added.join('\n') } : undefined,
+		changes: { from, insert },
+		// A cursor waiting at the marker goes after the image, so the next
+		// picture or word follows it.
+		selection: main.empty && main.head === from ? { anchor: from + insert.length } : undefined,
 		effects: endUpload.of(id),
 		userEvent: 'input.paste'
 	});
@@ -95,22 +99,31 @@ function imagesIn(data: DataTransfer | null): File[] {
 	);
 }
 
+/**
+ * Text copied from a spreadsheet or a word processor comes with a picture of
+ * itself, and the text is what was meant. An image file copied in Finder comes
+ * with its name as plain text only.
+ */
+function isRichText(data: DataTransfer | null): boolean {
+	return Boolean(
+		data?.getData('text/plain') && (data.getData('text/html') || data.getData('text/rtf'))
+	);
+}
+
 export function imageDrop(sink: ImageSink): Extension {
 	return [
-		markers,
+		pending,
 		EditorView.baseTheme({
 			'.cm-image-uploading': { opacity: '0.6', fontStyle: 'italic', padding: '0 0.25em' }
 		}),
 		EditorView.domEventHandlers({
 			paste(event, view) {
 				const files = imagesIn(event.clipboardData);
-				// Text copied from a spreadsheet or a word processor comes with a
-				// picture of itself. The text is what was meant.
-				if (files.length === 0 || event.clipboardData?.getData('text/plain')) return false;
+				if (files.length === 0 || isRichText(event.clipboardData)) return false;
 				event.preventDefault();
-				const { from, to } = view.state.selection.main;
-				if (from !== to) view.dispatch({ changes: { from, to } });
-				void insertImages(view, files, from, sink);
+				// After a selection, not over it: the upload can still fail, and
+				// the text would be gone.
+				void insertImages(view, files, view.state.selection.main.to, sink);
 				return true;
 			},
 			drop(event, view) {

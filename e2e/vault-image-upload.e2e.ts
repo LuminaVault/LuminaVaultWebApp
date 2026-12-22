@@ -30,13 +30,14 @@ async function openEditor(page: Page) {
 }
 
 /** Sends a paste or drop carrying a PNG, and text if given, to the editor. */
-async function give(page: Page, type: 'paste' | 'drop', text = '') {
+async function give(page: Page, type: 'paste' | 'drop', text = '', html = '') {
 	await page.getByRole('textbox', { name: `Edit ${NOTE.path}` }).evaluate(
-		(node, { event, base64, plain }) => {
+		(node, { event, base64, plain, rich }) => {
 			const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
 			const data = new DataTransfer();
 			data.items.add(new File([bytes], 'image.png', { type: 'image/png' }));
 			if (plain) data.setData('text/plain', plain);
+			if (rich) data.setData('text/html', rich);
 			const at = node.getBoundingClientRect();
 			const init = { bubbles: true, cancelable: true };
 			node.dispatchEvent(
@@ -50,7 +51,7 @@ async function give(page: Page, type: 'paste' | 'drop', text = '') {
 						})
 			);
 		},
-		{ event: type, base64: PNG_BASE64, plain: text }
+		{ event: type, base64: PNG_BASE64, plain: text, rich: html }
 	);
 }
 
@@ -97,9 +98,55 @@ test.describe('adding images to a note', () => {
 
 	test('text that comes with a picture of itself is pasted as text', async ({ page, api }) => {
 		const editor = await openEditor(page);
-		await give(page, 'paste', ' A1 B1');
+		await give(page, 'paste', ' A1 B1', '<table><tr><td>A1</td><td>B1</td></tr></table>');
 		await expect(editor).toContainText('Plan A1 B1');
 		expect(uploads(api)).toHaveLength(0);
+	});
+
+	test('an image file copied with its name is added, not its name', async ({ page, api }) => {
+		const editor = await openEditor(page);
+		await give(page, 'paste', 'photo.png');
+		await expect(editor).toHaveText(`Plan![[${STORED}]]`);
+		expect(uploads(api)).toHaveLength(1);
+	});
+
+	test('pictures and words stay in the order they were added', async ({ page, api }) => {
+		const editor = await openEditor(page);
+		await give(page, 'paste');
+		await expect(editor).toHaveText(`Plan![[${STORED}]]`);
+		api.override('POST /v1/vault/files', { ...SAVED, path: 'work/second.png' });
+		await give(page, 'paste');
+		await expect(editor).toHaveText(`Plan![[${STORED}]]![[work/second.png]]`);
+		await page.keyboard.type(' end');
+		await expect(editor).toHaveText(`Plan![[${STORED}]]![[work/second.png]] end`);
+	});
+
+	test('selected text survives a paste that fails', async ({ page, api }) => {
+		api.override('POST /v1/vault/files', withStatus(413, { error: { message: 'too large' } }));
+		const editor = await openEditor(page);
+		await page.keyboard.press('ControlOrMeta+A');
+		await give(page, 'paste');
+		await expect(page.getByText(/Could not add image\.png/)).toBeVisible();
+		await expect(editor).toHaveText('Plan');
+	});
+
+	test('the image keeps its place when everything around it is replaced', async ({ page }) => {
+		let answer = () => {};
+		const held = new Promise<void>((resolve) => {
+			answer = resolve;
+		});
+		await page.route('**/v1/vault/files?*', async (route) => {
+			if (route.request().method() === 'POST') await held;
+			await route.fallback();
+		});
+		const editor = await openEditor(page);
+		await give(page, 'paste');
+		await expect(page.getByText('Adding image…').first()).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Adding image…' })).toBeDisabled();
+		await page.keyboard.press('ControlOrMeta+A');
+		await page.keyboard.type('New');
+		answer();
+		await expect(editor).toHaveText(`New![[${STORED}]]`);
 	});
 
 	test('a refused image says so and leaves the note as it was', async ({ page, api }) => {

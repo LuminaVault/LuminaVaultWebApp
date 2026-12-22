@@ -36,7 +36,10 @@ describe('uploadNoteImage', () => {
 		expect(url.searchParams.get('space_id')).toBe('space-1');
 		expect(url.searchParams.get('processed')).toBe('true');
 		expect(url.searchParams.has('note')).toBe(false);
-		expect(options).toMatchObject({ method: 'POST', headers: { 'Content-Type': 'image/png' } });
+		expect(options).toMatchObject({
+			method: 'POST',
+			headers: { 'Content-Type': 'image/png', 'If-None-Match': '*' }
+		});
 		expect(options?.rawBody).toBe(file);
 	});
 
