@@ -99,10 +99,13 @@ export const PRIVACY: LegalDocument = {
 				'Hetzner — server hosting (EU).',
 				'Cloudflare — hosting and delivery of the web app.',
 				'PostHog (EU region) — product analytics: which screens and actions, keyed to your user id. No vault content, no cross-site tracking, no advertising identifiers.',
-				'Sentry — crash and performance reports from the apps and the server.',
+				'Sentry — crash and performance reports from the iOS app.',
 				'RevenueCat and Apple — subscriptions bought in the iOS app.',
 				'Resend — the emails we send you: verification codes, password resets, two-factor codes.',
-				'Apple and Google — only if you sign in with them; we receive your email address and an account identifier.'
+				'Apple and Google — only if you sign in with them; we receive your email address and an account identifier.',
+				'Apple — if you use voice mode in the iOS app, Apple may process the audio on its servers to turn it into text.',
+				'Jina — reads the page behind a link you save, when we cannot read enough of it ourselves. It receives the address of the link.',
+				'Open-Meteo — weather forecasts, if you have saved a location. It receives the coordinates, not who you are.'
 			],
 			after: [
 				'Each of them processes data on our behalf and under their own agreements. We do not share your data with anyone else unless the law requires it or you ask us to.'
