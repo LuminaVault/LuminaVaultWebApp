@@ -10,6 +10,7 @@
 	import { onMount } from 'svelte';
 	import type { Annotation, Compartment } from '@codemirror/state';
 	import type { EditorView } from '@codemirror/view';
+	import type { ImageSink } from '#lib/vault/image-drop.js';
 	import type { WikilinkSource } from '#lib/vault/wikilink-extension.js';
 
 	interface Props {
@@ -20,11 +21,13 @@
 		onSave: () => void;
 		/** Backlog E5.3: `[[` suggestions. Off when absent. */
 		links?: WikilinkSource;
+		/** Takes pasted, dropped and picked images. Off when absent. */
+		images?: ImageSink;
 		/** The server's text to merge against, while a conflict is open. */
 		mergeWith?: string;
 	}
 
-	let { value, label, onChange, onSave, links, mergeWith }: Props = $props();
+	let { value, label, onChange, onSave, links, images, mergeWith }: Props = $props();
 
 	let host: HTMLDivElement;
 	let loading = $state(true);
@@ -39,6 +42,13 @@
 			// Not folded into the typing just before it.
 			annotations: ownStep ?? undefined
 		});
+	}
+
+	/** Images from a file picker, put where the cursor is. */
+	export async function addImages(files: readonly File[]) {
+		if (!view || !images || files.length === 0) return;
+		const { insertImages } = await import('#lib/vault/image-drop.js');
+		if (view) await insertImages(view, files, view.state.selection.main.head, images);
 	}
 
 	// The merge view comes and goes with `mergeWith`. Its code is fetched the
@@ -79,7 +89,8 @@
 				{ Language, defineLanguageFacet, syntaxHighlighting, defaultHighlightStyle },
 				{ parser, GFM },
 				{ livePreview },
-				linkSuggestions
+				linkSuggestions,
+				imageSupport
 			] = await Promise.all([
 				import('@codemirror/view'),
 				import('@codemirror/state'),
@@ -88,7 +99,8 @@
 				import('@lezer/markdown'),
 				// Its own chunk: syntax hidden off the cursor's line, larger headings.
 				import('#lib/vault/live-preview.js'),
-				links ? import('#lib/vault/wikilink-extension.js') : Promise.resolve(null)
+				links ? import('#lib/vault/wikilink-extension.js') : Promise.resolve(null),
+				images ? import('#lib/vault/image-drop.js') : Promise.resolve(null)
 			]);
 			if (cancelled) return;
 			const theme = EditorView.theme({
@@ -125,6 +137,7 @@
 							])
 						),
 						links && linkSuggestions ? linkSuggestions.wikilinks(links) : [],
+						images && imageSupport ? imageSupport.imageDrop(images) : [],
 						mergeSlot.of([]),
 						history(),
 						drawSelection(),

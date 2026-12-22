@@ -8,6 +8,7 @@ import { createHash } from 'node:crypto';
 import type { Page, Request } from '@playwright/test';
 import { withStatus, withText, type ApiMock } from './fixtures/api-mock';
 import { expect, gotoApp, test } from './fixtures/app';
+import { PERSONAL_VAULT_ID, TEAM_VAULT_ID, teamVault, vaults } from './fixtures/payloads';
 
 const PLAN = {
 	id: 'file-plan',
@@ -286,6 +287,30 @@ test.describe('vault note editor', () => {
 		await expect.poll(() => sent.length).toBe(1);
 		expect(new URL(sent[0].url()).pathname).toBe(`/v1/vault/files/${PLAN.path}`);
 		expect(sent[0].postData()).toContain('typed in plan');
+	});
+
+	test('switching vaults with unsaved text saves it in the vault it came from', async ({
+		page,
+		api
+	}) => {
+		api.override('GET /v1/vault/files', { files: [PLAN], limit: 100 });
+		api.override(`GET /v1/vault/files/${PLAN.path}`, withText(MINE_BASE));
+		api.override(`PUT /v1/vault/files/${PLAN.path}`, SAVED);
+		api.override('GET /v1/vaults', [...vaults, teamVault]);
+		const seen = saves(page);
+		// The vault picker shows once Teams has loaded the list.
+		await gotoApp(page, '/teams');
+		await page.getByRole('link', { name: 'Vault', exact: true }).click();
+		await page.getByText(PLAN.path).first().click();
+		await page.getByRole('button', { name: `Edit ${PLAN.path}` }).click();
+		await page.getByRole('textbox', { name: `Edit ${PLAN.path}` }).click();
+		await page.keyboard.type('private ');
+		await page.getByLabel('Active vault').selectOption(TEAM_VAULT_ID);
+		await expect.poll(() => seen.length).toBeGreaterThan(0);
+		for (const save of seen) {
+			expect(save.headers()['x-vault-id']).toBe(PERSONAL_VAULT_ID);
+		}
+		expect(seen.at(-1)?.postData()).toContain('private ');
 	});
 
 	test('leaving mid-conflict keeps my version as a note of its own', async ({ page, api }) => {

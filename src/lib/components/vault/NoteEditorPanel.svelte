@@ -23,6 +23,9 @@
 	import type { WikilinkSource } from '#lib/vault/wikilink-extension.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { editableName, keepConflictCopy, renamedPath } from '#lib/vault/editor.js';
+	import type { ImageSink } from '#lib/vault/image-drop.js';
+	import { imageEmbed, uploadNoteImage } from '#lib/vault/image-upload.js';
+	import { pinnedToVault } from '#lib/vault/pinned-api.js';
 	import { NoteSaver } from '#lib/vault/note-saver.js';
 
 	interface Props {
@@ -49,6 +52,8 @@
 	 * for a request.
 	 */
 	const notePath = untrack(() => file.path);
+	/** The vault this note is in, whatever is active by the time a request runs. */
+	const api = untrack(() => pinnedToVault(session.api, session.activeVaultId));
 	/** Set when the panel goes away: nothing new is started for it after that. */
 	let destroyed = false;
 	let editor = $state<MarkdownEditor>();
@@ -61,7 +66,7 @@
 	let text = $state(untrack(() => initialText));
 	/** The save queue. It outlives the panel: see `note-saver.ts`. */
 	const saver = new NoteSaver({
-		api: session.api,
+		api,
 		path: notePath,
 		initialText: untrack(() => initialText),
 		onView: (next) => (view = next),
@@ -77,12 +82,41 @@
 	const links: WikilinkSource = {
 		searchPaths: async (query) =>
 			(
-				await session.api.request<VaultListResponse>(
+				await api.request<VaultListResponse>(
 					parityEndpoints.vault.files({ q: query || undefined, limit: 50 })
 				)
 			).files.map((f) => f.path),
-		readNote: (path) => session.api.requestText(parityEndpoints.vault.file(path))
+		readNote: (path) => api.requestText(parityEndpoints.vault.file(path))
 	};
+
+	const spaceId = untrack(() => file.spaceId);
+	let uploading = $state(0);
+	let picker = $state<HTMLInputElement>();
+	/** Images go beside the note: its Space, or the inbox. */
+	const images: ImageSink = {
+		add: async (image) => {
+			if (destroyed) return null;
+			uploading += 1;
+			try {
+				const path = await uploadNoteImage(api, image, spaceId);
+				if (destroyed)
+					toast.info(`${path} was saved, but the note was closed before it was added.`);
+				return imageEmbed(path);
+			} catch (err) {
+				toast.error(err instanceof Error ? err.message : 'Could not add the image.');
+				return null;
+			} finally {
+				uploading -= 1;
+			}
+		}
+	};
+
+	async function picked(event: Event & { currentTarget: HTMLInputElement }) {
+		const files = [...(event.currentTarget.files ?? [])];
+		// Emptied, so the same file can be picked again.
+		event.currentTarget.value = '';
+		await editor?.addImages(files);
+	}
 
 	onMount(() => {
 		const retry = () => saver.retryNow();
@@ -107,7 +141,7 @@
 	async function keepCopy(mine: string) {
 		const from = notePath;
 		try {
-			const path = await keepConflictCopy(session.api, { path: from }, mine);
+			const path = await keepConflictCopy(api, { path: from }, mine);
 			toast.success(`Your unsaved version of ${from} was kept as ${path}.`);
 		} catch {
 			try {
@@ -120,7 +154,7 @@
 	}
 
 	function warnUnsaved(event: BeforeUnloadEvent) {
-		if (saver.unsaved) event.preventDefault();
+		if (saver.unsaved || uploading > 0) event.preventDefault();
 	}
 
 	function changed(next: string) {
@@ -168,7 +202,7 @@
 		renaming = true;
 		renameError = null;
 		try {
-			const moved = await session.api.request<VaultFile>(parityEndpoints.vault.move(), {
+			const moved = await api.request<VaultFile>(parityEndpoints.vault.move(), {
 				method: 'POST',
 				body: { path: notePath, newPath: next }
 			});
@@ -216,13 +250,25 @@
 			role="status"
 			data-testid="editor-status">{statusLabel}</span
 		>
+		<input
+			bind:this={picker}
+			type="file"
+			accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif"
+			multiple
+			class="hidden"
+			aria-label="Images to add"
+			onchange={(event) => void picked(event)}
+		/>
+		<Button size="sm" variant="outline" onclick={() => picker?.click()}>Add image</Button>
 		<Button
 			size="sm"
 			variant="outline"
 			onclick={() => void saver.save()}
 			disabled={status !== 'dirty' && status !== 'error'}>Save</Button
 		>
-		<Button size="sm" onclick={() => void done()} disabled={status === 'saving'}>Done</Button>
+		<Button size="sm" onclick={() => void done()} disabled={status === 'saving' || uploading > 0}
+			>{uploading > 0 ? 'Adding image…' : 'Done'}</Button
+		>
 	</div>
 
 	{#if status === 'conflict'}
@@ -274,6 +320,7 @@
 		onChange={changed}
 		onSave={() => void saver.save()}
 		{links}
+		{images}
 		mergeWith={theirs ?? undefined}
 	/>
 </div>
