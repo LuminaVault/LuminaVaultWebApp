@@ -19,6 +19,7 @@
 	import { createHomeViewModel } from '#lib/dashboard/home-view-model.svelte.js';
 	import { setPageTitle } from '#lib/navigation/page-chrome.svelte.js';
 	import { createStagger, flyUp } from '#lib/motion.js';
+	import { SHIPPED } from '#lib/shipped-features.js';
 
 	const vm = createHomeViewModel();
 
@@ -127,12 +128,14 @@
 			jobs={activeJobs}
 			loading={isCardLoading(vm.home) && activeJobs.length === 0}
 		/>
-		<CronsPreviewPanel
-			jobs={home?.cronJobs ?? []}
-			count={home?.cronJobsCount ?? home?.cronJobs?.length ?? 0}
-			mirror={cardValue(vm.mirrorJobs) ?? null}
-			loading={isCardLoading(vm.home)}
-		/>
+		{#if SHIPPED.hermesAgents}
+			<CronsPreviewPanel
+				jobs={home?.cronJobs ?? []}
+				count={home?.cronJobsCount ?? home?.cronJobs?.length ?? 0}
+				mirror={cardValue(vm.mirrorJobs) ?? null}
+				loading={isCardLoading(vm.home)}
+			/>
+		{/if}
 		<SkillsPreviewPanel
 			skills={home?.skills ?? []}
 			skillsCount={home?.skillsCount ?? null}

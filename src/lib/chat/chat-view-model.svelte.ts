@@ -20,6 +20,7 @@ import { guidedStart } from '#lib/onboarding/guided-start.svelte.js';
 import { session } from '#lib/stores/session.svelte.js';
 import { ChatRunFollower } from '#lib/chat/chat-run-follower.svelte.js';
 import { shellActivity } from '#lib/shell/status.svelte.js';
+import { SHIPPED } from '#lib/shipped-features.js';
 import { PreviewStore } from '#lib/chat/preview-store.svelte.js';
 import type { ToolTrailItem } from '#lib/chat/tool-trail.js';
 import { MUSE_CELEBRATE_MS, museState, type MuseView } from '#lib/chat/muse-state.js';
@@ -30,6 +31,11 @@ import { spacesVm } from '#lib/spaces/spaces-view-model.svelte.js';
 import type { components } from '#lib/types/generated/api.js';
 
 export type ChatAgentMode = components['schemas']['ChatAgentModeDTO'];
+
+/** What this build can draw, for `X-LV-Client-Caps`. */
+export const CLIENT_CAPS = SHIPPED.hermesAgents
+	? 'chat.hermes_run, chat.app_actions'
+	: 'chat.app_actions';
 export type ChatAttachment = components['schemas']['ChatAttachmentDTO'];
 import { telemetry } from '#lib/telemetry/posthog.js';
 import {
@@ -369,10 +375,14 @@ export class ChatViewModel {
 				// who has not said so, because an intolerant client aborts the
 				// whole stream on one unfamiliar frame.
 				//
+				// `chat.hermes_run` is claimed only while agent runs work: with it,
+				// a message that starts "write" or "create" makes the server try
+				// Hermes first and answer only once that has failed.
+				//
 				// `chat.app_actions` says this build draws `assistant_action`
 				// frames and reloads what they changed, so the server may run
 				// the space, note and memory tools on a plain chat turn.
-				headers: { 'X-LV-Client-Caps': 'chat.hermes_run, chat.app_actions' },
+				headers: { 'X-LV-Client-Caps': CLIENT_CAPS },
 				body: {
 					content,
 					multiModel: this.multiModelEnabled

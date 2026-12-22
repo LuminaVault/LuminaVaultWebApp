@@ -10,6 +10,12 @@ describe('visibleSettingsGroups', () => {
 		expect(hrefs(false)).toContain('settings/install');
 	});
 
+	it('leaves out what cannot work in production', () => {
+		for (const href of ['router', 'settings/plugins', 'settings/gateways', 'settings/hermes']) {
+			expect(hrefs(false)).not.toContain(href);
+		}
+	});
+
 	it('drops only the install section inside the installed app', () => {
 		expect(hrefs(true)).toEqual(hrefs(false).filter((href) => href !== 'settings/install'));
 		expect(visibleSettingsGroups(true).every((g) => g.items.length > 0)).toBe(true);

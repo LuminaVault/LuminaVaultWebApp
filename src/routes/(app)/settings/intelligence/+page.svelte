@@ -9,6 +9,7 @@
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { createLlmPreferencesViewModel } from '#lib/settings/llm-preferences.svelte.js';
 	import { HybridSettingsViewModel } from '#lib/chat/hybrid-settings.svelte.js';
+	import { SHIPPED } from '#lib/shipped-features.js';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createLlmPreferencesViewModel();
@@ -50,14 +51,21 @@
 				</button>
 			{/each}
 		</div>
-		<p class="text-muted-foreground mt-3 text-xs">
-			Either mode works with
+		{#if SHIPPED.modelRouter}
+			<p class="text-muted-foreground mt-3 text-xs">
+				Either mode works with
 
-			<a href={resolve('router')} class="text-primary hover:underline">Auto (Smart) routing</a>
+				<a href={resolve('router')} class="text-primary hover:underline">Auto (Smart) routing</a>
 
-			— it picks the smallest sufficient model per request, so easy turns stay fast and cheap while
-			hard ones get the strongest brain.
-		</p>
+				— it picks the smallest sufficient model per request, so easy turns stay fast and cheap
+				while hard ones get the strongest brain.
+			</p>
+		{:else}
+			<p class="text-muted-foreground mt-3 text-xs">
+				Managed runs on Claude, by Anthropic, with nothing to set up. With your own key, chat uses
+				the provider and model you pick: Anthropic, OpenAI or Google Gemini.
+			</p>
+		{/if}
 	</SettingsSection>
 
 	<SettingsSection

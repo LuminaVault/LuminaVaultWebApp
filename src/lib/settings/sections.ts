@@ -79,12 +79,16 @@ export const settingsGroups: SettingsGroup[] = [
 				title: 'Self-improvement',
 				description: 'Let Lumina refine its own memory and personality, with your approval.'
 			},
-			{
-				href: 'router',
-				title: 'Cerberus router',
-				description: 'Routing profiles, task rules, budgets, and how each model performs.',
-				external: true
-			}
+			...(SHIPPED.modelRouter
+				? [
+						{
+							href: 'router',
+							title: 'Cerberus router',
+							description: 'Routing profiles, task rules, budgets, and how each model performs.',
+							external: true
+						} satisfies SettingsSection
+					]
+				: [])
 		]
 	},
 	{
@@ -93,7 +97,7 @@ export const settingsGroups: SettingsGroup[] = [
 			{
 				href: 'settings/connections',
 				title: 'Connections',
-				description: 'Live status for every provider, gateway, account, and server.'
+				description: 'Live status for every provider, account, and server.'
 			},
 			...(SHIPPED.bringYourOwnHermes
 				? [
@@ -133,11 +137,15 @@ export const settingsGroups: SettingsGroup[] = [
 				title: 'Data access',
 				description: 'Choose what Lumina can read: Health, Calendar, Reminders, Photos, and Files.'
 			},
-			{
-				href: 'settings/plugins',
-				title: 'Plugins',
-				description: 'Browse the catalog and manage what you have installed.'
-			}
+			...(SHIPPED.plugins
+				? [
+						{
+							href: 'settings/plugins',
+							title: 'Plugins',
+							description: 'Browse the catalog and manage what you have installed.'
+						} satisfies SettingsSection
+					]
+				: [])
 		]
 	},
 	{
@@ -166,8 +174,10 @@ export const settingsGroups: SettingsGroup[] = [
 			},
 			{
 				href: 'settings/setup',
-				title: 'Setup with Lumina',
-				description: 'Ask the agent to connect Claude, Codex, Hermes, or anything else.'
+				title: SHIPPED.hermesAgents ? 'Setup with Lumina' : 'Take the tour',
+				description: SHIPPED.hermesAgents
+					? 'Ask the agent to connect Claude, Codex, Hermes, or anything else.'
+					: 'Replay the three-step tour on Home.'
 			},
 			{
 				href: 'settings/diagnostics',

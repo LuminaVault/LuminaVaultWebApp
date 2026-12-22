@@ -7,7 +7,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { createLlmPreferencesViewModel } from '#lib/settings/llm-preferences.svelte.js';
-	import { PROVIDER_OPTIONS } from '#lib/settings/types.js';
+	import { providerChoices } from '#lib/settings/types.js';
 	import { toast } from 'svelte-sonner';
 
 	const vm = createLlmPreferencesViewModel();
@@ -27,7 +27,7 @@
 {:else if vm.mode === 'managed'}
 	<SettingsSection
 		title="Managed brain"
-		description="LuminaVault runs the model for you, so there is no key to add and no routing to configure."
+		description="LuminaVault runs the model for you, so there is no key to add."
 	>
 		<p class="text-muted-foreground text-sm">
 			Switch to bring-your-own-keys on
@@ -50,7 +50,7 @@
 				value={vm.primaryProvider}
 				onchange={(e) => vm.setProvider(e.currentTarget.value as typeof vm.primaryProvider)}
 			>
-				{#each PROVIDER_OPTIONS as provider (provider.id)}
+				{#each providerChoices(vm.primaryProvider) as provider (provider.id)}
 					<option value={provider.id}>{provider.label}</option>
 				{/each}
 			</select>
@@ -141,7 +141,7 @@
 								provider: e.currentTarget.value as typeof row.provider
 							})}
 					>
-						{#each PROVIDER_OPTIONS as provider (provider.id)}
+						{#each providerChoices(row.provider) as provider (provider.id)}
 							<option value={provider.id}>{provider.label}</option>
 						{/each}
 					</select>

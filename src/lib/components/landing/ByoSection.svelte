@@ -11,7 +11,7 @@
 		},
 		{
 			title: 'Bring your own keys',
-			body: 'Anthropic, OpenAI, Gemini, xAI, OpenRouter and more — your keys route straight to the provider. Pick a primary model and a fallback.',
+			body: 'Use your own Anthropic, OpenAI or Google Gemini key. Requests go straight to that provider. Pick a primary model and a fallback.',
 			label: 'BYO models'
 		},
 		{
