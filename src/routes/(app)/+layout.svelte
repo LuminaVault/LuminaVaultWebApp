@@ -209,7 +209,7 @@
 			</div>
 
 			<ScrollArea class="flex-1 px-2 py-3">
-				{#if teamsStore.vaults.length > 0}
+				{#if teamsStore.vaults.length > 1}
 					<label class="mb-3 block px-2 text-xs text-muted-foreground" for="active-vault">
 						Active vault
 					</label>

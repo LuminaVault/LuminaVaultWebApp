@@ -136,7 +136,12 @@ export const communityStatus = new CommunityStatus();
  * whether the board is on or whether Teams is worth showing.
  */
 export function navFeatureOn(feature: NavFeature): boolean {
-	return feature === 'teams' ? teamsStore.inTeam : communityStatus.enabled;
+	switch (feature) {
+		case 'teams':
+			return teamsStore.inTeam;
+		case 'community':
+			return communityStatus.enabled;
+	}
 }
 
 // ─────────────────────────────── Paging ───────────────────────────────

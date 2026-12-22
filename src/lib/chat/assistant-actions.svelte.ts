@@ -56,7 +56,8 @@ export type AssistantPath =
 	| 'home'
 	| 'brain'
 	| 'insights'
-	| 'settings';
+	| 'settings'
+	| 'settings/data-access';
 
 /** Where an `openScreen` goes in the web app, or `null` for a screen the web
  *  app has no page for. */
@@ -74,8 +75,9 @@ export function assistantScreenPath(action: AssistantAction): AssistantPath | nu
 		case 'insights':
 			return 'insights';
 		case 'settings':
-		case 'dataAccess':
 			return 'settings';
+		case 'dataAccess':
+			return 'settings/data-access';
 		default:
 			return null;
 	}

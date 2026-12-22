@@ -25,7 +25,9 @@ test.describe('navigation', () => {
 		await gotoApp(page, '/home');
 
 		const nav = page.locator('nav[aria-label="Sections"]');
-		await expect(nav).toBeVisible();
+		// These two arrive with their own requests; the list is read once, below.
+		await expect(nav.getByRole('link', { name: 'Teams', exact: true })).toBeVisible();
+		await expect(nav.getByRole('link', { name: 'Community', exact: true })).toBeVisible();
 
 		const hrefs = await nav.locator('a').evaluateAll((links) =>
 			links.map((link) => ({
@@ -108,7 +110,8 @@ test.describe('navigation', () => {
 
 		await expect(shellTitle(page)).toHaveText('Teams');
 		const nav = page.locator('nav[aria-label="Sections"]');
-		await expect(nav.getByRole('link', { name: 'Settings', exact: true })).toBeVisible();
+		// The vault's name arrives with the team list. Before that, no link proves nothing.
+		await expect(page.locator('main').getByRole('heading', { name: 'Personal' })).toBeVisible();
 		await expect(nav.getByRole('link', { name: 'Teams', exact: true })).toHaveCount(0);
 	});
 });
