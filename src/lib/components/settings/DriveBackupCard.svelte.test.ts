@@ -110,7 +110,7 @@ describe('DriveBackupCard', () => {
 	] as const)('%s: names the problem and the good copy that exists', async (lastStatus, line) => {
 		const { screen } = await show({ ...on, ...good, lastStatus, lastBytes: 2048 });
 		await expect.element(screen.getByText(line)).toBeVisible();
-		await expect.element(screen.getByText('Last backup 2h ago, 2.0 KB.')).toBeVisible();
+		await expect.element(screen.getByText('Last good backup 2h ago, 2.0 KB.')).toBeVisible();
 	});
 
 	it('promises no retry while the schedule is off', async () => {
