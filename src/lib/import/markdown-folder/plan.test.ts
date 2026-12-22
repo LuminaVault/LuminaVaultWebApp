@@ -6,6 +6,8 @@ import {
 	sourceFilesFromPicker,
 	type SourceFile
 } from './plan';
+import { MAX_IMAGE_BYTES } from '#lib/vault/image-upload.js';
+import { spaceSlug } from './slug';
 
 function file(path: string, size = 10): SourceFile {
 	return { path, size, read: async () => `# ${path}` };
@@ -50,12 +52,60 @@ describe('planImport', () => {
 			'.obsidian/workspace.json': 'hidden',
 			'.trash/old.md': 'hidden',
 			'Lore/.draft.md': 'hidden',
-			'Attachments/map.png': 'attachment',
 			'Board.canvas': 'attachment',
 			'Empty.md': 'empty',
 			'Export.md': 'too-large'
 		});
 		expect(plan.noteCount).toBe(2);
+	});
+
+	const places = (files: SourceFile[]) =>
+		planImport('V', files).images.map((i) => [i.source.path, i.name, i.slug]);
+
+	it('keeps images, under the name notes look for', () => {
+		const plan = planImport('V', [
+			file('Lore/Shot (1).png'),
+			file('Lore/map.PNG'),
+			file('Lore/sub/Map.png'),
+			file('Lore/🚀.png'),
+			file('Lore/a.md'),
+			file('big.jpg', MAX_IMAGE_BYTES + 1),
+			file('empty.gif', 0),
+			file('drawing.svg'),
+			file('.trash/old.png')
+		]);
+		expect(plan.images.map((i) => [i.source.path, i.name, i.slug])).toEqual([
+			['Lore/Shot (1).png', 'Shot 1.png', 'lore'],
+			['Lore/map.PNG', 'map.PNG', 'lore']
+		]);
+		expect(Object.fromEntries(plan.skipped.map((s) => [s.path, s.reason]))).toEqual({
+			'Lore/sub/Map.png': 'image-clash',
+			'Lore/🚀.png': 'image-name',
+			'big.jpg': 'image-too-large',
+			'empty.gif': 'empty',
+			'drawing.svg': 'attachment',
+			'.trash/old.png': 'hidden'
+		});
+	});
+
+	it('sends an image to the Space of its folder, or of the vault when that has no notes', () => {
+		const files = [file('Attachments/a.png'), file('Lore/b.png'), file('Lore/n.md')];
+		expect(places([...files, file('Home.md')])).toEqual([
+			['Attachments/a.png', 'a.png', spaceSlug('V')],
+			['Lore/b.png', 'b.png', 'lore']
+		]);
+		expect(places(files)).toEqual([
+			['Attachments/a.png', 'a.png', 'lore'],
+			['Lore/b.png', 'b.png', 'lore']
+		]);
+	});
+
+	it('keeps one name in two Spaces: each has its own file', () => {
+		const files = ['Art/n.md', 'Art/pic.png', 'Lore/n.md', 'Lore/pic.png'];
+		expect(places(files.map((path) => file(path)))).toEqual([
+			['Art/pic.png', 'pic.png', 'art'],
+			['Lore/pic.png', 'pic.png', 'lore']
+		]);
 	});
 
 	it('keeps the first of two names that slugify alike, in path order', () => {

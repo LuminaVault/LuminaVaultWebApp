@@ -9,10 +9,16 @@
 	} from '#lib/import/markdown-folder/vault-import.svelte.js';
 	import type { SpacePlan } from '#lib/import/markdown-folder/plan.js';
 	import type { FileStatus } from '#lib/import/markdown-folder/run.js';
-	import { onMount } from 'svelte';
+	import { teamsStore } from '#lib/teams/teams.svelte.js';
+	import { onDestroy, onMount } from 'svelte';
 
 	const vm = new VaultImportViewModel();
-	onMount(() => void vm.loadSpaces());
+	onMount(() => {
+		void vm.checkVault();
+		void vm.loadSpaces();
+	});
+	// Without the page there is no progress, no Stop button and no report.
+	onDestroy(() => vm.cancel());
 
 	/** Statuses shown as result totals, in reading order. */
 	const TOTAL_ORDER: FileStatus[] = [
@@ -59,7 +65,34 @@
 		description="Bring your notes over with their folders and links. Nothing is sent until you confirm."
 	/>
 
-	{#if vm.step === 'pick'}
+	{#if vm.teamVaultName !== null}
+		<section
+			class="rounded-xl border border-border/70 bg-card/40 p-6"
+			data-testid="team-vault-notice"
+		>
+			<p class="font-medium">“{vm.teamVaultName}” is a team vault</p>
+			<p class="text-muted-foreground mt-1 text-sm">
+				Imports go to your personal vault. Switch to it to continue.
+			</p>
+			{#if vm.personalVaultId}
+				{@const id = vm.personalVaultId}
+				<Button class="mt-4" onclick={() => teamsStore.selectVault(id)}
+					>Switch to my personal vault</Button
+				>
+			{/if}
+		</section>
+	{:else if vm.vaultUnknown}
+		<section class="rounded-xl border border-border/70 bg-card/40 p-6 text-sm">
+			{#if teamsStore.isLoading}
+				<p class="text-muted-foreground">Checking which vault is open…</p>
+			{:else}
+				<p role="alert">Could not check which vault is open.</p>
+				<Button class="mt-4" variant="outline" onclick={() => void vm.checkVault()}
+					>Try again</Button
+				>
+			{/if}
+		</section>
+	{:else if vm.step === 'pick'}
 		<section class="rounded-xl border border-border/70 bg-card/40 p-6">
 			<ul class="text-muted-foreground mb-5 grid gap-2 text-sm">
 				<li>
@@ -70,8 +103,8 @@
 					Subfolders are kept inside each Space, and <code>[[links]]</code> between notes keep working.
 				</li>
 				<li>
-					Obsidian settings (<code>.obsidian</code>) and attachments are left out. You'll see a full
-					list before anything is imported.
+					Images come along. Obsidian settings (<code>.obsidian</code>), PDFs and other attachments
+					are left out. You'll see a full list before anything is imported.
 				</li>
 				<li>Your notes stay in Obsidian. Importing copies them; it never changes the vault.</li>
 			</ul>
@@ -106,6 +139,13 @@
 						plan.bytes
 					)}
 				</p>
+				{#if vm.selectedImages.length}
+					<p class="text-muted-foreground text-sm" data-testid="import-images">
+						{plural(vm.selectedImages.length, 'image')} · {size(
+							vm.selectedImages.reduce((n, image) => n + image.source.size, 0)
+						)}
+					</p>
+				{/if}
 			</div>
 
 			<table class="w-full text-sm">
@@ -184,7 +224,7 @@
 
 			<fieldset class="grid gap-2 text-sm">
 				<legend class="mb-1 font-medium"
-					>If a note with the same name is already in LuminaVault</legend
+					>If a note or image with the same name is already in LuminaVault</legend
 				>
 				<label class="flex items-start gap-2">
 					<input type="radio" name="on-conflict" value="skip" bind:group={vm.onConflict} />
@@ -205,7 +245,9 @@
 
 			<div class="flex flex-wrap gap-2">
 				<Button disabled={vm.selectedNoteCount === 0} onclick={() => void vm.start()}>
-					Import {plural(vm.selectedNoteCount, 'note')}
+					Import {plural(vm.selectedNoteCount, 'note')}{vm.selectedImages.length
+						? ` and ${plural(vm.selectedImages.length, 'image')}`
+						: ''}
 				</Button>
 				<Button variant="outline" onclick={() => vm.reset()}>Choose another folder</Button>
 			</div>
@@ -213,14 +255,17 @@
 	{:else if vm.step === 'running' && vm.progress}
 		<section class="rounded-xl border border-border/70 bg-card/40 p-6" aria-live="polite">
 			<p class="font-medium">
-				Importing{vm.progress.space ? ` into ${vm.progress.space}` : ''}… {vm.progress.done.toLocaleString()}
+				{vm.progress.waiting ? 'Waiting for the server, then importing' : 'Importing'}{vm.progress
+					.images
+					? ' images'
+					: ''}{vm.progress.space ? ` into ${vm.progress.space}` : ''}… {vm.progress.done.toLocaleString()}
 				of {vm.progress.total.toLocaleString()}
 			</p>
 			<progress class="mt-3 h-2 w-full" max="100" value={percent} aria-label="Import progress"
 			></progress>
 			<p class="text-muted-foreground mt-2 text-xs">
-				Keep this tab open. Stopping is safe: running the import again skips notes that are already
-				in.
+				Stay on this page: leaving it stops the import. Stopping is safe: running the import again
+				skips what is already in.
 			</p>
 			<Button class="mt-4" variant="outline" onclick={() => vm.cancel()}
 				>Stop after this batch</Button
@@ -240,7 +285,7 @@
 					{report.stopped.reason === 'cancelled'
 						? 'You stopped the import.'
 						: report.stopped.message}
-					Run it again to finish; notes already imported are skipped.
+					Run it again to finish; what is already in is skipped.
 				</p>
 			{/if}
 
@@ -297,9 +342,28 @@
 				</details>
 			{/if}
 
+			{#if report.images.added || report.images.existing || report.images.failed.length}
+				<p class="text-sm" data-testid="image-totals">
+					{plural(report.images.added, 'image')}
+					{vm.onConflict === 'overwrite' ? 'added or replaced' : 'added'}{report.images.existing
+						? ` · ${report.images.existing.toLocaleString()} already there`
+						: ''}{report.images.failed.length
+						? ` · ${report.images.failed.length.toLocaleString()} refused by the server`
+						: ''}
+				</p>
+			{/if}
+			{#if report.images.failed.length}
+				<ul class="text-muted-foreground grid gap-0.5 font-mono text-xs">
+					{#each report.images.failed.slice(0, LIST_LIMIT) as path (path)}<li class="truncate">
+							{path}
+						</li>{/each}
+					{#if report.images.failed.length > LIST_LIMIT}<li>
+							and {report.images.failed.length - LIST_LIMIT} more
+						</li>{/if}
+				</ul>
+			{/if}
 			<p class="text-muted-foreground text-xs">
-				Attachments were not imported, so embedded images (<code>![[…]]</code>) show as links for
-				now.
+				PDFs, canvases and other attachments were not imported.
 			</p>
 			<div class="flex flex-wrap gap-2">
 				<Button onclick={() => vm.again()}>Run again</Button>

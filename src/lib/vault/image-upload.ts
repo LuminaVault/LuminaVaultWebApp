@@ -16,7 +16,7 @@ type Api = Pick<ApiClient, 'request'>;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 /** The image types the server stores, by the extension each is saved under. */
-const TYPES: Readonly<Record<string, string>> = {
+export const IMAGE_TYPES: Readonly<Record<string, string>> = {
 	png: 'image/png',
 	jpg: 'image/jpeg',
 	webp: 'image/webp',
@@ -27,13 +27,15 @@ const TYPES: Readonly<Record<string, string>> = {
 
 /** The extension to save `file` under, or null when the vault takes no such image. */
 export function imageExtension(file: Pick<File, 'name' | 'type'>): string | null {
-	const byType = Object.keys(TYPES).find((ext) => TYPES[ext] === file.type.toLowerCase());
+	const byType = Object.keys(IMAGE_TYPES).find(
+		(ext) => IMAGE_TYPES[ext] === file.type.toLowerCase()
+	);
 	if (byType) return byType;
 	// Chrome gives a HEIC file no type at all.
 	if (file.type !== '') return null;
 	const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
 	if (ext === 'jpeg') return 'jpg';
-	return ext in TYPES ? ext : null;
+	return ext in IMAGE_TYPES ? ext : null;
 }
 
 /** `image-20261222-174501-3fa9c1.png`, in the user's own time. */
@@ -66,7 +68,7 @@ export async function uploadNoteImage(
 				method: 'POST',
 				rawBody: file,
 				headers: {
-					'Content-Type': TYPES[ext],
+					'Content-Type': IMAGE_TYPES[ext],
 					// Never over a file that is there already.
 					'If-None-Match': '*'
 				},
