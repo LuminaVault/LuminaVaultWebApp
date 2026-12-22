@@ -195,6 +195,8 @@ describe('assistantScreenPath', () => {
 		expect(assistantScreenPath(open('space'))).toBe('spaces');
 		expect(assistantScreenPath(open('spaces'))).toBe('spaces');
 		expect(assistantScreenPath(open('settings'))).toBe('settings');
+		// Not listed in Settings, so the overview would be a dead end.
+		expect(assistantScreenPath(open('dataAccess'))).toBe('settings/data-access');
 	});
 
 	it('goes nowhere for a screen it does not know, or an action that opens nothing', () => {

@@ -64,9 +64,16 @@ export interface NavItem {
 	 * surface links to it, but the route and its name in the shell stay.
 	 */
 	shipped?: boolean;
+	/**
+	 * True for a page that works but is not about notes or tasks. The app is
+	 * meant to replace a notes app, and twenty entries hid that, so these are
+	 * reachable by URL only. Not `shipped: false`, which means "cannot work".
+	 */
+	parked?: boolean;
 }
 
-export type NavFeature = 'community';
+/** `community`: the server's board switch. `teams`: the user is in a team. */
+export type NavFeature = 'community' | 'teams';
 
 export interface NavGroup {
 	group: string;
@@ -78,17 +85,18 @@ export const navGroups: NavGroup[] = [
 		group: 'Daily',
 		items: [
 			{ href: 'home', label: 'Home', icon: House },
-			{ href: 'dashboard', label: 'Dashboard', icon: Gauge },
+			{ href: 'dashboard', label: 'Dashboard', icon: Gauge, parked: true },
 			{ href: 'today', label: 'Today', icon: CalendarDays },
-			{ href: 'insights', label: 'Insights', icon: Lightbulb },
-			{ href: 'reflect', label: 'Reflect', icon: Telescope },
-			{ href: 'recap', label: 'Recap', icon: PartyPopper },
+			{ href: 'insights', label: 'Insights', icon: Lightbulb, parked: true },
+			{ href: 'reflect', label: 'Reflect', icon: Telescope, parked: true },
+			{ href: 'recap', label: 'Recap', icon: PartyPopper, parked: true },
 			{ href: 'community', label: 'Community', icon: MessagesSquare, requires: 'community' }
 		]
 	},
 	{
 		group: 'Knowledge',
 		items: [
+			{ href: 'vault', label: 'Vault', icon: Vault },
 			{ href: 'brain', label: 'Brain', icon: Brain },
 			{ href: 'memories', label: 'Memories', icon: Bookmark },
 			{
@@ -99,7 +107,6 @@ export const navGroups: NavGroup[] = [
 			},
 			{ href: 'artifacts', label: 'Artifacts', icon: Images, shipped: SHIPPED.hermesAgents },
 			{ href: 'spaces', label: 'Spaces', icon: LayoutGrid },
-			{ href: 'vault', label: 'Vault', icon: Vault },
 			{ href: 'import', label: 'Import', icon: Import }
 		]
 	},
@@ -109,37 +116,37 @@ export const navGroups: NavGroup[] = [
 			{ href: 'chat', label: 'Chat', icon: MessageSquare },
 			{ href: 'agents', label: 'Agents', icon: Bot, shipped: SHIPPED.hermesAgents },
 			{ href: 'memos', label: 'Notebook', icon: NotebookPen },
-			{ href: 'studio', label: 'Studio', icon: Workflow },
+			{ href: 'studio', label: 'Studio', icon: Workflow, parked: true },
 			{ href: 'jobs', label: 'Jobs', icon: Timer, shipped: SHIPPED.hermesAgents },
 			{ href: 'tasks', label: 'Tasks', icon: ListChecks },
-			{ href: 'skills', label: 'Skills', icon: Sparkles },
+			{ href: 'skills', label: 'Skills', icon: Sparkles, parked: true },
 			{ href: 'workspace', label: 'Code', icon: GitBranch, shipped: SHIPPED.hermesAgents }
 		]
 	},
 	{
 		group: 'Intelligence',
 		items: [
-			{ href: 'analytics', label: 'Analytics', icon: ChartLine },
+			{ href: 'analytics', label: 'Analytics', icon: ChartLine, parked: true },
 			{ href: 'router', label: 'Router', icon: Route, shipped: SHIPPED.modelRouter }
 		]
 	},
 	{
 		group: 'Workspace',
 		items: [
-			{ href: 'teams', label: 'Teams', icon: Users },
-			{ href: 'marketplace', label: 'Marketplace', icon: Store },
+			{ href: 'teams', label: 'Teams', icon: Users, requires: 'teams' },
+			{ href: 'marketplace', label: 'Marketplace', icon: Store, parked: true },
 			{ href: 'settings', label: 'Settings', icon: Settings }
 		]
 	}
 ];
 
-/** `navGroups` without the entries that are unshipped or switched off. Empty groups are dropped. */
+/** `navGroups` without what is unshipped, parked or switched off. Empty groups are dropped. */
 export function visibleNavGroups(isOn: (feature: NavFeature) => boolean): NavGroup[] {
 	return navGroups
 		.map((group) => ({
 			...group,
 			items: group.items.filter(
-				(item) => item.shipped !== false && (!item.requires || isOn(item.requires))
+				(item) => item.shipped !== false && !item.parked && (!item.requires || isOn(item.requires))
 			)
 		}))
 		.filter((group) => group.items.length > 0);
