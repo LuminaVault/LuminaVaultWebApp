@@ -23,6 +23,8 @@
 	import type { WikilinkSource } from '#lib/vault/wikilink-extension.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { editableName, keepConflictCopy, renamedPath } from '#lib/vault/editor.js';
+	import type { ImageSink } from '#lib/vault/image-drop.js';
+	import { imageEmbed, uploadNoteImage } from '#lib/vault/image-upload.js';
 	import { NoteSaver } from '#lib/vault/note-saver.js';
 
 	interface Props {
@@ -83,6 +85,34 @@
 			).files.map((f) => f.path),
 		readNote: (path) => session.api.requestText(parityEndpoints.vault.file(path))
 	};
+
+	const spaceId = untrack(() => file.spaceId);
+	let uploading = $state(0);
+	let picker = $state<HTMLInputElement>();
+	/** Images go beside the note: its Space, or the inbox. */
+	const images: ImageSink = {
+		add: async (image) => {
+			uploading += 1;
+			try {
+				const path = await uploadNoteImage(session.api, image, spaceId);
+				if (destroyed)
+					toast.info(`${path} was saved, but the note was closed before it was added.`);
+				return imageEmbed(path);
+			} catch (err) {
+				toast.error(err instanceof Error ? err.message : 'Could not add the image.');
+				return null;
+			} finally {
+				uploading -= 1;
+			}
+		}
+	};
+
+	async function picked(event: Event & { currentTarget: HTMLInputElement }) {
+		const files = [...(event.currentTarget.files ?? [])];
+		// Emptied, so the same file can be picked again.
+		event.currentTarget.value = '';
+		await editor?.addImages(files);
+	}
 
 	onMount(() => {
 		const retry = () => saver.retryNow();
@@ -216,13 +246,25 @@
 			role="status"
 			data-testid="editor-status">{statusLabel}</span
 		>
+		<input
+			bind:this={picker}
+			type="file"
+			accept="image/png,image/jpeg,image/webp,image/gif,image/heic,image/heif"
+			multiple
+			class="hidden"
+			aria-label="Images to add"
+			onchange={(event) => void picked(event)}
+		/>
+		<Button size="sm" variant="outline" onclick={() => picker?.click()}>Add image</Button>
 		<Button
 			size="sm"
 			variant="outline"
 			onclick={() => void saver.save()}
 			disabled={status !== 'dirty' && status !== 'error'}>Save</Button
 		>
-		<Button size="sm" onclick={() => void done()} disabled={status === 'saving'}>Done</Button>
+		<Button size="sm" onclick={() => void done()} disabled={status === 'saving' || uploading > 0}
+			>{uploading > 0 ? 'Adding image…' : 'Done'}</Button
+		>
 	</div>
 
 	{#if status === 'conflict'}
@@ -274,6 +316,7 @@
 		onChange={changed}
 		onSave={() => void saver.save()}
 		{links}
+		{images}
 		mergeWith={theirs ?? undefined}
 	/>
 </div>
