@@ -76,7 +76,8 @@ export class DriveBackupViewModel {
 
 	/** A run we queued has not reported back yet. Its result needs a reload. */
 	get isRunPending(): boolean {
-		return this.queuedAfter !== null && this.queuedAfter.lastRunAt === this.status?.lastRunAt;
+		if (!this.queuedAfter || !this.status?.connected) return false;
+		return this.queuedAfter.lastRunAt === this.status.lastRunAt;
 	}
 
 	/** Google wants a new sign-in. `lastStatus` is old news while a run is pending. */

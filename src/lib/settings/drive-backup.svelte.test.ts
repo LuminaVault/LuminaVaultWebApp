@@ -233,6 +233,20 @@ describe('disconnect', () => {
 		expect(vm.error).toBe('Google is away.');
 	});
 
+	it('waits for no run once disconnected, even when the answer was lost', async () => {
+		const vm = await loaded(on);
+		request.mockResolvedValueOnce({ queued: true });
+		await vm.runNow();
+		expect(vm.isRunPending).toBe(true);
+
+		request
+			.mockRejectedValueOnce(APIError.networkFailure(new Error('offline')))
+			.mockResolvedValueOnce(off);
+		expect(await vm.disconnect()).toBe(false);
+		expect(vm.status).toEqual(off);
+		expect(vm.isRunPending).toBe(false);
+	});
+
 	it('does not claim to be connected when only the re-read fails', async () => {
 		const vm = await loaded(on);
 		request.mockResolvedValueOnce(undefined).mockRejectedValueOnce(httpError(500, 'Away.'));

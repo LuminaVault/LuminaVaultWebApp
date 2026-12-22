@@ -64,7 +64,9 @@
 	function lastBackupLine({ lastOkAt, lastBytes }: DriveBackupStatus): string | null {
 		if (!lastOkAt) return null;
 		const when = formatRelativeTime(lastOkAt).replace('Just now', 'just now');
-		return `Last backup ${when}${lastBytes === undefined ? '' : `, ${formatBytes(lastBytes)}`}.`;
+		// Under a problem with the last run, "last backup" could mean that run.
+		const label = problem ? 'Last good backup' : 'Last backup';
+		return `${label} ${when}${lastBytes === undefined ? '' : `, ${formatBytes(lastBytes)}`}.`;
 	}
 
 	async function connect() {
