@@ -72,12 +72,20 @@ describe('the return from Google', () => {
 		expect(
 			readGmailReturn(new URL('https://x.test/s?google=gmail&status=error&reason=odd'))
 		).toEqual({ ok: false, message: 'Gmail could not be connected.' });
+		expect(
+			readGmailReturn(new URL('https://x.test/s?google=gmail&status=error&reason=account_mismatch'))
+		).toEqual({
+			ok: false,
+			message:
+				'Lumina uses one Google account, and Google Drive backup is using a different one. Choose the same account, or disconnect Google Drive in Settings, Account first.'
+		});
 	});
 
 	it('ignores a Calendar return and an ordinary load', () => {
 		expect(readGmailReturn(new URL('https://x.test/s?status=ok'))).toBeNull();
 		expect(readCalendarReturn(new URL('https://x.test/s?status=ok'))).toEqual({ ok: true });
 		expect(readGmailReturn(new URL('https://x.test/s?google=gmail'))).toBeNull();
+		expect(readGmailReturn(new URL('https://x.test/s?google=drive&status=ok'))).toBeNull();
 	});
 
 	it('strips the tag with the result', () => {
