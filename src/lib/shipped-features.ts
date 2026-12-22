@@ -26,5 +26,12 @@ export const SHIPPED = {
 	 * The Cerberus router page. It works, but Managed always asks Anthropic
 	 * first and own-key chat always uses the chosen model, so it changes little.
 	 */
-	modelRouter: false
+	modelRouter: false,
+	/** Reading an answer aloud posts to /v1/tts, which production does not serve. */
+	readAloud: false,
+	/**
+	 * The plugin that takes an own embeddings key. Production runs with
+	 * embeddings off for everyone, so the key would never be used.
+	 */
+	ownEmbeddingsKey: false
 } as const;

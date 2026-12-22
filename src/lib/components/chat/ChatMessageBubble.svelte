@@ -4,6 +4,7 @@
 	import SpeakButton from '#lib/components/chat/SpeakButton.svelte';
 	import type { ChatMessage } from '#lib/chat/types.js';
 	import { proactiveCaption } from '#lib/chat/proactive.js';
+	import { SHIPPED } from '#lib/shipped-features.js';
 	// `flyUp`, not `svelte/transition`'s `fly`: the built-in consults nothing,
 	// and a JS transition has no stylesheet behind it to catch it.
 	import { flyUp, slideInX } from '#lib/motion.js';
@@ -54,7 +55,7 @@
 				<MarkdownContent source={message.content} finalized={!pending} />
 			{/if}
 
-			{#if !isUser && !pending && message.content.trim().length > 0}
+			{#if SHIPPED.readAloud && !isUser && !pending && message.content.trim().length > 0}
 				<!--
 					Only finished assistant answers: there is nothing to read out of a
 					half-streamed reply, and reading the user's own words back to them

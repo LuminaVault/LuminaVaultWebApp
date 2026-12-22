@@ -1,5 +1,6 @@
 import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
 import { queryString } from '#lib/parity/endpoints.js';
+import { SHIPPED } from '#lib/shipped-features.js';
 import { session } from '#lib/stores/session.svelte.js';
 import type {
 	MarketplacePlugin,
@@ -8,6 +9,22 @@ import type {
 	PluginInstall,
 	PluginPermission
 } from './types';
+
+/**
+ * Leaves out a plugin that would do nothing, unless it is installed: then it
+ * stays, so it can be removed.
+ */
+export function listedPlugins<T extends { slug: string }>(
+	plugins: T[],
+	installs: Pick<PluginInstall, 'pluginSlug'>[]
+): T[] {
+	return plugins.filter(
+		({ slug }) =>
+			slug !== 'byok-embeddings' ||
+			SHIPPED.ownEmbeddingsKey ||
+			installs.some((install) => install.pluginSlug === slug)
+	);
+}
 
 class MarketplaceStore {
 	plugins = $state<MarketplacePlugin[]>([]);
@@ -35,7 +52,7 @@ class MarketplaceStore {
 				session.api.request<{ items: MarketplacePlugin[] }>(`/v1/marketplace/plugins${suffix}`),
 				session.api.request<{ items: PluginInstall[] }>('/v1/plugins/installs')
 			]);
-			this.plugins = catalog.items;
+			this.plugins = listedPlugins(catalog.items, installs.items);
 			this.installs = installs.items;
 		} catch (error) {
 			this.error = isAPIError(error) ? apiErrorMessage(error) : 'Marketplace could not be loaded.';
