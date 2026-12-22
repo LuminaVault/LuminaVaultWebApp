@@ -15,6 +15,46 @@ const escapedCharacterMap: Record<string, string> = {
 
 marked.setOptions({ gfm: true, breaks: true });
 
+/**
+ * What survives in rendered markdown. No `img`: a picture in a reply loads from
+ * whatever address the model wrote, which can carry vault text out. Notes show
+ * images through their own renderer, `#lib/vault/note-markdown.ts`.
+ */
+export const MARKDOWN_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
+	allowedTags: [
+		...sanitizeHtml.defaults.allowedTags,
+		'h1',
+		'h2',
+		'h3',
+		'h4',
+		'h5',
+		'h6',
+		'br',
+		'hr',
+		'pre',
+		'code',
+		'table',
+		'thead',
+		'tbody',
+		'tr',
+		'th',
+		'td',
+		'del'
+	],
+	allowedAttributes: {
+		a: ['href', 'title'],
+		code: ['class'],
+		th: ['align'],
+		td: ['align']
+	},
+	allowedSchemes: ['http', 'https', 'mailto', 'tel'],
+	allowProtocolRelative: false,
+	nonTextTags: ['script', 'style', 'textarea', 'option'],
+	// Runs before the scheme check, so a known app link reaches it already
+	// rewritten to a same-origin path and survives. See `appDeepLink`.
+	transformTags: { a: appDeepLink }
+};
+
 export interface RenderChatMarkdownOptions {
 	finalized?: boolean;
 }
@@ -30,40 +70,7 @@ export function renderChatMarkdown(
 	if (cached !== undefined) return cached;
 
 	const parsed = marked.parse(source, { async: false });
-	const sanitized = sanitizeHtml(parsed, {
-		allowedTags: [
-			...sanitizeHtml.defaults.allowedTags,
-			'h1',
-			'h2',
-			'h3',
-			'h4',
-			'h5',
-			'h6',
-			'br',
-			'hr',
-			'pre',
-			'code',
-			'table',
-			'thead',
-			'tbody',
-			'tr',
-			'th',
-			'td',
-			'del'
-		],
-		allowedAttributes: {
-			a: ['href', 'title'],
-			code: ['class'],
-			th: ['align'],
-			td: ['align']
-		},
-		allowedSchemes: ['http', 'https', 'mailto', 'tel'],
-		allowProtocolRelative: false,
-		nonTextTags: ['script', 'style', 'textarea', 'option'],
-		// Runs before the scheme check, so a known app link reaches it already
-		// rewritten to a same-origin path and survives. See `appDeepLink`.
-		transformTags: { a: appDeepLink }
-	});
+	const sanitized = sanitizeHtml(parsed, MARKDOWN_SANITIZE_OPTIONS);
 
 	rememberFinalMarkdown(source, sanitized);
 	return sanitized;
