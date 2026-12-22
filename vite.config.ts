@@ -33,6 +33,10 @@ export default defineConfig({
 		}),
 		paraglideVitePlugin({ project: './project.inlang', outdir: './src/lib/paraglide' })
 	],
+	resolve: {
+		// Only sanitize-html imports it, for a feature that is off. See the file.
+		alias: [{ find: /^postcss$/, replacement: path.join(dirname, 'src/lib/stubs/postcss.ts') }]
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
