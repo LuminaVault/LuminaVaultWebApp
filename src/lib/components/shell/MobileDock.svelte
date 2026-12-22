@@ -9,9 +9,12 @@
 	import { communityStatus } from '#lib/community/community.svelte.js';
 	import { Sheet, SheetContent, SheetHeader, SheetTitle } from '#lib/components/ui/sheet/index.js';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import MessageCircleHeart from '@lucide/svelte/icons/message-circle-heart';
 	import UnreadBadge from '#lib/components/shell/UnreadBadge.svelte';
 	import { chatUnread } from '#lib/shell/status.svelte.js';
 	import { unreadLabel } from '#lib/chat/unread.js';
+
+	let { onFeedback }: { onFeedback: () => void } = $props();
 
 	const dockItems = [
 		// `iconSize` is the file's intrinsic pixel size (static/icons/tab), so the
@@ -89,7 +92,7 @@
 		<SheetHeader>
 			<SheetTitle>Go to</SheetTitle>
 		</SheetHeader>
-		<nav class="flex flex-col gap-5 px-4 pb-8" aria-label="All sections">
+		<nav class="flex flex-col gap-5 px-4 pb-4" aria-label="All sections">
 			{#each visibleNavGroups((feature) => feature === 'community' && communityStatus.enabled) as section (section.group)}
 				<div class="flex flex-col gap-0.5">
 					<p class="lv-kicker mb-1.5">{section.group}</p>
@@ -113,5 +116,19 @@
 				</div>
 			{/each}
 		</nav>
+		<div class="border-border border-t px-4 pt-3 pb-8">
+			<button
+				type="button"
+				class="hover:bg-muted/60 text-muted-foreground flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors"
+				aria-haspopup="dialog"
+				onclick={() => {
+					sheetOpen = false;
+					onFeedback();
+				}}
+			>
+				<MessageCircleHeart class="size-4 shrink-0" aria-hidden="true" />
+				Send feedback
+			</button>
+		</div>
 	</SheetContent>
 </Sheet>

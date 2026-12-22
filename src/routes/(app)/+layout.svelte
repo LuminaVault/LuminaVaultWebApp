@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import { onMount, untrack } from 'svelte';
 	import AppCommandHeader from '#lib/components/shell/AppCommandHeader.svelte';
+	import FeedbackDialog from '#lib/components/shell/FeedbackDialog.svelte';
 	import MobileDock from '#lib/components/shell/MobileDock.svelte';
 	import StatusBar from '#lib/components/shell/StatusBar.svelte';
 	import UnreadBadge from '#lib/components/shell/UnreadBadge.svelte';
@@ -13,7 +14,7 @@
 	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
 	import { chatUnread } from '#lib/shell/status.svelte.js';
 	import CaptureSheet from '#lib/components/capture/CaptureSheet.svelte';
-	import { Plus } from '@lucide/svelte';
+	import { MessageCircleHeart, Plus } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { redirectQuery } from '#lib/auth/return-to.js';
@@ -79,6 +80,7 @@
 	// Capture is reachable from every screen, the way the iOS button is —
 	// the whole point is not having to navigate somewhere first.
 	let captureOpen = $state(false);
+	let feedbackOpen = $state(false);
 
 	let ready = $state(false);
 
@@ -251,6 +253,17 @@
 					{/each}
 				</nav>
 			</ScrollArea>
+			<div class="border-t border-border p-2">
+				<button
+					type="button"
+					class="flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+					aria-haspopup="dialog"
+					onclick={() => (feedbackOpen = true)}
+				>
+					<MessageCircleHeart class="size-4 shrink-0" aria-hidden="true" />
+					Send feedback
+				</button>
+			</div>
 		</aside>
 
 		<div class="flex min-w-0 flex-1 flex-col">
@@ -301,7 +314,7 @@
 			<Plus class="size-6" />
 		</button>
 
-		<MobileDock />
+		<MobileDock onFeedback={() => (feedbackOpen = true)} />
 	</div>
 {:else}
 	<div class="lv-aurora-bg flex min-h-dvh items-center justify-center">
@@ -310,6 +323,8 @@
 {/if}
 
 <CaptureSheet bind:open={captureOpen} />
+
+<FeedbackDialog bind:open={feedbackOpen} />
 
 <StatusBar />
 
