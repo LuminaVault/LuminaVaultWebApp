@@ -119,6 +119,110 @@ describe('loadMore', () => {
 		expect(request).toHaveBeenCalledTimes(2);
 	});
 
+	it('keeps the pages on screen, and drops a deleted file, on a silent reload', async () => {
+		const first = { files: [file('a.md')], nextBefore: '2026-09-12T14:00:00Z' };
+		const { api, request } = apiReturning(
+			first,
+			{ files: [file('b.md'), file('c.md')], nextBefore: '2026-09-12T13:00:00Z' },
+			{ files: [file('new.md'), file('a.md')], nextBefore: '2026-09-12T14:00:00Z' },
+			{ files: [file('c.md')], nextBefore: '2026-09-12T13:00:00Z' }
+		);
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		await feed.loadMore();
+
+		await feed.load({ silent: true });
+
+		expect(request).toHaveBeenCalledTimes(4);
+		expect(feed.files.map((f) => f.path)).toEqual(['new.md', 'a.md', 'c.md']);
+		expect(feed.hasMore).toBe(true);
+	});
+
+	it('goes back to one page when the listing is asked for again', async () => {
+		const page = { files: [file('a.md')], nextBefore: '2026-09-12T14:00:00Z' };
+		const { api, request } = apiReturning(page, { files: [file('b.md')], nextBefore: null }, page);
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		await feed.loadMore();
+		await feed.load();
+
+		expect(request).toHaveBeenCalledTimes(3);
+		expect(feed.files.map((f) => f.path)).toEqual(['a.md']);
+	});
+
+	it('waits for a silent reload, and pages on from its cursor', async () => {
+		const { api, request } = apiReturning({
+			files: [file('a.md')],
+			nextBefore: '2026-09-12T14:00:00Z'
+		});
+		const feed = createVaultFeed({ api, limit: 30 });
+		await feed.load();
+		let answer = (_: unknown) => {};
+		request.mockReturnValueOnce(
+			new Promise((resolve) => {
+				answer = resolve;
+			})
+		);
+		request.mockResolvedValueOnce({ files: [file('a.md')], nextBefore: null });
+
+		const reload = feed.load({ silent: true });
+		const more = feed.loadMore();
+		await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+		answer({ files: [file('new.md')], nextBefore: '2026-09-12T15:00:00Z' });
+		await Promise.all([reload, more]);
+
+		expect(request).toHaveBeenLastCalledWith(
+			'/v1/vault/files?limit=30&before=2026-09-12T15%3A00%3A00Z',
+			{ responseKeys: 'asIs' }
+		);
+		expect(feed.files.map((f) => f.path)).toEqual(['new.md', 'a.md']);
+		expect(feed.loadingMore).toBe(false);
+	});
+
+	it('drops a page that belongs to the listing before a new filter', async () => {
+		const { api, request } = apiReturning({
+			files: [file('a.md')],
+			nextBefore: '2026-09-12T14:00:00Z'
+		});
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		let answer = (_: unknown) => {};
+		request.mockReturnValueOnce(
+			new Promise((resolve) => {
+				answer = resolve;
+			})
+		);
+		request.mockResolvedValueOnce({ files: [file('work/x.md')], nextBefore: null });
+
+		const more = feed.loadMore();
+		await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+		feed.space = 'work';
+		await feed.load();
+		answer({ files: [file('b.md')], nextBefore: null });
+		await more;
+
+		expect(feed.files.map((f) => f.path)).toEqual(['work/x.md']);
+		expect(feed.loading).toBe(false);
+	});
+
+	it('keeps the rows and can try again when a page fails', async () => {
+		const { api, request } = apiReturning({
+			files: [file('a.md')],
+			nextBefore: '2026-09-12T14:00:00Z'
+		});
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		request.mockRejectedValueOnce(new Error('offline'));
+		await feed.loadMore();
+		expect(feed.error).toBe('offline');
+		expect(feed.files).toHaveLength(1);
+
+		request.mockResolvedValueOnce({ files: [file('b.md')], nextBefore: null });
+		await feed.loadMore();
+		expect(feed.error).toBeNull();
+		expect(feed.files.map((f) => f.path)).toEqual(['a.md', 'b.md']);
+	});
+
 	it('does nothing when there is no cursor', async () => {
 		const { api, request } = apiReturning({ files: [file('inbox/a.md')], nextBefore: null });
 		const feed = createVaultFeed({ api });

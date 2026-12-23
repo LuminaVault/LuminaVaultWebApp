@@ -49,6 +49,12 @@ export interface VaultFeedOptions {
 	api: ApiClient;
 }
 
+/** `rows`, then those of `more` that are not among them. */
+function withoutRepeats(rows: VaultFile[], more: VaultFile[]): VaultFile[] {
+	const known = new Set(rows.map((file) => file.path));
+	return [...rows, ...more.filter((file) => !known.has(file.path))];
+}
+
 export class VaultFeed {
 	/**
 	 * The Space slug to scope to, or null for every Space. Mutable because the
@@ -67,6 +73,12 @@ export class VaultFeed {
 	#error = $state<string | null>(null);
 	#cursor = $state<string | null>(null);
 	#exhausted = $state(false);
+	/** How many pages are on screen. */
+	#pages = 1;
+	/** Goes up with every listing the user asks for. */
+	#generation = 0;
+	/** The read that started last. These never reject. */
+	#last: Promise<void> = Promise.resolve();
 
 	/**
 	 * Paths captured in this session that the listing has not caught up with
@@ -119,23 +131,44 @@ export class VaultFeed {
 
 	/**
 	 * `silent` skips the spinner. A background revalidation must not blank a
-	 * feed someone is reading, so the old rows stay until the new ones arrive.
+	 * feed someone is reading, so the old rows stay until the new ones arrive,
+	 * and as many pages are read again as were on screen.
 	 */
-	async load({ silent = false }: { silent?: boolean } = {}): Promise<void> {
-		if (!silent) this.#loading = true;
+	load({ silent = false }: { silent?: boolean } = {}): Promise<void> {
+		if (silent) return this.#inTurn((generation) => this.#reload(generation, this.#pages));
+		// The user asked for a listing, perhaps with another filter: do not wait for
+		// the reads under way, and drop what they bring.
+		this.#loading = true;
+		const run = this.#reload(++this.#generation, 1);
+		this.#last = run;
+		return run;
+	}
+
+	async #reload(generation: number, pages: number): Promise<void> {
 		this.#error = null;
 		try {
-			const page = await this.#fetch();
-			this.#server = page.files ?? [];
+			let page = await this.#fetch();
+			let rows = page.files ?? [];
+			let read = 1;
+			while (read < pages && page.nextBefore && page.files?.length) {
+				if (generation !== this.#generation) return;
+				page = await this.#fetch(page.nextBefore);
+				rows = withoutRepeats(rows, page.files ?? []);
+				read++;
+			}
+			if (generation !== this.#generation) return;
+			this.#server = rows;
+			this.#pages = read;
 			this.#cursor = page.nextBefore ?? null;
-			this.#exhausted = !page.nextBefore;
-			this.#forgetListed(this.#server);
+			this.#exhausted = !page.nextBefore || !page.files?.length;
+			this.#forgetListed(rows);
 		} catch (err) {
+			if (generation !== this.#generation) return;
 			// A failed silent reload keeps what is on screen: losing a feed you
 			// were reading because a poll blipped is worse than stale rows.
 			this.#error = friendlyLoadError(err, 'Could not load the vault.');
 		} finally {
-			this.#loading = false;
+			if (generation === this.#generation) this.#loading = false;
 		}
 	}
 
@@ -143,20 +176,43 @@ export class VaultFeed {
 		if (this.#loadingMore || !this.hasMore) return;
 		this.#loadingMore = true;
 		try {
+			await this.#inTurn((generation) => this.#append(generation));
+		} finally {
+			this.#loadingMore = false;
+		}
+	}
+
+	async #append(generation: number): Promise<void> {
+		// The read before this one may have reached the end.
+		if (!this.hasMore) return;
+		this.#error = null;
+		try {
 			const page = await this.#fetch(this.#cursor ?? undefined);
+			if (generation !== this.#generation) return;
 			const more = page.files ?? [];
-			const known = new SvelteSet(this.#server.map((file) => file.path));
-			this.#server = [...this.#server, ...more.filter((file) => !known.has(file.path))];
+			this.#server = withoutRepeats(this.#server, more);
+			this.#pages++;
 			this.#cursor = page.nextBefore ?? null;
 			// A page that returns nothing new ends the feed even if the server
 			// still hands back a cursor, so this cannot spin forever.
 			this.#exhausted = !page.nextBefore || more.length === 0;
 			this.#forgetListed(more);
 		} catch (err) {
+			if (generation !== this.#generation) return;
 			this.#error = friendlyLoadError(err, 'Could not load more.');
-		} finally {
-			this.#loadingMore = false;
 		}
+	}
+
+	/**
+	 * Runs `read` after the reads already under way. A background reload and
+	 * "Show more" both replace the cursor, and side by side one of them would
+	 * leave a gap in the list. `read` gets the listing it belongs to, and drops
+	 * its result when a new one has started since.
+	 */
+	#inTurn(read: (generation: number) => Promise<void>): Promise<void> {
+		const run = this.#last.then(() => read(this.#generation));
+		this.#last = run;
+		return run;
 	}
 
 	/**

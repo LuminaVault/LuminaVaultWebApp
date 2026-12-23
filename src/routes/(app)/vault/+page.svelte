@@ -120,6 +120,9 @@
 
 	const isImage = $derived(selected !== null && isImagePath(selected.path));
 
+	/** The totals count the files loaded so far; "+" says there are more. */
+	const more = $derived(feed.hasMore ? '+' : '');
+
 	const totalBytes = $derived(files.reduce((sum, file) => sum + (file.sizeBytes ?? 0), 0));
 	const markdownFiles = $derived(
 		files.filter((file) => file.contentType.includes('markdown') || file.path.endsWith('.md'))
@@ -472,9 +475,9 @@
 	{/if}
 
 	<div class="grid gap-3 sm:grid-cols-3">
-		<MetricTile label="Files" value={files.length} />
-		<MetricTile label="Markdown notes" value={markdownFiles} />
-		<MetricTile label="Stored bytes" value={formatBytes(totalBytes)} />
+		<MetricTile label="Files" value={`${files.length}${more}`} />
+		<MetricTile label="Markdown notes" value={`${markdownFiles}${more}`} />
+		<MetricTile label="Stored bytes" value={`${formatBytes(totalBytes)}${more}`} />
 	</div>
 
 	<form
@@ -493,7 +496,7 @@
 
 	<StatePanel
 		loading={feed.loading}
-		error={feed.error}
+		error={files.length === 0 ? feed.error : null}
 		empty={files.length === 0}
 		emptyTitle="No vault files found"
 		onRetry={() => void loadFiles()}
@@ -501,7 +504,7 @@
 		<div class="grid min-h-[36rem] gap-4 lg:grid-cols-[minmax(18rem,24rem)_1fr]">
 			<div class="border-border/70 bg-card/30 overflow-hidden rounded-lg border">
 				<div class="border-b border-border/70 px-3 py-2 text-xs font-medium text-muted-foreground">
-					{files.length} files
+					{files.length}{more} files
 				</div>
 				<div class="max-h-[40rem] overflow-auto">
 					{#each files as file (file.id)}
@@ -519,6 +522,21 @@
 							>
 						</button>
 					{/each}
+					{#if feed.error}
+						<p class="text-destructive px-3 pt-3 text-xs" role="alert">{feed.error}</p>
+					{/if}
+					{#if feed.hasMore}
+						<div class="flex justify-center p-3">
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={feed.loadingMore}
+								onclick={() => void feed.loadMore()}
+							>
+								{feed.loadingMore ? 'Loading…' : 'Show more files'}
+							</Button>
+						</div>
+					{/if}
 				</div>
 			</div>
 
