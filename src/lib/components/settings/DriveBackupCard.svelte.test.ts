@@ -155,6 +155,28 @@ describe('DriveBackupCard', () => {
 		expect(toastSuccess).not.toHaveBeenCalled();
 	});
 
+	it('says when the first backup comes if none was queued', async () => {
+		const { screen } = await show(on);
+		const line = 'No backup yet. Lumina makes the first one within two hours.';
+		await expect.element(screen.getByText(line)).toBeVisible();
+
+		request.mockResolvedValueOnce({ queued: true });
+		await screen.getByRole('button', { name: 'Back up now' }).click();
+		await expect.element(screen.getByText(/A backup is on its way/)).toBeVisible();
+		expect(screen.getByText(line).query()).toBeNull();
+	});
+
+	it.each([
+		['not connected', off],
+		['the schedule is off', { ...on, enabled: false }],
+		['a run already reported back', { ...on, lastStatus: 'failed', lastRunAt: hoursAgo(1) }],
+		['a good backup exists', { ...on, ...good }]
+	] as const)('promises no first backup when %s', async (_, status) => {
+		const { screen } = await show(status);
+		await expect.element(screen.getByText('Back up to Google Drive')).toBeVisible();
+		expect(screen.getByText(/No backup yet/).query()).toBeNull();
+	});
+
 	it('puts the switch and the select back when a save fails', async () => {
 		const { screen } = await show(on);
 		const failure = () =>
