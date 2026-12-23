@@ -34,8 +34,7 @@ const on: DriveBackupStatus = {
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000).toISOString();
 const good = { lastStatus: 'ok', lastRunAt: hoursAgo(2), lastOkAt: hoursAgo(2) } as const;
 
-const REAUTH =
-	"Google stopped accepting Lumina's access. Reconnect Google Drive. If this happens every week, the Google app is still in testing mode.";
+const REAUTH = "Google stopped accepting Lumina's access. Reconnect Google Drive.";
 
 async function show(status: DriveBackupStatus, navigate = vi.fn()) {
 	request.mockResolvedValueOnce(status);
@@ -126,7 +125,7 @@ describe('DriveBackupCard', () => {
 		{ ...on, lastStatus: 'needs_reauth' as const }
 	])('offers a reconnect, and a way out', async (status) => {
 		const { screen } = await show(status);
-		await expect.element(screen.getByText(REAUTH)).toBeVisible();
+		await expect.element(screen.getByText(REAUTH, { exact: true })).toBeVisible();
 		await expect
 			.element(screen.getByRole('button', { name: 'Reconnect Google Drive' }))
 			.toBeVisible();
@@ -251,7 +250,7 @@ describe('DriveBackupCard', () => {
 			lastBytes: 2048,
 			accountEmail: 'a.very.long.address.without.any.break@subdomain.example-company.com'
 		});
-		await expect.element(screen.getByText(REAUTH)).toBeVisible();
+		await expect.element(screen.getByText(REAUTH, { exact: true })).toBeVisible();
 		const card = screen.container.querySelector('section')!;
 		expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
 		expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(320);
