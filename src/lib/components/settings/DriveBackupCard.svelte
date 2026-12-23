@@ -61,6 +61,19 @@
 		}
 	});
 
+	/**
+	 * Connected and scheduled, but nothing has run or been queued. A reconnect
+	 * gets here when an earlier backup already used this clock hour; the hourly
+	 * check starts one in the next.
+	 */
+	const awaitsFirstBackup = $derived(
+		Boolean(vm.status?.connected && vm.status.enabled) &&
+			!vm.status?.lastRunAt &&
+			!vm.status?.lastOkAt &&
+			!vm.isRunPending &&
+			!problem
+	);
+
 	function lastBackupLine({ lastOkAt, lastBytes }: DriveBackupStatus): string | null {
 		if (!lastOkAt) return null;
 		const when = formatRelativeTime(lastOkAt).replace('Just now', 'just now');
@@ -122,6 +135,8 @@
 						<p class="text-destructive">{problem}</p>
 					{:else if vm.isRunPending}
 						<p>A backup is on its way. This can take a few minutes.</p>
+					{:else if awaitsFirstBackup}
+						<p>No backup yet. Lumina makes the first one within two hours.</p>
 					{/if}
 					{#if lastBackup}
 						<p class="text-muted-foreground">{lastBackup}</p>

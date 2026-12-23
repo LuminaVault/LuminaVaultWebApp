@@ -70,6 +70,7 @@
 			toast.success('Google Calendar disconnected.');
 			await loadCalendar();
 			gmailKey += 1;
+			void vm.load();
 		} catch (err) {
 			toast.error(friendlyLoadError(err, 'Could not disconnect Google Calendar.'));
 		} finally {
@@ -248,7 +249,10 @@
 					api={session.api}
 					returnTo={() => gmailReturnTo(page.url)}
 					justConnected={gmailJustConnected}
-					onChange={() => void loadCalendar()}
+					onChange={() => {
+						void loadCalendar();
+						void vm.load();
+					}}
 				/>
 			{/key}
 		</SettingsSection>

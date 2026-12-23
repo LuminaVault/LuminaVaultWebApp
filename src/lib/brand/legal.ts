@@ -188,7 +188,7 @@ export const SUPPORT: LegalDocument = {
 		{
 			heading: 'Export your data',
 			paragraphs: [
-				'Settings > Account > “Download my vault” gives you a ZIP of your notes as plain markdown, plus your SOUL.md. It opens in any text editor.'
+				'Settings > Account > “Download my vault” gives you a ZIP of your notes as plain markdown and your files, plus your conversations, agent rooms, memories and SOUL.md. The notes open in any text editor.'
 			]
 		},
 		{
