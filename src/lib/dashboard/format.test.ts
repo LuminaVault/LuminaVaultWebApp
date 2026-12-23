@@ -45,6 +45,21 @@ describe('friendlyLoadError', () => {
 
 	it('says what a bare rate limit means rather than repeating the server wording', () => {
 		expect(friendlyLoadError(APIError.rateLimited(19))).toBe(
+			'Too many requests. Try again in 19 seconds.'
+		);
+		expect(friendlyLoadError(APIError.rateLimited(1))).toBe(
+			'Too many requests. Try again in 1 second.'
+		);
+		expect(friendlyLoadError(APIError.rateLimited(null))).toBe(
+			'Too many requests. Try again in a minute.'
+		);
+		expect(friendlyLoadError(APIError.rateLimited(280))).toBe(
+			'Too many requests. Try again in 5 minutes.'
+		);
+	});
+
+	it('speaks of today only when the wait is a daily one', () => {
+		expect(friendlyLoadError(APIError.rateLimited(40_000))).toBe(
 			"You've hit today's limit. Try again later."
 		);
 	});

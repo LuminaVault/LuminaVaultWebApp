@@ -227,7 +227,7 @@ describe('ReasoningViewModel errors and prefill', () => {
 		const vm = new ReasoningViewModel();
 		vm.query = 'Why?';
 		await vm.reason();
-		expect(vm.error).toBe("You've hit today's limit. Try again later.");
+		expect(vm.error).toBe('Too many requests. Try again in a minute.');
 
 		request.mockRejectedValueOnce(APIError.networkFailure(new TypeError('offline')));
 		await vm.explainNodes('A', 'B');

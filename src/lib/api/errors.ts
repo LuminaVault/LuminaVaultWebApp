@@ -33,6 +33,21 @@ export function isAPIError(value: unknown): value is APIError {
 	);
 }
 
+/**
+ * A bare 429 is nearly always a per-minute limit, so it must not say that the
+ * day is over. Only a wait longer than an hour is a daily one.
+ */
+function rateLimitMessage(retryAfter: number | null): string {
+	if (retryAfter !== null && retryAfter > 3600) {
+		return "You've hit today's limit. Try again later.";
+	}
+	const wait = retryAfter !== null && retryAfter > 0 ? retryAfter : 60;
+	if (wait > 90) return `Too many requests. Try again in ${Math.ceil(wait / 60)} minutes.`;
+	if (wait >= 60) return 'Too many requests. Try again in a minute.';
+	const seconds = Math.ceil(wait);
+	return `Too many requests. Try again in ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`;
+}
+
 export function apiErrorMessage(error: APIError): string {
 	switch (error.kind) {
 		case 'invalidURL':
@@ -54,7 +69,7 @@ export function apiErrorMessage(error: APIError): string {
 			}
 			return 'This feature requires an upgraded plan.';
 		case 'rateLimited':
-			return "You've hit today's limit. Try again later.";
+			return rateLimitMessage(error.retryAfter);
 	}
 }
 
