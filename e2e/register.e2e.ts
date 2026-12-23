@@ -138,9 +138,14 @@ test.describe('account creation', () => {
 		for (const path of ['/privacy', '/terms', '/support']) {
 			const response = await request.get(path);
 			expect(response.status(), `${path} status`).toBe(200);
-			expect(await response.text()).toContain('Effective 22 December 2026');
+			const html = await response.text();
+			expect(html).toContain('Effective 23 December 2026');
+			// The operator's name was once a `{{…}}` placeholder on the live pages.
+			expect(html, `${path} placeholder`).not.toContain('{{');
+			if (path !== '/support') expect(html).toContain('operated by FC2S');
 		}
 		await page.goto('/privacy');
 		await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Google services you connect' })).toBeVisible();
 	});
 });
