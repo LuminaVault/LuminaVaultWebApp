@@ -9,6 +9,8 @@
 	import PairingPanel from '#lib/components/auth/PairingPanel.svelte';
 	import { redirectQuery } from '#lib/auth/return-to.js';
 	import { redirectAfterAuth } from '#lib/auth/session-init.js';
+	import { LEGAL } from '#lib/brand/legal.js';
+	import { SHIPPED } from '#lib/shipped-features.js';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { telemetry } from '#lib/telemetry/posthog.js';
 
@@ -87,12 +89,21 @@
 					{loading ? 'Signing in…' : 'Sign in'}
 				</Button>
 
-				<a
-					href={resolve(`forgot-password${redirectQuery(redirectTo)}`)}
-					class="text-muted-foreground text-center text-sm hover:underline"
-				>
-					Forgot password?
-				</a>
+				{#if SHIPPED.emailCodes}
+					<a
+						href={resolve(`forgot-password${redirectQuery(redirectTo)}`)}
+						class="text-muted-foreground text-center text-sm hover:underline"
+					>
+						Forgot password?
+					</a>
+				{:else}
+					<a
+						href={`mailto:${LEGAL.supportEmail}?subject=Reset%20my%20LuminaVault%20password`}
+						class="text-muted-foreground text-center text-sm hover:underline"
+					>
+						Forgot password? Email us
+					</a>
+				{/if}
 			</form>
 
 			<OAuthButtons onSignedIn={onOAuthSignedIn} />

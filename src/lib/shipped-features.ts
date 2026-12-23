@@ -33,5 +33,10 @@ export const SHIPPED = {
 	 * The plugin that takes an own embeddings key. Production runs with
 	 * embeddings off for everyone, so the key would never be used.
 	 */
-	ownEmbeddingsKey: false
+	ownEmbeddingsKey: false,
+	/**
+	 * Password reset by email code. Production has no email provider
+	 * (`EMAIL_KIND` is `logging`), so the code never arrives.
+	 */
+	emailCodes: false
 } as const;

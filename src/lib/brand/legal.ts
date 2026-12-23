@@ -63,8 +63,10 @@ export const PRIVACY: LegalDocument = {
 			heading: 'What we store',
 			paragraphs: ['Everything below exists so the product works. We do not sell any of it.'],
 			bullets: [
-				'Account: your email address, username, a hash of your password (never the password), sign-in method, and whether two-factor authentication is on.',
-				'Your vault: notes, links, files, photos, voice transcripts and anything else you capture, plus the embeddings, wiki links and knowledge graph we derive from them so you can recall and ask questions about them.',
+				'Account: your email address, your phone number if you sign in with one, username, a hash of your password (never the password), sign-in method, and whether two-factor authentication is on.',
+				'Your vault: notes, links, files, photos, the text of your voice notes and anything else you capture, plus the embeddings, wiki links and knowledge graph we derive from them so you can recall and ask questions about them.',
+				'Voice recordings: when you record a voice note, the app sends the recording to our own server, which turns it into text and does not keep the audio. A note recorded offline waits on your device until it can be sent.',
+				'Location: only when you turn it on for a note or photo in the iOS app. We save the exact coordinates, how accurate they are and the name of the place with that note.',
 				'Conversations: your chat with your agent, including the answers and the vault excerpts it cited.',
 				'Configuration: Spaces, skills, scheduled jobs, your SOUL.md and the settings behind them. If you bring your own LLM keys, we store them encrypted and use them only for your requests.',
 				'Gateways: the identifiers needed to connect a messaging service you choose (WhatsApp, Telegram, Matrix, Slack, Discord, ntfy, Mattermost, email) and the messages you route through it.',
@@ -121,6 +123,7 @@ export const PRIVACY: LegalDocument = {
 				'Resend — the emails we send you: verification codes, password resets, two-factor codes.',
 				'Apple and Google — only if you sign in with them; we receive your email address and an account identifier. Connecting Google Drive, Calendar or Gmail is separate and described above.',
 				'Apple — if you use voice mode in the iOS app, Apple may process the audio on its servers to turn it into text.',
+				'Apple — if you add your location to a note or photo in the iOS app, Apple receives the coordinates to find the name of the place.',
 				'Jina — reads the page behind a link you save, when we cannot read enough of it ourselves. It receives the address of the link.',
 				'Open-Meteo — weather forecasts, if you have saved a location. It receives the coordinates, not who you are.'
 			],
@@ -180,9 +183,8 @@ export const SUPPORT: LegalDocument = {
 		{
 			heading: 'Account and sign-in',
 			bullets: [
-				'Forgot your password: use “Forgot password” on the sign-in screen; a code goes to your email.',
-				'No code arrived: check spam, then write to us from the address on the account.',
-				'Two-factor codes go to the same email address.'
+				'Forgot your password: write to us from the email address on the account and we will help you back in.',
+				'You can also sign in with Apple, Google or a passkey if you set one up.'
 			]
 		},
 		{
