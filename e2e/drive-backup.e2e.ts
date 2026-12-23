@@ -59,6 +59,24 @@ test.describe('a successful Google Drive connect', () => {
 	});
 });
 
+test('the card shows a finished backup without a reload', async ({ api, page }) => {
+	let ran = false;
+	api.override(`GET ${PATH}`, () => {
+		const status = { ...connected, enabled: true };
+		if (!ran) return status;
+		const now = new Date().toISOString();
+		return { ...status, lastRunAt: now, lastOkAt: now, lastStatus: 'ok', lastBytes: 3782 };
+	});
+	api.override(`POST ${PATH}/run`, { queued: true });
+
+	await gotoApp(page, '/settings/account');
+	await page.getByRole('button', { name: 'Back up now' }).click();
+	await expect(page.getByText(/^A backup is on its way/)).toBeVisible();
+	ran = true;
+	await expect(page.getByText(/^Last backup/)).toBeVisible({ timeout: 10_000 });
+	await expect(page.getByText(/^A backup is on its way/)).toHaveCount(0);
+});
+
 test('a declined connect is explained once, not again after Back', async ({ page }) => {
 	await gotoApp(page, '/settings/account?google=drive&status=error&reason=access_denied');
 	const alert = page.getByText('You declined access in Google, so Google Drive was not connected.');

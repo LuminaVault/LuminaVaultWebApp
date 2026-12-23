@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -23,6 +23,12 @@
 
 	const vm = createAccountViewModel();
 	const drive = createDriveBackupViewModel();
+
+	// Derived, so a read that changes nothing does not start the wait over.
+	const runPending = $derived(drive.isRunPending);
+	$effect(() => {
+		if (runPending) return untrack(() => drive.watchRun());
+	});
 
 	async function openDrive(returned: DriveReturn = null) {
 		const message = await drive.open(returned);

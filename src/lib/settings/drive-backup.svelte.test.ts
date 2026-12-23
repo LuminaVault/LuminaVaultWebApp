@@ -194,6 +194,86 @@ describe('runNow', () => {
 	});
 });
 
+describe('watchRun', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+		return () => vi.useRealTimers();
+	});
+
+	/** A view model waiting for a run it queued. */
+	async function waiting() {
+		const vm = await loaded(on);
+		request.mockResolvedValueOnce({ queued: true });
+		await vm.runNow();
+		request.mockClear();
+		return vm;
+	}
+
+	it('reads the status until the run reports back, then stops', async () => {
+		const vm = await waiting();
+		vm.watchRun();
+		expect(request).not.toHaveBeenCalled();
+		request.mockResolvedValueOnce(on);
+		await vi.advanceTimersByTimeAsync(3000);
+		expect(vm.isRunPending).toBe(true);
+		request.mockResolvedValueOnce({ ...on, lastRunAt: RAN, lastStatus: 'ok' });
+		await vi.advanceTimersByTimeAsync(3000);
+		expect(vm.isRunPending).toBe(false);
+		await vi.advanceTimersByTimeAsync(120_000);
+		expect(request).toHaveBeenCalledTimes(2);
+	});
+
+	it('slows down for a run that takes long', async () => {
+		const vm = await waiting();
+		request.mockResolvedValue(on);
+		vm.watchRun();
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(request).toHaveBeenCalledTimes(20);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(request).toHaveBeenCalledTimes(22);
+	});
+
+	it('keeps going, quietly, after a failed read', async () => {
+		const vm = await waiting();
+		vm.watchRun();
+		request.mockRejectedValueOnce(httpError(500));
+		await vi.advanceTimersByTimeAsync(3000);
+		expect(vm.error).toBeNull();
+		expect(vm.status).toEqual(on);
+		request.mockResolvedValueOnce({ ...on, lastRunAt: RAN });
+		await vi.advanceTimersByTimeAsync(3000);
+		expect(vm.isRunPending).toBe(false);
+	});
+
+	it('drops a read that a change made here has overtaken', async () => {
+		const vm = await waiting();
+		vm.watchRun();
+		const read = deferred<DriveBackupStatus>();
+		request.mockReturnValueOnce(read.promise);
+		await vi.advanceTimersByTimeAsync(3000);
+		request.mockResolvedValueOnce({ ...on, enabled: false });
+		await vm.setEnabled(false);
+		read.resolve(on);
+		await vi.advanceTimersByTimeAsync(0);
+		expect(vm.status?.enabled).toBe(false);
+	});
+
+	it('reads nothing once stopped, or while the tab is hidden', async () => {
+		const vm = await waiting();
+		request.mockResolvedValue(on);
+		const hidden = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+		const stop = vm.watchRun();
+		await vi.advanceTimersByTimeAsync(9000);
+		expect(request).not.toHaveBeenCalled();
+		hidden.mockRestore();
+		await vi.advanceTimersByTimeAsync(3000);
+		expect(request).toHaveBeenCalledTimes(1);
+		stop();
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(request).toHaveBeenCalledTimes(1);
+	});
+});
+
 describe('disconnect', () => {
 	it('disconnects and reads the new status', async () => {
 		const vm = await loaded(on);
