@@ -122,9 +122,10 @@ test.describe('account creation', () => {
 			'href',
 			'/register'
 		);
-		await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+		// No email provider in production, so a reset code would never arrive.
+		await expect(page.getByRole('link', { name: 'Forgot password? Email us' })).toHaveAttribute(
 			'href',
-			'/forgot-password'
+			/^mailto:/
 		);
 	});
 
@@ -147,5 +148,11 @@ test.describe('account creation', () => {
 		await page.goto('/privacy');
 		await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
 		await expect(page.getByRole('heading', { name: 'Google services you connect' })).toBeVisible();
+		// The App Privacy answers on the App Store name these three.
+		await expect(page.getByText('your phone number if you sign in with one')).toBeVisible();
+		await expect(page.getByText(/^Voice recordings: .* does not keep the audio/)).toBeVisible();
+		await expect(
+			page.getByText(/^Location: only when you turn it on .* keep only your last location/)
+		).toBeVisible();
 	});
 });

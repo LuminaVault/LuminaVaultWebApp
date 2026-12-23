@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { SHIPPED } from '#lib/shipped-features.js';
 	import { teamsStore } from '#lib/teams/teams.svelte.js';
 
 	let teamName = $state('');
@@ -68,30 +69,32 @@
 		</div>
 
 		{#if teamsStore.activeVault?.role === 'admin' && teamsStore.activeVault.teamID}
-			<div class="mt-6 grid gap-3 sm:grid-cols-2">
-				<div class="sm:col-span-2">
-					<label class="text-sm" for="invite-email">Invite by email</label>
-					<Input id="invite-email" type="email" bind:value={inviteEmail} />
-				</div>
-				<label class="text-sm" for="invite-role">Vault role</label>
-				<select
-					id="invite-role"
-					class="border-border bg-background rounded-lg border px-3 py-2"
-					bind:value={inviteRole}
-				>
-					<option value="viewer">Viewer</option><option value="editor">Editor</option><option
-						value="admin">Admin</option
+			{#if SHIPPED.outgoingEmail}
+				<div class="mt-6 grid gap-3 sm:grid-cols-2">
+					<div class="sm:col-span-2">
+						<label class="text-sm" for="invite-email">Invite by email</label>
+						<Input id="invite-email" type="email" bind:value={inviteEmail} />
+					</div>
+					<label class="text-sm" for="invite-role">Vault role</label>
+					<select
+						id="invite-role"
+						class="border-border bg-background rounded-lg border px-3 py-2"
+						bind:value={inviteRole}
 					>
-				</select>
-				<label class="flex items-center gap-2 text-sm"
-					><input type="checkbox" bind:checked={inviteAI} /> AI access</label
-				>
-				<div>
-					<Button onclick={invite} disabled={busy || !inviteEmail.includes('@')}
-						>Send invitation</Button
+						<option value="viewer">Viewer</option><option value="editor">Editor</option><option
+							value="admin">Admin</option
+						>
+					</select>
+					<label class="flex items-center gap-2 text-sm"
+						><input type="checkbox" bind:checked={inviteAI} /> AI access</label
 					>
+					<div>
+						<Button onclick={invite} disabled={busy || !inviteEmail.includes('@')}
+							>Send invitation</Button
+						>
+					</div>
 				</div>
-			</div>
+			{/if}
 
 			{#if teamsStore.invitations.length > 0}
 				<div class="border-border mt-6 border-t pt-5">
@@ -108,11 +111,13 @@
 									</p>
 								</div>
 								<div class="flex gap-2">
-									<Button
-										variant="outline"
-										size="sm"
-										onclick={() => teamsStore.resendInvitation(invitation)}>Resend</Button
-									>
+									{#if SHIPPED.outgoingEmail}
+										<Button
+											variant="outline"
+											size="sm"
+											onclick={() => teamsStore.resendInvitation(invitation)}>Resend</Button
+										>
+									{/if}
 									<Button
 										variant="destructive"
 										size="sm"
