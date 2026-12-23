@@ -74,7 +74,10 @@ export class DriveBackupViewModel {
 	/** A return from Google that no successful load has answered yet. */
 	private returned: DriveReturn = null;
 
-	/** A run we queued has not reported back yet. Its result needs a reload. */
+	/** Goes up with every change made here, so `watchRun` can tell its read is old. */
+	private changes = 0;
+
+	/** A run we queued has not reported back yet. `watchRun` waits for it. */
 	get isRunPending(): boolean {
 		if (!this.queuedAfter || !this.status?.connected) return false;
 		return this.queuedAfter.lastRunAt === this.status.lastRunAt;
@@ -180,6 +183,37 @@ export class DriveBackupViewModel {
 		);
 	}
 
+	/**
+	 * Reads the status until the run we queued reports back: every 3 s for the
+	 * first minute, then every 30 s. Skips a hidden tab. Returns how to stop.
+	 */
+	watchRun(): () => void {
+		let stopped = false;
+		let timer: ReturnType<typeof setTimeout>;
+		let ticks = 0;
+		const next = () => {
+			if (stopped || !this.isRunPending) return;
+			timer = setTimeout(() => void tick(), ticks++ < 20 ? 3000 : 30_000);
+		};
+		const tick = async () => {
+			if (document.visibilityState !== 'hidden' && !this.isWorking) {
+				const before = this.changes;
+				try {
+					const status = await session.api.request<DriveBackupStatus>(PATH);
+					if (!stopped && this.changes === before) this.status = status;
+				} catch {
+					// Nobody asked for this read; the next one may work.
+				}
+			}
+			next();
+		};
+		next();
+		return () => {
+			stopped = true;
+			clearTimeout(timer);
+		};
+	}
+
 	async disconnect(): Promise<boolean> {
 		const done = await this.work(
 			async () => {
@@ -223,6 +257,7 @@ export class DriveBackupViewModel {
 		operation: () => Promise<T>,
 		message: (error: unknown) => string | Promise<string>
 	): Promise<T | null> {
+		this.changes++;
 		this.isWorking = true;
 		this.error = null;
 		try {
