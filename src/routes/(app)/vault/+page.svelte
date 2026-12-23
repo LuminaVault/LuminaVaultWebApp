@@ -120,6 +120,9 @@
 
 	const isImage = $derived(selected !== null && isImagePath(selected.path));
 
+	/** The totals count the files loaded so far; "+" says there are more. */
+	const more = $derived(feed.hasMore ? '+' : '');
+
 	const totalBytes = $derived(files.reduce((sum, file) => sum + (file.sizeBytes ?? 0), 0));
 	const markdownFiles = $derived(
 		files.filter((file) => file.contentType.includes('markdown') || file.path.endsWith('.md'))
@@ -132,10 +135,16 @@
 	 * arrive. The feed owns that behaviour; what stays here is the reader's
 	 * reaction to a file that is no longer listed.
 	 */
-	async function loadFiles({ silent = false }: { silent?: boolean } = {}) {
-		feed.space = spaceFilter;
-		feed.query = query.trim() || null;
-		await feed.load({ silent });
+	async function loadFiles({
+		silent = false,
+		newest = false
+	}: { silent?: boolean; newest?: boolean } = {}) {
+		// A background reload keeps the filter: text still being typed is not one yet.
+		if (!silent) {
+			feed.space = spaceFilter;
+			feed.query = query.trim() || null;
+		}
+		await feed.load({ silent, newest });
 		if (
 			selected &&
 			selected.path !== pinnedPath &&
@@ -406,7 +415,7 @@
 	 * what puts it in front of a tab that was already open. Silent, so a refresh
 	 * you did not ask for never flashes the listing.
 	 */
-	$effect(() => startRevalidation(() => loadFiles({ silent: true })).stop);
+	$effect(() => startRevalidation(() => loadFiles({ silent: true, newest: true })).stop);
 </script>
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
@@ -472,9 +481,9 @@
 	{/if}
 
 	<div class="grid gap-3 sm:grid-cols-3">
-		<MetricTile label="Files" value={files.length} />
-		<MetricTile label="Markdown notes" value={markdownFiles} />
-		<MetricTile label="Stored bytes" value={formatBytes(totalBytes)} />
+		<MetricTile label="Files" value={`${files.length}${more}`} />
+		<MetricTile label="Markdown notes" value={`${markdownFiles}${more}`} />
+		<MetricTile label="Stored bytes" value={`${formatBytes(totalBytes)}${more}`} />
 	</div>
 
 	<form
@@ -493,7 +502,7 @@
 
 	<StatePanel
 		loading={feed.loading}
-		error={feed.error}
+		error={files.length === 0 ? feed.error : null}
 		empty={files.length === 0}
 		emptyTitle="No vault files found"
 		onRetry={() => void loadFiles()}
@@ -501,8 +510,13 @@
 		<div class="grid min-h-[36rem] gap-4 lg:grid-cols-[minmax(18rem,24rem)_1fr]">
 			<div class="border-border/70 bg-card/30 overflow-hidden rounded-lg border">
 				<div class="border-b border-border/70 px-3 py-2 text-xs font-medium text-muted-foreground">
-					{files.length} files
+					{files.length}{more} files
 				</div>
+				{#if feed.error}
+					<p class="text-destructive border-b border-border/70 px-3 py-2 text-xs" role="alert">
+						{feed.error}
+					</p>
+				{/if}
 				<div class="max-h-[40rem] overflow-auto">
 					{#each files as file (file.id)}
 						<button
@@ -519,6 +533,18 @@
 							>
 						</button>
 					{/each}
+					{#if feed.hasMore}
+						<div class="flex justify-center p-3">
+							<Button
+								variant="outline"
+								size="sm"
+								disabled={feed.loadingMore}
+								onclick={() => void feed.loadMore()}
+							>
+								{feed.loadingMore ? 'Loading…' : 'Show more files'}
+							</Button>
+						</div>
+					{/if}
 				</div>
 			</div>
 
