@@ -10,9 +10,9 @@
  * - LuminaVaultServer/Sources/App/Auth/AuthService.swift: 14-day trial on registration
  * - LuminaVaultClient/docs/APP-STORE-SUBMISSION.md §2: SDKs — Sentry, PostHog, RevenueCat, Apple/Google sign-in, HealthKit
  * - LuminaVaultClient/.../Utilities/Config.swift: support email
+ * - LuminaVaultServerV2/internal/modules/calendar, backup and skills/tools_external.go: what Google data is read, kept and deleted
  *
- * `{{LEGAL_ENTITY}}` is the one deliberate placeholder: the repo does not name
- * the legal entity that operates the service. Replace it once, here.
+ * The operator's name (`LEGAL.entity`) was given by the owner on 2026-12-23.
  */
 
 export interface LegalSection {
@@ -38,10 +38,10 @@ export const COMMUNITY_GUIDELINES_ANCHOR = 'community';
 
 export const LEGAL = {
 	/** ISO date; rendered as prose on the page. */
-	effectiveDate: '2026-12-22',
+	effectiveDate: '2026-12-23',
 	supportEmail: 'fernando@facorreia.com',
-	/** Operator of the service. Not named anywhere in the repo — see file comment. */
-	entity: '{{LEGAL_ENTITY}}',
+	/** Operator of the service. */
+	entity: 'FC2S',
 	product: 'LuminaVault'
 } as const;
 
@@ -94,6 +94,23 @@ export const PRIVACY: LegalDocument = {
 			]
 		},
 		{
+			id: 'google',
+			heading: 'Google services you connect',
+			paragraphs: [
+				'Connecting Google Drive, Google Calendar or Gmail is optional, and each has its own permission. We store the email address of the Google account and the access keys Google gives us. The keys are encrypted with your per-account key.'
+			],
+			bullets: [
+				'Google Drive: we save a ZIP of your full export to a “Lumina Backups” folder in your Drive, on the schedule you pick, and keep the last three. It holds your notes, files, conversations, agent rooms, memories and SOUL.md, including anything in them that came from other apps you connected. We do not encrypt the ZIP, so anyone who can open your Drive can read it. We can only see files that LuminaVault created there.',
+				'Google Calendar: we copy events from your main calendar, from a week back to a month ahead: title, notes, place, times, organiser and guests. We use them to show your schedule, find notes that matter for a meeting and answer your questions. We add an event only when you ask.',
+				'Gmail: when you ask about your inbox, or a skill you use needs it, we read the sender, subject, date, short preview and unread or important marks of inbox messages from the last 24 hours. We do not read full messages, and we cannot send or delete mail. We keep no copy of your inbox, but an answer about it stays in that conversation.'
+			],
+			after: [
+				'When a question or skill uses your calendar or inbox, those details go to the AI provider described above so it can answer. We do not sell Google data, use it for advertising or use it to train AI models. Nobody at LuminaVault reads it unless you agree to it for specific data, it is needed for security, or the law requires it.',
+				'LuminaVault’s use of information received from Google APIs will adhere to the Google API Services User Data Policy (https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.',
+				'You can disconnect each service in Settings. Disconnecting Calendar deletes the events we copied. Backups already in your Drive are yours: they stay there until you delete them, even if you delete your LuminaVault account. To remove LuminaVault’s access on Google’s side too, for example after deleting your account, go to https://myaccount.google.com/connections.'
+			]
+		},
+		{
 			heading: 'Other services we rely on',
 			bullets: [
 				'Hetzner — server hosting (EU).',
@@ -102,7 +119,7 @@ export const PRIVACY: LegalDocument = {
 				'Sentry — crash and performance reports from the iOS app.',
 				'RevenueCat and Apple — subscriptions bought in the iOS app.',
 				'Resend — the emails we send you: verification codes, password resets, two-factor codes.',
-				'Apple and Google — only if you sign in with them; we receive your email address and an account identifier.',
+				'Apple and Google — only if you sign in with them; we receive your email address and an account identifier. Connecting Google Drive, Calendar or Gmail is separate and described above.',
 				'Apple — if you use voice mode in the iOS app, Apple may process the audio on its servers to turn it into text.',
 				'Jina — reads the page behind a link you save, when we cannot read enough of it ourselves. It receives the address of the link.',
 				'Open-Meteo — weather forecasts, if you have saved a location. It receives the coordinates, not who you are.'
@@ -115,6 +132,7 @@ export const PRIVACY: LegalDocument = {
 			heading: 'How long we keep it',
 			bullets: [
 				'Account and vault data: as long as your account exists. Delete something and it is gone from the live service immediately and from backups within six months.',
+				'Google connections: the access keys until you disconnect the last Google service or delete your account; copied calendar events until you disconnect Calendar or delete your account.',
 				'Sessions and pairing codes: until they expire or you sign out.',
 				'Sign-in and rate-limit records: up to 90 days.',
 				'Diagnostics and analytics: up to 12 months.',
