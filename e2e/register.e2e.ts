@@ -151,6 +151,8 @@ test.describe('account creation', () => {
 		// The App Privacy answers on the App Store name these three.
 		await expect(page.getByText('your phone number if you sign in with one')).toBeVisible();
 		await expect(page.getByText(/^Voice recordings: .* does not keep the audio/)).toBeVisible();
-		await expect(page.getByText(/^Location: only when you turn it on/)).toBeVisible();
+		await expect(
+			page.getByText(/^Location: only when you turn it on .* keep only your last location/)
+		).toBeVisible();
 	});
 });

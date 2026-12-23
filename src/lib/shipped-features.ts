@@ -35,8 +35,9 @@ export const SHIPPED = {
 	 */
 	ownEmbeddingsKey: false,
 	/**
-	 * Password reset by email code. Production has no email provider
-	 * (`EMAIL_KIND` is `logging`), so the code never arrives.
+	 * Anything the service sends by email: password reset codes and team
+	 * invitations. Production has no email provider (`EMAIL_KIND` is
+	 * `logging`), so none of it arrives.
 	 */
-	emailCodes: false
+	outgoingEmail: false
 } as const;

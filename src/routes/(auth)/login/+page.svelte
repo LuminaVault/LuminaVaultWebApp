@@ -89,7 +89,7 @@
 					{loading ? 'Signing in…' : 'Sign in'}
 				</Button>
 
-				{#if SHIPPED.emailCodes}
+				{#if SHIPPED.outgoingEmail}
 					<a
 						href={resolve(`forgot-password${redirectQuery(redirectTo)}`)}
 						class="text-muted-foreground text-center text-sm hover:underline"
