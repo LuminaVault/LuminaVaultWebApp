@@ -133,18 +133,31 @@ export class VaultFeed {
 	 * `silent` skips the spinner. A background revalidation must not blank a
 	 * feed someone is reading, so the old rows stay until the new ones arrive,
 	 * and as many pages are read again as were on screen.
+	 *
+	 * `newest` is for timers: it reads the first page only and keeps the older
+	 * rows as they are, so a long list does not cost a request per page each time.
 	 */
-	load({ silent = false }: { silent?: boolean } = {}): Promise<void> {
-		if (silent) return this.#inTurn((generation) => this.#reload(generation, this.#pages));
+	load({
+		silent = false,
+		newest = false
+	}: { silent?: boolean; newest?: boolean } = {}): Promise<void> {
+		if (silent) {
+			return this.#inTurn((generation) =>
+				newest && this.#pages > 1
+					? this.#refreshNewest(generation)
+					: this.#reload(generation, this.#pages)
+			);
+		}
 		// The user asked for a listing, perhaps with another filter: do not wait for
 		// the reads under way, and drop what they bring.
 		this.#loading = true;
-		const run = this.#reload(++this.#generation, 1);
+		this.#loadingMore = false;
+		const run = this.#reload(++this.#generation, 1, true);
 		this.#last = run;
 		return run;
 	}
 
-	async #reload(generation: number, pages: number): Promise<void> {
+	async #reload(generation: number, pages: number, asked = false): Promise<void> {
 		this.#error = null;
 		try {
 			let page = await this.#fetch();
@@ -164,22 +177,52 @@ export class VaultFeed {
 			this.#forgetListed(rows);
 		} catch (err) {
 			if (generation !== this.#generation) return;
-			// A failed silent reload keeps what is on screen: losing a feed you
-			// were reading because a poll blipped is worse than stale rows.
 			this.#error = friendlyLoadError(err, 'Could not load the vault.');
+			// A failed silent reload keeps what is on screen: losing a feed you
+			// were reading because a poll blipped is worse than stale rows. A listing
+			// the user asked for may have another filter, and the old rows are not it.
+			if (asked) {
+				this.#server = [];
+				this.#pages = 1;
+				this.#cursor = null;
+			}
 		} finally {
 			if (generation === this.#generation) this.#loading = false;
 		}
 	}
 
+	async #refreshNewest(generation: number): Promise<void> {
+		this.#error = null;
+		try {
+			const page = await this.#fetch();
+			if (generation !== this.#generation) return;
+			const rows = page.files ?? [];
+			// A page has every file down to its cursor, so what is older is on the
+			// pages after it.
+			const from = page.nextBefore ? Date.parse(page.nextBefore) : NaN;
+			const times = this.#server.map((file) => Date.parse(file.createdAt ?? ''));
+			const older = this.#server.filter((_, i) => times[i] < from);
+			// Without a file on both sides of the cursor, the old rows do not follow
+			// on from this page: read them all again.
+			if (older.length === 0 || !times.some((time) => time >= from)) {
+				await this.#reload(generation, this.#pages);
+				return;
+			}
+			this.#server = withoutRepeats(rows, older);
+			this.#forgetListed(rows);
+		} catch (err) {
+			if (generation !== this.#generation) return;
+			this.#error = friendlyLoadError(err, 'Could not load the vault.');
+		}
+	}
+
 	async loadMore(): Promise<void> {
 		if (this.#loadingMore || !this.hasMore) return;
+		const generation = this.#generation;
 		this.#loadingMore = true;
-		try {
-			await this.#inTurn((generation) => this.#append(generation));
-		} finally {
-			this.#loadingMore = false;
-		}
+		await this.#inTurn((current) => this.#append(current));
+		// A new listing has its own flag.
+		if (generation === this.#generation) this.#loadingMore = false;
 	}
 
 	async #append(generation: number): Promise<void> {
@@ -206,11 +249,14 @@ export class VaultFeed {
 	/**
 	 * Runs `read` after the reads already under way. A background reload and
 	 * "Show more" both replace the cursor, and side by side one of them would
-	 * leave a gap in the list. `read` gets the listing it belongs to, and drops
-	 * its result when a new one has started since.
+	 * leave a gap in the list. `read` belongs to the listing on screen now: it
+	 * does not start, or drops its result, when a new one has started since.
 	 */
 	#inTurn(read: (generation: number) => Promise<void>): Promise<void> {
-		const run = this.#last.then(() => read(this.#generation));
+		const generation = this.#generation;
+		const run = this.#last.then(() =>
+			generation === this.#generation ? read(generation) : undefined
+		);
 		this.#last = run;
 		return run;
 	}

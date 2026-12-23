@@ -120,7 +120,7 @@
 		() =>
 			startRevalidation(async () => {
 				await Promise.all([
-					feed.load({ silent: true }),
+					feed.load({ silent: true, newest: true }),
 					glance.load({ silent: true }),
 					// A plain re-read, never a nudge: this fires on a timer and on
 					// every window focus, and a nudge spends a tier of the step's
@@ -171,7 +171,7 @@
 			// real row replaces the placeholder, and the guided card with it —
 			// as a re-read, for the reason above.
 			await Promise.all([
-				feed.load({ silent: true }),
+				feed.load({ silent: true, newest: true }),
 				glance.load({ silent: true }),
 				guided.refresh()
 			]);

@@ -135,10 +135,16 @@
 	 * arrive. The feed owns that behaviour; what stays here is the reader's
 	 * reaction to a file that is no longer listed.
 	 */
-	async function loadFiles({ silent = false }: { silent?: boolean } = {}) {
-		feed.space = spaceFilter;
-		feed.query = query.trim() || null;
-		await feed.load({ silent });
+	async function loadFiles({
+		silent = false,
+		newest = false
+	}: { silent?: boolean; newest?: boolean } = {}) {
+		// A background reload keeps the filter: text still being typed is not one yet.
+		if (!silent) {
+			feed.space = spaceFilter;
+			feed.query = query.trim() || null;
+		}
+		await feed.load({ silent, newest });
 		if (
 			selected &&
 			selected.path !== pinnedPath &&
@@ -409,7 +415,7 @@
 	 * what puts it in front of a tab that was already open. Silent, so a refresh
 	 * you did not ask for never flashes the listing.
 	 */
-	$effect(() => startRevalidation(() => loadFiles({ silent: true })).stop);
+	$effect(() => startRevalidation(() => loadFiles({ silent: true, newest: true })).stop);
 </script>
 
 <div class="mx-auto flex max-w-7xl flex-col gap-6">
@@ -506,6 +512,11 @@
 				<div class="border-b border-border/70 px-3 py-2 text-xs font-medium text-muted-foreground">
 					{files.length}{more} files
 				</div>
+				{#if feed.error}
+					<p class="text-destructive border-b border-border/70 px-3 py-2 text-xs" role="alert">
+						{feed.error}
+					</p>
+				{/if}
 				<div class="max-h-[40rem] overflow-auto">
 					{#each files as file (file.id)}
 						<button
@@ -522,9 +533,6 @@
 							>
 						</button>
 					{/each}
-					{#if feed.error}
-						<p class="text-destructive px-3 pt-3 text-xs" role="alert">{feed.error}</p>
-					{/if}
 					{#if feed.hasMore}
 						<div class="flex justify-center p-3">
 							<Button

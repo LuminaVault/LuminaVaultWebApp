@@ -205,6 +205,101 @@ describe('loadMore', () => {
 		expect(feed.loading).toBe(false);
 	});
 
+	it('does not start a page that was waiting when a new filter came', async () => {
+		const { api, request } = apiReturning({
+			files: [file('a.md')],
+			nextBefore: '2026-09-12T14:00:00Z'
+		});
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		let answer = (_: unknown) => {};
+		request.mockReturnValueOnce(
+			new Promise((resolve) => {
+				answer = resolve;
+			})
+		);
+		request.mockResolvedValueOnce({
+			files: [file('work/x.md')],
+			nextBefore: '2026-09-11T00:00:00Z'
+		});
+
+		const reload = feed.load({ silent: true });
+		const more = feed.loadMore();
+		await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+		feed.space = 'work';
+		await feed.load();
+		expect(feed.loadingMore).toBe(false);
+		answer({ files: [file('a.md')], nextBefore: '2026-09-12T14:00:00Z' });
+		await Promise.all([reload, more]);
+
+		expect(request).toHaveBeenCalledTimes(3);
+		expect(feed.files.map((f) => f.path)).toEqual(['work/x.md']);
+		expect(feed.hasMore).toBe(true);
+	});
+
+	it('clears the rows of the old filter when a new listing fails', async () => {
+		const { api, request } = apiReturning({
+			files: [file('a.md')],
+			nextBefore: '2026-09-12T14:00:00Z'
+		});
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		request.mockRejectedValueOnce(new Error('offline'));
+		feed.query = 'plan';
+		await feed.load();
+
+		expect(feed.files).toEqual([]);
+		expect(feed.hasMore).toBe(false);
+		expect(feed.error).toBe('offline');
+	});
+
+	describe('on a timer', () => {
+		const at = (path: string, createdAt: string) => ({ ...file(path), createdAt });
+		const first = {
+			files: [at('d.md', '2026-09-14T00:00:00Z'), at('c.md', '2026-09-13T00:00:00Z')],
+			nextBefore: '2026-09-13T00:00:00Z'
+		};
+		const second = {
+			files: [at('b.md', '2026-09-12T00:00:00Z'), at('a.md', '2026-09-11T00:00:00Z')],
+			nextBefore: '2026-09-11T00:00:00Z'
+		};
+
+		it('reads one page and keeps the older rows and the cursor', async () => {
+			const { api, request } = apiReturning(first, second, {
+				files: [at('e.md', '2026-09-15T00:00:00Z'), at('d.md', '2026-09-14T00:00:00Z')],
+				nextBefore: '2026-09-14T00:00:00Z'
+			});
+			const feed = createVaultFeed({ api, limit: 2 });
+			await feed.load();
+			await feed.loadMore();
+			await feed.load({ silent: true, newest: true });
+
+			expect(request).toHaveBeenCalledTimes(3);
+			expect(feed.files.map((f) => f.path)).toEqual(['e.md', 'd.md', 'c.md', 'b.md', 'a.md']);
+			request.mockResolvedValueOnce({ files: [], nextBefore: null });
+			await feed.loadMore();
+			expect(request).toHaveBeenLastCalledWith(
+				'/v1/vault/files?limit=2&before=2026-09-11T00%3A00%3A00Z',
+				{ responseKeys: 'asIs' }
+			);
+		});
+
+		it('reads every page when more came in than one page holds', async () => {
+			const newer = {
+				files: [at('g.md', '2026-09-17T00:00:00Z'), at('f.md', '2026-09-16T00:00:00Z')],
+				nextBefore: '2026-09-16T00:00:00Z'
+			};
+			const { api, request } = apiReturning(first, second, newer, newer, first);
+			const feed = createVaultFeed({ api, limit: 2 });
+			await feed.load();
+			await feed.loadMore();
+			await feed.load({ silent: true, newest: true });
+
+			expect(request).toHaveBeenCalledTimes(5);
+			expect(feed.files.map((f) => f.path)).toEqual(['g.md', 'f.md', 'd.md', 'c.md']);
+		});
+	});
+
 	it('keeps the rows and can try again when a page fails', async () => {
 		const { api, request } = apiReturning({
 			files: [file('a.md')],
