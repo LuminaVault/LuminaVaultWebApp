@@ -20,8 +20,7 @@
 			<h2 class="lv-kicker">
 				Breaking news
 				{#if ticker.stale}
-					<span class="text-muted-foreground ml-2 normal-case tracking-normal"
-						>· updated earlier</span
+					<span class="text-muted-foreground ml-2 normal-case tracking-normal">updated earlier</span
 					>
 				{/if}
 			</h2>
@@ -44,10 +43,9 @@
 							rel="noopener"
 							class="bg-card border-border/60 flex w-64 flex-col gap-1 rounded-lg border px-3 py-2 text-left hover:border-foreground/30"
 						>
-							<span class="text-muted-foreground flex gap-1 text-[11px]">
+							<span class="text-muted-foreground flex gap-2 text-[11px]">
 								<span class="truncate">{item.source}</span>
-								<span aria-hidden="true">·</span>
-								<span>{ticker.relative(item)}</span>
+								<span class="shrink-0">{ticker.relative(item)}</span>
 							</span>
 							<span class="line-clamp-2 text-sm">{item.title}</span>
 						</a>

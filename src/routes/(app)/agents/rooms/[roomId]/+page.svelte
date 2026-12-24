@@ -129,7 +129,7 @@
 	setPageTitle(() => room?.title);
 </script>
 
-<div class="mx-auto flex h-full max-w-3xl flex-col gap-4 pb-6">
+<div class="mx-auto flex w-full h-full max-w-3xl flex-col gap-4 pb-6">
 	<header class="flex flex-wrap items-center gap-3">
 		<a
 			href={resolve('agents/rooms')}

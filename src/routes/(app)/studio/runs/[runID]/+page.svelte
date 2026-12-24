@@ -39,7 +39,7 @@
 {:else if monitor.error && !monitor.run}
 	<p class="text-destructive" role="alert">{monitor.error}</p>
 {:else if monitor.run}
-	<div class="mx-auto flex max-w-7xl flex-col gap-5 pb-12">
+	<div class="mx-auto flex w-full max-w-7xl flex-col gap-5 pb-12">
 		<header class="flex flex-wrap items-start justify-between gap-4">
 			<div class="flex min-w-0 items-start gap-3">
 				<a

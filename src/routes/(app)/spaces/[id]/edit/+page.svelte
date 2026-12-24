@@ -47,7 +47,7 @@
 	setPageTitle(() => (space ? `Edit ${space.name}` : 'Edit space'));
 </script>
 
-<div class="mx-auto flex max-w-lg flex-col gap-6">
+<div class="mx-auto flex w-full max-w-lg flex-col gap-6">
 	{#if loading}
 		<p class="text-muted-foreground text-sm">Loading…</p>
 	{:else if error && !space}

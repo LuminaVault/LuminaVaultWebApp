@@ -7,7 +7,7 @@
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import { completeItem, contentSHA256, uploadChunks } from '#lib/ingest/ingest.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
-	import type { IngestionBatch, IngestionBatchList } from '#lib/parity/types.js';
+	import type { IngestionBatch, IngestionBatchList, IngestionItem } from '#lib/parity/types.js';
 	import type { components } from '#lib/types/generated/api.js';
 	import {
 		pendingUploads,
@@ -37,6 +37,17 @@
 	type NoteResult = { name: string; note?: ImportedNote; error?: string };
 	let noteResults = $state<NoteResult[]>([]);
 	let urlsText = $state('');
+	const ITEM_STATE_LABEL: Record<IngestionItem['state'], string> = {
+		awaiting_upload: 'Uploading',
+		queued: 'Waiting',
+		extracting: 'Reading',
+		analyzing: 'Reading',
+		saving: 'Saving',
+		blocked_capability: 'Not supported by your Hermes server',
+		completed: 'Imported',
+		failed: 'Failed',
+		cancelled: 'Cancelled'
+	};
 	let batches = $state<IngestionBatch[]>([]);
 	let working = $state(false);
 	let dragging = $state(false);
@@ -330,11 +341,8 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6">
-	<PageHeader
-		title="Capture anything"
-		description="Save documents, images, audio, video, and web pages. They become searchable memories in your vault."
-	/>
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
+	<PageHeader title="Import" />
 	<a
 		href={resolveRoute('import/vault')}
 		class="flex items-center justify-between gap-4 rounded-xl border border-border/70 bg-card/40 p-4 text-sm transition-colors hover:border-primary"
@@ -353,13 +361,13 @@
 			class="border-destructive/40 bg-destructive/10 text-destructive rounded-xl border p-4 text-sm"
 			role="alert"
 		>
-			Your connected Hermes does not advertise multimodal ingestion with remote source access.
-			Upgrade or enable its ingestion API before uploading files.
+			Your connected Hermes server cannot process files or web pages. Update it, then try again.
+			Markdown and text files still import.
 		</p>
 	{/if}
 
 	<section class="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
-		<div class="rounded-xl border border-border/70 bg-card/40 p-5">
+		<div class="min-w-0">
 			<label
 				class:border-primary={dragging}
 				class="flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border p-8 text-center transition-colors"
@@ -376,10 +384,7 @@
 			>
 				<span class="text-lg font-medium">Drop files here</span>
 				<span class="text-muted-foreground mt-1 text-sm"
-					>PDF, image, audio, or video · resumable uploads</span
-				>
-				<span class="text-muted-foreground mt-1 text-sm"
-					>Markdown (.md) and text files become editable notes</span
+					>PDF, image, audio, video, Markdown or text</span
 				>
 				<input
 					class="sr-only"
@@ -394,7 +399,7 @@
 					{#each noteFiles as file (file.name + file.size)}
 						<div class="flex items-center justify-between rounded-lg bg-muted/40 px-3 py-2 text-sm">
 							<span class="truncate">{file.name}</span><span class="text-muted-foreground"
-								>note · {(file.size / 1_024).toFixed(0)} KB</span
+								>{(file.size / 1_024).toFixed(0)} KB</span
 							>
 						</div>
 					{/each}
@@ -413,7 +418,7 @@
 			{/if}
 		</div>
 
-		<div class="flex flex-col rounded-xl border border-border/70 bg-card/40 p-5">
+		<div class="flex min-w-0 flex-col">
 			<label class="text-sm font-medium" for="capture-space">Save to Space</label>
 			<select
 				id="capture-space"
@@ -425,7 +430,7 @@
 					<option value={space.id}>{space.name}</option>
 				{/each}
 			</select>
-			<label class="text-sm font-medium" for="urls">Web pages</label>
+			<label class="mt-4 text-sm font-medium" for="urls">Web pages</label>
 			<textarea
 				id="urls"
 				class="border-input bg-background mt-2 min-h-36 flex-1 rounded-lg border p-3 text-sm"
@@ -437,8 +442,10 @@
 				onclick={() => void start()}
 			>
 				{working
-					? 'Saving and processing…'
-					: `Capture ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`}
+					? 'Importing…'
+					: totalItems === 0
+						? 'Import items'
+						: `Import ${totalItems} ${totalItems === 1 ? 'item' : 'items'}`}
 			</Button>
 			{#if error}<p class="text-destructive mt-3 text-sm" role="alert">{error}</p>{/if}
 		</div>
@@ -456,9 +463,8 @@
 								Saved as
 								<a class="underline" href={`/vault?path=${encodeURIComponent(result.note.path)}`}
 									>{result.note.path}</a
-								>{#if result.note.renamed}
-									· renamed, a note with that name already existed or the name had characters the
-									vault does not allow{/if}
+								>{#if result.note.renamed}. Renamed, because a note with that name already existed
+									or the name had characters the vault does not allow.{/if}
 							</p>
 						{:else}
 							<p class="text-destructive mt-1" role="alert">{result.error}</p>
@@ -469,66 +475,58 @@
 		</section>
 	{/if}
 
-	<section class="flex flex-col gap-3">
-		<div class="flex items-center justify-between">
-			<h2 class="text-lg font-semibold">Processing</h2>
-			<Button variant="outline" disabled={working} onclick={() => void refresh()}>Refresh</Button>
-		</div>
-		{#if batches.length === 0}
-			<p class="text-muted-foreground rounded-xl border border-dashed p-8 text-center">
-				No captures yet.
-			</p>
-		{/if}
-		{#each batches as batch (batch.id)}
-			<div class="rounded-xl border border-border/70 bg-card/40 p-4">
-				<div class="mb-3 flex items-center justify-between">
-					<span class="font-medium">{batch.total} items</span><span
-						class="text-muted-foreground text-sm"
-						>{batch.state} · {batch.completed}/{batch.total} complete</span
-					>
-				</div>
-				<div class="grid gap-2">
-					{#each batch.items as item (item.id)}
-						<article class="rounded-lg border border-border/60 p-3">
-							<div class="flex flex-wrap items-start justify-between gap-3">
-								<div class="min-w-0">
-									<p class="truncate font-medium">{item.fileName ?? item.url ?? item.id}</p>
-									<p class="text-muted-foreground text-xs">{item.state.replaceAll('_', ' ')}</p>
-								</div>
-								<div class="flex gap-2">
-									{#if item.state === 'failed' || item.state === 'blocked_capability'}<Button
-											size="sm"
-											variant="outline"
-											disabled={working}
-											onclick={() => void retry(batch.id, item.id)}>Retry</Button
-										>{/if}
-									{#if !['completed', 'cancelled'].includes(item.state)}<Button
-											size="sm"
-											variant="ghost"
-											disabled={working}
-											onclick={() => void cancel(batch.id, item.id)}>Cancel</Button
-										>{/if}
-								</div>
-							</div>
-							{#if item.state === 'awaiting_upload'}<progress
-									class="mt-3 h-2 w-full"
-									max="100"
-									value={uploadProgress[`${batch.id}:${item.id}`] ??
-										percentage(item.uploadedBytes, item.sizeBytes)}
-									aria-label={`Upload progress for ${item.fileName}`}
-								></progress>{/if}
-							{#if item.summary}<p class="mt-3 text-sm">{item.summary}</p>{/if}
-							{#if item.credibility}<div class="mt-3 rounded-lg bg-muted/40 p-3 text-sm">
-									<strong>Source credibility: {item.credibility.score ?? 'N/A'}</strong>
-									<p class="text-muted-foreground mt-1">{item.credibility.rationale}</p>
-								</div>{/if}
-							{#if item.error}<p class="text-destructive mt-2 text-sm" role="alert">
-									{item.error}
-								</p>{/if}
-						</article>
-					{/each}
-				</div>
+	{#if batches.length > 0}
+		<section class="flex flex-col gap-3">
+			<div class="flex items-center justify-between">
+				<h2 class="text-lg font-semibold">Recent imports</h2>
+				<Button variant="outline" disabled={working} onclick={() => void refresh()}>Refresh</Button>
 			</div>
-		{/each}
-	</section>
+			{#each batches as batch (batch.id)}
+				<div class="rounded-xl border border-border/70 bg-card/40 p-4">
+					<p class="mb-3 font-medium">{batch.completed} of {batch.total} imported</p>
+					<div class="divide-border/60 grid divide-y">
+						{#each batch.items as item (item.id)}
+							<article class="py-3">
+								<div class="flex flex-wrap items-start justify-between gap-3">
+									<div class="min-w-0">
+										<p class="truncate font-medium">{item.fileName ?? item.url ?? item.id}</p>
+										<p class="text-muted-foreground text-xs">{ITEM_STATE_LABEL[item.state]}</p>
+									</div>
+									<div class="flex gap-2">
+										{#if item.state === 'failed' || item.state === 'blocked_capability'}<Button
+												size="sm"
+												variant="outline"
+												disabled={working}
+												onclick={() => void retry(batch.id, item.id)}>Retry</Button
+											>{/if}
+										{#if !['completed', 'cancelled'].includes(item.state)}<Button
+												size="sm"
+												variant="ghost"
+												disabled={working}
+												onclick={() => void cancel(batch.id, item.id)}>Cancel</Button
+											>{/if}
+									</div>
+								</div>
+								{#if item.state === 'awaiting_upload'}<progress
+										class="mt-3 h-2 w-full"
+										max="100"
+										value={uploadProgress[`${batch.id}:${item.id}`] ??
+											percentage(item.uploadedBytes, item.sizeBytes)}
+										aria-label={`Upload progress for ${item.fileName}`}
+									></progress>{/if}
+								{#if item.summary}<p class="mt-3 text-sm">{item.summary}</p>{/if}
+								{#if item.credibility}<div class="mt-3 rounded-lg bg-muted/40 p-3 text-sm">
+										<strong>Source credibility: {item.credibility.score ?? 'N/A'}</strong>
+										<p class="text-muted-foreground mt-1">{item.credibility.rationale}</p>
+									</div>{/if}
+								{#if item.error}<p class="text-destructive mt-2 text-sm" role="alert">
+										{item.error}
+									</p>{/if}
+							</article>
+						{/each}
+					</div>
+				</div>
+			{/each}
+		</section>
+	{/if}
 </div>

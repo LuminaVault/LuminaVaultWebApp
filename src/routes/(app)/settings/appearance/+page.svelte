@@ -46,7 +46,7 @@
 				<button
 					type="button"
 					aria-pressed={themeVariant.current === theme.id}
-					class="flex items-start gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors {themeVariant.current ===
+					class="flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-colors {themeVariant.current ===
 					theme.id
 						? 'border-primary bg-primary/10'
 						: 'border-border hover:border-primary/40'}"
@@ -56,7 +56,7 @@
 					     currently applied, so it uses the literal hexes rather than
 					     tokens, which would all resolve to the active theme. -->
 					<span
-						class="border-border/60 mt-0.5 size-5 shrink-0 rounded-full border"
+						class="border-border/60 size-5 shrink-0 rounded-full border"
 						style="background: linear-gradient(135deg, {theme.swatch[0]} 0 50%, {theme
 							.swatch[1]} 50% 100%)"
 						aria-hidden="true"
@@ -67,7 +67,6 @@
 								? 'text-primary'
 								: 'text-foreground'}">{theme.label}</span
 						>
-						<span class="text-muted-foreground block text-xs">{theme.description}</span>
 					</span>
 				</button>
 			{/each}

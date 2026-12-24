@@ -176,8 +176,8 @@
 			onfocus={() => (vm.composerFocused = true)}
 			onblur={() => (vm.composerFocused = false)}></textarea>
 		<div class="flex items-center justify-between gap-2">
-			<p class="text-muted-foreground text-xs">Enter to send · Shift+Enter for newline</p>
-			<div class="flex items-center gap-2">
+			<p class="text-muted-foreground hidden text-xs md:block">Shift+Enter for a new line</p>
+			<div class="ml-auto flex items-center gap-2">
 				<input
 					bind:this={fileInput}
 					type="file"
@@ -206,7 +206,7 @@
 				{/if}
 				<div
 					style:transform="scale({sendSpring.current})"
-					class={vm.canSend && !vm.isStreaming ? 'lv-composer-send-pulse rounded-md' : 'rounded-md'}
+					class="flex items-center gap-2 rounded-md"
 				>
 					<VoiceInputButton
 						disabled={vm.isStreaming}

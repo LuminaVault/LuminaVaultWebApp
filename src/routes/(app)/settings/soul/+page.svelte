@@ -50,7 +50,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-5xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-5xl flex-col gap-6">
 	<PageHeader
 		title="Personality"
 		description="Describe how Lumina should think, write, and respond to you."

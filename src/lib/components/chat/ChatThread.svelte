@@ -71,12 +71,7 @@
 						<p class="text-muted-foreground mt-2 max-w-md text-sm">{emptySupporting}</p>
 					</div>
 					{#if suggestions.length > 0}
-						<div class="flex w-full max-w-lg flex-col gap-2">
-							<p
-								class="text-muted-foreground text-left text-xs font-medium uppercase tracking-wide"
-							>
-								Quick actions
-							</p>
+						<div class="w-full max-w-lg">
 							<div class="flex flex-wrap justify-center gap-2">
 								{#each suggestions as suggestion (suggestion)}
 									<button

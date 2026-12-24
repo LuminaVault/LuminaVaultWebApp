@@ -82,7 +82,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-5xl flex-col gap-6 pb-12">
+<div class="mx-auto flex w-full max-w-5xl flex-col gap-6 pb-12">
 	<PageHeader
 		title="Agents"
 		description="Every agent working for you — in the app, on Telegram, on your own server — with each conversation's full log."

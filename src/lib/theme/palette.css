@@ -422,18 +422,6 @@
 	font-feature-settings: 'tnum', 'kern';
 }
 
-/* Stronger atmospheric depth + luminous accents (used for cards, glows, hovers) */
-.lv-glow-cyan {
-	box-shadow:
-		0 0 0 1px rgb(var(--lv-primary-rgb) / 0.18),
-		0 10px 30px -10px rgb(var(--lv-primary-rgb) / 0.35);
-}
-.lv-glow-amber {
-	box-shadow:
-		0 0 0 1px rgb(var(--lv-accent-rgb) / 0.18),
-		0 10px 30px -10px rgb(var(--lv-accent-rgb) / 0.3);
-}
-
 /* Subtle knowledge-vault texture layer (very low opacity, adds depth without pattern bloat) */
 .lv-vault-surface {
 	background-image:
@@ -561,20 +549,6 @@
 	outline: none;
 }
 
-.lv-composer-send-pulse {
-	animation: lv-composer-pulse var(--lv-motion-pulse) ease-in-out infinite;
-}
-
-@keyframes lv-composer-pulse {
-	0%,
-	100% {
-		box-shadow: 0 0 0 0 rgb(var(--lv-primary-rgb) / 0);
-	}
-	50% {
-		box-shadow: 0 0 0 4px rgb(var(--lv-primary-rgb) / 0.12);
-	}
-}
-
 /* Mobile OS dock — primary tabs on small screens. */
 .lv-mobile-dock {
 	background: linear-gradient(
@@ -605,9 +579,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.lv-composer-send-pulse {
-		animation: none;
-	}
 	.lv-dock-item:active,
 	.lv-dock-item-active {
 		transform: none;

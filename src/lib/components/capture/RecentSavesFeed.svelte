@@ -12,7 +12,7 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
-	import { formatBytes, formatDateTime } from '#lib/parity/format.js';
+	import { formatDateTime } from '#lib/parity/format.js';
 	import type { VaultFile } from '#lib/parity/types.js';
 	import type { VaultFeed } from '#lib/vault/vault-feed.svelte.js';
 	import VaultRowActions from '#lib/components/vault/VaultRowActions.svelte';
@@ -126,7 +126,7 @@
 							{:else if enriching}
 								Fetching the page…
 							{:else}
-								{formatDateTime(file.createdAt)} · {formatBytes(file.sizeBytes)}
+								{formatDateTime(file.createdAt)}
 							{/if}
 						</span>
 					</span>

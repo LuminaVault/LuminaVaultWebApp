@@ -7,7 +7,7 @@
 		error = null,
 		empty = false,
 		emptyTitle = 'Nothing here yet',
-		emptyDescription = 'This endpoint returned no rows.',
+		emptyDescription,
 		onRetry,
 		children
 	}: {
@@ -35,7 +35,9 @@
 {:else if empty}
 	<div class="border-border/70 bg-card/40 rounded-lg border p-6">
 		<p class="text-sm font-medium">{emptyTitle}</p>
-		<p class="text-muted-foreground mt-1 text-sm">{emptyDescription}</p>
+		{#if emptyDescription}
+			<p class="text-muted-foreground mt-1 text-sm">{emptyDescription}</p>
+		{/if}
 	</div>
 {:else if children}
 	{@render children()}

@@ -60,10 +60,9 @@
 		>
 			What I learned this week
 		</h2>
-		<p class="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2 text-sm">
+		<p class="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 text-sm">
 			{#if range}
 				<span class="tabular-nums">{range}</span>
-				<span aria-hidden="true">·</span>
 			{/if}
 			<span class="inline-flex items-center gap-1">
 				<Lock class="size-3.5" aria-hidden="true" />

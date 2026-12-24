@@ -118,7 +118,7 @@ test.describe('memory editing', () => {
 	test('a Space link narrows the list to that Space', async ({ page, api }) => {
 		await gotoApp(page, '/memories?space=work-notes');
 
-		await expect(page.getByText('Only memories filed here.')).toBeVisible();
+		await expect(page.getByText('Memories in Work notes', { exact: true })).toBeVisible();
 		await expect
 			.poll(() =>
 				api.calls.some(

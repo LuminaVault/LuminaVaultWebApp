@@ -59,7 +59,7 @@
 	);
 </script>
 
-<div class="mx-auto flex max-w-4xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-6">
 	<PageHeader
 		title="Import an Obsidian vault"
 		description="Bring your notes over with their folders and links. Nothing is sent until you confirm."

@@ -33,7 +33,7 @@
 {#if vm.isLoading}
 	<p class="text-muted-foreground text-sm">Loading…</p>
 {:else}
-	<SettingsSection title="Currently powering you" description={vm.poweringLabel} />
+	<SettingsSection title="In use now" description={vm.poweringLabel} />
 
 	<SettingsSection title="Brain mode">
 		<div class="flex flex-wrap gap-2">

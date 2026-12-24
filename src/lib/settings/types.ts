@@ -134,27 +134,6 @@ export function connectionHealthLabel(health: ConnectionHealth): string {
 	}
 }
 
-/**
- * Palette-token text color for glowing status dots (.lv-status-lumen reads
- * currentColor). Cyan = alive, amber = degraded, destructive = error.
- */
-export function connectionHealthTone(health: ConnectionHealth): string {
-	switch (health) {
-		case 'connected':
-			return 'text-primary';
-		case 'needs_setup':
-			return 'text-muted-foreground';
-		case 'degraded':
-			return 'text-accent';
-		case 'error':
-			return 'text-destructive';
-		case 'testing':
-			return 'text-secondary';
-		case 'unknown':
-			return 'text-muted-foreground';
-	}
-}
-
 export function connectionHealthClass(health: ConnectionHealth): string {
 	switch (health) {
 		case 'connected':

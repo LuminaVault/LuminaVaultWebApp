@@ -20,11 +20,7 @@
 </script>
 
 <div class="flex max-w-4xl flex-col gap-6 pb-8">
-	<header>
-		<p class="lv-kicker mb-2">Curation / Review</p>
-		<h2 class="lv-display text-2xl font-semibold tracking-tight">Self-improvement</h2>
-		<p class="text-muted-foreground mt-1 text-sm">{blurb}</p>
-	</header>
+	<p class="text-muted-foreground text-sm">{blurb}</p>
 
 	<RouteTabs {tabs} label="Self-improvement sections" />
 	{@render children()}

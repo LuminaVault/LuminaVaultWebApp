@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import MetricTile from '#lib/components/parity/MetricTile.svelte';
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import SectionPanel from '#lib/components/parity/SectionPanel.svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
@@ -134,9 +133,7 @@
 	let offset = $state(0);
 	let loading = $state(true);
 	let searching = $state(false);
-	let loadingLineage = $state(false);
 	let error = $state<string | null>(null);
-	let lineageError = $state<string | null>(null);
 	type HealthFilter = 'review-overdue' | 'pending' | 'unorganized' | 'unused';
 	const allowedHealthFilters = new Set<HealthFilter>([
 		'review-overdue',
@@ -163,11 +160,6 @@
 									? `Memories in ${spaces.find((space) => space.slug === spaceFilter)?.name ?? spaceFilter}`
 									: null
 	);
-
-	const pendingCount = $derived(
-		memories.filter((memory) => memory.reviewState === 'pending').length
-	);
-	const tagCount = $derived(new Set(memories.flatMap((memory) => memory.tags ?? [])).size);
 
 	async function loadPage(nextOffset = 0) {
 		loading = true;
@@ -373,8 +365,6 @@
 		confirmingDelete = false;
 		lineage = null;
 		provenance = null;
-		lineageError = null;
-		loadingLineage = true;
 		void loadRelated(memory);
 		// Provenance is the "who saved this" line; a failure there must not
 		// hide the lineage, so it is fetched and failed separately.
@@ -384,14 +374,15 @@
 				if (selected?.id === memory.id) provenance = response;
 			})
 			.catch(() => {});
+		// The lineage only feeds the link to the source note, so without it the
+		// memory still reads the same, minus that link.
 		try {
-			lineage = await session.api.request<MemoryLineageResponse>(
+			const response = await session.api.request<MemoryLineageResponse>(
 				parityEndpoints.memories.lineage(memory.id)
 			);
-		} catch (err) {
-			lineageError = err instanceof Error ? err.message : 'Could not load lineage.';
-		} finally {
-			loadingLineage = false;
+			if (selected?.id === memory.id) lineage = response;
+		} catch {
+			// No link to offer.
 		}
 	}
 
@@ -412,11 +403,8 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-7xl flex-col gap-6">
-	<PageHeader
-		title="Memories"
-		description="Search everything Lumina remembers, and trace where each memory came from."
-	>
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+	<PageHeader title="Memories">
 		<Button
 			variant="outline"
 			size="sm"
@@ -433,14 +421,7 @@
 		<div
 			class="border-primary/30 bg-primary/5 flex items-center justify-between gap-3 rounded-xl border px-4 py-3"
 		>
-			<div>
-				<p class="text-sm font-medium">{activeQueueLabel}</p>
-				<p class="text-muted-foreground text-xs">
-					{spaceFilter
-						? 'Only memories filed here.'
-						: 'Showing the queue recommended by Usage Intelligence.'}
-				</p>
-			</div>
+			<p class="text-sm font-medium">{activeQueueLabel}</p>
 			<Button
 				variant="ghost"
 				size="sm"
@@ -455,12 +436,6 @@
 		</div>
 	{/if}
 
-	<div class="grid gap-3 sm:grid-cols-3">
-		<MetricTile label="Loaded memories" value={memories.length} />
-		<MetricTile label="Pending review" value={pendingCount} />
-		<MetricTile label="Visible tags" value={tagCount} />
-	</div>
-
 	<form
 		class="flex max-w-2xl gap-2"
 		onsubmit={(event) => {
@@ -468,18 +443,20 @@
 			void searchMemories();
 		}}
 	>
-		<Input placeholder="Semantic search" bind:value={query} />
+		<Input placeholder="Search memories" aria-label="Search memories" bind:value={query} />
 		<Button type="submit" class="gap-1" disabled={searching}>
 			<Search class="size-3.5" />
 			{searching ? 'Searching…' : 'Search'}
 		</Button>
-		<Button
-			variant="outline"
-			onclick={() => {
-				query = '';
-				void loadPage(0);
-			}}>Clear</Button
-		>
+		{#if query}
+			<Button
+				variant="outline"
+				onclick={() => {
+					query = '';
+					void loadPage(0);
+				}}>Clear</Button
+			>
+		{/if}
 	</form>
 
 	<div class="flex flex-wrap gap-2" role="group" aria-label="Filter by kind">
@@ -505,7 +482,9 @@
 		onRetry={() => void loadPage(offset)}
 	>
 		<div class="grid min-h-[34rem] gap-4 lg:grid-cols-[minmax(18rem,28rem)_1fr]">
-			<div class="border-border/70 bg-card/30 max-h-[40rem] overflow-auto rounded-lg border">
+			<div
+				class="border-border/70 bg-card/30 max-h-[40rem] min-w-0 overflow-auto rounded-lg border"
+			>
 				{#each memories as memory (memory.id)}
 					<button
 						type="button"
@@ -523,23 +502,24 @@
 							{#if spaceName(memory.spaceId)}
 								<Badge variant="outline">{spaceName(memory.spaceId)}</Badge>
 							{/if}
-							<Badge variant="outline" class="capitalize">{memory.reviewState}</Badge>
+							{#if memory.reviewState === 'pending'}
+								<Badge variant="outline">Pending review</Badge>
+							{:else if memory.reviewState === 'rejected'}
+								<Badge variant="outline">Rejected</Badge>
+							{/if}
 							<span>{formatDateTime(memory.createdAt)}</span>
 						</div>
 					</button>
 				{/each}
 			</div>
 
-			<div class="border-border/70 bg-card/40 rounded-lg border p-4">
+			<div class="border-border/70 bg-card/40 min-w-0 rounded-lg border p-4">
 				{#if selected}
 					<div class="flex flex-col gap-4">
-						<div class="flex items-start justify-between gap-3">
-							<div>
-								<h2 class="text-lg font-semibold">Memory detail</h2>
-								<p class="text-muted-foreground mt-1 text-xs">{selected.id}</p>
-							</div>
+						<div class="flex justify-end">
+							<h2 class="sr-only">Selected memory</h2>
 							{#if !editing}
-								<div class="flex shrink-0 gap-1">
+								<div class="flex flex-wrap justify-end gap-1">
 									<Button
 										variant="ghost"
 										size="sm"
@@ -752,30 +732,9 @@
 								>
 							{/if}
 						</SectionPanel>
-
-						<SectionPanel title="Lineage">
-							{#if loadingLineage}
-								<p class="text-muted-foreground text-sm">Loading lineage…</p>
-							{:else if lineageError}
-								<p class="text-destructive text-sm">{lineageError}</p>
-							{:else if lineage}
-								<div class="grid gap-3 text-sm">
-									<div class="rounded-lg border border-border/70 p-3">
-										<p class="text-muted-foreground text-xs">Source file</p>
-										<p class="mt-1 font-mono">
-											{lineage.vaultFile?.path ?? 'No linked vault file'}
-										</p>
-									</div>
-									<div class="rounded-lg border border-border/70 p-3">
-										<p class="text-muted-foreground text-xs">Ancestors</p>
-										<p class="mt-1">{lineage.ancestors?.length ?? 0}</p>
-									</div>
-								</div>
-							{/if}
-						</SectionPanel>
 					</div>
 				{:else}
-					<p class="text-muted-foreground text-sm">Select a memory to inspect it.</p>
+					<p class="text-muted-foreground text-sm">Select a memory to read it.</p>
 				{/if}
 			</div>
 		</div>

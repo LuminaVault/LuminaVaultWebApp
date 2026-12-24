@@ -8,38 +8,38 @@
 
 	const vm = createConnectionsViewModel();
 
+	/** An event may carry only the id, which means nothing to a reader. */
+	function titleFor(event: (typeof vm.events)[number]): string {
+		return (
+			event.connectionTitle ??
+			vm.connections.find((connection) => connection.id === event.connectionID)?.title ??
+			'Connection'
+		);
+	}
+
 	onMount(() => {
 		void vm.load();
 	});
 </script>
 
 <div class="flex flex-col gap-6 pb-8">
-	<header class="flex flex-col gap-3">
-		<div class="flex items-start justify-between gap-4">
-			<div>
-				<p class="text-muted-foreground mt-1 text-sm">
-					Run connection checks and inspect recent failures.
-				</p>
-			</div>
-			<Button
-				variant="outline"
-				size="sm"
-				class="gap-2"
-				disabled={vm.isTesting}
-				onclick={() => void vm.testAll()}
-			>
-				<RefreshCcw class="size-4" />
-				{vm.isTesting ? 'Testing' : 'Test all'}
-			</Button>
-		</div>
-	</header>
+	<div class="flex justify-end">
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-2"
+			disabled={vm.isTesting}
+			onclick={() => void vm.testAll()}
+		>
+			<RefreshCcw class="size-4" />
+			{vm.isTesting ? 'Testing' : 'Test all'}
+		</Button>
+	</div>
 
-	<SettingsSection title="Latest Results">
-		<div class="grid gap-2">
+	<SettingsSection title="Latest results">
+		<div class="divide-border/70 flex flex-col divide-y">
 			{#each vm.connections as connection (connection.id)}
-				<div
-					class="border-border/70 flex items-center justify-between gap-3 rounded-lg border px-3 py-2"
-				>
+				<div class="flex items-center justify-between gap-3 py-3">
 					<div class="min-w-0">
 						<p class="truncate text-sm font-medium">{connection.title}</p>
 						{#if connection.statusDetail}
@@ -58,7 +58,7 @@
 		</div>
 	</SettingsSection>
 
-	<SettingsSection title="Recent Events">
+	<SettingsSection title="Recent events">
 		{#if vm.events.length === 0}
 			<p class="text-muted-foreground text-sm">No diagnostic events yet.</p>
 		{:else}
@@ -67,7 +67,7 @@
 					<div class="py-3">
 						<div class="flex items-center justify-between gap-3">
 							<p class="truncate text-sm font-medium">
-								{event.connectionTitle ?? event.connectionID ?? 'Connection'}
+								{titleFor(event)}
 							</p>
 							<span class="text-muted-foreground text-xs"
 								>{new Date(event.occurredAt).toLocaleString()}</span

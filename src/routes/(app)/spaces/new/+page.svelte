@@ -29,7 +29,7 @@
 	setPageTitle(() => 'New space');
 </script>
 
-<div class="mx-auto flex max-w-lg flex-col gap-6">
+<div class="mx-auto flex w-full max-w-lg flex-col gap-6">
 	<header>
 		<p class="text-muted-foreground mt-1 text-sm">Create a folder for your notes.</p>
 	</header>

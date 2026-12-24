@@ -19,7 +19,7 @@ test('a dropped markdown file is imported as a note with its own name', async ({
 	});
 	await expect(page.getByTestId('note-files')).toContainText('The Lore.md');
 
-	await page.getByRole('button', { name: 'Capture 1 item' }).click();
+	await page.getByRole('button', { name: 'Import 1 item' }).click();
 
 	await expect(page.getByRole('heading', { name: 'Imported notes' })).toBeVisible();
 	const uploads = api.callsTo('POST', '/v1/vault/files');

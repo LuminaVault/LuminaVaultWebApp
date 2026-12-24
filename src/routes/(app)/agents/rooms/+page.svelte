@@ -90,7 +90,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-4xl flex-col gap-6 pb-12">
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-12">
 	<PageHeader
 		title="Rooms"
 		description="Put several of your agents in one thread. Write @name to hand a turn to an agent; they can hand it to each other."

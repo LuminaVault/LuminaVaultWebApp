@@ -96,7 +96,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-4xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-6">
 	<PageHeader
 		title="Trash"
 		description="Deleted files stay here for {TRASH_RETENTION_DAYS} days. Restore one to put it back where it was."

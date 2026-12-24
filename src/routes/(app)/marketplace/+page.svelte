@@ -25,7 +25,7 @@
 
 <svelte:head><title>Marketplace - LuminaVault</title></svelte:head>
 
-<div class="mx-auto flex max-w-7xl flex-col gap-7 pb-12">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-7 pb-12">
 	<header class="grid items-end gap-6 lg:grid-cols-[1.3fr_0.7fr]">
 		<div>
 			<h2 class="lv-display max-w-2xl text-3xl tracking-tight">Add new ways to think and work</h2>

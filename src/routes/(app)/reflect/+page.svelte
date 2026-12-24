@@ -58,7 +58,7 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
 	<PageHeader
 		title="Reflect"
 		description="Ask Lumina to look across everything you have saved and tell you something about it."

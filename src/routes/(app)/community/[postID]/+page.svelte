@@ -109,7 +109,7 @@
 
 <svelte:head><title>{thread?.title ?? 'Community'} - LuminaVault</title></svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-5 pb-12">
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-5 pb-12">
 	<a
 		href={resolve('community')}
 		class="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1.5 text-sm"

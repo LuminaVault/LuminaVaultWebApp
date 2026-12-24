@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { formatRelativeTime } from '#lib/dashboard/format.js';
 	import { parseSpaceColor, resolveSpaceIcon } from '#lib/spaces/icons.js';
 	import type { SpaceDTO } from '#lib/spaces/spaces-view-model.svelte.js';
 
@@ -23,8 +22,7 @@
 <svelte:element
 	this={href ? 'a' : 'div'}
 	{href}
-	class="border-border/80 bg-card/70 group hover:border-primary/40 hover:lv-glow-cyan relative flex h-full flex-col gap-3 rounded-2xl border p-5 backdrop-blur-sm transition-all hover:-translate-y-[1px]"
-	style={`border-left: 3px solid ${accent}`}
+	class="border-border/80 bg-card/70 group hover:border-primary/40 relative flex h-full flex-col gap-3 rounded-2xl border p-5 transition-colors"
 >
 	<div class="flex items-start justify-between gap-2">
 		<div
@@ -34,7 +32,9 @@
 			<Icon class="size-5" style={`color: ${accent}`} />
 		</div>
 		{#if onEdit || onDelete}
-			<div class="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
+			<div
+				class="flex gap-1 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+			>
 				{#if onEdit}
 					<button
 						type="button"
@@ -65,12 +65,7 @@
 
 	<div class="min-w-0 flex-1">
 		<h3 class="truncate text-lg font-semibold">{space.name}</h3>
-		<p class="text-primary mt-1 text-sm font-medium">{noteLabel}</p>
-		{#if space.lastCompiledAt}
-			<p class="text-muted-foreground mt-2 text-xs">
-				Compiled {formatRelativeTime(space.lastCompiledAt)}
-			</p>
-		{/if}
+		<p class="text-muted-foreground mt-1 text-sm">{noteLabel}</p>
 		{#if space.category}
 			<p class="text-muted-foreground mt-1 text-xs capitalize">{space.category}</p>
 		{/if}

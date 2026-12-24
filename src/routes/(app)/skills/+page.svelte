@@ -118,7 +118,7 @@
 	</button>
 {/snippet}
 
-<div class="mx-auto flex max-w-7xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
 	<PageHeader
 		title="Skills"
 		description="Your agent skills — what each one does, when it runs, and how often it is allowed to."

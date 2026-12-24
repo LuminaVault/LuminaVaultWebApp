@@ -47,14 +47,6 @@
 </script>
 
 <div class="flex flex-col gap-6 pb-8">
-	<header class="flex flex-col gap-3">
-		<div>
-			<p class="text-muted-foreground mt-1 text-sm">
-				Your sign-in details, a full export, and deleting everything.
-			</p>
-		</div>
-	</header>
-
 	<SettingsSection title="Signed in as">
 		<dl class="flex flex-col gap-2 text-sm">
 			<div class="flex justify-between gap-4">

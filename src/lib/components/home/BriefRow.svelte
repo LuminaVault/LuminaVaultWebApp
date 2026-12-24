@@ -30,9 +30,9 @@
 		href={resolve('today/brief')}
 		class="lv-glass-card hover:border-primary/40 focus-visible:ring-ring flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
 	>
-		<span>
+		<span class="flex flex-wrap gap-x-2">
 			<span class="font-medium">Your brief</span>
-			<span class="text-muted-foreground"> · {cardCountLabel(count)}</span>
+			<span class="text-muted-foreground">{cardCountLabel(count)}</span>
 		</span>
 		<ChevronRight class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
 	</a>

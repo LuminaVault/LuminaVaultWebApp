@@ -38,8 +38,7 @@ export const NAV_DESTINATIONS: NavDestination[] = [
 	{ href: '/brain', label: 'Brain', group: 'Knowledge', title: 'Brain' },
 	{ href: '/memories', label: 'Memories', group: 'Knowledge', title: 'Memories' },
 	{ href: '/spaces', label: 'Spaces', group: 'Knowledge', title: 'Spaces' },
-	// /import's PageHeader title is the page's own name for itself.
-	{ href: '/import', label: 'Import', group: 'Knowledge', title: 'Capture anything' },
+	{ href: '/import', label: 'Import', group: 'Knowledge', title: 'Import' },
 
 	// Work
 	{ href: '/chat', label: 'Chat', group: 'Work', title: 'Chat' },

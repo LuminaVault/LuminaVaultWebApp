@@ -69,7 +69,7 @@
 	const lowerDelay = 300;
 </script>
 
-<div class="mx-auto flex max-w-4xl flex-col gap-5">
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-5">
 	<div class="flex items-center justify-end gap-3">
 		<Button
 			variant="outline"
