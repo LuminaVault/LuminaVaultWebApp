@@ -10,7 +10,12 @@ describe('visibleSettingsGroups', () => {
 	});
 
 	it('leaves out parked sections and empty groups, but still names the page', () => {
-		for (const href of ['settings/data-access', 'settings/self-improvement', 'settings/server']) {
+		for (const href of [
+			'settings/chat',
+			'settings/data-access',
+			'settings/self-improvement',
+			'settings/server'
+		]) {
 			expect(hrefs(false)).not.toContain(href);
 			expect(currentSettingsSection(`/${href}`)?.href).toBe(href);
 		}

@@ -105,7 +105,6 @@ export interface SettingsDestination {
 
 export const SETTINGS_DESTINATIONS: SettingsDestination[] = [
 	{ href: '/settings/appearance', title: 'Appearance', heading: 'Appearance', group: 'Personal' },
-	{ href: '/settings/chat', title: 'Chat', heading: 'Chat', group: 'Personal' },
 	{ href: '/settings/soul', title: 'Personality', heading: 'Personality', group: 'Personal' },
 	{
 		href: '/settings/notifications',
@@ -179,6 +178,7 @@ export const PREVIOUSLY_ORPHANED = ['/settings/notifications', '/settings/soul']
 
 /** Settings pages that work but are reachable by URL only (`parked`). */
 export const PARKED_SETTINGS: SettingsDestination[] = [
+	{ href: '/settings/chat', title: 'Chat', heading: 'Chat', group: 'Personal' },
 	{
 		href: '/settings/self-improvement',
 		title: 'Self-improvement',
