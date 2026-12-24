@@ -35,7 +35,7 @@
 		{#each vitals as vital (vital.label)}
 			<div>
 				<p class="text-xl font-black tabular-nums">{vital.value}</p>
-				<p class="text-muted-foreground text-[10px] font-bold tracking-wide uppercase">
+				<p class="text-muted-foreground text-xs font-bold">
 					{vital.label}
 				</p>
 			</div>

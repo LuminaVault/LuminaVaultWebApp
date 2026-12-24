@@ -54,7 +54,7 @@ export const settingsGroups: SettingsGroup[] = [
 			{
 				href: 'settings/chat',
 				title: 'Chat',
-				description: 'How conversations behave, and what the composer does.'
+				description: 'How conversations behave.'
 			},
 			{
 				href: 'settings/soul',

@@ -11,7 +11,7 @@
 <div class="flex max-w-2xl flex-col gap-8">
 	{#each groups as section (section.group)}
 		<section class="flex flex-col gap-2">
-			<p class="lv-kicker mb-1">{section.group}</p>
+			<h2 class="text-sm font-semibold mb-1">{section.group}</h2>
 			{#each section.items as item (item.href)}
 				<SettingsLinkRow {...item} />
 			{/each}

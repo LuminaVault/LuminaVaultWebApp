@@ -28,16 +28,9 @@
 					onCheckedChange={(value) => void vm.set('autoExpandThinking', value)}
 				/>
 			</div>
-			<div class="flex min-h-11 items-center justify-between gap-4 py-2 text-sm">
-				<label id="send-on-return-label" for="send-on-return">Send on Return</label>
-				<Switch
-					id="send-on-return"
-					aria-labelledby="send-on-return-label"
-					checked={vm.preferences.sendOnReturn}
-					disabled={vm.isSaving}
-					onCheckedChange={(value) => void vm.set('sendOnReturn', value)}
-				/>
-			</div>
+			<!-- `sendOnReturn` is a phone-keyboard setting: the web composer always
+			     sends on Enter, so it is not offered here. It is still sent back
+			     unchanged when another preference is saved. -->
 			{#if vm.isSaving}
 				<p class="text-muted-foreground text-xs" aria-live="polite">Saving…</p>
 			{/if}

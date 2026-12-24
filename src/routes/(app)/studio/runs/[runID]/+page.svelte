@@ -88,19 +88,19 @@
 
 		<section class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 			<div class="rounded-xl border border-border bg-card/45 p-4">
-				<p class="text-xs uppercase tracking-wide text-muted-foreground">Trigger</p>
+				<p class="text-xs text-muted-foreground">Trigger</p>
 				<p class="mt-2 font-medium capitalize">{monitor.run.trigger}</p>
 			</div>
 			<div class="rounded-xl border border-border bg-card/45 p-4">
-				<p class="text-xs uppercase tracking-wide text-muted-foreground">Managed spend</p>
+				<p class="text-xs text-muted-foreground">Managed spend</p>
 				<p class="mt-2 font-medium">{money(monitor.run.managedSpendUsdMicros)}</p>
 			</div>
 			<div class="rounded-xl border border-border bg-card/45 p-4">
-				<p class="text-xs uppercase tracking-wide text-muted-foreground">Run ceiling</p>
+				<p class="text-xs text-muted-foreground">Run ceiling</p>
 				<p class="mt-2 font-medium">{money(monitor.run.managedSpendLimitUsdMicros)}</p>
 			</div>
 			<div class="rounded-xl border border-border bg-card/45 p-4">
-				<p class="text-xs uppercase tracking-wide text-muted-foreground">Started</p>
+				<p class="text-xs text-muted-foreground">Started</p>
 				<p class="mt-2 text-sm font-medium">
 					{new Date(monitor.run.startedAt ?? monitor.run.createdAt).toLocaleString()}
 				</p>

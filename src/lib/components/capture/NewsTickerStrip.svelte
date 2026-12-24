@@ -17,11 +17,10 @@
 {#if !ticker.hidden}
 	<section class="flex flex-col gap-2" aria-label="Breaking news">
 		<div class="flex items-baseline justify-between gap-3">
-			<h2 class="lv-kicker">
+			<h2 class="lv-label">
 				Breaking news
 				{#if ticker.stale}
-					<span class="text-muted-foreground ml-2 normal-case tracking-normal">updated earlier</span
-					>
+					<span class="text-muted-foreground ml-2 text-xs font-normal">updated earlier</span>
 				{/if}
 			</h2>
 			<a

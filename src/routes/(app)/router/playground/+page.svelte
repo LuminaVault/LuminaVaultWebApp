@@ -76,9 +76,8 @@
 	<div class="grid gap-5 xl:grid-cols-[21rem_minmax(0,1fr)_18rem]">
 		<aside class="border-border bg-card/55 h-fit rounded-2xl border p-4 xl:sticky xl:top-5">
 			<h2 class="font-semibold">Execution setup</h2>
-			<label
-				class="mt-4 block text-xs font-medium uppercase tracking-wide text-muted-foreground"
-				for="strategy">Strategy</label
+			<label class="mt-4 block text-xs font-medium text-muted-foreground" for="strategy"
+				>Strategy</label
 			>
 			<select
 				id="strategy"
@@ -93,9 +92,8 @@
 				<option value="specialist">Specialists</option>
 			</select>
 
-			<label
-				class="mt-4 block text-xs font-medium uppercase tracking-wide text-muted-foreground"
-				for="space">Grounding</label
+			<label class="mt-4 block text-xs font-medium text-muted-foreground" for="space"
+				>Grounding</label
 			>
 			<select
 				id="space"
@@ -107,7 +105,7 @@
 				{#each vm.spaces as space (space.id)}<option value={space.id}>{space.name}</option>{/each}
 			</select>
 
-			<p class="mt-5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+			<p class="mt-5 text-xs font-medium text-muted-foreground">
 				Models · {vm.selectedModelIds.length}/4
 			</p>
 			<div class="mt-2 flex flex-col gap-2">
@@ -132,9 +130,8 @@
 				{/each}
 			</div>
 
-			<label
-				class="mt-5 block text-xs font-medium uppercase tracking-wide text-muted-foreground"
-				for="synthesizer">Synthesizer</label
+			<label class="mt-5 block text-xs font-medium text-muted-foreground" for="synthesizer"
+				>Synthesizer</label
 			>
 			<select
 				id="synthesizer"
@@ -163,9 +160,7 @@
 				<section class="border-primary/35 bg-primary/5 rounded-2xl border p-5">
 					<div class="flex items-center justify-between gap-3">
 						<div>
-							<p class="text-primary text-xs font-semibold uppercase tracking-wider">
-								Synthesized answer
-							</p>
+							<p class="text-primary text-xs font-semibold">Synthesized answer</p>
 							<p class="text-muted-foreground mt-1 text-xs">
 								{vm.status ?? 'running'} · {vm.strategy}
 							</p>
@@ -208,7 +203,7 @@
 											{output.provider} · {output.model} · round {output.round}
 										</p>
 									</div>
-									<span class="bg-muted rounded-full px-2 py-1 text-[10px] uppercase"
+									<span class="bg-muted rounded-full px-2 py-1 text-xs capitalize"
 										>{output.status}</span
 									>
 								</header>

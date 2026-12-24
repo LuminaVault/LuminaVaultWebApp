@@ -128,9 +128,7 @@
 			<section class="border-border bg-card/55 rounded-2xl border p-5">
 				<div class="flex items-end justify-between">
 					<div>
-						<p class="text-muted-foreground text-xs font-semibold uppercase tracking-wider">
-							Memory health
-						</p>
+						<p class="text-muted-foreground text-xs font-semibold">Memory health</p>
 						<p class="mt-2 text-5xl font-semibold tabular-nums">
 							{overview.memoryHealth.score}<span class="text-muted-foreground text-base">
 								/ 100</span
@@ -238,7 +236,7 @@
 							class="border-border bg-card/55 rounded-2xl border p-5"
 						>
 							<p
-								class="text-xs font-semibold uppercase tracking-wider {item.severity === 'important'
+								class="text-xs font-semibold capitalize {item.severity === 'important'
 									? 'text-destructive'
 									: 'text-primary'}"
 							>

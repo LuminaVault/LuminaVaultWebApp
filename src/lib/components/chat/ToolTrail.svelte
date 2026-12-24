@@ -49,7 +49,7 @@
 			{:else}
 				<ChevronRight class="text-muted-foreground size-3.5 shrink-0" aria-hidden="true" />
 			{/if}
-			<span class="text-muted-foreground text-[0.65rem] font-semibold uppercase tracking-[0.18em]">
+			<span class="text-muted-foreground text-xs font-semibold">
 				{running ? 'Working' : 'Agent activity'}
 			</span>
 			{#if !expanded && latest}

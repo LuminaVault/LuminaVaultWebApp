@@ -161,7 +161,7 @@
 					<section aria-labelledby="hermes-skills-heading" data-testid="hermes-skills-section">
 						<h2
 							id="hermes-skills-heading"
-							class="lv-kicker border-border/40 bg-muted/20 border-y px-3 py-2"
+							class="lv-label border-border/40 bg-muted/20 border-y px-3 py-2"
 						>
 							From your Hermes ({hermesSkills.length})
 						</h2>

@@ -82,7 +82,7 @@
 	{:else}
 		{#if digest.soulChanges.length > 0}
 			<section class="flex flex-col gap-2" aria-labelledby="learned-about-you">
-				<h3 id="learned-about-you" class="lv-kicker">About you</h3>
+				<h3 id="learned-about-you" class="text-sm font-semibold">About you</h3>
 				<ul class="flex flex-col gap-2">
 					{#each digest.soulChanges as change (change.id)}
 						<li
@@ -116,7 +116,9 @@
 
 		{#if digest.memories.length > 0}
 			<section class="flex flex-col gap-2" aria-labelledby="learned-decisions">
-				<h3 id="learned-decisions" class="lv-kicker">Your decisions &amp; preferences</h3>
+				<h3 id="learned-decisions" class="text-sm font-semibold">
+					Your decisions &amp; preferences
+				</h3>
 				<ul class="flex flex-col gap-2">
 					{#each digest.memories as memory (memory.id)}
 						<li

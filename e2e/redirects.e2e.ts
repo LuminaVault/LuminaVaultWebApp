@@ -8,11 +8,11 @@
  * the method — so the status code is asserted, not just the destination.
  */
 
-import { expect, gotoApp, shellEyebrow, shellTitle, test } from './fixtures/app';
+import { expect, gotoApp, shellTitle, test } from './fixtures/app';
 import { REDIRECTS } from './fixtures/routes';
 
 test.describe('legacy route redirects', () => {
-	for (const { from, to, title, eyebrow } of REDIRECTS) {
+	for (const { from, to, title } of REDIRECTS) {
 		test(`${from} → 308 → ${to}`, async ({ page, request, baseURL }) => {
 			// The redirect is issued by a universal `load`, so a cold GET gets it
 			// from the server. `maxRedirects: 0` keeps the raw status visible.
@@ -27,7 +27,6 @@ test.describe('legacy route redirects', () => {
 			await gotoApp(page, from);
 			await expect(page).toHaveURL(new RegExp(`${to}$`));
 			await expect(shellTitle(page)).toHaveText(title);
-			await expect(shellEyebrow(page)).toHaveText(eyebrow);
 			await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
 		});
 	}

@@ -49,7 +49,7 @@
 >
 	{#if event}
 		<div class="space-y-2">
-			<p class="text-muted-foreground text-[0.65rem] font-semibold uppercase tracking-[0.18em]">
+			<p class="text-muted-foreground text-xs font-semibold">
 				{event.event}
 			</p>
 			<pre

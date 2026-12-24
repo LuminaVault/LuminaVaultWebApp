@@ -19,7 +19,7 @@
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { redirectQuery } from '#lib/auth/return-to.js';
 	import { ensureSessionBootstrapped } from '#lib/auth/session-init.js';
-	import { navIsActive, routeChrome, visibleNavGroups } from '#lib/navigation/sections.js';
+	import { navIsActive, routeTitle, visibleNavGroups } from '#lib/navigation/sections.js';
 	import { communityStatus, navFeatureOn } from '#lib/community/community.svelte.js';
 	import CommandPalette from '#lib/components/command/CommandPalette.svelte';
 	import { pageChrome } from '#lib/navigation/page-chrome.svelte.js';
@@ -85,14 +85,11 @@
 
 	let ready = $state(false);
 
-	// The shell owns the page title. Sections come from the same `navGroups`
-	// the sidebar renders, so the header and the nav can never disagree; a page
+	// The shell owns the page title. It comes from the same `navGroups` the
+	// sidebar renders, so the header and the nav can never disagree; a page
 	// whose name is data (a space, a run, a plugin) overrides it via
 	// `setPageTitle`.
-	const chrome = $derived.by(() => {
-		const derived = routeChrome(page.url.pathname);
-		return { eyebrow: derived.eyebrow, title: pageChrome.title ?? derived.title };
-	});
+	const shellTitle = $derived(pageChrome.title ?? routeTitle(page.url.pathname));
 
 	// Entries behind a server switch (the Community board) stay hidden until
 	// `/v1/community/me` says the switch is on.
@@ -233,7 +230,9 @@
 				<nav class="flex flex-col gap-5" aria-label="Sections">
 					{#each sidebarGroups as section (section.group)}
 						<div class="flex flex-col gap-0.5">
-							<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
+							<p class="text-muted-foreground text-xs font-medium mb-1.5 px-3" data-nav-group>
+								{section.group}
+							</p>
 							{#each section.items as item (item.href)}
 								{@const active = navIsActive(item.href, page.url.pathname)}
 								<a
@@ -274,7 +273,7 @@
 				<header
 					class="lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 border-border px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
 				>
-					<AppCommandHeader eyebrow={chrome.eyebrow} title={chrome.title} />
+					<AppCommandHeader title={shellTitle} />
 					<div class="flex items-center gap-1">
 						<Button
 							variant="outline"

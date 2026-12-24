@@ -29,9 +29,7 @@
 
 <section class="flex min-h-0 flex-col" aria-label="Changed files">
 	<div class="border-border/60 flex items-baseline gap-2 border-b px-3 py-2">
-		<h2 class="text-muted-foreground text-[0.65rem] font-semibold tracking-[0.18em] uppercase">
-			Changes
-		</h2>
+		<h2 class="lv-label">Changes</h2>
 		{#if vm.changes.length > 0}
 			<p class="text-muted-foreground flex-1 text-right text-[0.7rem] tabular-nums">
 				<span class="text-emerald-500">+{totals.added}</span>

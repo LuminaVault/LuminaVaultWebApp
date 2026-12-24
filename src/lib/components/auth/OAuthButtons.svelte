@@ -134,7 +134,7 @@
 	<div class="flex flex-col gap-3">
 		<div class="flex items-center gap-3">
 			<div class="bg-border h-px flex-1"></div>
-			<span class="text-muted-foreground text-xs uppercase">or</span>
+			<span class="text-muted-foreground text-xs">or</span>
 			<div class="bg-border h-px flex-1"></div>
 		</div>
 

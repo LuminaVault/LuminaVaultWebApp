@@ -82,7 +82,7 @@
 			<section class="grid gap-3 md:grid-cols-2 xl:grid-cols-4" aria-label="Execution limits">
 				<div class="rounded-2xl border border-border bg-card/45 p-4">
 					<div class="flex items-center justify-between text-muted-foreground">
-						<span class="text-xs uppercase tracking-wide">Plan</span><ShieldCheck class="size-4" />
+						<span class="text-xs">Plan</span><ShieldCheck class="size-4" />
 					</div>
 					<p class="mt-3 text-xl font-semibold capitalize">{workflowStore.limits.tier}</p>
 					<p class="mt-1 text-xs text-muted-foreground">
@@ -91,7 +91,7 @@
 				</div>
 				<div class="rounded-2xl border border-border bg-card/45 p-4">
 					<div class="flex items-center justify-between text-muted-foreground">
-						<span class="text-xs uppercase tracking-wide">Per run</span><Zap class="size-4" />
+						<span class="text-xs">Per run</span><Zap class="size-4" />
 					</div>
 					<p class="mt-3 text-xl font-semibold">
 						{money(workflowStore.limits.perRunLimitUsdMicros)}
@@ -100,9 +100,7 @@
 				</div>
 				<div class="rounded-2xl border border-border bg-card/45 p-4">
 					<div class="flex items-center justify-between text-muted-foreground">
-						<span class="text-xs uppercase tracking-wide">Today</span><CircleDollarSign
-							class="size-4"
-						/>
+						<span class="text-xs">Today</span><CircleDollarSign class="size-4" />
 					</div>
 					<p class="mt-3 text-xl font-semibold">
 						{money(workflowStore.limits.dailySpentUsdMicros)}
@@ -119,7 +117,7 @@
 				</div>
 				<div class="rounded-2xl border border-border bg-card/45 p-4">
 					<div class="flex items-center justify-between text-muted-foreground">
-						<span class="text-xs uppercase tracking-wide">Routing</span><Activity class="size-4" />
+						<span class="text-xs">Routing</span><Activity class="size-4" />
 					</div>
 					<p class="mt-3 text-sm font-semibold">
 						{workflowStore.limits.managedInferenceAvailable
@@ -188,7 +186,7 @@
 				{#each workflowStore.templates as template (template.id)}
 					<article class="flex min-h-52 flex-col rounded-2xl border border-border bg-card/45 p-5">
 						<span
-							class="w-fit rounded-full bg-primary/10 px-2 py-1 text-[0.65rem] font-semibold uppercase tracking-wide text-primary"
+							class="w-fit rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold capitalize text-primary"
 							>{template.category}</span
 						>
 						<h3 class="mt-4 font-semibold">{template.name}</h3>

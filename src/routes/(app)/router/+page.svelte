@@ -99,9 +99,7 @@
 
 		<div class="grid min-h-[38rem] gap-5 lg:grid-cols-[18rem_minmax(0,1fr)]">
 			<aside class="border-border bg-card/50 rounded-2xl border p-3">
-				<p class="text-muted-foreground px-2 pb-2 text-xs font-semibold uppercase tracking-wider">
-					Profiles
-				</p>
+				<p class="text-muted-foreground px-2 pb-2 text-xs font-semibold">Profiles</p>
 				<div class="flex flex-col gap-1">
 					{#each vm.profiles as profile (profile.id)}
 						<button
@@ -164,7 +162,7 @@
 										{policy.label}
 										{#if policy.recommended}
 											<span
-												class="border-primary/40 text-primary rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider"
+												class="border-primary/40 text-primary rounded-full border px-2 py-0.5 text-xs font-semibold"
 												>Recommended</span
 											>
 										{/if}

@@ -168,8 +168,7 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/dashboard/activity': json(p.activityFeed),
 	'GET /v1/analytics/usage-summary': json(p.usageSummary),
 	'GET /v1/analytics/retrieval-health': json(p.retrievalHealth),
-	// The glance strip under the composer: `/v1/dashboard/home` above and
-	// `/v1/me/today` below feed its tiles, these two its action row.
+	// The Sync & Learn row under the composer; its POST is further down.
 	'GET /v1/memory-compile/pending': json(p.memoryCompilePending),
 	// The breaking-news strip below the glance row. 404 is the honest default:
 	// this tenant has never installed the news-ticker plugin, which is exactly
@@ -184,8 +183,7 @@ const ROUTES: Record<string, Entry> = {
 	'GET /v1/me/recap': ({ url }) =>
 		url.searchParams.get('range') === '30d' ? p.recapMonth : p.recapWeek,
 	'GET /v1/me/recap/period': json(p.periodRecap),
-	// "To revisit": three on the Home card, ten on /today, and the Home
-	// glance tile's count. Sliced to `limit` the way the server caps it.
+	// "To revisit": three on the Home card, ten on /today. Sliced to `limit` the way the server caps it.
 	'GET /v1/me/resurface': ({ url }) => ({
 		items: p.resurfaceItems.slice(0, Number(url.searchParams.get('limit') ?? 3))
 	}),

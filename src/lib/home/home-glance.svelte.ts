@@ -1,16 +1,12 @@
 /**
- * The few numbers Home is allowed to carry.
+ * How many captures Home still has to learn, and the compile that learns them.
  *
  * `/home` is capture. The dashboard is a separate page with charts, a period
  * picker and a ten-card view model, and pulling any of that back under the
- * composer would put a report where the box should be. So this reads three
- * cheap endpoints and nothing else: it must never import
- * `createHomeViewModel` or `#lib/dashboard/lazy-loader.js`, both of which drag
- * chart code into the `/home` route node and through its size budget
- * (`e2e/bundle-budget.e2e.ts`).
- *
- * Each endpoint keeps its own `CardState`, so a dead one shows an em dash in
- * its own tile instead of blanking the strip.
+ * composer would put a report where the box should be. So this reads one cheap
+ * endpoint and nothing else: it must never import `createHomeViewModel` or
+ * `#lib/dashboard/lazy-loader.js`, both of which drag chart code into the
+ * `/home` route node and through its size budget (`e2e/bundle-budget.e2e.ts`).
  */
 
 import type { ApiClient } from '#lib/api/client.js';
@@ -23,25 +19,7 @@ import {
 import { friendlyLoadError } from '#lib/dashboard/format.js';
 import type { components } from '#lib/types/generated/api.js';
 
-type HomeSummaryResponse = components['schemas']['HomeSummaryResponse'];
 type KBCompilePendingResponse = components['schemas']['KBCompilePendingResponse'];
-type ResurfaceResponse = components['schemas']['ResurfaceResponse'];
-
-/** The two numbers the strip takes from the home summary. */
-export interface GlanceSummary {
-	memoriesToday: number;
-	streakDays: number;
-}
-
-/**
- * The single thing worth doing next, or nothing. Learning what is already
- * captured comes first: revisiting memories the vault has not read yet would
- * be reviewing an out-of-date picture.
- */
-export type GlanceRecommendation =
-	| { kind: 'sync'; count: number }
-	| { kind: 'review'; count: number }
-	| null;
 
 export interface HomeGlanceOptions {
 	/**
@@ -53,16 +31,8 @@ export interface HomeGlanceOptions {
 }
 
 export class HomeGlance {
-	/** `GET /v1/dashboard/home` — feeds both the Today and Streak tiles. */
-	summary = $state<CardState<GlanceSummary>>(loadingState());
-	/** `GET /v1/memory-compile/pending` — no tile of its own; drives the action row. */
+	/** `GET /v1/memory-compile/pending` — drives the Sync & Learn row. */
 	pending = $state<CardState<number>>(loadingState());
-	/**
-	 * `GET /v1/me/resurface` — the To revisit tile. It used to count
-	 * `memories` on `/v1/me/today`, which the server never sends, so the tile
-	 * read 0 for everyone. The count is capped at the endpoint's limit of 10.
-	 */
-	revisit = $state<CardState<number>>(loadingState());
 	/** True while a "Sync & Learn" compile is in flight. */
 	syncing = $state(false);
 	/**
@@ -78,38 +48,22 @@ export class HomeGlance {
 		this.#api = options.api;
 	}
 
-	/** Nothing to show: the strip renders no wrapper rather than three dashes. */
-	get allTilesFailed(): boolean {
-		return this.summary.status === 'failed' && this.revisit.status === 'failed';
-	}
-
 	/**
-	 * Read from loaded states only. A count that failed to load is unknown, not
-	 * zero, and the two mean opposite things here: coercing an unknown pending
-	 * count to zero drops a real "Sync & Learn" and offers a review of a vault
-	 * that may still have unlearned files in it. Unknown therefore recommends
-	 * nothing, which is also what the strip shows while the counts are in
-	 * flight.
+	 * Zero until a count has loaded. A count that failed to load is unknown, not
+	 * zero, but both mean the same thing on Home: there is no number to show and
+	 * nothing certain to offer.
 	 */
-	get recommendation(): GlanceRecommendation {
-		if (this.pending.status !== 'loaded') return null;
-		if (this.pending.value > 0) return { kind: 'sync', count: this.pending.value };
-		if (this.revisit.status !== 'loaded') return null;
-		if (this.revisit.value > 0) return { kind: 'review', count: this.revisit.value };
-		return null;
+	get unlearned(): number {
+		return this.pending.status === 'loaded' ? this.pending.value : 0;
 	}
 
 	/**
-	 * `silent` skips the reset to skeletons, so the 30s revalidation replaces
-	 * each number in place instead of blinking the strip back to em dashes.
+	 * `silent` skips the reset to loading, so the 30s revalidation replaces the
+	 * number in place instead of blinking the row away.
 	 */
 	async load({ silent = false }: { silent?: boolean } = {}): Promise<void> {
-		if (!silent) {
-			this.summary = loadingState();
-			this.pending = loadingState();
-			this.revisit = loadingState();
-		}
-		await Promise.all([this.#loadSummary(), this.#loadPending(), this.#loadRevisit()]);
+		if (!silent) this.pending = loadingState();
+		await this.#loadPending();
 	}
 
 	/**
@@ -135,18 +89,6 @@ export class HomeGlance {
 		}
 	}
 
-	async #loadSummary(): Promise<void> {
-		try {
-			const value = await this.#api.request<HomeSummaryResponse>('/v1/dashboard/home?period=today');
-			this.summary = loadedState({
-				memoriesToday: value.memoriesToday,
-				streakDays: value.streakDays
-			});
-		} catch (error) {
-			this.summary = failedState(friendlyLoadError(error));
-		}
-	}
-
 	async #loadPending(): Promise<void> {
 		try {
 			const value = await this.#api.request<KBCompilePendingResponse>('/v1/memory-compile/pending');
@@ -156,15 +98,6 @@ export class HomeGlance {
 			this.syncFailed = false;
 		} catch (error) {
 			this.pending = failedState(friendlyLoadError(error));
-		}
-	}
-
-	async #loadRevisit(): Promise<void> {
-		try {
-			const value = await this.#api.request<ResurfaceResponse>('/v1/me/resurface?limit=10');
-			this.revisit = loadedState(value.items?.length ?? 0);
-		} catch (error) {
-			this.revisit = failedState(friendlyLoadError(error));
 		}
 	}
 }

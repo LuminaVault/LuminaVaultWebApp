@@ -102,11 +102,6 @@ export function shellTitle(page: Page): Locator {
 	return page.locator('header h1');
 }
 
-/** The kicker above it — the nav group the route belongs to. */
-export function shellEyebrow(page: Page): Locator {
-	return page.locator('header h1').locator('xpath=preceding-sibling::p[1]');
-}
-
 /**
  * Waits for the `(app)` shell to finish bootstrapping. The layout renders a
  * "Loading…" placeholder until `ensureSessionBootstrapped()` resolves, so

@@ -200,9 +200,7 @@
 
 		<div class="grid flex-1 gap-3 lg:grid-cols-[15rem_minmax(0,1fr)_19rem]">
 			<aside class="border-border bg-card/50 rounded-2xl border p-3">
-				<label
-					class="block px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
-				>
+				<label class="block px-2 text-xs font-semibold text-muted-foreground">
 					Trigger
 					<select
 						class="mt-2 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm normal-case tracking-normal text-foreground"
@@ -237,9 +235,7 @@
 					disabled={!canAuthor}
 					onclick={connectInOrder}>Connect in outline order</Button
 				>
-				<h3 class="mt-6 px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-					Accessible outline
-				</h3>
+				<h3 class="mt-6 px-2 text-xs font-semibold text-muted-foreground">Accessible outline</h3>
 				<ol class="mt-2 space-y-1">
 					{#each editor.detail.definition.nodes as node, index (node.id)}<li>
 							<button
@@ -254,9 +250,7 @@
 					{/each}
 				</ol>
 				{#if editor.versions.length}
-					<h3 class="mt-6 px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-						Published history
-					</h3>
+					<h3 class="mt-6 px-2 text-xs font-semibold text-muted-foreground">Published history</h3>
 					<div class="mt-2 space-y-1">
 						{#each editor.versions as version (version.id)}
 							<button
