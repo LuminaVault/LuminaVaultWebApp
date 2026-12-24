@@ -54,7 +54,9 @@ export const settingsGroups: SettingsGroup[] = [
 			{
 				href: 'settings/chat',
 				title: 'Chat',
-				description: 'How conversations behave.'
+				description: 'How conversations behave.',
+				// Its one setting, "Auto-expand thinking", does nothing on web.
+				parked: true
 			},
 			{
 				href: 'settings/soul',
