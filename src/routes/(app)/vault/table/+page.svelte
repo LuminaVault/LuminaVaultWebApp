@@ -342,7 +342,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-7xl flex-col gap-5">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-5">
 	<PageHeader
 		title={selected?.name ?? 'Table'}
 		description="Notes in a folder or with a tag, one row each, one column per property. Click a cell to edit it."

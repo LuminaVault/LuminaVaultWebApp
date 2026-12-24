@@ -53,7 +53,7 @@
 
 <svelte:head><title>Analytics · LuminaVault</title></svelte:head>
 
-<div class="mx-auto flex max-w-7xl flex-col gap-6 pb-12">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6 pb-12">
 	<header class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 		<div>
 			<p class="text-muted-foreground max-w-2xl text-sm">

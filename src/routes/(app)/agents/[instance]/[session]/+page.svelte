@@ -55,7 +55,7 @@
 	setPageTitle(() => (profile ? `${profile} session` : 'Session'));
 </script>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-4 pb-12">
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-4 pb-12">
 	<header class="flex items-center gap-3">
 		<a href={resolve('agents')} aria-label="Back to Agents" class="hover:bg-muted rounded-lg p-2"
 			><ArrowLeft class="size-4" /></a

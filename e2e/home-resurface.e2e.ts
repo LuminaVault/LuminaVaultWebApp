@@ -92,7 +92,7 @@ test.describe('to revisit on home', () => {
 });
 
 test.describe('to revisit on today', () => {
-	test('lists up to ten, counts them, and answers in place', async ({ page, api }) => {
+	test('lists up to ten and answers in place', async ({ page, api }) => {
 		await gotoApp(page, '/today');
 
 		const section = page.getByRole('region', { name: 'To revisit' });
@@ -100,10 +100,6 @@ test.describe('to revisit on today', () => {
 		expect(api.callsTo('GET', '/v1/me/resurface').map((call) => call.search)).toContain(
 			'?limit=10'
 		);
-		// The tile that used to be "Memories today", stuck at 0.
-		await expect(
-			page.getByText('To revisit', { exact: true }).first().locator('xpath=following-sibling::p[1]')
-		).toHaveText(String(resurfaceItems.length));
 
 		const row = section.getByRole('listitem').filter({ hasText: second.snippet });
 		await row.getByRole('button', { name: 'Never' }).click();

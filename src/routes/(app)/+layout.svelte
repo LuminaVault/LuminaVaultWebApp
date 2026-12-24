@@ -77,8 +77,9 @@
 		});
 	});
 
-	// Capture is reachable from every screen, the way the iOS button is —
-	// the whole point is not having to navigate somewhere first.
+	// Capture is reachable from every screen but chat, the way the iOS button
+	// is — the whole point is not having to navigate somewhere first. Chat has
+	// no shell header, and the phone button would cover its composer.
 	let captureOpen = $state(false);
 	let feedbackOpen = $state(false);
 
@@ -225,9 +226,7 @@
 						}}
 					>
 						{#each teamsStore.vaults as vault (vault.id)}
-							<option value={vault.id}
-								>{vault.isPersonal ? 'Personal · ' : 'Team · '}{vault.name}</option
-							>
+							<option value={vault.id}>{vault.name}{vault.isPersonal ? '' : ' (team)'}</option>
 						{/each}
 					</select>
 				{/if}
@@ -307,14 +306,17 @@
 			</main>
 		</div>
 
-		<button
-			type="button"
-			onclick={() => (captureOpen = true)}
-			aria-label="Quick capture"
-			class="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95 md:hidden"
-		>
-			<Plus class="size-6" />
-		</button>
+		<!-- Not on chat, where it would sit on top of the composer's Send button. -->
+		{#if !isChatRoute}
+			<button
+				type="button"
+				onclick={() => (captureOpen = true)}
+				aria-label="Quick capture"
+				class="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform active:scale-95 md:hidden"
+			>
+				<Plus class="size-6" />
+			</button>
+		{/if}
 
 		<MobileDock onFeedback={() => (feedbackOpen = true)} />
 	</div>

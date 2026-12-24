@@ -5,7 +5,6 @@
 	import { startRevalidation } from '#lib/api/revalidate.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import MetricTile from '#lib/components/parity/MetricTile.svelte';
 	import PageHeader from '#lib/components/parity/PageHeader.svelte';
 	import StatePanel from '#lib/components/parity/StatePanel.svelte';
 	import ExportVaultButton from '#lib/components/vault/ExportVaultButton.svelte';
@@ -122,12 +121,6 @@
 
 	/** The totals count the files loaded so far; "+" says there are more. */
 	const more = $derived(feed.hasMore ? '+' : '');
-
-	const totalBytes = $derived(files.reduce((sum, file) => sum + (file.sizeBytes ?? 0), 0));
-	const markdownFiles = $derived(
-		files.filter((file) => file.contentType.includes('markdown') || file.path.endsWith('.md'))
-			.length
-	);
 
 	/**
 	 * `silent` skips the spinner: a background revalidation must not blank a
@@ -418,8 +411,8 @@
 	$effect(() => startRevalidation(() => loadFiles({ silent: true, newest: true })).stop);
 </script>
 
-<div class="mx-auto flex max-w-7xl flex-col gap-6">
-	<PageHeader title="Vault" description="Browse, read, and export every note in your vault.">
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-6">
+	<PageHeader title="Vault">
 		<Button
 			variant="outline"
 			size="sm"
@@ -480,12 +473,6 @@
 		</div>
 	{/if}
 
-	<div class="grid gap-3 sm:grid-cols-3">
-		<MetricTile label="Files" value={`${files.length}${more}`} />
-		<MetricTile label="Markdown notes" value={`${markdownFiles}${more}`} />
-		<MetricTile label="Stored bytes" value={`${formatBytes(totalBytes)}${more}`} />
-	</div>
-
 	<form
 		class="flex max-w-xl gap-2"
 		onsubmit={(event) => {
@@ -493,7 +480,7 @@
 			void loadFiles();
 		}}
 	>
-		<Input placeholder="Search paths" bind:value={query} />
+		<Input placeholder="Search by name or folder" aria-label="Search files" bind:value={query} />
 		<Button type="submit" class="gap-1">
 			<Search class="size-3.5" />
 			Search
@@ -504,13 +491,14 @@
 		loading={feed.loading}
 		error={files.length === 0 ? feed.error : null}
 		empty={files.length === 0}
-		emptyTitle="No vault files found"
+		emptyTitle="No files found"
 		onRetry={() => void loadFiles()}
 	>
 		<div class="grid min-h-[36rem] gap-4 lg:grid-cols-[minmax(18rem,24rem)_1fr]">
 			<div class="border-border/70 bg-card/30 overflow-hidden rounded-lg border">
 				<div class="border-b border-border/70 px-3 py-2 text-xs font-medium text-muted-foreground">
-					{files.length}{more} files
+					{files.length}{more}
+					{files.length === 1 && !more ? 'file' : 'files'}
 				</div>
 				{#if feed.error}
 					<p class="text-destructive border-b border-border/70 px-3 py-2 text-xs" role="alert">
@@ -528,9 +516,7 @@
 							onclick={() => void readFile(file)}
 						>
 							<span class="truncate text-sm font-medium">{truncateMiddle(file.path, 54)}</span>
-							<span class="text-muted-foreground text-xs"
-								>{formatBytes(file.sizeBytes)} · {formatDateTime(file.createdAt)}</span
-							>
+							<span class="text-muted-foreground text-xs">{formatDateTime(file.createdAt)}</span>
 						</button>
 					{/each}
 					{#if feed.hasMore}
@@ -553,9 +539,9 @@
 					<div class="border-b border-border/70 flex items-start justify-between gap-3 px-4 py-3">
 						<div class="min-w-0">
 							<p class="truncate font-medium">{selected.path}</p>
-							<p class="text-muted-foreground text-xs">
-								{selected.contentType} · {formatBytes(selected.sizeBytes)}{#if focusLine}
-									· cited at line {focusLine}{/if}
+							<p class="text-muted-foreground flex flex-wrap gap-x-3 text-xs">
+								<span>{formatBytes(selected.sizeBytes)}</span>
+								{#if focusLine}<span>Cited at line {focusLine}</span>{/if}
 							</p>
 						</div>
 						<div class="flex shrink-0 items-center gap-2">

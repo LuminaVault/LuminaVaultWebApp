@@ -10,7 +10,6 @@
 	import {
 		connectionHealthClass,
 		connectionHealthLabel,
-		connectionHealthTone,
 		type ConnectionSummaryDTO,
 		visibleConnections
 	} from '#lib/settings/types.js';
@@ -118,24 +117,38 @@
 	}
 </script>
 
+{#snippet connectionRow(connection: (typeof connections)[number])}
+	<div class="flex items-center justify-between gap-3">
+		<p class="truncate text-sm font-medium">{connection.title}</p>
+		<span
+			class="shrink-0 rounded-full border px-2 py-0.5 text-xs {connectionHealthClass(
+				connection.health
+			)}"
+		>
+			{connectionHealthLabel(connection.health)}
+		</span>
+	</div>
+	{#if connection.subtitle}
+		<p class="text-muted-foreground mt-1 text-xs">{connection.subtitle}</p>
+	{/if}
+	{#if connection.statusDetail}
+		<p class="text-muted-foreground mt-1 text-xs">{connection.statusDetail}</p>
+	{/if}
+{/snippet}
+
 <div class="flex flex-col gap-6 pb-8">
-	<header class="flex flex-col gap-3">
-		<div class="flex items-start justify-between gap-4">
-			<div>
-				<p class="text-muted-foreground mt-1 text-sm">All account, provider, and server links.</p>
-			</div>
-			<Button
-				variant="outline"
-				size="sm"
-				class="gap-2"
-				disabled={vm.isTesting}
-				onclick={() => void vm.testAll()}
-			>
-				<RefreshCcw class="size-4" />
-				{vm.isTesting ? 'Testing' : 'Test all'}
-			</Button>
-		</div>
-	</header>
+	<div class="flex justify-end">
+		<Button
+			variant="outline"
+			size="sm"
+			class="gap-2"
+			disabled={vm.isTesting}
+			onclick={() => void vm.testAll()}
+		>
+			<RefreshCcw class="size-4" />
+			{vm.isTesting ? 'Testing' : 'Test all'}
+		</Button>
+	</div>
 
 	{#if vm.isLoading && vm.connections.length === 0}
 		<p class="text-muted-foreground text-sm">Loading…</p>
@@ -145,52 +158,11 @@
 				{#each connections as connection (connection.id)}
 					{@const href = hrefFor(connection)}
 					{#if href}
-						<a
-							href={resolveRoute(href)}
-							class="flex items-start gap-3 py-3 transition-colors hover:text-primary"
-						>
-							<span class="lv-status-lumen mt-1 {connectionHealthTone(connection.health)}"></span>
-							<div class="min-w-0 flex-1">
-								<div class="flex items-center justify-between gap-3">
-									<p class="truncate text-sm font-medium">{connection.title}</p>
-									<span
-										class="rounded-full border px-2 py-0.5 text-xs {connectionHealthClass(
-											connection.health
-										)}"
-									>
-										{connectionHealthLabel(connection.health)}
-									</span>
-								</div>
-								{#if connection.subtitle}
-									<p class="text-muted-foreground mt-1 text-xs">{connection.subtitle}</p>
-								{/if}
-								{#if connection.statusDetail}
-									<p class="text-muted-foreground mt-1 text-xs">{connection.statusDetail}</p>
-								{/if}
-							</div>
+						<a href={resolveRoute(href)} class="block py-3 transition-colors hover:text-primary">
+							{@render connectionRow(connection)}
 						</a>
 					{:else}
-						<div class="flex items-start gap-3 py-3">
-							<span class="lv-status-lumen mt-1 {connectionHealthTone(connection.health)}"></span>
-							<div class="min-w-0 flex-1">
-								<div class="flex items-center justify-between gap-3">
-									<p class="truncate text-sm font-medium">{connection.title}</p>
-									<span
-										class="rounded-full border px-2 py-0.5 text-xs {connectionHealthClass(
-											connection.health
-										)}"
-									>
-										{connectionHealthLabel(connection.health)}
-									</span>
-								</div>
-								{#if connection.subtitle}
-									<p class="text-muted-foreground mt-1 text-xs">{connection.subtitle}</p>
-								{/if}
-								{#if connection.statusDetail}
-									<p class="text-muted-foreground mt-1 text-xs">{connection.statusDetail}</p>
-								{/if}
-							</div>
-						</div>
+						<div class="py-3">{@render connectionRow(connection)}</div>
 					{/if}
 				{/each}
 			</div>

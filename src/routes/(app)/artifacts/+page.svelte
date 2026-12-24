@@ -54,7 +54,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
 	<PageHeader
 		title="Artifacts"
 		description="Images, files and links your Hermes agent produced. Harvested from sessions on your VPS."

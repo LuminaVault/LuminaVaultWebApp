@@ -11,14 +11,6 @@
 </script>
 
 <div class="flex flex-col gap-6 pb-8">
-	<header class="flex flex-col gap-3">
-		<div>
-			<p class="text-muted-foreground mt-1 text-sm">
-				What your account is on, and where to change it.
-			</p>
-		</div>
-	</header>
-
 	{#if vm.isLoading}
 		<p class="text-muted-foreground text-sm">Loading…</p>
 	{:else if vm.error}

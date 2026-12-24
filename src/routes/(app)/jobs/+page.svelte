@@ -59,7 +59,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-4xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-6">
 	<PageHeader
 		title="Jobs"
 		description="Cron jobs on your Hermes. Pause, resume or run them from here — they execute on your VPS, and their output lands in Today."

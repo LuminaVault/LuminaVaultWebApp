@@ -55,7 +55,7 @@
 
 <svelte:head><title>Community - LuminaVault</title></svelte:head>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6 pb-12">
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-6 pb-12">
 	{#if !communityStatus.me && (communityStatus.loading || !communityStatus.error)}
 		<div class="border-border bg-card/45 h-52 animate-pulse rounded-2xl border"></div>
 	{:else if communityStatus.error}
@@ -68,17 +68,11 @@
 	{:else if !communityStatus.enabled}
 		<CommunityUnavailable />
 	{:else}
-		<header class="flex flex-wrap items-end justify-between gap-4">
-			<div>
-				<h2 class="lv-display text-3xl tracking-tight">Community</h2>
-				<p class="text-muted-foreground mt-2 max-w-xl text-sm leading-6">
-					Questions, workflows and ideas from people using LuminaVault. Be kind — read the
-					<a
-						class="text-primary underline"
-						href={resolveRoute(`terms#${COMMUNITY_GUIDELINES_ANCHOR}`)}>Community Guidelines</a
-					>.
-				</p>
-			</div>
+		<header class="flex flex-wrap items-center justify-between gap-4">
+			<a
+				class="text-muted-foreground hover:text-foreground text-sm underline"
+				href={resolveRoute(`terms#${COMMUNITY_GUIDELINES_ANCHOR}`)}>Community Guidelines</a
+			>
 			{#if communityStatus.isModerator}
 				<Button variant="outline" href={resolve('community/admin')} class="gap-2">
 					<ShieldCheck class="size-4" />Moderation

@@ -218,11 +218,7 @@
 
 		<div class="flex-1"></div>
 
-		<Button
-			onclick={save}
-			disabled={!canSave}
-			class={canSave ? 'lv-composer-send-pulse' : undefined}
-		>
+		<Button onclick={save} disabled={!canSave}>
 			{saving ? 'Saving…' : 'Save'}
 		</Button>
 	</div>

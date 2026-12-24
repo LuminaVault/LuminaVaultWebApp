@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * "Confirm what I learned · N new": one link on Home to the digest on
+	 * "Confirm what I learned", with how many are new: one link on Home to the digest on
 	 * `/today?learned=1`, shown only when something is waiting.
 	 *
 	 * Lazy-loaded from `HomeExtras` for `/home`'s size budget
@@ -31,9 +31,9 @@
 		href={resolve(`today?${LEARNED_PARAM}=1`)}
 		class="lv-glass-card hover:border-primary/40 focus-visible:ring-ring flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
 	>
-		<span>
+		<span class="flex flex-wrap gap-x-2">
 			<span class="font-medium">Confirm what I learned</span>
-			<span class="text-muted-foreground"> · {count} new</span>
+			<span class="text-muted-foreground">{count} new</span>
 		</span>
 		<ChevronRight class="text-muted-foreground size-4 shrink-0" aria-hidden="true" />
 	</a>

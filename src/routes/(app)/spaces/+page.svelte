@@ -46,18 +46,8 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6">
-	<header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-		<div>
-			<p class="text-muted-foreground text-sm">
-				Organise notes into folders — search and filter by category.
-			</p>
-		</div>
-
-		<Button href={resolve('spaces/new')} class="gap-2"><Plus class="size-4" />New space</Button>
-	</header>
-
-	<div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+<div class="mx-auto flex w-full max-w-6xl flex-col gap-6">
+	<div class="flex items-center gap-3">
 		<div class="relative flex-1">
 			<Search class="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
 			<Input
@@ -67,6 +57,7 @@
 				autocomplete="off"
 			/>
 		</div>
+		<Button href={resolve('spaces/new')} class="gap-2"><Plus class="size-4" />New space</Button>
 	</div>
 
 	{#if spacesVm.categories.length > 1}

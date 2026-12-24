@@ -28,8 +28,6 @@ export const DEFAULT_VARIANT: ThemeVariant = 'cyan-gold';
 export interface ThemeDefinition {
 	id: ThemeVariant;
 	label: string;
-	/** One line, shown under the label in Appearance. */
-	description: string;
 	/** `[primary, accent]` in dark mode, for the swatch in the picker. These
 	 *  are for the preview dot only — the real values live in CSS, because the
 	 *  tokens have to resolve before any JavaScript runs. */
@@ -40,25 +38,21 @@ export const themeVariants: readonly ThemeDefinition[] = [
 	{
 		id: 'cyan-gold',
 		label: 'Memory Keeper',
-		description: 'The vault default. Obsidian and navy, cyan light, archive gold.',
 		swatch: ['#65dce5', '#d8ae7e']
 	},
 	{
 		id: 'ember',
 		label: 'Ember',
-		description: 'Warm and low. Ember orange against a banked fire.',
 		swatch: ['#ff6b3d', '#ffc857']
 	},
 	{
 		id: 'verdant',
 		label: 'Verdant',
-		description: 'Growing things. Emerald and lime on deep moss.',
 		swatch: ['#34d399', '#a3e635']
 	},
 	{
 		id: 'violet',
 		label: 'Violet',
-		description: 'Quiet and late. Soft violet with a fuchsia edge.',
 		swatch: ['#a78bfa', '#f0abfc']
 	}
 ];

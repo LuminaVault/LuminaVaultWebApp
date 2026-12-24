@@ -60,7 +60,7 @@
 	});
 </script>
 
-<div class="mx-auto flex max-w-3xl flex-col gap-6">
+<div class="mx-auto flex w-full max-w-3xl flex-col gap-6">
 	<PageHeader
 		title="Notifications"
 		description="Choose which notifications Lumina sends to your devices."

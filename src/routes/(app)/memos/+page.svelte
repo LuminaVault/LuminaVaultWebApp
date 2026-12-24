@@ -64,11 +64,8 @@
 	onMount(() => void load());
 </script>
 
-<div class="mx-auto flex max-w-4xl flex-col gap-6">
-	<PageHeader
-		title="Notebook"
-		description="Ask Lumina to think something through and keep the result."
-	>
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-6">
+	<PageHeader title="Notebook">
 		<Button
 			variant="outline"
 			size="sm"

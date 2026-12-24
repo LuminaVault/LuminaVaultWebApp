@@ -49,7 +49,7 @@
 	}
 </script>
 
-<div class="mx-auto flex max-w-[92rem] flex-col gap-7 pb-14">
+<div class="mx-auto flex w-full max-w-[92rem] flex-col gap-7 pb-14">
 	<header
 		class="relative overflow-hidden rounded-3xl border border-primary/25 bg-card/55 p-6 md:p-8"
 	>

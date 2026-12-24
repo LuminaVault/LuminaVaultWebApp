@@ -84,7 +84,7 @@
 
 <svelte:head><title>Community moderation - LuminaVault</title></svelte:head>
 
-<div class="mx-auto flex max-w-4xl flex-col gap-6 pb-12">
+<div class="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-12">
 	<header>
 		<p class="text-primary flex items-center gap-2 text-sm">
 			<ShieldAlert class="size-4" />Moderator

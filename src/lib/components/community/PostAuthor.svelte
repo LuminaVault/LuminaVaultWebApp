@@ -5,7 +5,6 @@
 	import { authorName } from '#lib/community/community.svelte.js';
 	import type { CommunityPost } from '#lib/community/types.js';
 	import { formatRelativeTime } from '#lib/dashboard/format.js';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
 
 	let { post }: { post: CommunityPost } = $props();
 
@@ -19,7 +18,7 @@
 	{/if}
 	{#if isAI}
 		<Badge variant="secondary" data-testid="ai-label">
-			<Sparkles aria-hidden="true" />{post.aiLabel ?? 'AI'}
+			{post.aiLabel ?? 'AI'}
 		</Badge>
 	{/if}
 	{#if post.status === 'pending'}

@@ -31,7 +31,7 @@
 	setPageTitle(() => 'Team invitation');
 </script>
 
-<div class="mx-auto flex max-w-lg flex-col items-center rounded-2xl border p-10 text-center">
+<div class="mx-auto flex w-full max-w-lg flex-col items-center rounded-2xl border p-10 text-center">
 	<div
 		class="bg-primary/10 text-primary flex size-14 items-center justify-center rounded-full text-2xl"
 		aria-hidden="true"
