@@ -9,7 +9,7 @@
  * stops working.
  */
 
-import { expect, gotoApp, shellEyebrow, shellTitle, test } from './fixtures/app';
+import { expect, gotoApp, shellTitle, test } from './fixtures/app';
 import {
 	NAV_DESTINATIONS,
 	NAV_GROUP_ORDER,
@@ -38,7 +38,7 @@ test.describe('navigation', () => {
 
 		expect(hrefs).toEqual(NAV_DESTINATIONS.map(({ href, label }) => ({ href, label })));
 
-		await expect(nav.locator('p.lv-kicker')).toHaveText(NAV_GROUP_ORDER);
+		await expect(nav.locator('[data-nav-group]')).toHaveText(NAV_GROUP_ORDER);
 	});
 
 	for (const destination of NAV_DESTINATIONS) {
@@ -51,11 +51,6 @@ test.describe('navigation', () => {
 			// The shell owns the one and only h1, and it names this route.
 			await expect(page.locator('h1')).toHaveCount(1);
 			await expect(shellTitle(page)).toHaveText(destination.title);
-			// Chat swaps the shell's title bar for the Muse header, which has
-			// an h1 but no eyebrow; its group is still asserted by the sidebar.
-			if (destination.href !== '/chat') {
-				await expect(shellEyebrow(page)).toHaveText(destination.group);
-			}
 
 			// The sidebar agrees about where we are.
 			await expect(
@@ -83,7 +78,6 @@ test.describe('navigation', () => {
 			await gotoApp(page, destination.href);
 
 			await expect(shellTitle(page)).toHaveText(destination.title);
-			await expect(shellEyebrow(page)).toHaveText(destination.group);
 			await expect(
 				page.locator(`nav[aria-label="Sections"] a[href="${destination.href}"]`)
 			).toHaveCount(0);

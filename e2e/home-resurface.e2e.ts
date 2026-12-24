@@ -22,7 +22,7 @@ function card(page: Page) {
 }
 
 test.describe('to revisit on home', () => {
-	test('shows the first of three, and the glance counts what is waiting', async ({ page, api }) => {
+	test('shows the first of three', async ({ page, api }) => {
 		await gotoApp(page, '/home');
 
 		await expect(card(page).getByRole('link', { name: first.snippet })).toHaveAttribute(
@@ -32,15 +32,8 @@ test.describe('to revisit on home', () => {
 		await expect(card(page).getByText(first.why)).toBeVisible();
 		await expect(card(page).getByText('1 of 3')).toBeVisible();
 
-		// The tile used to count a field `/v1/me/today` never sends: always 0.
-		const glance = page.getByLabel('At a glance');
-		await expect(
-			glance.getByText('To revisit', { exact: true }).locator('xpath=following-sibling::p[1]')
-		).toHaveText(String(resurfaceItems.length));
-
 		const asked = api.callsTo('GET', '/v1/me/resurface').map((call) => call.search);
-		expect(asked).toContain('?limit=3');
-		expect(asked).toContain('?limit=10');
+		expect(asked).toEqual(['?limit=3']);
 		expect(api.callsTo('GET', '/v1/me/today')).toHaveLength(0);
 	});
 

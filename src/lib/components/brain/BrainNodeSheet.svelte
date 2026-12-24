@@ -96,8 +96,6 @@
 	.kind {
 		font-size: 0.6875rem;
 		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 		color: var(--lv-primary);
 	}
 	.elsewhere {

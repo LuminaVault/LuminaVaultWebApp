@@ -95,7 +95,7 @@
 		<nav class="flex flex-col gap-5 px-4 pb-4" aria-label="All sections">
 			{#each visibleNavGroups(navFeatureOn) as section (section.group)}
 				<div class="flex flex-col gap-0.5">
-					<p class="lv-kicker mb-1.5">{section.group}</p>
+					<p class="text-muted-foreground text-xs font-medium mb-1.5">{section.group}</p>
 					{#each section.items as item (item.href)}
 						{@const active = navIsActive(item.href, page.url.pathname)}
 						<a

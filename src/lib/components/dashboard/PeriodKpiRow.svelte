@@ -57,7 +57,7 @@
 			href={resolveRoute(tile.href)}
 			class="lv-glass-card hover:border-primary/40 block p-4 transition-colors"
 		>
-			<p class="text-muted-foreground text-[10px] font-bold tracking-wide uppercase">
+			<p class="text-muted-foreground text-xs font-bold">
 				{tile.label}
 			</p>
 			<p class="text-2xl font-black tabular-nums">{tile.value.toLocaleString()}</p>

@@ -70,7 +70,7 @@
 					onchange={(event) => onToggle(permission, event.currentTarget.checked)}
 				/>
 				<span class="flex-1">{permissionLabels[permission]}</span>
-				{#if isNew}<span class="lv-kicker shrink-0 text-[0.6rem]">New</span>{/if}
+				{#if isNew}<span class="text-primary shrink-0 text-xs font-medium">New</span>{/if}
 			</label>
 		{/each}
 	</div>

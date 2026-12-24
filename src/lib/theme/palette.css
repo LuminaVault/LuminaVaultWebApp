@@ -480,9 +480,18 @@
    --lv-* tokens above so light mode and future themes inherit automatically.
 --------------------------------------------------------------------------- */
 
-/* Kicker — the signature microcopy treatment. Mono, tracked-out small caps
-   with a leading amber tick. Use for section eyebrows and system labels:
-   "VAULT / CONNECTIONS", "RECALL / READY", "1,204 LUMENS". */
+/* Label — the heading of a card, panel or list group. A class because the bare
+   h1–h3 rules in layout.css are unlayered and outrank Tailwind size utilities. */
+.lv-label {
+	font-family: var(--lv-font-body);
+	font-size: 0.875rem;
+	font-weight: 600;
+	letter-spacing: normal;
+	line-height: 1.25rem;
+}
+
+/* Kicker — mono, tracked-out small caps with a leading amber tick. Landing
+   page only; inside the app, section headings are plain sentence case. */
 .lv-kicker {
 	font-family: var(--lv-font-mono);
 	font-size: 0.6875rem;

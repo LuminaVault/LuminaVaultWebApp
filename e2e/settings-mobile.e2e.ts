@@ -76,7 +76,7 @@ test.describe('settings on a 375px viewport', () => {
 		);
 
 		const groups = [...new Set(SETTINGS_DESTINATIONS.map((s) => s.group))];
-		await expect(nav.locator('p.lv-kicker')).toHaveText(groups);
+		await expect(nav.locator('[data-nav-group]')).toHaveText(groups);
 	});
 
 	test('every in-settings section is reachable by opening the picker and clicking', async ({

@@ -32,7 +32,7 @@
 >
 	<GitBranch class="text-primary size-4 shrink-0" aria-hidden="true" />
 	<div class="min-w-0 flex-1">
-		<p class="text-muted-foreground text-[0.65rem] font-semibold uppercase tracking-[0.18em]">
+		<p class="text-muted-foreground text-xs font-semibold">
 			Cerberus · {routing.profileName} · {routing.taskType}
 		</p>
 		<p class="truncate text-xs">{routeLabel}</p>

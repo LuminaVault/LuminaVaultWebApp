@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { navGroups, routeChrome, visibleNavGroups } from './sections.js';
+import { navGroups, routeTitle, visibleNavGroups } from './sections.js';
 
 const hrefs = (groups: ReturnType<typeof visibleNavGroups>) =>
 	groups.flatMap((group) => group.items.map((item) => item.href));
@@ -24,7 +24,7 @@ describe('visibleNavGroups', () => {
 		for (const href of ['agents', 'jobs', 'artifacts', 'workspace', 'visual-search', 'router']) {
 			expect(shown).not.toContain(href);
 		}
-		expect(routeChrome('/agents')).toEqual({ eyebrow: 'Work', title: 'Agents' });
+		expect(routeTitle('/agents')).toBe('Agents');
 	});
 
 	it('keeps the nav to notes and tasks, and still names a parked page', () => {
@@ -41,8 +41,8 @@ describe('visibleNavGroups', () => {
 			'tasks',
 			'settings'
 		]);
-		expect(routeChrome('/dashboard')).toEqual({ eyebrow: 'Daily', title: 'Dashboard' });
-		expect(routeChrome('/studio/runs/1')).toEqual({ eyebrow: 'Work', title: 'Studio' });
+		expect(routeTitle('/dashboard')).toBe('Dashboard');
+		expect(routeTitle('/studio/runs/1')).toBe('Studio');
 	});
 
 	it('shows Teams only to someone who is in a team', () => {
@@ -51,6 +51,6 @@ describe('visibleNavGroups', () => {
 	});
 
 	it('names the thread and admin routes Community', () => {
-		expect(routeChrome('/community/abc')).toEqual({ eyebrow: 'Daily', title: 'Community' });
+		expect(routeTitle('/community/abc')).toBe('Community');
 	});
 });

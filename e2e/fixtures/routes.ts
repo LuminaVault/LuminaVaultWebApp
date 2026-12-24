@@ -12,9 +12,9 @@
 
 export interface NavDestination {
 	href: string;
-	/** The nav label — also the group kicker's sibling text in the sidebar. */
+	/** The nav label — as the sidebar shows it. */
 	label: string;
-	/** The nav group, which the shell renders as the header eyebrow. */
+	/** The nav group the sidebar lists it under. */
 	group: string;
 	/**
 	 * The `<h1>` the shell shows. Equal to `label` unless the page overrides it
@@ -82,12 +82,12 @@ export const PARKED_DESTINATIONS: NavDestination[] = [
 export const NAV_GROUP_ORDER = ['Daily', 'Knowledge', 'Work', 'Workspace'];
 
 /** `src/routes/(app)/{achievements,health,boards,workflows}/+page.ts`. */
-export const REDIRECTS: { from: string; to: string; title: string; eyebrow: string }[] = [
-	{ from: '/achievements', to: '/today/achievements', title: 'Achievements', eyebrow: 'Daily' },
-	{ from: '/health', to: '/today/health', title: 'Health', eyebrow: 'Daily' },
+export const REDIRECTS: { from: string; to: string; title: string }[] = [
+	{ from: '/achievements', to: '/today/achievements', title: 'Achievements' },
+	{ from: '/health', to: '/today/health', title: 'Health' },
 	// The boards page sets no title of its own, so the shell names the section.
-	{ from: '/boards', to: '/teams/boards', title: 'Teams', eyebrow: 'Workspace' },
-	{ from: '/workflows', to: '/studio', title: 'Studio', eyebrow: 'Work' }
+	{ from: '/boards', to: '/teams/boards', title: 'Teams' },
+	{ from: '/workflows', to: '/studio', title: 'Studio' }
 ];
 
 export interface SettingsDestination {

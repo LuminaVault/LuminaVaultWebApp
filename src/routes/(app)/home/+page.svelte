@@ -8,10 +8,8 @@
 	 * the composer gets the first screen and the dashboard moved to
 	 * `/dashboard`.
 	 *
-	 * The glance strip under the composer is the one concession: three numbers
-	 * and at most one thing to do, so Home can answer "am I keeping up?"
-	 * without becoming the report again. It has to stay that small — anything
-	 * added to it pushes the composer up the screen.
+	 * The strip under the composer is the one concession: a single "Sync &
+	 * Learn" row, and only while something is waiting to be learned.
 	 */
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -167,9 +165,9 @@
 		// The server has the row before its listing does; a short re-ask turns
 		// the placeholder into the real thing without waiting for the poll.
 		setTimeout(async () => {
-			// The glance rides along so "Today" ticks up on the same beat the
-			// real row replaces the placeholder, and the guided card with it —
-			// as a re-read, for the reason above.
+			// The glance rides along so the Sync & Learn count moves on the same
+			// beat the real row replaces the placeholder, and the guided card
+			// with it — as a re-read, for the reason above.
 			await Promise.all([
 				feed.load({ silent: true, newest: true }),
 				glance.load({ silent: true }),
@@ -209,7 +207,7 @@
 	{/if}
 
 	<section class="flex flex-col gap-3">
-		<h2 class="lv-kicker">Recently saved</h2>
+		<h2 class="text-sm font-semibold">Recently saved</h2>
 
 		<RecentSavesFeed {feed} />
 	</section>

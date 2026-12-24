@@ -52,7 +52,7 @@
 			onclick={() => void openRecap()}
 		>
 			<span class="flex shrink-0 flex-col gap-1.5">
-				<span class="lv-kicker">Your week</span>
+				<span class="lv-label">Your week</span>
 				<svg
 					class="text-primary h-5 w-16"
 					viewBox="0 0 {recap.daily.length * 9} 20"

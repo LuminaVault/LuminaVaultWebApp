@@ -66,7 +66,9 @@
 		</a>
 		{#each groups as section (section.group)}
 			<div class="flex flex-col gap-0.5">
-				<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
+				<p class="text-muted-foreground text-xs font-medium mb-1.5 px-3" data-nav-group>
+					{section.group}
+				</p>
 				{#each section.items as item (item.href)}
 					{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
 					<a
@@ -110,7 +112,9 @@
 
 			{#each groups as section (section.group)}
 				<div class="flex flex-col gap-0.5">
-					<p class="lv-kicker mb-1.5 px-3">{section.group}</p>
+					<p class="text-muted-foreground text-xs font-medium mb-1.5 px-3" data-nav-group>
+						{section.group}
+					</p>
 					{#each section.items as item (item.href)}
 						{@const active = !item.external && settingsIsActive(item.href, page.url.pathname)}
 						<a

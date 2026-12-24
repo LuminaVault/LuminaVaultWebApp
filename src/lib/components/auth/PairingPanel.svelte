@@ -126,7 +126,7 @@
 				is what ties the approval to the person looking at this screen.
 			-->
 			<div class="flex flex-col items-center gap-1">
-				<span class="text-muted-foreground text-xs uppercase">Enter this code in the app</span>
+				<span class="text-muted-foreground text-xs">Enter this code in the app</span>
 				<span class="lv-display text-primary text-3xl tracking-[0.3em]">{confirmationCode}</span>
 			</div>
 		{/if}

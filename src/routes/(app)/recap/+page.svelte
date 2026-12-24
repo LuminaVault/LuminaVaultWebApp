@@ -125,21 +125,21 @@
 					class="cover relative overflow-hidden rounded-2xl border p-8"
 					data-testid="recap-cover"
 				>
-					<p class="text-muted-foreground text-sm font-semibold tracking-widest uppercase">
+					<p class="text-muted-foreground text-sm font-semibold">
 						{recap.isComplete ? 'In review' : 'So far'}
 					</p>
 					<h2 class="mt-2 text-5xl font-extrabold tracking-tight">{periodName(recap)}</h2>
 					<dl class="mt-6 grid grid-cols-3 gap-4">
 						<div>
-							<dt class="text-muted-foreground text-xs uppercase">Memories</dt>
+							<dt class="text-muted-foreground text-xs">Memories</dt>
 							<dd class="text-2xl font-bold">{memoriesTotal(recap)}</dd>
 						</div>
 						<div>
-							<dt class="text-muted-foreground text-xs uppercase">Questions</dt>
+							<dt class="text-muted-foreground text-xs">Questions</dt>
 							<dd class="text-2xl font-bold">{recap.chats?.messagesSent ?? 0}</dd>
 						</div>
 						<div>
-							<dt class="text-muted-foreground text-xs uppercase">Longest streak</dt>
+							<dt class="text-muted-foreground text-xs">Longest streak</dt>
 							<dd class="text-2xl font-bold">{recap.streak?.longestDays ?? 0}d</dd>
 						</div>
 					</dl>

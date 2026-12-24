@@ -51,7 +51,7 @@
 	aria-label="Notes and memories"
 >
 	<header class="list-head">
-		<p class="lv-kicker">Notes and memories</p>
+		<p class="lv-label">Notes and memories</p>
 		<span class="list-count">{items.length}</span>
 		{#if open}
 			<Button

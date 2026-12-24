@@ -158,7 +158,7 @@
 
 	{#if reasoning.explanation}
 		<section class="block" aria-labelledby="brain-why">
-			<h3 id="brain-why" class="lv-kicker">Why this connects</h3>
+			<h3 id="brain-why" class="lv-label">Why this connects</h3>
 			{#if reasoning.explanationSubject}
 				<p class="subject">{reasoning.explanationSubject}</p>
 			{/if}
@@ -175,7 +175,7 @@
 
 	{#if reasoning.result}
 		<section class="block" aria-labelledby="brain-answer">
-			<h3 id="brain-answer" class="lv-kicker">Answer</h3>
+			<h3 id="brain-answer" class="lv-label">Answer</h3>
 			<p class="answer">{reasoning.result.answer}</p>
 			<p class="meta">{pct(reasoning.result.confidence)} confidence</p>
 			{#each reasoning.result.caveats as caveat (caveat)}
@@ -185,7 +185,7 @@
 
 		{#if reasoning.result.evidence.length}
 			<section class="block" aria-labelledby="brain-evidence">
-				<h3 id="brain-evidence" class="lv-kicker">Evidence</h3>
+				<h3 id="brain-evidence" class="lv-label">Evidence</h3>
 				<ul class="evidence">
 					{#each reasoning.result.evidence as evidence (evidence.id)}
 						<li>
@@ -204,14 +204,14 @@
 
 		{#if reasoning.result.paths.length}
 			<section class="block" aria-labelledby="brain-paths">
-				<h3 id="brain-paths" class="lv-kicker">Paths</h3>
+				<h3 id="brain-paths" class="lv-label">Paths</h3>
 				{@render paths(reasoning.result.paths)}
 			</section>
 		{/if}
 
 		{#if reasoning.result.suggestions.length}
 			<section class="block" aria-labelledby="brain-suggestions">
-				<h3 id="brain-suggestions" class="lv-kicker">Connections to review</h3>
+				<h3 id="brain-suggestions" class="lv-label">Connections to review</h3>
 				<ul class="suggestions">
 					{#each reasoning.result.suggestions as edge (edge.id)}
 						<li class="suggestion">

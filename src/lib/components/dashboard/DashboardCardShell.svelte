@@ -36,7 +36,7 @@
 	class="border-border/80 lv-glass-card hover:border-primary/30 h-full gap-0 border-0 py-0 transition-colors"
 >
 	<Card.Header class="flex flex-row items-center justify-between gap-2 px-5 pt-5 pb-3">
-		<Card.Title class="lv-kicker">{title}</Card.Title>
+		<Card.Title class="text-sm font-semibold">{title}</Card.Title>
 		{#if count != null || href}
 			<div class="flex items-center gap-2">
 				{#if count != null}

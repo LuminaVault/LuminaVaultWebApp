@@ -49,7 +49,7 @@
 		aria-labelledby="resurface-card-heading"
 	>
 		<div class="flex items-center justify-between gap-2">
-			<h2 id="resurface-card-heading" class="lv-kicker">To revisit</h2>
+			<h2 id="resurface-card-heading" class="lv-label">To revisit</h2>
 			{#if total > 1}
 				<span class="text-muted-foreground text-[11px] tabular-nums">
 					{Math.min(position, total)} of {total}

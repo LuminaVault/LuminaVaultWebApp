@@ -77,7 +77,7 @@
 
 		<div class="panel-body">
 			<section aria-labelledby="brain-filter-links">
-				<h3 id="brain-filter-links" class="lv-kicker">Connections</h3>
+				<h3 id="brain-filter-links" class="lv-label">Connections</h3>
 				<ul class="rows">
 					{#each LINK_KINDS as kind (kind)}
 						{@const off = kind === 'author' && noAuthors}
@@ -106,7 +106,7 @@
 
 			{#if vaults.length > 0}
 				<section aria-labelledby="brain-filter-vaults">
-					<h3 id="brain-filter-vaults" class="lv-kicker">Vaults</h3>
+					<h3 id="brain-filter-vaults" class="lv-label">Vaults</h3>
 					<div class="chips">
 						{#each vaults as vault (vault.id)}
 							{@const on = activeVaults.has(vault.id.toUpperCase())}
@@ -131,7 +131,7 @@
 			{/if}
 
 			<fieldset>
-				<legend class="lv-kicker">Colour by</legend>
+				<legend class="lv-label">Colour by</legend>
 				<div class="chips">
 					{#each COLOUR_BY as option (option.value)}
 						{@const off = option.value === 'author' && noAuthors}
@@ -165,7 +165,7 @@
 			</fieldset>
 
 			<section aria-labelledby="brain-filter-display">
-				<h3 id="brain-filter-display" class="lv-kicker">Display</h3>
+				<h3 id="brain-filter-display" class="lv-label">Display</h3>
 				<div class="row">
 					<label for="brain-orphans" class="row-label">Show unlinked notes</label>
 					<Switch
