@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { resolve as resolveRoute } from '$app/paths';
-	import { isAPIError } from '#lib/api/errors.js';
+	import { errorReason, isAPIError } from '#lib/api/errors.js';
 	import { importTextNote, isTextNoteFile, type ImportedNote } from '#lib/capture/capture.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import NotionImportCard from '#lib/components/import/NotionImportCard.svelte';
@@ -135,7 +135,7 @@
 					}
 					result = {
 						name: file.name,
-						error: cause instanceof Error ? cause.message : 'Could not import this file.'
+						error: errorReason(cause, 'Could not import this file.')
 					};
 				}
 			}
@@ -189,7 +189,7 @@
 				else streamControllers.get(batch.id)?.abort();
 			}
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : 'Could not load ingestion batches.';
+			error = errorReason(cause, 'Could not load ingestion batches.');
 		}
 	}
 
@@ -270,7 +270,7 @@
 			toast.success('Capture saved to the vault. Hermes processing started.');
 			await refresh();
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : 'Could not start ingestion.';
+			error = errorReason(cause, 'Could not start ingestion.');
 		} finally {
 			working = false;
 		}
@@ -280,7 +280,7 @@
 		try {
 			await runUploads(await pendingUploads());
 		} catch (cause) {
-			error = cause instanceof Error ? cause.message : 'Could not resume uploads.';
+			error = errorReason(cause, 'Could not resume uploads.');
 		}
 	}
 

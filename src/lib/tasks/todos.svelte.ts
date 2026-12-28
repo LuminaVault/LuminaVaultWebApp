@@ -9,8 +9,7 @@
  * note to Trash. A due date can be changed there but not cleared.
  */
 import type { ApiClient } from '#lib/api/client.js';
-import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
-import { serverReason } from '#lib/api/structured-error.js';
+import { errorReason, isAPIError } from '#lib/api/errors.js';
 import { parityEndpoints } from '#lib/parity/endpoints.js';
 import type { Todo, TodoListResponse } from '#lib/parity/types.js';
 import type { components } from '#lib/types/generated/api.js';
@@ -18,14 +17,6 @@ import { byDue, dueAtFromDay } from './due.js';
 
 type TodoCreate = components['schemas']['TodoCreateRequest'];
 type TodoPatch = components['schemas']['TodoPatchRequest'];
-
-/** The client throws an `APIError`, which is a plain object and not an `Error`. */
-function reason(error: unknown, fallback: string): string {
-	if (isAPIError(error)) {
-		return (error.kind === 'httpError' && serverReason(error.data)) || apiErrorMessage(error);
-	}
-	return error instanceof Error && error.message ? error.message : fallback;
-}
 
 const isStatus = (error: unknown, matches: (status: number) => boolean) =>
 	isAPIError(error) && error.kind === 'httpError' && matches(error.statusCode);
@@ -79,7 +70,7 @@ export class TodosStore {
 			}
 			this.items = response.todos ?? [];
 		} catch (error) {
-			this.loadError = reason(error, 'Could not load your todos.');
+			this.loadError = errorReason(error, 'Could not load your todos.');
 		}
 		this.loading = false;
 	}
@@ -101,7 +92,7 @@ export class TodosStore {
 			this.items = [...this.items, created];
 			return true;
 		} catch (error) {
-			this.actionError = reason(error, 'Could not add that todo.');
+			this.actionError = errorReason(error, 'Could not add that todo.');
 			// Read the list again, so a retry does not make a second note.
 			if (mayHaveLanded(error)) this.#reloadAfterWrites = true;
 			return false;
@@ -128,7 +119,7 @@ export class TodosStore {
 			);
 		} catch (error) {
 			this.replace(id, before);
-			this.actionError = reason(error, 'Could not save that change.');
+			this.actionError = errorReason(error, 'Could not save that change.');
 		} finally {
 			this.release(id);
 		}
@@ -147,7 +138,7 @@ export class TodosStore {
 			// Already gone, from another tab or the phone: that is what was asked.
 			if (isStatus(error, (status) => status === 404)) return;
 			this.items = this.items.toSpliced(index, 0, removed);
-			this.actionError = reason(error, 'Could not move that todo to Trash.');
+			this.actionError = errorReason(error, 'Could not move that todo to Trash.');
 		} finally {
 			this.release(id);
 		}
