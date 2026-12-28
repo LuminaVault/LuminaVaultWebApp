@@ -1,5 +1,6 @@
 /**
- * Markdown for the note reader: the chat renderer's rules, plus images.
+ * Markdown for the note reader: the chat renderer's rules, plus images and the
+ * boxes of to-do items.
  *
  * No image loads from the HTML this returns. An `<img>` comes out with no `src`
  * and one of two marks, which `note-images.ts` acts on:
@@ -98,16 +99,32 @@ function markImage(_tag: string, given: sanitizeHtml.Attributes): sanitizeHtml.T
 	return { tagName: 'img', attribs };
 }
 
+/** A to-do item's box, rebuilt from nothing. Any other `<input>` is dropped. */
+function markCheckbox(_tag: string, given: sanitizeHtml.Attributes): sanitizeHtml.Tag {
+	if (given.type?.toLowerCase() !== 'checkbox') return { tagName: 'span', attribs: {} };
+	const checked = given.checked !== undefined;
+	return {
+		tagName: 'input',
+		attribs: {
+			type: 'checkbox',
+			disabled: '',
+			...(checked ? { checked: '' } : {}),
+			'aria-label': checked ? 'Done' : 'To do'
+		}
+	};
+}
+
 const NOTE_SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
 	...MARKDOWN_SANITIZE_OPTIONS,
-	allowedTags: [...(MARKDOWN_SANITIZE_OPTIONS.allowedTags || []), 'img'],
+	allowedTags: [...(MARKDOWN_SANITIZE_OPTIONS.allowedTags || []), 'img', 'input'],
 	allowedAttributes: {
 		...MARKDOWN_SANITIZE_OPTIONS.allowedAttributes,
-		img: ['src', 'alt', 'title', 'width', 'data-vault-src', 'data-remote-src', 'data-embed']
+		img: ['src', 'alt', 'title', 'width', 'data-vault-src', 'data-remote-src', 'data-embed'],
+		input: ['type', 'disabled', 'checked', 'aria-label']
 	},
 	// The only `src` that `markImage` writes.
 	allowedSchemesByTag: { img: ['data'] },
-	transformTags: { ...MARKDOWN_SANITIZE_OPTIONS.transformTags, img: markImage }
+	transformTags: { ...MARKDOWN_SANITIZE_OPTIONS.transformTags, img: markImage, input: markCheckbox }
 };
 
 export function renderNoteMarkdown(source: string): string {

@@ -73,4 +73,32 @@ describe('renderNoteMarkdown', () => {
 		expect(renderChatMarkdown(source)).not.toContain('<img');
 		expect(renderChatMarkdown('![[a.png]]')).toContain('![[a.png]]');
 	});
+
+	it('shows to-do items as boxes that cannot be clicked', () => {
+		const html = renderNoteMarkdown('- [ ] Buy bread\n- [x] Call Marta\n- Plain');
+		expect(html).toContain('<input type="checkbox" disabled aria-label="To do" /> Buy bread');
+		expect(html).toContain(
+			'<input type="checkbox" disabled checked aria-label="Done" /> Call Marta'
+		);
+		expect(html.match(/<input/g)).toHaveLength(2);
+	});
+
+	it('removes every other kind of input, and anything added to a checkbox', () => {
+		for (const type of ['text', 'password', 'image', 'submit', 'file', 'hidden']) {
+			expect(renderNoteMarkdown(`<input type="${type}" src="x.png" value="v">`)).not.toContain(
+				'<input'
+			);
+		}
+		expect(renderNoteMarkdown('<input>')).not.toContain('<input');
+		const html = renderNoteMarkdown(
+			'<input type="checkbox" onclick="alert(1)" name="n" value="v" form="f" autofocus style="position:fixed">'
+		);
+		expect(html).toContain('<input type="checkbox" disabled aria-label="To do" />');
+		expect(html).not.toMatch(/onclick|name=|value=|form=|autofocus|style=/);
+	});
+
+	it('leaves checkboxes out of chat', () => {
+		clearChatMarkdownCache();
+		expect(renderChatMarkdown('- [ ] Buy bread')).not.toContain('<input');
+	});
 });

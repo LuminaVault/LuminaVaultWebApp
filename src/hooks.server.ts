@@ -84,7 +84,9 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 		"img-src 'self' data: blob: https:",
 		"font-src 'self' data:",
 		`connect-src ${connect}`,
-		...(oauth.frame.length > 0 ? [`frame-src ${oauth.frame.join(' ')}`] : []),
+		// The vault's PDFs and recordings are shown from memory too.
+		['frame-src blob:', ...oauth.frame].join(' '),
+		"media-src 'self' blob:",
 		"object-src 'none'",
 		"base-uri 'self'",
 		"form-action 'self'",
