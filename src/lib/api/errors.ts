@@ -1,4 +1,4 @@
-import { structuredErrorMessage } from '#lib/api/structured-error.js';
+import { serverReason, structuredErrorMessage } from '#lib/api/structured-error.js';
 import type { components } from '#lib/types/generated/api.js';
 
 /**
@@ -71,6 +71,18 @@ export function apiErrorMessage(error: APIError): string {
 		case 'rateLimited':
 			return rateLimitMessage(error.retryAfter);
 	}
+}
+
+/**
+ * What to tell the user about a failure: the server's own words when it gave
+ * any. The client throws an `APIError`, which is a plain object and not an
+ * `Error`, so checking `instanceof Error` alone always ends at the fallback.
+ */
+export function errorReason(error: unknown, fallback: string): string {
+	if (isAPIError(error)) {
+		return (error.kind === 'httpError' && serverReason(error.data)) || apiErrorMessage(error);
+	}
+	return error instanceof Error && error.message ? error.message : fallback;
 }
 
 export const APIError = {
