@@ -47,6 +47,15 @@ const stubMedia = () => {
 };
 
 test.describe('voice input', () => {
+	// The stubs below skip the browser's own check, so the header needs its own test:
+	// `microphone=()` blocks every recording before the user is even asked.
+	test('the page may ask for the microphone, and nothing else', async ({ page }) => {
+		const response = await page.goto('/chat');
+		expect(response?.headers()['permissions-policy']).toBe(
+			'geolocation=(), camera=(), microphone=(self)'
+		);
+	});
+
 	test('speaking puts the transcript in the composer', async ({ page, api }) => {
 		await page.addInitScript(stubMedia);
 		await gotoApp(page, '/chat');
