@@ -14,6 +14,7 @@
 	import NoteEditorPanel from '#lib/components/vault/NoteEditorPanel.svelte';
 	import NoteHistoryDrawer from '#lib/components/vault/NoteHistoryDrawer.svelte';
 	import PropertiesPanel from '#lib/components/vault/PropertiesPanel.svelte';
+	import StoredFile from '#lib/components/vault/StoredFile.svelte';
 	import VaultImage from '#lib/components/vault/VaultImage.svelte';
 	import {
 		loadPropertyTypes,
@@ -33,7 +34,7 @@
 	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
 	import { openDailyNote } from '#lib/vault/templates.js';
 	import { canEditOnWeb, createNote } from '#lib/vault/editor.js';
-	import { isImagePath } from '#lib/vault/image-paths.js';
+	import { fileKind } from '#lib/vault/file-kind.js';
 	import { findByPath } from '#lib/vault/names.js';
 	import { toast } from 'svelte-sonner';
 	import { session } from '#lib/stores/session.svelte.js';
@@ -117,7 +118,7 @@
 			(selected.contentType.includes('markdown') || selected.path.endsWith('.md'))
 	);
 
-	const isImage = $derived(selected !== null && isImagePath(selected.path));
+	const kind = $derived(selected ? fileKind(selected.path) : 'text');
 
 	/** The totals count the files loaded so far; "+" says there are more. */
 	const more = $derived(feed.hasMore ? '+' : '');
@@ -217,8 +218,8 @@
 		selected = file;
 		body = '';
 		readError = null;
-		// Its bytes are not text; `VaultImage` loads them.
-		reading = !isImagePath(file.path);
+		// Other bytes are not text; `VaultImage` and `StoredFile` load them.
+		reading = fileKind(file.path) === 'text';
 		if (!reading) return;
 		void loadLinks(file);
 		try {
@@ -639,8 +640,10 @@
 								path={selected?.path ?? ''}
 								spaceId={selected?.spaceId}
 							/>
-						{:else if isImage && selected}
+						{:else if selected && kind === 'image'}
 							<VaultImage path={selected.path} />
+						{:else if selected && kind !== 'text'}
+							<StoredFile path={selected.path} />
 						{:else}
 							<!-- Line-numbered source. A cited range only means something
 							     against the lines a reader can actually count. -->

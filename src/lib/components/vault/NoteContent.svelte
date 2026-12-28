@@ -96,4 +96,13 @@
 		color: var(--muted-foreground);
 		font-size: 0.75rem;
 	}
+	/* A to-do item has its box in place of the bullet. */
+	.note-content :global(li:has(> input[type='checkbox'], > p > input[type='checkbox'])) {
+		list-style: none;
+	}
+	.note-content :global(input[type='checkbox']) {
+		margin-inline: -1.35em 0.35em;
+		vertical-align: middle;
+		accent-color: var(--primary);
+	}
 </style>
