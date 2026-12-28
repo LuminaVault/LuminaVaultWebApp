@@ -750,7 +750,18 @@ export const brainGraphEmpty = {
 /* ---------------------------------------------------------- knowledge --- */
 
 export const memoryList = { memories, limit: 50, offset: 0 };
-export const memorySearch = { memories, query: 'migration' };
+/** `POST /v1/memory/search`: a hit is not a whole memory, only what was found. */
+export const memorySearch = {
+	hits: [
+		{
+			id: memories[0].id,
+			content: memories[0].content,
+			distance: 0.12,
+			createdAt: memories[0].createdAt
+		}
+	],
+	summary: 'One memory is about the migration.'
+};
 export const memoryLineage = { memory: memories[0], ancestors: [], descendants: [] };
 /** Saved by an agent key, then edited by the user — the two lines the Source panel names. */
 export const memoryProvenance = {

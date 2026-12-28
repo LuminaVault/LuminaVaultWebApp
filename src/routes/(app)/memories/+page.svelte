@@ -38,7 +38,15 @@
 	type RelatedMemory = components['schemas']['RelatedMemoryDTO'];
 	type MemoryRelatedResponse = components['schemas']['MemoryRelatedResponse'];
 
-	let memories = $state<Memory[]>([]);
+	/**
+	 * A row in the list. A search hit has only the id, the text and the date; the
+	 * rest of the memory is loaded when it is opened. `reviewState` is on every
+	 * whole memory, so it tells the two apart.
+	 */
+	type MemoryRow = Pick<Memory, 'id' | 'content' | 'createdAt'> & Partial<Memory>;
+	const isWhole = (row: MemoryRow): row is Memory => row.reviewState !== undefined;
+
+	let memories = $state<MemoryRow[]>([]);
 	let selected = $state<Memory | null>(null);
 	let lineage = $state<MemoryLineageResponse | null>(null);
 	let provenance = $state<MemoryProvenanceResponse | null>(null);
@@ -133,6 +141,12 @@
 	let offset = $state(0);
 	let loading = $state(true);
 	let searching = $state(false);
+	/** The list on screen, or on its way, answers a search. */
+	let searched = $state(false);
+	/** Goes up per list asked for: a search is slow, and must not land on a newer list. */
+	let listRequest = 0;
+	/** The same for the memory being opened. */
+	let openRequest = 0;
 	let error = $state<string | null>(null);
 	type HealthFilter = 'review-overdue' | 'pending' | 'unorganized' | 'unused';
 	const allowedHealthFilters = new Set<HealthFilter>([
@@ -162,7 +176,10 @@
 	);
 
 	async function loadPage(nextOffset = 0) {
+		const request = ++listRequest;
 		loading = true;
+		searching = false;
+		searched = false;
 		error = null;
 		try {
 			const response = await session.api.request<MemoryListResponse>(
@@ -175,6 +192,7 @@
 					space: spaceFilter
 				})
 			);
+			if (request !== listRequest) return;
 			memories = response.memories ?? [];
 			offset = response.offset ?? nextOffset;
 			const targetID = new URLSearchParams(window.location.search).get('memory');
@@ -182,6 +200,7 @@
 				let target = memories.find((memory) => memory.id === targetID);
 				if (!target) {
 					target = await session.api.request<Memory>(`/v1/memory/${encodeURIComponent(targetID)}`);
+					if (request !== listRequest) return;
 					memories = [target, ...memories];
 				}
 				await selectMemory(target);
@@ -189,9 +208,10 @@
 				void selectMemory(memories[0]);
 			}
 		} catch (err) {
+			if (request !== listRequest) return;
 			error = err instanceof Error ? err.message : 'Could not load memories.';
 		} finally {
-			loading = false;
+			if (request === listRequest) loading = false;
 		}
 	}
 
@@ -200,7 +220,9 @@
 			await loadPage(0);
 			return;
 		}
+		const request = ++listRequest;
 		searching = true;
+		searched = true;
 		error = null;
 		try {
 			const response = await session.api.request<MemorySearchResponse>(
@@ -210,14 +232,30 @@
 					body: { query: query.trim(), limit: 50 }
 				}
 			);
-			memories = (response.results ?? []).map((result) => result.memory);
-			selected = memories[0] ?? null;
-			if (selected) void selectMemory(selected);
+			if (request !== listRequest) return;
+			memories = response.hits.map(({ id, content, createdAt }) => ({ id, content, createdAt }));
+			selectFirst();
 		} catch (err) {
+			if (request !== listRequest) return;
 			error = err instanceof Error ? err.message : 'Could not search memories.';
 		} finally {
-			searching = false;
+			if (request === listRequest) {
+				searching = false;
+				loading = false;
+			}
 		}
+	}
+
+	/** Refresh and Retry: ask again for whatever the list is showing. */
+	async function reloadList() {
+		await (searched ? searchMemories() : loadPage(offset));
+	}
+
+	function selectFirst() {
+		openRequest++;
+		selected = null;
+		lineage = null;
+		if (memories.length > 0) void selectMemory(memories[0]);
 	}
 
 	/**
@@ -311,9 +349,7 @@
 			confirmingDelete = false;
 			editing = false;
 			// Land on a neighbour rather than an empty pane.
-			selected = memories[0] ?? null;
-			if (selected) void selectMemory(selected);
-			else lineage = null;
+			selectFirst();
 			toast.success('Memory deleted.');
 		} catch (cause) {
 			toast.error(cause instanceof Error ? cause.message : 'Could not delete that.');
@@ -355,7 +391,25 @@
 		if (response && selected?.id === memory.id) resurfaceLine = describeSchedule(response);
 	}
 
-	async function selectMemory(memory: Memory) {
+	async function selectMemory(row: MemoryRow) {
+		const request = ++openRequest;
+		let memory: Memory;
+		if (isWhole(row)) {
+			memory = row;
+		} else {
+			// Never show a hit as if it were the memory: an edit would send back its
+			// missing tags as "no tags".
+			try {
+				memory = await session.api.request<Memory>(parityEndpoints.memories.detail(row.id));
+			} catch (cause) {
+				if (request === openRequest) {
+					toast.error(cause instanceof Error ? cause.message : 'Could not open that memory.');
+				}
+				return;
+			}
+			memories = memories.map((other) => (other.id === memory.id ? memory : other));
+			if (request !== openRequest) return;
+		}
 		if (selected?.id !== memory.id) {
 			resurfaceChoice = null;
 			resurfaceLine = null;
@@ -399,7 +453,8 @@
 			.request<{ spaces: SpaceDTO[] }>('/v1/spaces')
 			.then((response) => (spaces = response.spaces))
 			.catch(() => {});
-		void loadPage();
+		query = params.get('q') ?? '';
+		void (query.trim() ? searchMemories() : loadPage());
 	});
 </script>
 
@@ -409,8 +464,8 @@
 			variant="outline"
 			size="sm"
 			class="gap-1"
-			onclick={() => void loadPage(offset)}
-			disabled={loading}
+			onclick={() => void reloadList()}
+			disabled={loading || searching}
 		>
 			<RefreshCw class="size-3.5" />
 			Refresh
@@ -478,8 +533,8 @@
 		{loading}
 		{error}
 		empty={memories.length === 0}
-		emptyTitle="No memories found"
-		onRetry={() => void loadPage(offset)}
+		emptyTitle={searched ? 'Nothing found' : 'No memories found'}
+		onRetry={() => void reloadList()}
 	>
 		<div class="grid min-h-[34rem] gap-4 lg:grid-cols-[minmax(18rem,28rem)_1fr]">
 			<div
