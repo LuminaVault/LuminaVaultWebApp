@@ -108,7 +108,7 @@ const handleSecurityHeaders: Handle = async ({ event, resolve }) => {
 		'Cross-Origin-Opener-Policy',
 		allowsPopups ? 'same-origin-allow-popups' : 'same-origin'
 	);
-	response.headers.set('Permissions-Policy', 'geolocation=(), camera=(), microphone=()');
+	response.headers.set('Permissions-Policy', 'geolocation=(), camera=(), microphone=(self)');
 	response.headers.set('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
 	return response;
 };
