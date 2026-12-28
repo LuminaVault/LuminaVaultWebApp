@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { startRevalidation } from '#lib/api/revalidate.js';
@@ -24,18 +25,13 @@
 	import { shouldReduceMotion } from '#lib/motion.js';
 	import { parityEndpoints } from '#lib/parity/endpoints.js';
 	import { formatBytes, formatDateTime, truncateMiddle } from '#lib/parity/format.js';
-	import type {
-		VaultFile,
-		VaultLinks,
-		VaultListResponse,
-		VaultTrashList
-	} from '#lib/parity/types.js';
+	import type { VaultFile, VaultLinks, VaultTrashList } from '#lib/parity/types.js';
 	import { apiErrorMessage, isAPIError } from '#lib/api/errors.js';
 	import { newestForPath, restoredMessage } from '#lib/vault/trash.js';
 	import { openDailyNote } from '#lib/vault/templates.js';
 	import { canEditOnWeb, createNote } from '#lib/vault/editor.js';
 	import { fileKind } from '#lib/vault/file-kind.js';
-	import { findByPath } from '#lib/vault/names.js';
+	import { findVaultFile } from '#lib/vault/find-file.js';
 	import { toast } from 'svelte-sonner';
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
@@ -62,6 +58,10 @@
 	let query = $state('');
 	let reading = $state(false);
 	let readError = $state<string | null>(null);
+	/** A link led nowhere. Shown above the list: there may be no open note to show it in. */
+	let openError = $state<string | null>(null);
+	/** Goes up with every note opened, so a slow lookup cannot replace a later choice. */
+	let openRequest = 0;
 	let trashing = $state(false);
 	let openingDaily = $state(false);
 	/** Backlog E5.2: the reader is showing the editor for `selected`. */
@@ -85,7 +85,7 @@
 	 */
 	const renderedBody = $derived(selected?.propertiesError ? body : stripFrontmatter(body));
 	/**
-	 * A note this page just created or opened by path (daily note, template).
+	 * A note this page just created or opened by path (daily note, template, link).
 	 * It stays open even when the current filter or page size hides it.
 	 */
 	let pinnedPath: string | null = null;
@@ -135,6 +135,7 @@
 	}: { silent?: boolean; newest?: boolean } = {}) {
 		// A background reload keeps the filter: text still being typed is not one yet.
 		if (!silent) {
+			openError = null;
 			feed.space = spaceFilter;
 			feed.query = query.trim() || null;
 		}
@@ -165,25 +166,43 @@
 	}
 
 	/**
-	 * Follow a link from the panel. A path search can hide the target, so clear
-	 * it once and reload. A Space filter is the page's own scope, so a note
-	 * outside it is reported rather than silently unfiltering the listing.
+	 * Open the note a link names, however old it is and whatever the list shows. A
+	 * note outside the current Space opens too: the filter is cleared, out loud.
 	 */
-	async function openLinkedNote(path: string) {
-		let target = files.find((file) => file.path === path);
-		if (!target && query.trim()) {
-			query = '';
-			await loadFiles();
-			target = feed.files.find((file) => file.path === path);
-		}
-		if (!target) {
-			readError = spaceFilter
-				? `“${path}” is not in this Space. Show all notes to open it.`
-				: `No vault file at “${path}” — it may have been moved or deleted.`;
+	async function openByPath(path: string, line: number | null = null) {
+		const request = ++openRequest;
+		openError = null;
+		let target: VaultFile | undefined;
+		let outsideSpace = false;
+		try {
+			target = await findVaultFile(session.api, files, path, { space: spaceFilter ?? undefined });
+			if (!target && spaceFilter) {
+				target = await findVaultFile(session.api, [], path);
+				outsideSpace = target !== undefined;
+			}
+		} catch (err) {
+			if (request === openRequest) openError = errorText(err, `Could not open “${path}”.`);
 			return;
 		}
-		focusLine = null;
+		if (request !== openRequest) return;
+		if (!target) {
+			openError = `No vault file at “${path}”. It may have been moved or deleted.`;
+			return;
+		}
+		// Before any reload: a note the list does not have is closed unless pinned.
+		pinnedPath = target.path;
+		if (outsideSpace) {
+			// Reloaded here rather than by the effect, so the note opens after the list.
+			loadedSpace = null;
+			await goto(resolve('vault'), { replaceState: true, reset: false });
+			await loadFiles();
+			if (request !== openRequest) return;
+			toast.info('That note is outside the Space, so all notes are shown.');
+		}
+		focusLine = line;
+		if (line !== null) viewMode = 'source';
 		await readFile(target);
+		if (line !== null && selected?.path === target.path) await revealFocusLine();
 	}
 
 	/** Backlog E8.4: a properties edit saved; show the new row and text. */
@@ -201,12 +220,8 @@
 		if (!selected) return;
 		const path = selected.path;
 		try {
-			const found = await session.api.request<VaultListResponse>(
-				parityEndpoints.vault.files({ q: path, limit: 50 }),
-				{ responseKeys: 'asIs' }
-			);
-			const fresh = found.files.find((f) => f.path === path);
-			if (fresh) await propertiesSaved(fresh);
+			const fresh = await findVaultFile(session.api, [], path);
+			if (fresh && selected?.path === path) await propertiesSaved(fresh);
 		} catch {
 			// The panel already says the note changed; a later edit retries.
 		}
@@ -214,6 +229,8 @@
 
 	async function readFile(file: VaultFile) {
 		if (file.path !== pinnedPath) pinnedPath = null;
+		openRequest++;
+		openError = null;
 		editing = false;
 		selected = file;
 		body = '';
@@ -241,27 +258,12 @@
 		});
 	}
 
-	/**
-	 * Honour `?path=&line=` from a citation chip. Runs after the listing loads
-	 * because the reader needs the `VaultFile` row, not just a path string.
-	 */
+	/** Honour `?path=&line=` from a citation chip, after the listing loads. */
 	async function openFromQuery() {
 		const path = page.url.searchParams.get('path');
 		if (!path) return;
-		// A link may carry the name in NFD (copied from a macOS file name) while
-		// the server stores NFC; a file stored before that rule keeps its bytes.
-		const target = findByPath(files, path);
-		if (!target) {
-			// The citation outlived the document, or it belongs to a memory with
-			// no file. Say so rather than silently showing the wrong thing.
-			readError = `No vault file at “${path}” — it may have been moved or deleted.`;
-			return;
-		}
 		const line = Number(page.url.searchParams.get('line'));
-		focusLine = Number.isFinite(line) && line > 0 ? line : null;
-		if (focusLine !== null) viewMode = 'source';
-		await readFile(target);
-		if (focusLine !== null) await revealFocusLine();
+		await openByPath(path, Number.isFinite(line) && line > 0 ? line : null);
 	}
 
 	/**
@@ -488,6 +490,15 @@
 		</Button>
 	</form>
 
+	{#if openError}
+		<p
+			class="border-destructive/40 bg-destructive/10 text-destructive rounded-lg border px-4 py-3 text-sm"
+			role="alert"
+		>
+			{openError}
+		</p>
+	{/if}
+
 	<StatePanel
 		loading={feed.loading}
 		error={files.length === 0 ? feed.error : null}
@@ -677,7 +688,7 @@
 						groups={linkGroups}
 						loading={linksLoading}
 						error={linksError}
-						onOpen={(path) => void openLinkedNote(path)}
+						onOpen={(path) => void openByPath(path)}
 					/>
 				{/if}
 			</div>
