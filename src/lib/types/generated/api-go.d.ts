@@ -13300,11 +13300,21 @@ export interface components {
 			};
 		};
 		MemorySearchResponse: {
-			results: components['schemas']['MemorySearchResult'][];
+			hits: components['schemas']['MemorySearchHitDTO'][];
+			summary: string;
 		};
-		MemorySearchResult: {
-			memory: components['schemas']['MemoryDTO'];
-			score: number;
+		/**
+		 * @description A memory found by `/v1/memory/search`, closest first. It is not the whole
+		 *     memory: read `GET /v1/memory/{id}` for tags, kind and review state.
+		 */
+		MemorySearchHitDTO: {
+			/** Format: uuid */
+			id: string;
+			content: string;
+			/** Format: float */
+			distance: number;
+			/** Format: date-time */
+			createdAt?: string;
 		};
 		MemoryPatchRequest: {
 			content?: string;
