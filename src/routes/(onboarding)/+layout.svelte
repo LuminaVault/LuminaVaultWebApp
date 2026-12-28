@@ -38,7 +38,7 @@
 		{@render children()}
 	</div>
 {:else}
-	<div class="lv-aurora-bg flex min-h-dvh items-center justify-center">
+	<div class="lv-aurora-bg flex min-h-dvh items-center justify-center" data-app-loading>
 		<p class="text-muted-foreground text-sm">Loading…</p>
 	</div>
 {/if}

@@ -41,6 +41,99 @@
 			}
 		</script>
 
+		<!--
+			When the app's own scripts cannot be loaded.
+
+			Just after a deploy a page can name files that Cloudflare has not spread
+			everywhere yet. The app then never starts, and "Loading…" would stay for
+			good. So: wait two seconds, reload once, and if that fails too, say so.
+
+			It has to be here because the first scripts can fail as well. Those reject
+			the `import()` SvelteKit puts in the page, which nothing catches. A page's
+			own script fails inside SvelteKit, which catches it and shows a 500; Vite
+			announces that one with `vite:preloadError`.
+
+			Once the app has started (`src/routes/+layout.svelte` calls
+			`lvAppStarted`), this does nothing: a reload could lose unsaved text, and
+			SvelteKit handles a failed page change itself.
+		-->
+		<script>
+			(function () {
+				var KEY = 'lv-boot-reloaded';
+				var started = false;
+				var failed = false;
+				var timer;
+				var notice;
+
+				// Without storage it cannot be remembered, so it counts as done: never loop.
+				function reloadedBefore() {
+					try {
+						if (sessionStorage.getItem(KEY)) return true;
+						sessionStorage.setItem(KEY, '1');
+						return false;
+					} catch (e) {
+						return true;
+					}
+				}
+
+				function showNotice() {
+					// Over the "Loading…" screen; on a page that reads without scripts, a bar.
+					var cover = document.querySelector('[data-app-loading]') !== null;
+					notice = document.createElement('div');
+					notice.setAttribute('role', 'alert');
+					notice.style.cssText =
+						'position:fixed;left:0;right:0;bottom:0;z-index:2147483647;display:flex;' +
+						'flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;padding:16px;' +
+						'font:14px system-ui,sans-serif;background:var(--background,#0a0f18);' +
+						'color:var(--foreground,#f2f5f9);' +
+						(cover ? 'top:0;flex-direction:column;' : 'border-top:1px solid currentColor;');
+					var text = document.createElement('p');
+					text.textContent = 'Could not load the app';
+					var button = document.createElement('button');
+					button.type = 'button';
+					button.textContent = 'Reload';
+					button.style.cssText =
+						'padding:8px 16px;border:0;border-radius:8px;font:inherit;cursor:pointer;' +
+						'background:var(--primary,#5fd9e8);color:var(--primary-foreground,#0a0f18);';
+					button.onclick = function () {
+						location.reload();
+					};
+					notice.append(text, button);
+					document.body.appendChild(notice);
+				}
+
+				function onFailure() {
+					if (started || failed) return;
+					failed = true;
+					if (reloadedBefore()) showNotice();
+					else
+						timer = setTimeout(function () {
+							location.reload();
+						}, 2000);
+				}
+
+				addEventListener('vite:preloadError', onFailure);
+				addEventListener('unhandledrejection', function (event) {
+					// Each browser words it its own way, but it is always a TypeError about a
+					// module. Other errors can come from a browser extension.
+					var reason = event.reason;
+					if (reason instanceof TypeError && /module/i.test(reason.message)) onFailure();
+				});
+
+				window.lvAppStarted = function () {
+					if (started) return;
+					started = true;
+					clearTimeout(timer);
+					if (notice) notice.remove();
+					try {
+						sessionStorage.removeItem(KEY);
+					} catch (e) {
+						// No storage: nothing was remembered.
+					}
+				};
+			})();
+		</script>
+
 		%sveltekit.head%
 	</head>
 
