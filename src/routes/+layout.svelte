@@ -21,6 +21,10 @@
 	afterNavigate(({ shallow }) => {
 		if (shallow) return;
 
+		// Tells the script in `app.html` to stop watching for scripts that fail to
+		// load. A 500 here can be exactly that: a page whose script did not arrive.
+		if (page.status < 500) window.lvAppStarted?.();
+
 		telemetry.capture('$pageview');
 	});
 </script>

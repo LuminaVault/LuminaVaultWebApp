@@ -1,6 +1,11 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 declare global {
+	interface Window {
+		/** Set by the inline script in `app.html`, which watches for scripts that fail to load. */
+		lvAppStarted?: () => void;
+	}
+
 	namespace App {
 		interface Platform {
 			env: Env;

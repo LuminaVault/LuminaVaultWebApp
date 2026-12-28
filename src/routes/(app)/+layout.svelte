@@ -320,7 +320,8 @@
 		<MobileDock onFeedback={() => (feedbackOpen = true)} />
 	</div>
 {:else}
-	<div class="lv-aurora-bg flex min-h-dvh items-center justify-center">
+	<!-- `data-app-loading`: `app.html` covers this screen when the app cannot start. -->
+	<div class="lv-aurora-bg flex min-h-dvh items-center justify-center" data-app-loading>
 		<p class="text-sm text-muted-foreground">Loading…</p>
 	</div>
 {/if}
