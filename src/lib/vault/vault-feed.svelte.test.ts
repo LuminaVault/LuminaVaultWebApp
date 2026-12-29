@@ -510,6 +510,64 @@ describe('remove', () => {
 	});
 });
 
+describe('update', () => {
+	const sized = (sizeBytes: number) => (row: VaultFile) => ({ ...row, sizeBytes });
+
+	/** A feed showing a.md and b.md, with a silent reload under way. */
+	async function reloading() {
+		const { api, request } = apiReturning({ files: [file('a.md'), file('b.md')] });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		let answer = (_: unknown) => {};
+		request.mockReturnValueOnce(
+			new Promise((resolve) => {
+				answer = resolve;
+			})
+		);
+		const reload = feed.load({ silent: true });
+		await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+		return { feed, reload, answer };
+	}
+	const sizes = (feed: ReturnType<typeof createVaultFeed>) => feed.files.map((f) => f.sizeBytes);
+
+	it('changes that row at once, and no other', async () => {
+		const { api } = apiReturning({ files: [file('a.md'), file('b.md')] });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		feed.update('a.md', sized(7));
+		expect(sizes(feed)).toEqual([7, 120]);
+		feed.update('not-listed.md', sized(9));
+		expect(sizes(feed)).toEqual([7, 120]);
+	});
+
+	it('survives a reload that started before the write', async () => {
+		const { feed, reload, answer } = await reloading();
+		feed.update('a.md', sized(7));
+		answer({ files: [file('new.md'), file('a.md'), file('b.md')] });
+		await reload;
+		await vi.waitFor(() => expect(sizes(feed)).toEqual([120, 7, 120]));
+	});
+
+	it('keeps the later of two changes', async () => {
+		const { feed, reload, answer } = await reloading();
+		feed.update('a.md', sized(7));
+		feed.update('a.md', sized(8));
+		answer({ files: [file('a.md'), file('b.md')] });
+		await reload;
+		await vi.waitFor(() => expect(sizes(feed)).toEqual([8, 120]));
+	});
+
+	it('gives way to a reload that started after it', async () => {
+		const { api, request } = apiReturning({ files: [file('a.md')] });
+		const feed = createVaultFeed({ api });
+		await feed.load();
+		feed.update('a.md', sized(7));
+		request.mockResolvedValueOnce({ files: [file('a.md', 300)] });
+		await feed.load({ silent: true });
+		expect(sizes(feed)).toEqual([300]);
+	});
+});
+
 describe('rename', () => {
 	it('moves the file and shows the row at its new path', async () => {
 		const { api, request } = apiReturning({ files: [file('inbox/draft.md')], nextBefore: null });

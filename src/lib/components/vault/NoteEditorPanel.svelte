@@ -36,7 +36,7 @@
 		 * reload. It can arrive after this panel is gone and another note is
 		 * open (a save made on the way out), so the page must check `path`.
 		 */
-		onSaved: (path: string, text: string) => void;
+		onSaved: (path: string, text: string, sha256: string) => void;
 		/** The note that was at `from` is now `file`. Can arrive late, as above. */
 		onRenamed: (file: VaultFile, from: string) => void;
 		onClose: () => void;
@@ -70,7 +70,7 @@
 		path: notePath,
 		initialText: untrack(() => initialText),
 		onView: (next) => (view = next),
-		onSaved: (saved) => onSaved(notePath, saved),
+		onSaved: (saved, sha256) => onSaved(notePath, saved, sha256),
 		keepCopy
 	});
 	let view = $state(saver.view);

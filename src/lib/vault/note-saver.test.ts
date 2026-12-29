@@ -34,6 +34,7 @@ function harness(initialText = 'one') {
 	const puts: Put[] = [];
 	const server = { text: initialText };
 	const saved: string[] = [];
+	const hashes: string[] = [];
 	const copies: string[] = [];
 	const views: NoteSaverView[] = [];
 	const api = {
@@ -53,10 +54,13 @@ function harness(initialText = 'one') {
 		path: 'inbox/plan.md',
 		initialText,
 		onView: (view) => views.push(view),
-		onSaved: (text) => saved.push(text),
+		onSaved: (text, sha256) => {
+			saved.push(text);
+			hashes.push(sha256);
+		},
 		keepCopy: async (text) => void copies.push(text)
 	});
-	return { saver, puts, server, saved, copies, views };
+	return { saver, puts, server, saved, hashes, copies, views };
 }
 
 const quoted = async (text: string) => `"${await sha256Hex(text)}"`;
@@ -399,5 +403,70 @@ describe('NoteSaver', () => {
 		puts[0].fail(conflict());
 		await settle();
 		expect(views.at(-1)).toMatchObject({ status: 'saved', theirs: null });
+	});
+
+	describe('hands over the hash of the version now on the server', () => {
+		it('after a save: the server’s, not one taken from the text', async () => {
+			const { saver, puts, hashes } = harness();
+			saver.changed('one two');
+			void saver.save();
+			await settle();
+			puts[0].ok('from-the-server');
+			await settle();
+			expect(hashes).toEqual(['from-the-server']);
+		});
+
+		it('after a save on the way out', async () => {
+			const { saver, puts, hashes } = harness();
+			saver.changed('one two');
+			saver.dispose();
+			await settle();
+			puts[0].ok('late');
+			await settle();
+			expect(hashes).toEqual(['late']);
+		});
+
+		it('when the refused text is already there', async () => {
+			const { saver, puts, server, saved, hashes } = harness();
+			saver.changed('same');
+			void saver.save();
+			await settle();
+			server.text = 'same';
+			puts[0].fail(conflict());
+			await settle();
+			expect(saved).toEqual(['same']);
+			expect(hashes).toEqual([await sha256Hex('same')]);
+		});
+
+		it('when an earlier save of its own turns out to have landed', async () => {
+			const { saver, puts, server, saved, hashes } = harness();
+			saver.changed('one two');
+			void saver.save();
+			await settle();
+			server.text = 'one two';
+			puts[0].fail(offline());
+			await settle();
+			saver.changed('one two three');
+			void saver.save();
+			await settle();
+			puts[1].fail(conflict());
+			await settle();
+			expect(saved).toEqual(['one two']);
+			expect(hashes).toEqual([await sha256Hex('one two')]);
+		});
+
+		it('when their version is taken', async () => {
+			const { saver, puts, server, saved, hashes } = harness();
+			saver.changed('mine');
+			void saver.save();
+			await settle();
+			server.text = 'theirs';
+			puts[0].fail(conflict());
+			await settle();
+			expect(hashes).toEqual([]);
+			expect(saver.takeTheirs()).toBe('theirs');
+			expect(saved).toEqual(['theirs']);
+			expect(hashes).toEqual([await sha256Hex('theirs')]);
+		});
 	});
 });
