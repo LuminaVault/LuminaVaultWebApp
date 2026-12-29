@@ -207,6 +207,9 @@
 
 	/** Backlog E8.4: a properties edit saved; show the new row and text. */
 	async function propertiesSaved(file: VaultFile) {
+		feed.update(file.path, () => file);
+		// The answer can arrive after another note was opened.
+		if (selected?.path !== file.path) return;
 		selected = file;
 		try {
 			body = await session.api.requestText(parityEndpoints.vault.file(file.path));
@@ -227,7 +230,24 @@
 		}
 	}
 
+	/**
+	 * Read the row at `path` again after an edit: the text may have changed its
+	 * properties. Only the row of the version on screen is taken, so a change made
+	 * somewhere else is still refused, not written over.
+	 */
+	async function refreshRow(path: string) {
+		try {
+			const fresh = await findVaultFile(session.api, [], path);
+			if (!fresh) return;
+			feed.update(path, (row) => (row.sha256 === fresh.sha256 ? fresh : row));
+			if (selected?.path === path && selected.sha256 === fresh.sha256) selected = fresh;
+		} catch {
+			// The row already has the saved version; only its properties can be old.
+		}
+	}
+
 	async function readFile(file: VaultFile) {
+		const left = editing ? selected?.path : undefined;
 		if (file.path !== pinnedPath) pinnedPath = null;
 		openRequest++;
 		openError = null;
@@ -235,6 +255,7 @@
 		selected = file;
 		body = '';
 		readError = null;
+		if (left && left !== file.path) void refreshRow(left);
 		// Other bytes are not text; `VaultImage` and `StoredFile` load them.
 		reading = fileKind(file.path) === 'text';
 		if (!reading) return;
@@ -331,12 +352,19 @@
 	}
 
 	/**
-	 * The editor saved `text` to the note at `path`. A save made as the editor
-	 * closed answers after the next note is on screen, and its text is not
-	 * that note's.
+	 * The editor saved `text` to the note at `path`; its version is now `sha256`,
+	 * which the next property edit must name. A save made as the editor closed
+	 * answers after the next note is on screen, and its text is not that note's.
 	 */
-	function noteSaved(path: string, text: string) {
-		if (selected?.path === path) body = text;
+	function noteSaved(path: string, text: string, sha256: string) {
+		const saved = { sha256, sizeBytes: new TextEncoder().encode(text).length };
+		feed.update(path, (row) => ({ ...row, ...saved }));
+		if (selected?.path === path) {
+			body = text;
+			selected = { ...selected, ...saved };
+		} else {
+			void refreshRow(path);
+		}
 	}
 
 	/** Backlog E6.3: today's note, created from the daily template if needed. */
@@ -631,7 +659,9 @@
 									onRenamed={(file, from) => void noteRenamed(file, from)}
 									onClose={() => {
 										editing = false;
-										if (selected) void loadLinks(selected);
+										if (!selected) return;
+										void loadLinks(selected);
+										void refreshRow(selected.path);
 									}}
 								/>
 							{/key}
@@ -703,6 +733,9 @@
 		file={selected}
 		currentText={readError ? null : body}
 		isText={isMarkdown || selected.contentType.startsWith('text/')}
-		onRestored={(file) => void readFile(file)}
+		onRestored={(file) => {
+			feed.update(file.path, () => file);
+			void readFile(file);
+		}}
 	/>
 {/if}

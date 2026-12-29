@@ -50,8 +50,8 @@ export interface NoteSaverOptions {
 	path: string;
 	initialText: string;
 	onView: (view: NoteSaverView) => void;
-	/** The text now on the server. Still called after `dispose`. */
-	onSaved: (text: string) => void;
+	/** The text now on the server, and its hash. Still called after `dispose`. */
+	onSaved: (text: string, sha256: string) => void;
 	/**
 	 * Keeps `text` somewhere else once the panel is gone and it could not be
 	 * saved to the note. Must not reject.
@@ -230,7 +230,7 @@ export class NoteSaver {
 		this.maybeWritten = null;
 		this.failures = 0;
 		this.set({ theirs: null, unchecked: false, status: this.unsaved ? 'dirty' : 'saved' });
-		this.options.onSaved(savedBody(sending));
+		this.options.onSaved(savedBody(sending), result.sha256);
 		if (this.unsaved) this.schedule(AUTOSAVE_DELAY_MS);
 	}
 
@@ -252,7 +252,7 @@ export class NoteSaver {
 				this.savedText = this.text;
 				this.maybeWritten = null;
 				this.set({ theirs: null, unchecked: false, status: 'saved' });
-				this.options.onSaved(server.text);
+				this.options.onSaved(server.text, server.sha256);
 				return;
 			}
 			if (
@@ -266,7 +266,7 @@ export class NoteSaver {
 				this.savedText = this.maybeWritten;
 				this.maybeWritten = null;
 				this.set({ theirs: null, unchecked: false, status: 'dirty' });
-				this.options.onSaved(server.text);
+				this.options.onSaved(server.text, server.sha256);
 				this.schedule(0);
 				return;
 			}
@@ -289,11 +289,13 @@ export class NoteSaver {
 	 */
 	takeTheirs(): string | null {
 		const server = this.view.theirs;
-		if (server === null) return null;
+		// Set together with `theirs`, and of the same version.
+		const sha256 = this.baseSha;
+		if (server === null || sha256 === null) return null;
 		this.savedText = server;
 		this.text = server;
 		this.set({ theirs: null, unchecked: false, status: 'saved' });
-		this.options.onSaved(server);
+		this.options.onSaved(server, sha256);
 		return server;
 	}
 

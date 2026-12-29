@@ -94,6 +94,9 @@ export class VaultFeed {
 	 */
 	#pendingRemoval = new SvelteMap<string, PendingRemoval>();
 
+	/** The last `update` of each path that a read under way may still undo. */
+	#updates = new SvelteMap<string, (row: VaultFile) => VaultFile>();
+
 	constructor(options: VaultFeedOptions) {
 		this.#options = options;
 		this.space = options.space ?? null;
@@ -267,6 +270,30 @@ export class VaultFeed {
 	 */
 	prepend(row: OptimisticRow): void {
 		this.#optimistic = [row, ...this.#optimistic.filter((existing) => existing.path !== row.path)];
+	}
+
+	/**
+	 * Change the row at `path`, if it is listed, after this client wrote the file.
+	 * Done at once, and again after the reads already under way: one that started
+	 * before the write brings the old row back.
+	 */
+	update(path: string, change: (row: VaultFile) => VaultFile): void {
+		const apply = () => {
+			const at = (row: OptimisticRow): OptimisticRow =>
+				row.path === path ? { ...change(row), path } : row;
+			this.#server = this.#server.map(at);
+			this.#optimistic = this.#optimistic.map(at);
+		};
+		apply();
+		this.#updates.set(path, change);
+		void this.#inTurn(() => {
+			// A later change of the same row has its own turn.
+			if (this.#updates.get(path) === change) {
+				this.#updates.delete(path);
+				apply();
+			}
+			return Promise.resolve();
+		});
 	}
 
 	/** Drop an optimistic row that will never arrive — a failed save. */
