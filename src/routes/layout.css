@@ -2,6 +2,8 @@
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
 @import '../lib/theme/palette.css';
+@import '../lib/design/tokens.css';
+@import '../lib/design/primitives.css';
 
 /* `mode-watcher` drives the theme by stamping `.dark` on <html>, so the `dark:`
    variant has to follow that class rather than Tailwind's default

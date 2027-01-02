@@ -1,0 +1,136 @@
+/*
+ * Graphite / Warm Paper tokens.
+ * Scoped to `.lv-ds` so the legacy palette on :root stays in place.
+ * Hex values live only in this file. See docs/design/DESIGN.md.
+ * Inter and JetBrains Mono are OFL faces self-hosted under static/fonts/ds.
+ */
+
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/ds/inter-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('/fonts/ds/inter-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 600;
+	font-display: swap;
+	src: url('/fonts/ds/inter-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/ds/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'JetBrains Mono';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('/fonts/ds/jetbrains-mono-latin-500-normal.woff2') format('woff2');
+}
+
+.lv-ds {
+	--ds-bg-canvas: #0f0f11;
+	--ds-bg-surface: #161619;
+	--ds-bg-subtle: #1d1d21;
+	--ds-bg-hover: #242429;
+	--ds-border-hairline: rgba(255, 255, 255, 0.07);
+	--ds-border-strong: rgba(255, 255, 255, 0.14);
+	--ds-text-primary: #ededef;
+	--ds-text-secondary: #a1a1aa;
+	--ds-text-muted: #84848e;
+	--ds-text-disabled: #6b6b75;
+	--ds-accent: #4aa39a;
+	--ds-accent-hover: #5bb3aa;
+	--ds-accent-subtle: rgba(74, 163, 154, 0.12);
+	--ds-accent-ink: #0a1413;
+	--ds-danger: #d96b6b;
+	--ds-danger-subtle: rgba(217, 107, 107, 0.12);
+	--ds-warning: #d1a054;
+	--ds-warning-subtle: rgba(209, 160, 84, 0.12);
+	--ds-success: #5da87e;
+	--ds-success-subtle: rgba(93, 168, 126, 0.12);
+	--ds-backdrop: rgba(0, 0, 0, 0.56);
+
+	--ds-font-sans: 'Inter', system-ui, -apple-system, blinkmacsystemfont, 'Segoe UI', sans-serif;
+	--ds-font-mono: 'JetBrains Mono', ui-monospace, sfmono-regular, menlo, monospace;
+
+	--ds-space-4: 4px;
+	--ds-space-8: 8px;
+	--ds-space-12: 12px;
+	--ds-space-16: 16px;
+	--ds-space-24: 24px;
+	--ds-space-32: 32px;
+	--ds-space-48: 48px;
+
+	--ds-radius-xs: 4px;
+	--ds-radius-sm: 6px;
+	--ds-radius-md: 10px;
+	--ds-radius-lg: 14px;
+
+	--ds-motion: 150ms cubic-bezier(0.2, 0, 0, 1);
+
+	--ds-page-title-size: 22px;
+	--ds-editor-h1-size: 28px;
+	--ds-editor-body-size: 15.5px;
+	--ds-body-size: 14px;
+	--ds-snippet-size: 13px;
+	--ds-meta-size: 12px;
+
+	color: var(--ds-text-primary);
+	background: var(--ds-bg-canvas);
+	font-family: var(--ds-font-sans);
+	font-size: var(--ds-body-size);
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+}
+
+.lv-ds[data-theme='light'] {
+	--ds-bg-canvas: #faf9f7;
+	--ds-bg-surface: #ffffff;
+	--ds-bg-subtle: #f2f1ee;
+	--ds-bg-hover: #eae8e3;
+	--ds-border-hairline: rgba(20, 20, 19, 0.08);
+	--ds-border-strong: rgba(20, 20, 19, 0.16);
+	--ds-text-primary: #18181a;
+	--ds-text-secondary: #5a5a63;
+	--ds-text-muted: #70707a;
+	--ds-text-disabled: #9c9ca6;
+	--ds-accent: #1f766e;
+	--ds-accent-hover: #19615a;
+	--ds-accent-subtle: rgba(31, 118, 110, 0.09);
+	--ds-accent-ink: #ffffff;
+	--ds-danger: #b84040;
+	--ds-danger-subtle: rgba(184, 64, 64, 0.09);
+	--ds-warning: #9e6c1f;
+	--ds-warning-subtle: rgba(158, 108, 31, 0.09);
+	--ds-success: #2f7a52;
+	--ds-success-subtle: rgba(47, 122, 82, 0.09);
+	--ds-backdrop: rgba(20, 20, 19, 0.34);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.lv-ds,
+	.lv-ds *,
+	.lv-ds *::before,
+	.lv-ds *::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}
