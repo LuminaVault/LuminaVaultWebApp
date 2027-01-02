@@ -262,6 +262,9 @@
 		void loadLinks(file);
 		try {
 			body = await session.api.requestText(parityEndpoints.vault.file(file.path));
+			if (canEditOnWeb(file) && !focusLine) {
+				editing = true;
+			}
 		} catch (err) {
 			readError = err instanceof Error ? err.message : 'Could not read this file.';
 		} finally {
@@ -468,27 +471,12 @@
 			<FilePlus2 class="size-3.5" />
 			New from template
 		</Button>
-		<ExportVaultButton label="Export vault" />
 		{#if propertyTypes}
 			<Button variant="outline" size="sm" class="gap-1" href={resolve('vault/table')}>
 				<Table2 class="size-3.5" />
 				Table
 			</Button>
 		{/if}
-		<Button variant="outline" size="sm" class="gap-1" href={resolve('vault/trash')}>
-			<Trash2 class="size-3.5" />
-			Trash
-		</Button>
-		<Button
-			variant="outline"
-			size="sm"
-			class="gap-1"
-			onclick={() => void loadFiles()}
-			disabled={feed.loading}
-		>
-			<RefreshCw class="size-3.5" />
-			Refresh
-		</Button>
 	</PageHeader>
 
 	{#if spaceFilter}
@@ -504,19 +492,14 @@
 		</div>
 	{/if}
 
-	<form
-		class="flex max-w-xl gap-2"
-		onsubmit={(event) => {
-			event.preventDefault();
-			void loadFiles();
-		}}
-	>
-		<Input placeholder="Search by name or folder" aria-label="Search files" bind:value={query} />
-		<Button type="submit" class="gap-1">
-			<Search class="size-3.5" />
-			Search
-		</Button>
-	</form>
+	<div class="flex max-w-md items-center gap-2">
+		<Input
+			placeholder="Filter notes…"
+			aria-label="Filter notes"
+			bind:value={query}
+			oninput={() => void loadFiles()}
+		/>
+	</div>
 
 	{#if openError}
 		<p
@@ -555,8 +538,13 @@
 								: ''}"
 							onclick={() => void readFile(file)}
 						>
-							<span class="truncate text-sm font-medium">{truncateMiddle(file.path, 54)}</span>
-							<span class="text-muted-foreground text-xs">{formatDateTime(file.createdAt)}</span>
+							<span class="truncate text-sm font-medium">
+								{file.metadata?.title?.trim() ||
+									(file.path.split('/').pop() ?? file.path).replace(/\.(md|markdown)$/i, '')}
+							</span>
+							<span class="text-muted-foreground flex items-center gap-2 text-xs tabular-nums">
+								<span>{formatDateTime(file.updatedAt ?? file.createdAt)}</span>
+							</span>
 						</button>
 					{/each}
 					{#if feed.hasMore}
@@ -578,7 +566,10 @@
 				{#if selected}
 					<div class="border-b border-border/70 flex items-start justify-between gap-3 px-4 py-3">
 						<div class="min-w-0">
-							<p class="truncate font-medium">{selected.path}</p>
+							<p class="truncate font-medium">
+								{selected.metadata?.title?.trim() ||
+									(selected.path.split('/').pop() ?? selected.path).replace(/\.(md|markdown)$/i, '')}
+							</p>
 							<p class="text-muted-foreground flex flex-wrap gap-x-3 text-xs">
 								<span>{formatBytes(selected.sizeBytes)}</span>
 								{#if focusLine}<span>Cited at line {focusLine}</span>{/if}
@@ -620,30 +611,6 @@
 									<Pencil class="size-3.5" />
 									Edit
 								</Button>
-							{/if}
-							{#if isMarkdown && !editing}
-								<div
-									class="border-border/70 flex shrink-0 overflow-hidden rounded-md border text-xs"
-								>
-									<button
-										type="button"
-										class="px-2 py-1 transition-colors {viewMode === 'rendered'
-											? 'bg-primary/15 text-primary'
-											: 'hover:bg-muted/40'}"
-										onclick={() => (viewMode = 'rendered')}>Rendered</button
-									>
-
-									<button
-										type="button"
-										class="px-2 py-1 transition-colors {viewMode === 'source'
-											? 'bg-primary/15 text-primary'
-											: 'hover:bg-muted/40'}"
-										onclick={() => {
-											viewMode = 'source';
-											if (focusLine) void revealFocusLine();
-										}}>Source</button
-									>
-								</div>
 							{/if}
 						</div>
 					</div>

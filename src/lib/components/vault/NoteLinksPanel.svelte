@@ -19,6 +19,11 @@
 			groups.linksTo.length === 0 &&
 			groups.unresolved.length === 0
 	);
+	function displayLabel(label: string, path?: string | null): string {
+		if (!path) return label.replace(/\.(md|markdown)$/i, '');
+		const base = path.split('/').pop() ?? label;
+		return base.replace(/\.(md|markdown)$/i, '').replace(/[-_]+/g, ' ').trim() || label;
+	}
 </script>
 
 {#snippet list(title: string, rows: NoteLinkRow[], emptyText: string)}
@@ -40,8 +45,8 @@
 								class="hover:bg-muted/40 text-primary w-full truncate rounded px-1.5 py-1 text-left text-sm transition-colors"
 								onclick={() => onOpen(path)}
 							>
-								{row.label}{#if row.count > 1}<span class="text-muted-foreground ml-1 text-xs"
-										>×{row.count}</span
+								{displayLabel(row.label, row.path)}{#if row.count > 1}<span
+										class="text-muted-foreground ml-1 text-xs">×{row.count}</span
 									>{/if}
 							</button>
 						{:else}
@@ -64,9 +69,7 @@
 		<p class="text-muted-foreground text-xs">{error}</p>
 	{:else if groups}
 		{#if isEmpty}
-			<p class="text-muted-foreground text-xs">
-				No links yet. Write <span class="font-mono">[[Another note]]</span> to connect notes.
-			</p>
+			<p class="text-muted-foreground text-xs">No backlinks yet.</p>
 		{:else}
 			<div class="grid gap-4 sm:grid-cols-2">
 				{@render list('Linked from', groups.linkedFrom, 'No notes link here yet.')}

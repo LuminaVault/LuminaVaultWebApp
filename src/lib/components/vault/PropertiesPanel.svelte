@@ -147,7 +147,7 @@
 	{/if}
 
 	{#if names.length === 0 && !adding && !readOnly}
-		<p class="text-muted-foreground text-xs">No properties.</p>
+		<p class="sr-only">No properties</p>
 	{/if}
 
 	<dl class="grid grid-cols-[minmax(6rem,10rem)_1fr] items-center gap-x-3 gap-y-1 text-sm">

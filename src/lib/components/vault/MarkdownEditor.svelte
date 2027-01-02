@@ -25,15 +25,31 @@
 		images?: ImageSink;
 		/** The server's text to merge against, while a conflict is open. */
 		mergeWith?: string;
+		/** When true, shows raw Markdown syntax without live-preview hiding. */
+		rawMode?: boolean;
 	}
 
-	let { value, label, onChange, onSave, links, images, mergeWith }: Props = $props();
+	let { value, label, onChange, onSave, links, images, mergeWith, rawMode = false }: Props = $props();
 
 	let host: HTMLDivElement;
 	let loading = $state(true);
 	let view: EditorView | null = null;
 	let mergeSlot: Compartment | null = null;
+	let previewSlot: Compartment | null = null;
+	let livePreviewFactory: (() => import('@codemirror/state').Extension) | null = null;
 	let ownStep: Annotation<'before' | 'after' | 'full'> | null = null;
+
+	/** Inserts text at the current cursor/selection as one undoable edit. */
+	export function insertText(text: string) {
+		if (!view) return;
+		const sel = view.state.selection.main;
+		view.dispatch({
+			changes: { from: sel.from, to: sel.to, insert: text },
+			selection: { anchor: sel.from + text.length },
+			annotations: ownStep ?? undefined
+		});
+		view.focus();
+	}
 
 	/** Replaces the whole document. One history step: undo brings the old text back. */
 	export function replaceText(text: string) {
@@ -50,6 +66,14 @@
 		const { insertImages } = await import('#lib/vault/image-drop.js');
 		if (view) await insertImages(view, files, view.state.selection.main.head, images);
 	}
+
+	$effect(() => {
+		const isRaw = rawMode;
+		if (loading || !view || !previewSlot || !livePreviewFactory) return;
+		view.dispatch({
+			effects: previewSlot.reconfigure(isRaw ? [] : livePreviewFactory())
+		});
+	});
 
 	// The merge view comes and goes with `mergeWith`. Its code is fetched the
 	// first time a conflict happens, not with the editor.
@@ -104,20 +128,23 @@
 			]);
 			if (cancelled) return;
 			const theme = EditorView.theme({
-				'&': { backgroundColor: 'transparent', color: 'inherit', fontSize: '0.875rem' },
+				'&': { backgroundColor: 'transparent', color: 'inherit', fontSize: '0.96875rem', lineHeight: '1.65' },
 				'.cm-content': {
-					fontFamily: 'var(--font-mono, ui-monospace, monospace)',
-					caretColor: 'currentColor'
+					fontFamily: "var(--ds-font-sans, 'Inter', system-ui, -apple-system, sans-serif)",
+					maxWidth: '68ch',
+					caretColor: 'var(--ds-accent, currentColor)'
 				},
 				'.cm-activeLine': {
-					backgroundColor: 'color-mix(in oklab, currentColor 6%, transparent)'
+					backgroundColor: 'color-mix(in oklab, currentColor 4%, transparent)'
 				},
 				'&.cm-focused': { outline: 'none' },
 				'.cm-selectionBackground, &.cm-focused .cm-selectionBackground': {
-					backgroundColor: 'color-mix(in oklab, var(--primary) 30%, transparent)'
+					backgroundColor: 'color-mix(in oklab, var(--ds-accent, var(--primary)) 26%, transparent)'
 				}
 			});
 			mergeSlot = new Compartment();
+			previewSlot = new Compartment();
+			livePreviewFactory = livePreview;
 			ownStep = isolateHistory.of('full');
 			view = new EditorView({
 				parent: host,
@@ -145,7 +172,7 @@
 						keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
 						new Language(defineLanguageFacet(), parser.configure([GFM]), [], 'markdown'),
 						syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
-						livePreview(),
+						previewSlot.of(rawMode ? [] : livePreview()),
 						EditorView.lineWrapping,
 						theme,
 						EditorView.contentAttributes.of({ 'aria-label': label }),
