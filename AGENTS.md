@@ -2,6 +2,14 @@
 
 Treat `../docs/design/DESIGN.md` and `../docs/design/luminavault-design-spec.html` as the canonical UI spec. Primary theme is neutral Graphite dark, with Warm Paper light. The only accent is Mineral Teal. No gradients, sparkles, or box-in-a-box cards.
 
+That spec wins over generic UI defaults. Use its semantic tokens for color, spacing, type, and radius. Do not hardcode hex values in components. Inter is the configured UI face. JetBrains Mono is for code and shortcuts only.
+
+Before finishing UI work:
+
+- Confirm empty, loading, error, and long-text states.
+- Confirm icon-only controls have an accessibility label and a visible focus ring.
+- Report which states and breakpoints you could not verify visually.
+
 ## Project Configuration
 
 - **Language**: TypeScript
