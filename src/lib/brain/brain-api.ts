@@ -60,7 +60,7 @@ export function graphQuery(req: GraphRequest): string {
 		if (kind === 'similar') return req.similar;
 		return !(focused && !author && kind === 'author');
 	});
-	const params = new URLSearchParams({ links: links.join(',') });
+	const params = new URLSearchParams({ links: links.join(','), includeSystem: 'false' });
 	if (focused) {
 		params.set('focus', focus);
 		params.set('depth', String(author ? 1 : clampDepth(req.depth)));

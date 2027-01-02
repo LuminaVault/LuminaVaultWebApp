@@ -67,6 +67,11 @@ export const settingsGroups: SettingsGroup[] = [
 				href: 'settings/notifications',
 				title: 'Notifications',
 				description: 'Choose which notifications Lumina sends to your devices.'
+			},
+			{
+				href: 'settings/routines',
+				title: 'Routines',
+				description: 'Quiet, paused-by-default check-ins: Morning brief and Weekly review.'
 			}
 		]
 	},

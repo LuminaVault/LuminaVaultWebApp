@@ -28,8 +28,8 @@
 	import { session } from '#lib/stores/session.svelte.js';
 	import { createVaultFeed } from '#lib/vault/vault-feed.svelte.js';
 
-	const displayName = $derived(session.email?.split('@')[0] || 'there');
-	setPageTitle(() => `Hey ${displayName}`);
+	// Avoid exposing a raw email username prefix like "fernandocorreia316".
+	setPageTitle(() => 'Home');
 
 	// No `space` filter: this is everything, newest first, which is what makes
 	// it a record of what you have been saving rather than a folder listing.

@@ -7,4 +7,4 @@
 	let { title = 'LuminaVault' }: { title?: string } = $props();
 </script>
 
-<h1 class="lv-display text-primary min-w-0 truncate text-base font-medium">{title}</h1>
+<h1 class="text-foreground min-w-0 truncate text-[15px] font-semibold tracking-[-0.015em]">{title}</h1>

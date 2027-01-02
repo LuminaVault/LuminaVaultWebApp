@@ -20,10 +20,10 @@
 		// `iconSize` is the file's intrinsic pixel size (static/icons/tab), so the
 		// browser reserves the box before the image arrives.
 		{ href: 'home', label: 'Home', icon: '/icons/tab/home.webp', iconSize: 512 },
-		{ href: 'chat', label: 'Chat', icon: '/icons/tab/think.webp', iconSize: 512 },
-		{ href: 'spaces', label: 'Spaces', icon: '/icons/tab/spaces.webp', iconSize: 512 },
-		{ href: 'brain', label: 'Brain', icon: '/icons/tab/brain.svg', iconSize: 24 },
-		{ href: 'settings', label: 'Settings', icon: '/icons/tab/settings.webp', iconSize: 512 }
+		{ href: 'vault', label: 'Notes', icon: '/icons/tab/spaces.webp', iconSize: 512 },
+		{ href: 'tasks', label: 'Tasks', icon: '/icons/tab/settings.webp', iconSize: 512 },
+		{ href: 'chat', label: 'AI', icon: '/icons/tab/think.webp', iconSize: 512 },
+		{ href: 'brain', label: 'Brain', icon: '/icons/tab/brain.svg', iconSize: 24 }
 	] as const;
 
 	let sheetOpen = $state(false);

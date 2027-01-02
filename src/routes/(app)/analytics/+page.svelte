@@ -4,12 +4,8 @@
 	import { onMount } from 'svelte';
 	import {
 		Activity,
-		BrainCircuit,
-		CircleDollarSign,
 		Database,
-		Gauge,
-		Search,
-		Sparkles
+		Search
 	} from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import {
@@ -87,111 +83,70 @@
 		</div>
 	{:else}
 		{@const overview = vm.overview}
-		<section class="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<Activity class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">{overview.summary.sessions}</p>
-				<p class="text-muted-foreground text-xs">Sessions</p>
-			</div>
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<Activity class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">{overview.summary.aiRequests}</p>
-				<p class="text-muted-foreground text-xs">AI requests</p>
-			</div>
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<Sparkles class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">
-					{(overview.summary.tokensIn + overview.summary.tokensOut).toLocaleString()}
-				</p>
-				<p class="text-muted-foreground text-xs">Tokens used</p>
-			</div>
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
+		<section class="grid gap-3 sm:grid-cols-3">
+			<div class="border-border bg-card rounded-[10px] border p-4">
 				<Database class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">{overview.summary.captures}</p>
-				<p class="text-muted-foreground text-xs">Memories captured</p>
-			</div>
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<Search class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">{overview.summary.retrievals}</p>
-				<p class="text-muted-foreground text-xs">Memory retrievals</p>
-			</div>
-			<div class="border-border bg-card/65 rounded-2xl border p-4">
-				<CircleDollarSign class="text-primary size-4" />
-				<p class="mt-4 text-2xl font-semibold tabular-nums">
-					{money(overview.summary.estimatedCostUsdMicros)}
+				<p class="mt-3 text-2xl font-semibold tabular-nums">
+					{overview.summary.captures.toLocaleString()}
 				</p>
-				<p class="text-muted-foreground text-xs">Estimated cost</p>
+				<p class="text-muted-foreground text-xs">Notes captured</p>
+			</div>
+			<div class="border-border bg-card rounded-[10px] border p-4">
+				<Search class="text-primary size-4" />
+				<p class="mt-3 text-2xl font-semibold tabular-nums">
+					{overview.summary.retrievals.toLocaleString()}
+				</p>
+				<p class="text-muted-foreground text-xs">Notes recalled</p>
+			</div>
+			<div class="border-border bg-card rounded-[10px] border p-4">
+				<Activity class="text-primary size-4" />
+				<p class="mt-3 text-2xl font-semibold tabular-nums">
+					{overview.summary.sessions.toLocaleString()}
+				</p>
+				<p class="text-muted-foreground text-xs">Sessions</p>
 			</div>
 		</section>
 
 		<div class="grid gap-5 lg:grid-cols-[0.9fr_1.4fr]">
-			<section class="border-border bg-card/55 rounded-2xl border p-5">
-				<div class="flex items-end justify-between">
-					<div>
-						<p class="text-muted-foreground text-xs font-semibold">Memory health</p>
-						<p class="mt-2 text-5xl font-semibold tabular-nums">
-							{overview.memoryHealth.score}<span class="text-muted-foreground text-base">
-								/ 100</span
-							>
-						</p>
-					</div>
-					<BrainCircuit class="text-primary size-8" />
+			<section class="border-border bg-card rounded-[10px] border p-5">
+				<div>
+					<h2 class="text-sm font-semibold">Worth revisiting</h2>
+					<p class="text-muted-foreground mt-1 text-xs">
+						Calm prompts from your vault instead of scores or streaks.
+					</p>
 				</div>
-				<div class="mt-6 space-y-4">
-					{#each overview.memoryHealth.components as component (component.key)}
-						<div>
-							<div class="mb-1 flex justify-between text-xs">
-								<span>{component.title}</span><span class="tabular-nums"
-									>{component.score}% · {component.weight}% weight</span
-								>
-							</div>
-							<div class="bg-muted h-2 overflow-hidden rounded-full">
-								<div
-									class="bg-primary h-full rounded-full"
-									style={`width:${component.score}%`}
-								></div>
-							</div>
-						</div>
-					{/each}
-				</div>
-				<p class="text-muted-foreground mt-5 text-xs leading-relaxed">
-					Health is a transparent weighted score: freshness 35%, engagement 25%, organization 20%,
-					and review readiness 20%. Freshness decays with a 30-day half-life; engagement rewards
-					useful retrievals; organization reflects tags and filing; review readiness rewards
-					recently reviewed, approved knowledge.
-				</p>
-				<div class="text-muted-foreground mt-6 grid grid-cols-2 gap-3 text-xs">
+				<div class="text-muted-foreground mt-5 grid grid-cols-2 gap-3 text-xs">
 					<p>
-						<strong class="text-foreground block text-lg">{overview.memoryHealth.staleCount}</strong
-						>overdue review
+						<strong class="text-foreground block text-lg tabular-nums">
+							{overview.memoryHealth.staleCount.toLocaleString()}
+						</strong>overdue review
 					</p>
 					<p>
-						<strong class="text-foreground block text-lg"
-							>{overview.memoryHealth.unorganizedCount}</strong
-						>unorganized
+						<strong class="text-foreground block text-lg tabular-nums">
+							{overview.memoryHealth.unorganizedCount.toLocaleString()}
+						</strong>unfiled notes
 					</p>
 					<p>
-						<strong class="text-foreground block text-lg"
-							>{overview.memoryHealth.neverRetrievedCount}</strong
-						>never retrieved
+						<strong class="text-foreground block text-lg tabular-nums">
+							{overview.memoryHealth.neverRetrievedCount.toLocaleString()}
+						</strong>never recalled
 					</p>
 					<p>
-						<strong class="text-foreground block text-lg"
-							>{overview.memoryHealth.pendingReviewCount}</strong
-						>pending approval
+						<strong class="text-foreground block text-lg tabular-nums">
+							{overview.memoryHealth.pendingReviewCount.toLocaleString()}
+						</strong>pending review
 					</p>
 				</div>
 			</section>
 
-			<section class="border-border bg-card/55 rounded-2xl border p-5">
+			<section class="border-border bg-card rounded-[10px] border p-5">
 				<div class="flex items-center justify-between">
 					<div>
-						<h2 class="font-semibold">Activity trend</h2>
+						<h2 class="text-sm font-semibold">Capture activity</h2>
 						<p class="text-muted-foreground text-xs">
-							Daily token volume across the selected range
+							Recent activity across the selected range
 						</p>
 					</div>
-					<Gauge class="text-primary size-5" />
 				</div>
 				{#if overview.daily.some((point) => point.tokens > 0)}
 					<svg
@@ -228,8 +183,7 @@
 		{#if overview.recommendations.length > 0}
 			<section>
 				<div class="mb-3 flex items-center gap-2">
-					<Sparkles class="text-primary size-4" />
-					<h2 class="font-semibold">Recommended next</h2>
+					<h2 class="text-sm font-semibold">Recommended next</h2>
 				</div>
 				<div class="grid gap-3 lg:grid-cols-2">
 					{#each overview.recommendations as item (item.id)}<article

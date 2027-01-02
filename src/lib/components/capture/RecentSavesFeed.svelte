@@ -77,6 +77,23 @@
 	function isImage(file: VaultFile): boolean {
 		return file.contentType.startsWith('image/');
 	}
+	/**
+	 * Deduplicate rows with identical canonical titles & timestamps (e.g.
+	 * repeated "AI Cohort Scoreboard" saves) and strip raw `.md` extensions.
+	 */
+	const visibleFiles = $derived.by(() => {
+		const seen = new Set<string>();
+		const out: VaultFile[] = [];
+		for (const file of feed.files) {
+			const cleanTitle = titleOf(file).trim().toLowerCase();
+			const stamp = (file.createdAt ?? '').slice(0, 16);
+			const key = `${cleanTitle}|${stamp}`;
+			if (seen.has(key)) continue;
+			seen.add(key);
+			out.push(file);
+		}
+		return out;
+	});
 </script>
 
 {#if feed.loading}
@@ -95,7 +112,7 @@
 	{/if}
 
 	<ul class="flex flex-col gap-2">
-		{#each feed.files as file (file.path)}
+		{#each visibleFiles as file (file.path)}
 			{@const enriching = feed.isEnriching(file)}
 			{@const suggestion = suggestionFor(file)}
 			<li

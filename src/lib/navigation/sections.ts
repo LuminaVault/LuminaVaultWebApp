@@ -82,23 +82,28 @@ export interface NavGroup {
 
 export const navGroups: NavGroup[] = [
 	{
-		group: 'Daily',
+		group: 'Workspace',
 		items: [
 			{ href: 'home', label: 'Home', icon: House },
-			{ href: 'dashboard', label: 'Dashboard', icon: Gauge, parked: true },
-			{ href: 'today', label: 'Today', icon: CalendarDays },
-			{ href: 'insights', label: 'Insights', icon: Lightbulb, parked: true },
-			{ href: 'reflect', label: 'Reflect', icon: Telescope, parked: true },
-			{ href: 'recap', label: 'Recap', icon: PartyPopper, parked: true },
-			{ href: 'community', label: 'Community', icon: MessagesSquare, requires: 'community' }
+			{ href: 'vault', label: 'Notes', icon: Vault },
+			{ href: 'tasks', label: 'Tasks', icon: ListChecks },
+			{ href: 'chat', label: 'AI', icon: MessageSquare },
+			{ href: 'brain', label: 'Brain', icon: Brain },
+			{ href: 'teams', label: 'Teams', icon: Users, requires: 'teams' }
 		]
 	},
 	{
-		group: 'Knowledge',
+		// Preserved URL routes that are absorbed into the 5 primary destinations
+		// or hidden behind flags/utilities so existing links never 404.
+		group: 'Routes',
 		items: [
-			{ href: 'vault', label: 'Vault', icon: Vault },
-			{ href: 'brain', label: 'Brain', icon: Brain },
-			{ href: 'memories', label: 'Memories', icon: Bookmark },
+			{ href: 'dashboard', label: 'Dashboard', icon: Gauge, parked: true },
+			{ href: 'today', label: 'Today', icon: CalendarDays, parked: true },
+			{ href: 'insights', label: 'Insights', icon: Lightbulb, parked: true },
+			{ href: 'reflect', label: 'Reflect', icon: Telescope, parked: true },
+			{ href: 'recap', label: 'Recap', icon: PartyPopper, parked: true },
+			{ href: 'community', label: 'Community', icon: MessagesSquare, requires: 'community', parked: true },
+			{ href: 'memories', label: 'Memories', icon: Bookmark, parked: true },
 			{
 				href: 'visual-search',
 				label: 'Visual search',
@@ -106,36 +111,18 @@ export const navGroups: NavGroup[] = [
 				shipped: SHIPPED.visualSearch
 			},
 			{ href: 'artifacts', label: 'Artifacts', icon: Images, shipped: SHIPPED.hermesAgents },
-			{ href: 'spaces', label: 'Spaces', icon: LayoutGrid },
-			{ href: 'import', label: 'Import', icon: Import }
-		]
-	},
-	{
-		group: 'Work',
-		items: [
-			{ href: 'chat', label: 'Chat', icon: MessageSquare },
+			{ href: 'spaces', label: 'Spaces', icon: LayoutGrid, parked: true },
+			{ href: 'import', label: 'Import', icon: Import, parked: true },
 			{ href: 'agents', label: 'Agents', icon: Bot, shipped: SHIPPED.hermesAgents },
-			{ href: 'memos', label: 'Notebook', icon: NotebookPen },
+			{ href: 'memos', label: 'Notebook', icon: NotebookPen, parked: true },
 			{ href: 'studio', label: 'Studio', icon: Workflow, parked: true },
 			{ href: 'jobs', label: 'Jobs', icon: Timer, shipped: SHIPPED.hermesAgents },
-			{ href: 'tasks', label: 'Tasks', icon: ListChecks },
 			{ href: 'skills', label: 'Skills', icon: Sparkles, parked: true },
-			{ href: 'workspace', label: 'Code', icon: GitBranch, shipped: SHIPPED.hermesAgents }
-		]
-	},
-	{
-		group: 'Intelligence',
-		items: [
+			{ href: 'workspace', label: 'Code', icon: GitBranch, shipped: SHIPPED.hermesAgents },
 			{ href: 'analytics', label: 'Analytics', icon: ChartLine, parked: true },
-			{ href: 'router', label: 'Router', icon: Route, shipped: SHIPPED.modelRouter }
-		]
-	},
-	{
-		group: 'Workspace',
-		items: [
-			{ href: 'teams', label: 'Teams', icon: Users, requires: 'teams' },
+			{ href: 'router', label: 'Router', icon: Route, shipped: SHIPPED.modelRouter },
 			{ href: 'marketplace', label: 'Marketplace', icon: Store, parked: true },
-			{ href: 'settings', label: 'Settings', icon: Settings }
+			{ href: 'settings', label: 'Settings', icon: Settings, parked: true }
 		]
 	}
 ];

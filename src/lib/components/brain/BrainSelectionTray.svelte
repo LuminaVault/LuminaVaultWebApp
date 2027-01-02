@@ -278,11 +278,15 @@
 		gap: 0.375rem;
 	}
 	.actions :global(.tray-action[aria-disabled='true']) {
-		opacity: 0.5;
+		background: var(--ds-bg-subtle, #1d1d21);
+		color: var(--ds-text-disabled, #6b6b75);
+		border-color: var(--ds-border-hairline, rgba(255, 255, 255, 0.07));
+		opacity: 1;
 		cursor: not-allowed;
 	}
 	.actions :global(.tray-action[aria-disabled='true']:hover) {
-		background: transparent;
+		background: var(--ds-bg-subtle, #1d1d21);
+		color: var(--ds-text-disabled, #6b6b75);
 	}
 	.actions :global(.tray-clear) {
 		margin-left: auto;

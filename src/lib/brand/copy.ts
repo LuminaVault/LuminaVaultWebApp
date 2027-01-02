@@ -13,20 +13,20 @@
 
 export const BRAND = {
 	name: 'LuminaVault',
-	motto: 'Infra brain for AI agents',
-	tagline: 'A vault that remembers. Agents that act.',
+	motto: 'Your calm Markdown second brain',
+	tagline: 'Write plainly. Find anything. Think clearly.',
 	subline:
-		'LuminaVault is the infrastructure layer between your knowledge and your agents — capture anything, recall it anywhere, and let your AI act on it.'
+		'LuminaVault is a calm, fast, zero-setup Markdown second brain — capture notes and links, organize them in folders, and ask grounded questions with inline citations.'
 } as const;
 
 export const KICKERS = {
-	hero: 'Infra brain / for AI agents',
-	pipeline: 'Capture / Recall / Act',
-	constellation: 'Constellation / Live',
-	skills: 'Skills / Teach your brain',
-	byo: 'Your keys / Your tools',
-	connections: 'Vault / Connections',
-	cta: 'The vault is open'
+	hero: 'Markdown second brain',
+	pipeline: 'Capture / Organize / Recall',
+	constellation: 'Knowledge graph',
+	skills: 'Routines',
+	byo: 'Your keys / Your data',
+	connections: 'Integrations',
+	cta: 'Start writing'
 } as const;
 
 /**
@@ -94,15 +94,15 @@ export const LANDING = {
 	pipeline: [
 		{
 			title: 'Capture',
-			body: 'Text, links, photos, voice — from the app, the share sheet, or an import. Every fragment is sealed into your vault as a lumen.'
+			body: 'Notes, links, photos, and voice — saved cleanly as Markdown in your vault from the web app, iOS, or an import.'
+		},
+		{
+			title: 'Organize',
+			body: 'Group notes into Spaces and folders, track extracted tasks, and link ideas together naturally.'
 		},
 		{
 			title: 'Recall',
-			body: 'Lumens are indexed and linked into your constellation. Ask in plain language; your brain answers with sources.'
-		},
-		{
-			title: 'Act',
-			body: 'Agents work on top of your vault — reminders, insights, and skills that run on a schedule or when you ask.'
+			body: 'Search and ask in plain language — get grounded answers with inline citations back to your own notes.'
 		}
 	]
 } as const;

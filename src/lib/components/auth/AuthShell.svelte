@@ -1,5 +1,6 @@
 <script lang="ts">
 	import LogoMark from '#lib/components/brand/LogoMark.svelte';
+	import { BRAND } from '#lib/brand/copy.js';
 	import type { Snippet } from 'svelte';
 
 	let { children }: { children: Snippet } = $props();
@@ -13,7 +14,7 @@
 		<LogoMark class="size-16" />
 		<div>
 			<h1 class="text-2xl font-semibold tracking-[-0.02em] text-primary lv-display">LuminaVault</h1>
-			<p class="text-muted-foreground text-sm">Infra brain for AI agents.</p>
+			<p class="text-muted-foreground text-sm">{BRAND.motto}.</p>
 		</div>
 	</div>
 

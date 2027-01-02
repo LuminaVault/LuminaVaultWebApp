@@ -14,7 +14,7 @@
 	import { conversationsListVm } from '#lib/chat/conversations-list.svelte.js';
 	import { chatUnread } from '#lib/shell/status.svelte.js';
 	import CaptureSheet from '#lib/components/capture/CaptureSheet.svelte';
-	import { MessageCircleHeart, Plus } from '@lucide/svelte';
+	import { LogOut, MessageCircleHeart, Plus, Settings as SettingsIcon } from '@lucide/svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { ScrollArea } from '#lib/components/ui/scroll-area/index.js';
 	import { redirectQuery } from '#lib/auth/return-to.js';
@@ -82,8 +82,17 @@
 	// no shell header, and the phone button would cover its composer.
 	let captureOpen = $state(false);
 	let feedbackOpen = $state(false);
+	let accountMenuOpen = $state(false);
 
 	let ready = $state(false);
+
+	const accountInitials = $derived.by(() => {
+		const raw = (session.email ?? 'L').split('@')[0].trim();
+		const parts = raw.split(/[._\-\s]+/).filter(Boolean);
+		if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+		return raw.slice(0, 2).toUpperCase() || 'LV';
+	});
+	const accountLabel = $derived(session.email ?? 'Account');
 
 	// The shell owns the page title. It comes from the same `navGroups` the
 	// sidebar renders, so the header and the nav can never disagree; a page
@@ -195,17 +204,18 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{shellTitle ? `${shellTitle} · LuminaVault` : 'LuminaVault'}</title>
+</svelte:head>
+
 {#if ready}
 	<div class="lv-aurora-bg flex min-h-dvh">
 		<aside
-			class="hidden w-64 shrink-0 flex-col border-r border-border bg-black/20 backdrop-blur-md md:flex"
+			class="hidden w-[232px] shrink-0 flex-col border-r border-border bg-card md:flex"
 		>
-			<div class="flex items-center gap-3 border-b border-border px-4 py-5">
-				<LogoMark class="size-10" />
-				<div>
-					<p class="lv-display text-sm font-semibold tracking-wide text-primary">LuminaVault</p>
-					<p class="truncate text-xs text-muted-foreground">{session.email ?? 'Signed in'}</p>
-				</div>
+			<div class="flex items-center gap-2.5 border-b border-border px-4 py-3.5">
+				<LogoMark class="size-7" />
+				<p class="text-sm font-semibold tracking-tight text-foreground">LuminaVault</p>
 			</div>
 
 			<ScrollArea class="flex-1 px-2 py-3">
@@ -253,15 +263,66 @@
 					{/each}
 				</nav>
 			</ScrollArea>
-			<div class="border-t border-border p-2">
+			<div class="relative border-t border-border p-2">
+				{#if accountMenuOpen}
+					<div
+						class="absolute right-2 bottom-14 left-2 z-30 rounded-[10px] border border-border bg-popover p-1"
+						role="menu"
+						aria-label="Account menu"
+					>
+						<a
+							href={resolveRoute('settings')}
+							role="menuitem"
+							onclick={() => (accountMenuOpen = false)}
+							class="flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+						>
+							<SettingsIcon class="size-4 shrink-0" aria-hidden="true" />
+							Settings
+						</a>
+						<button
+							type="button"
+							role="menuitem"
+							class="flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
+							aria-haspopup="dialog"
+							onclick={() => {
+								accountMenuOpen = false;
+								feedbackOpen = true;
+							}}
+						>
+							<MessageCircleHeart class="size-4 shrink-0" aria-hidden="true" />
+							Send feedback
+						</button>
+						<div class="my-1 border-t border-border"></div>
+						<button
+							type="button"
+							role="menuitem"
+							class="flex w-full items-center gap-2.5 rounded-[6px] px-2.5 py-2 text-sm text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+							onclick={() => {
+								accountMenuOpen = false;
+								void logout();
+							}}
+						>
+							<LogOut class="size-4 shrink-0" aria-hidden="true" />
+							Sign out
+						</button>
+					</div>
+				{/if}
 				<button
 					type="button"
-					class="flex w-full items-center gap-3 rounded-lg px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground"
-					aria-haspopup="dialog"
-					onclick={() => (feedbackOpen = true)}
+					class="flex w-full items-center gap-2.5 rounded-[6px] px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted/60"
+					aria-haspopup="menu"
+					aria-expanded={accountMenuOpen}
+					onclick={() => (accountMenuOpen = !accountMenuOpen)}
 				>
-					<MessageCircleHeart class="size-4 shrink-0" aria-hidden="true" />
-					Send feedback
+					<span
+						class="grid size-6 shrink-0 place-items-center rounded-full border border-border bg-muted text-[11px] font-semibold text-foreground"
+						aria-hidden="true"
+					>
+						{accountInitials}
+					</span>
+					<span class="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
+						{accountLabel}
+					</span>
 				</button>
 			</div>
 		</aside>
@@ -271,7 +332,7 @@
 			     the shell's title bar above it would be a second header. -->
 			{#if !isChatRoute}
 				<header
-					class="lv-glass-card mx-3 mt-3 flex items-center justify-between border-b-0 border-border px-4 py-3 md:mx-0 md:mt-0 md:rounded-none md:border-b md:bg-black/10 md:shadow-none"
+					class="mx-3 mt-3 flex items-center justify-between border-b border-border px-4 py-2.5 md:mx-0 md:mt-0 md:rounded-none md:bg-transparent md:shadow-none"
 				>
 					<AppCommandHeader title={shellTitle} />
 					<div class="flex items-center gap-1">
@@ -281,8 +342,6 @@
 							class="hidden gap-1.5 md:inline-flex"
 							onclick={() => (captureOpen = true)}><Plus class="size-3.5" />Capture</Button
 						>
-
-						<Button variant="ghost" size="sm" onclick={logout}>Sign out</Button>
 					</div>
 				</header>
 			{/if}
